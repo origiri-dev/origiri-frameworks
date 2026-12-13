@@ -1,12 +1,13 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { TablerIcons } from "@origiri-icons/icons.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
 import { Card } from "@origiri/paint/card.slint";
+import { CollapsibleCard } from "@origiri/paint/collapsible_card.slint";
 import { Separator } from "@origiri/paint/separator.slint";
+import { DisclosureHeader } from "@origiri/assembly/disclosure_header.slint";
 import { ActionButton } from "@origiri/widgets/action_button.slint";
 import { Badge } from "@origiri/widgets/badge.slint";
 import { ProgressBar } from "@origiri/widgets/progress_bar.slint";
-import { PropertyRow } from "@origiri/widgets/property_row.slint";
 import { RadioCard } from "@origiri/widgets/radio_card.slint";
 import { StepItem } from "@origiri/widgets/step_indicator.slint";
 import { TextField } from "@origiri/widgets/text_field.slint";
@@ -21,6 +22,137 @@ export { StepItem, ToggleItem }
 export struct SummaryItem {
     label: string,
     value: string,
+}
+
+// One installable component row inside `InstallerComponentsPage`.
+export struct ComponentItem {
+    id: string,
+    label: string,
+    description: string,
+    required: bool,
+    checked: bool,
+}
+
+// One ungrouped card (`collapsible == false`) or collapsible visual group on
+// `InstallerComponentsPage`.
+export struct ComponentGroupItem {
+    id: string,
+    title: string,
+    description: string,
+    badge: string,
+    badge-accent: bool,
+    collapsible: bool,
+    expanded: bool,
+    items: [ComponentItem],
+}
+
+// One per-location user-data row displayed on the uninstall `InstallerConfirmPage`.
+export struct DataLocationItem {
+    path: string,
+    summary: string,
+    will-delete: bool,
+    badge: string,
+}
+
+// One per-location user-data cleanup outcome displayed on `InstallerFinishPage`.
+export struct DataOutcomeItem {
+    path: string,
+    badge: string,
+    badge-variant: string,
+    error: string,
+}
+
+// Blocking state displayed by `InstallerRunningPage` when the target app is open.
+export struct RunningBlock {
+    active: bool,
+    body: string,
+    processes: [string],
+    can-close-automatically: bool,
+    still-open: bool,
+    still-open-note: string,
+    close-text: string,
+    recheck-text: string,
+}
+
+// Complete view model pushed in a single call from `origiri_installer::ViewModel`.
+export struct InstallerState {
+    window-title: string,
+    app-name: string,
+    version-badge: string,
+    sidebar-status: string,
+    sidebar-footer: string,
+    steps: [StepItem],
+
+    current-page: string,
+    page-title: string,
+    page-subtitle: string,
+    cancel-text: string,
+    back-text: string,
+    primary-text: string,
+    primary-destructive: bool,
+    can-go-back: bool,
+    show-cancel: bool,
+    is-busy: bool,
+    cancel-dialog-title: string,
+    cancel-dialog-message: string,
+    cancel-dialog-confirm: string,
+    cancel-dialog-keep: string,
+
+    show-language-picker: bool,
+    language-label: string,
+    language-code: string,
+    language-items: [ToggleItem],
+
+    welcome-body: string,
+    install-dir: string,
+    destination-editable: bool,
+    browse-text: string,
+    install-folder-label: string,
+    license-label: string,
+    license-value: string,
+
+    show-maintenance-change: bool,
+    maintenance-choice: string,
+    maint-change-title: string,
+    maint-change-desc: string,
+    maint-repair-title: string,
+    maint-repair-desc: string,
+    maint-uninstall-title: string,
+    maint-uninstall-desc: string,
+
+    required-badge-text: string,
+    component-groups: [ComponentGroupItem],
+
+    confirm-summary-rows: [SummaryItem],
+    confirm-notes: [string],
+    has-data-locations: bool,
+    show-remove-user-data: bool,
+    remove-user-data: bool,
+    remove-data-label: string,
+    remove-data-desc: string,
+    data-locations-label: string,
+    data-locations: [DataLocationItem],
+
+    running: RunningBlock,
+
+    progress-heading: string,
+    progress-detail: string,
+    progress-percent-text: string,
+    progress-value: float,
+    progress-indeterminate: bool,
+    progress-wait-note: string,
+
+    finished-ok: bool,
+    finish-badge: string,
+    finish-badge-variant: string,
+    finish-title: string,
+    finish-detail: string,
+    data-results-label: string,
+    finish-data-outcomes: [DataOutcomeItem],
+    show-launch-option: bool,
+    launch-on-finish: bool,
+    finish-launch-label: string,
+    finish-launch-desc: string,
 }
 
 component PaddedCard inherits Card {
@@ -58,24 +190,192 @@ component SummaryRow inherits HorizontalLayout {
     }
 }
 
-// Standard Welcome step page: intro text, install directory (fixed or editable),
+// A two-column toggle row whose description wraps cleanly instead of eliding,
+// and whose switch stays synchronized when dependency cascades mutate `checked`.
+component WrappedToggleRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> description: "";
+    in property <bool> required: false;
+    in property <string> required-badge-text: "Required";
+    in property <bool> checked: false;
+    callback toggled(bool);
+
+    changed checked => {
+        toggle.checked = root.checked;
+    }
+
+    spacing: Tokens.spacing-medium;
+    alignment: space-between;
+
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: center;
+        spacing: Tokens.spacing-small / 2;
+
+        Text {
+            text: root.label;
+            color: Tokens.text-primary;
+            font-size: Tokens.font-size-normal;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+
+        if root.description != "": Text {
+            text: root.description;
+            color: Tokens.on(Ground.surface).text-secondary;
+            font-size: Tokens.font-size-small;
+            wrap: word-wrap;
+        }
+    }
+
+    Rectangle {
+        width: root.required ? req-badge.preferred-width : toggle.preferred-width;
+        min-height: root.required ? req-badge.height : toggle.height;
+
+        req-badge := Badge {
+            visible: root.required;
+            x: 0px;
+            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            text: root.required-badge-text;
+            variant: "neutral";
+        }
+
+        toggle := ToggleSwitch {
+            visible: !root.required;
+            x: 0px;
+            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            accessible-label: root.label;
+            checked: root.checked;
+            toggled(val) => {
+                root.toggled(val);
+                if (self.checked != root.checked) {
+                    self.checked = root.checked;
+                }
+            }
+        }
+    }
+}
+
+// One collapsible group card on `InstallerComponentsPage`.
+component ComponentGroupCard inherits Rectangle {
+    in property <ComponentGroupItem> group;
+    in property <string> required-badge-text: "Required";
+    callback component-toggled(string, bool);
+    callback group-toggled(string, bool);
+
+    property <bool> open: !root.group.collapsible || root.group.expanded;
+    property <length> header-height: Tokens.target-min + 2 * Tokens.spacing-medium;
+
+    changed group => {
+        header.expanded = root.group.expanded;
+    }
+
+    min-width: card.min-width;
+    preferred-width: card.preferred-width;
+    height: card.height;
+
+    card := CollapsibleCard {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        expanded: root.open;
+        collapsed-height: header.height;
+
+        header := DisclosureHeader {
+            height: root.header-height;
+            leading-inset: Tokens.spacing-large;
+            trailing-inset: Tokens.spacing-large;
+            collapsible: root.group.collapsible;
+            expanded: root.group.expanded;
+            label: root.group.title;
+            toggled(val) => { root.group-toggled(root.group.id, val); }
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.group.title;
+                color: Tokens.text-primary;
+                font-size: Tokens.font-size-normal;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            if root.group.badge != "": VerticalLayout {
+                alignment: center;
+
+                Badge {
+                    text: root.group.badge;
+                    variant: root.group.badge-accent ? "accent" : "neutral";
+                }
+            }
+        }
+
+        VerticalLayout {
+            visible: root.open;
+            padding-left: Tokens.spacing-large;
+            padding-right: Tokens.spacing-large;
+            padding-bottom: Tokens.spacing-large;
+            spacing: Tokens.spacing-medium;
+
+            if root.group.description != "": Text {
+                text: root.group.description;
+                color: Tokens.on(Ground.surface).text-secondary;
+                font-size: Tokens.font-size-small;
+                wrap: word-wrap;
+            }
+
+            Separator {
+                ground: Ground.surface;
+            }
+
+            for item[idx] in root.group.items: VerticalLayout {
+                spacing: Tokens.spacing-medium;
+
+                if idx > 0: Separator {
+                    ground: Ground.surface;
+                }
+
+                WrappedToggleRow {
+                    label: item.label;
+                    description: item.description;
+                    required: item.required;
+                    required-badge-text: root.required-badge-text;
+                    checked: item.checked;
+                    toggled(val) => { root.component-toggled(item.id, val); }
+                }
+            }
+        }
+    }
+}
+
+// Welcome step page: intro text, install directory (fixed or editable),
 // license summary, and optional installer language picker.
 export component InstallerWelcomePage inherits VerticalLayout {
     in property <string> body: "";
-    in-out property <string> install-dir: "";
+    in property <string> install-dir: "";
     in property <bool> destination-editable: false;
-    in property <string> txt-btn-browse: "Browse...";
-    in property <string> txt-label-install-folder: "Install folder";
-    in property <string> txt-label-license: "License";
-    in property <string> txt-license-value: "";
+    in property <string> browse-text: "Browse...";
+    in property <string> install-folder-label: "Install folder";
+    in property <string> license-label: "License";
+    in property <string> license-value: "";
     in property <bool> show-language-picker: true;
-    in property <string> txt-language-label: "Installer language";
+    in property <string> language-label: "Installer language";
     in property <[ToggleItem]> language-items: [];
-    in-out property <string> language-code: "en";
+    in property <string> language-code: "en";
 
     callback set-language(string);
     callback install-dir-edited(string);
     callback browse-install-dir();
+
+    changed install-dir => {
+        if (!dir-field.has-focus) {
+            dir-field.text = root.install-dir;
+        }
+    }
+
+    changed language-code => {
+        picker.selected-id = root.language-code;
+    }
 
     spacing: Tokens.spacing-large;
 
@@ -88,15 +388,16 @@ export component InstallerWelcomePage inherits VerticalLayout {
 
     PaddedCard {
         if !root.destination-editable: SummaryRow {
-            label: root.txt-label-install-folder;
+            label: root.install-folder-label;
             value: root.install-dir;
         }
 
-        if root.destination-editable: VerticalLayout {
+        VerticalLayout {
+            visible: root.destination-editable;
             spacing: Tokens.spacing-small;
 
             Text {
-                text: root.txt-label-install-folder;
+                text: root.install-folder-label;
                 color: Tokens.on(Ground.surface).text-secondary;
                 font-size: Tokens.font-size-small;
                 font-weight: 600;
@@ -110,8 +411,9 @@ export component InstallerWelcomePage inherits VerticalLayout {
                     horizontal-stretch: 1;
                     alignment: center;
 
-                    TextField {
-                        text <=> root.install-dir;
+                    dir-field := TextField {
+                        text: root.install-dir;
+                        placeholder-text: root.install-folder-label;
                         edited(val) => { root.install-dir-edited(val); }
                     }
                 }
@@ -120,7 +422,7 @@ export component InstallerWelcomePage inherits VerticalLayout {
                     alignment: center;
 
                     ActionButton {
-                        text: root.txt-btn-browse;
+                        text: root.browse-text;
                         emphasis: ButtonEmphasis.normal;
                         clicked => { root.browse-install-dir(); }
                     }
@@ -128,96 +430,144 @@ export component InstallerWelcomePage inherits VerticalLayout {
             }
         }
 
-        if root.txt-license-value != "": Separator {
+        if root.license-value != "": Separator {
             ground: Ground.surface;
         }
 
-        if root.txt-license-value != "": SummaryRow {
-            label: root.txt-label-license;
-            value: root.txt-license-value;
+        if root.license-value != "": SummaryRow {
+            label: root.license-label;
+            value: root.license-value;
         }
 
         if root.show-language-picker: Separator {
             ground: Ground.surface;
         }
 
-        if root.show-language-picker: LanguagePicker {
-            label: root.txt-language-label;
+        picker := LanguagePicker {
+            visible: root.show-language-picker;
+            label: root.language-label;
             items: root.language-items;
-            selected-id <=> root.language-code;
+            selected-id: root.language-code;
             ground: Ground.surface;
             selected(code) => { root.set-language(code); }
         }
     }
 }
 
-// Standard Maintenance step page: Change (optional), Repair, and Uninstall choices,
+// Maintenance step page: Change (optional), Repair, and Uninstall choices,
 // plus optional installer language picker.
 export component InstallerMaintenancePage inherits VerticalLayout {
     in property <bool> show-change: true;
-    in property <string> choice: "change"; // "change" | "repair" | "uninstall"
-    in property <string> txt-change-title: "Change installation";
-    in property <string> txt-change-desc: "";
-    in property <string> txt-repair-title: "Repair installation";
-    in property <string> txt-repair-desc: "";
-    in property <string> txt-uninstall-title: "Uninstall";
-    in property <string> txt-uninstall-desc: "";
+    in property <string> choice: "change";
+    in property <string> change-title: "Change installation";
+    in property <string> change-desc: "";
+    in property <string> repair-title: "Repair installation";
+    in property <string> repair-desc: "";
+    in property <string> uninstall-title: "Uninstall";
+    in property <string> uninstall-desc: "";
     in property <bool> show-language-picker: true;
-    in property <string> txt-language-label: "Installer language";
+    in property <string> language-label: "Installer language";
     in property <[ToggleItem]> language-items: [];
-    in-out property <string> language-code: "en";
+    in property <string> language-code: "en";
 
     callback set-choice(string);
     callback set-language(string);
 
+    changed language-code => {
+        picker.selected-id = root.language-code;
+    }
+
     spacing: Tokens.spacing-medium;
 
     if root.show-change: RadioCard {
-        title: root.txt-change-title;
-        description: root.txt-change-desc;
+        title: root.change-title;
+        description: root.change-desc;
         icon: TablerIcons.adjustments;
         selected: root.choice == "change";
         clicked => { root.set-choice("change"); }
     }
 
     RadioCard {
-        title: root.txt-repair-title;
-        description: root.txt-repair-desc;
+        title: root.repair-title;
+        description: root.repair-desc;
         icon: TablerIcons.tool;
         selected: root.choice == "repair";
         clicked => { root.set-choice("repair"); }
     }
 
     RadioCard {
-        title: root.txt-uninstall-title;
-        description: root.txt-uninstall-desc;
+        title: root.uninstall-title;
+        description: root.uninstall-desc;
         icon: TablerIcons.trash;
         selected: root.choice == "uninstall";
         destructive: true;
         clicked => { root.set-choice("uninstall"); }
     }
 
-    if root.show-language-picker: PaddedCard {
-        LanguagePicker {
-            label: root.txt-language-label;
+    PaddedCard {
+        visible: root.show-language-picker;
+
+        picker := LanguagePicker {
+            label: root.language-label;
             items: root.language-items;
-            selected-id <=> root.language-code;
+            selected-id: root.language-code;
             ground: Ground.surface;
             selected(code) => { root.set-language(code); }
         }
     }
 }
 
-// Standard Confirm step page: dynamic key-value summary card, optional
-// remove-user-data toggle for uninstall, and up to two bullet notes.
+// Generated Components step page built declaratively from `ComponentSet`.
+export component InstallerComponentsPage inherits VerticalLayout {
+    in property <[ComponentGroupItem]> groups: [];
+    in property <string> required-badge-text: "Required";
+
+    callback component-toggled(string, bool);
+    callback group-toggled(string, bool);
+
+    spacing: Tokens.spacing-medium;
+
+    for group in root.groups: VerticalLayout {
+        if !group.collapsible: PaddedCard {
+            for item[idx] in group.items: VerticalLayout {
+                spacing: Tokens.spacing-medium;
+
+                if idx > 0: Separator {
+                    ground: Ground.surface;
+                }
+
+                WrappedToggleRow {
+                    label: item.label;
+                    description: item.description;
+                    required: item.required;
+                    required-badge-text: root.required-badge-text;
+                    checked: item.checked;
+                    toggled(val) => { root.component-toggled(item.id, val); }
+                }
+            }
+        }
+
+        if group.collapsible: ComponentGroupCard {
+            group: group;
+            required-badge-text: root.required-badge-text;
+            component-toggled(id, val) => { root.component-toggled(id, val); }
+            group-toggled(id, val) => { root.group-toggled(id, val); }
+        }
+    }
+}
+
+// Confirm step page: key-value summary card, uninstall user-data card with
+// opt-in toggle and per-location list, and bullet notes.
 export component InstallerConfirmPage inherits VerticalLayout {
     in property <[SummaryItem]> summary-rows: [];
-    in property <string> note-primary: "";
-    in property <string> note-secondary: "";
+    in property <[string]> notes: [];
+    in property <bool> has-data-locations: false;
     in property <bool> show-remove-user-data: false;
-    in-out property <bool> opt-remove-user-data: false;
-    in property <string> txt-remove-data-label: "Remove user settings and data";
-    in property <string> txt-remove-data-desc: "";
+    in property <bool> remove-user-data: false;
+    in property <string> remove-data-label: "Also delete my data";
+    in property <string> remove-data-desc: "";
+    in property <string> data-locations-label: "Deleting";
+    in property <[DataLocationItem]> data-locations: [];
 
     callback remove-user-data-toggled(bool);
 
@@ -238,31 +588,76 @@ export component InstallerConfirmPage inherits VerticalLayout {
         }
     }
 
-    if root.show-remove-user-data: PaddedCard {
-        PropertyRow {
-            label: root.txt-remove-data-label;
-            description: root.txt-remove-data-desc;
+    if root.has-data-locations: PaddedCard {
+        if root.show-remove-user-data: WrappedToggleRow {
+            label: root.remove-data-label;
+            description: root.remove-data-desc;
+            checked: root.remove-user-data;
+            toggled(val) => { root.remove-user-data-toggled(val); }
+        }
 
-            ToggleSwitch {
-                accessible-label: root.txt-remove-data-label;
-                checked <=> root.opt-remove-user-data;
-                toggled => { root.remove-user-data-toggled(self.checked); }
+        if root.show-remove-user-data && root.data-locations.length > 0: Separator {
+            ground: Ground.surface;
+        }
+
+        if root.data-locations.length > 0: VerticalLayout {
+            spacing: Tokens.spacing-small;
+
+            Text {
+                text: root.data-locations-label;
+                color: Tokens.on(Ground.surface).text-secondary;
+                font-size: Tokens.font-size-small;
+                font-weight: 600;
+                overflow: elide;
+            }
+
+            for loc[idx] in root.data-locations: VerticalLayout {
+                spacing: Tokens.spacing-small;
+
+                if idx > 0: Separator {
+                    ground: Ground.surface;
+                }
+
+                HorizontalLayout {
+                    spacing: Tokens.spacing-medium;
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: Tokens.spacing-small / 2;
+
+                        Text {
+                            text: loc.path;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-small;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+
+                        if loc.summary != "": Text {
+                            text: loc.summary;
+                            color: Tokens.on(Ground.surface).text-secondary;
+                            font-size: Tokens.font-size-small;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    Badge {
+                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                        text: loc.badge;
+                        variant: loc.will-delete ? "destructive" : "neutral";
+                    }
+                }
             }
         }
     }
 
-    if root.note-primary != "" || root.note-secondary != "": VerticalLayout {
+    if root.notes.length > 0: VerticalLayout {
         spacing: Tokens.spacing-small;
 
-        if root.note-primary != "": Text {
-            text: "• " + root.note-primary;
-            color: Tokens.on(Ground.background).text-secondary;
-            font-size: Tokens.font-size-small;
-            wrap: word-wrap;
-        }
-
-        if root.note-secondary != "": Text {
-            text: "• " + root.note-secondary;
+        for note in root.notes: Text {
+            text: "• " + note;
             color: Tokens.on(Ground.background).text-secondary;
             font-size: Tokens.font-size-small;
             wrap: word-wrap;
@@ -270,7 +665,82 @@ export component InstallerConfirmPage inherits VerticalLayout {
     }
 }
 
-// Standard Progress step page: heading, percentage readout, determinate or
+// Blocking page shown before `Progress` when `RunningGuard` finds running
+// instances of the application inside the target directory.
+export component InstallerRunningPage inherits VerticalLayout {
+    in property <RunningBlock> running;
+
+    callback close-automatically();
+    callback recheck();
+
+    spacing: Tokens.spacing-medium;
+
+    PaddedCard {
+        HorizontalLayout {
+            spacing: Tokens.spacing-medium;
+            alignment: start;
+
+            VerticalLayout {
+                alignment: center;
+
+                Icon {
+                    source: TablerIcons.alert-triangle;
+                    colorize: Tokens.warning;
+                    width: 20px;
+                    height: 20px;
+                }
+            }
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.running.body;
+                color: Tokens.text-primary;
+                font-size: Tokens.font-size-normal;
+                wrap: word-wrap;
+            }
+        }
+
+        if root.running.processes.length > 0: Separator {
+            ground: Ground.surface;
+        }
+
+        if root.running.processes.length > 0: VerticalLayout {
+            spacing: Tokens.spacing-small;
+
+            for proc in root.running.processes: Text {
+                text: "• " + proc;
+                color: Tokens.on(Ground.surface).text-secondary;
+                font-size: Tokens.font-size-small;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+        }
+
+        if root.running.still-open && root.running.still-open-note != "": Text {
+            text: root.running.still-open-note;
+            color: Tokens.destructive;
+            font-size: Tokens.font-size-small;
+            wrap: word-wrap;
+        }
+
+        if root.running.can-close-automatically: HorizontalLayout {
+            spacing: Tokens.spacing-small;
+            alignment: end;
+
+            VerticalLayout {
+                alignment: center;
+
+                ActionButton {
+                    text: root.running.close-text;
+                    emphasis: ButtonEmphasis.normal;
+                    clicked => { root.close-automatically(); }
+                }
+            }
+        }
+    }
+}
+
+// Progress step page: heading, percentage readout, determinate or
 // indeterminate progress bar, live stage detail, and reassurance note.
 export component InstallerProgressPage inherits VerticalLayout {
     in property <string> heading: "";
@@ -329,18 +799,22 @@ export component InstallerProgressPage inherits VerticalLayout {
     }
 }
 
-// Standard Finish step page: status badge, outcome title/detail, and optional
-// post-install launch toggle.
+// Finish step page: status badge, outcome title/detail, per-location user-data
+// removal outcomes on uninstall, and optional post-install launch toggle.
 export component InstallerFinishPage inherits VerticalLayout {
     in property <bool> finished-ok: false;
-    in property <string> txt-badge-ok: "Completed";
-    in property <string> txt-badge-err: "Failed";
+    in property <string> badge-text: "Completed";
+    in property <string> badge-variant: "success";
     in property <string> title: "";
     in property <string> detail: "";
+    in property <string> data-results-label: "User data";
+    in property <[DataOutcomeItem]> data-outcomes: [];
     in property <bool> show-launch-option: false;
-    in-out property <bool> launch-on-finish: true;
-    in property <string> txt-launch-label: "";
-    in property <string> txt-launch-desc: "";
+    in property <bool> launch-on-finish: true;
+    in property <string> launch-label: "";
+    in property <string> launch-desc: "";
+
+    callback launch-on-finish-toggled(bool);
 
     spacing: Tokens.spacing-medium;
 
@@ -353,8 +827,8 @@ export component InstallerFinishPage inherits VerticalLayout {
                 alignment: center;
 
                 Badge {
-                    text: root.finished-ok ? root.txt-badge-ok : root.txt-badge-err;
-                    variant: root.finished-ok ? "success" : "neutral";
+                    text: root.badge-text;
+                    variant: root.badge-variant;
                 }
             }
         }
@@ -375,110 +849,85 @@ export component InstallerFinishPage inherits VerticalLayout {
         }
     }
 
-    if root.finished-ok && root.show-launch-option: PaddedCard {
-        PropertyRow {
-            label: root.txt-launch-label;
-            description: root.txt-launch-desc;
+    if root.data-outcomes.length > 0: PaddedCard {
+        Text {
+            text: root.data-results-label;
+            color: Tokens.on(Ground.surface).text-secondary;
+            font-size: Tokens.font-size-small;
+            font-weight: 600;
+            overflow: elide;
+        }
 
-            ToggleSwitch {
-                accessible-label: root.txt-launch-label;
-                checked <=> root.launch-on-finish;
+        for item[idx] in root.data-outcomes: VerticalLayout {
+            spacing: Tokens.spacing-small;
+
+            if idx > 0: Separator {
+                ground: Ground.surface;
             }
+
+            HorizontalLayout {
+                spacing: Tokens.spacing-medium;
+                alignment: space-between;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: Tokens.spacing-small / 2;
+
+                    Text {
+                        text: item.path;
+                        color: Tokens.text-primary;
+                        font-size: Tokens.font-size-small;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+
+                    if item.error != "": Text {
+                        text: item.error;
+                        color: Tokens.destructive;
+                        font-size: Tokens.font-size-small;
+                        wrap: word-wrap;
+                    }
+                }
+
+                Badge {
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    text: item.badge;
+                    variant: item.badge-variant;
+                }
+            }
+        }
+    }
+
+    if root.finished-ok && root.show-launch-option: PaddedCard {
+        WrappedToggleRow {
+            label: root.launch-label;
+            description: root.launch-desc;
+            checked: root.launch-on-finish;
+            toggled(val) => { root.launch-on-finish-toggled(val); }
         }
     }
 }
 
-// Generic step-by-step installer wizard view built on `WizardLayout`.
+// Generic step-by-step installer wizard view built on `WizardLayout` and driven
+// by a single `InstallerState` struct.
 //
-// Renders the five universal installer pages (`welcome`, `maintenance`,
-// `confirm`, `progress`, `finish`) out of the box. For any application-defined
-// custom step (`current-page` set to another page ID), it renders `@children`
-// directly so each app can compose arbitrary intermediate screens with full
-// freedom using `origiri` widgets.
+// Renders the built-in pages (`welcome`, `maintenance`, `components`, `confirm`,
+// `running`, `progress`, `finish`) automatically, while rendering `@children`
+// whenever `state.current-page` names an application-defined custom step.
 export component InstallerView inherits Rectangle {
-    // Brand & sidebar chrome
-    in property <string> app-name: "";
-    in property <string> version-badge: "";
-    in property <string> sidebar-status: "";
-    in property <string> sidebar-footer: "";
-    in property <[StepItem]> steps: [];
-
-    // Navigation chrome
-    in property <string> current-page: "welcome"; // "welcome" | "maintenance" | "confirm" | "progress" | "finish" | <custom>
-    in property <string> page-title: "";
-    in property <string> page-subtitle: "";
-    in property <string> txt-btn-cancel: "Cancel";
-    in property <string> txt-btn-back: "Back";
-    in property <string> txt-btn-primary: "Next";
-    in property <bool> primary-destructive: false;
-    in property <bool> can-go-back: false;
-    in property <bool> show-cancel: true;
-    in property <bool> is-busy: false;
-
-    // Language picker (shown on step 1: Welcome / Maintenance)
-    in property <bool> show-language-picker: true;
-    in property <string> txt-language-label: "Installer language";
-    in property <[ToggleItem]> language-items: [];
-    in-out property <string> language-code: "en";
-
-    // Welcome page
-    in property <string> welcome-body: "";
-    in-out property <string> install-dir: "";
-    in property <bool> destination-editable: false;
-    in property <string> txt-btn-browse: "Browse...";
-    in property <string> txt-label-install-folder: "Install folder";
-    in property <string> txt-label-license: "License";
-    in property <string> txt-license-value: "";
-
-    // Maintenance page
-    in property <bool> show-maintenance-change: false;
-    in property <string> maintenance-choice: "repair"; // "change" | "repair" | "uninstall"
-    in property <string> txt-maint-change-title: "Change installation";
-    in property <string> txt-maint-change-desc: "";
-    in property <string> txt-maint-repair-title: "Repair installation";
-    in property <string> txt-maint-repair-desc: "";
-    in property <string> txt-maint-uninstall-title: "Uninstall";
-    in property <string> txt-maint-uninstall-desc: "";
-
-    // Confirm page
-    in property <[SummaryItem]> confirm-summary-rows: [];
-    in property <string> confirm-note-primary: "";
-    in property <string> confirm-note-secondary: "";
-    in property <bool> show-remove-user-data: false;
-    in-out property <bool> opt-remove-user-data: false;
-    in property <string> txt-uninstall-remove-data-label: "Remove user settings and data";
-    in property <string> txt-uninstall-remove-data-desc: "";
-
-    // Cancel confirmation dialog
-    in property <string> txt-cancel-dialog-title: "Exit Setup?";
-    in property <string> txt-cancel-dialog-message: "Setup has not finished yet. Are you sure you want to exit?";
-    in property <string> txt-cancel-dialog-confirm: "Exit Setup";
-    in property <string> txt-cancel-dialog-keep: "Continue";
-
-    // Progress page
-    in property <string> progress-heading: "";
-    in property <string> progress-detail: "";
-    in property <string> progress-percent-text: "";
-    in property <float> progress-value: 0.0;
-    in property <bool> progress-indeterminate: true;
-    in property <string> progress-wait-note: "";
-
-    // Finish page
-    in property <bool> finished-ok: false;
-    in property <string> txt-finish-badge-ok: "Completed";
-    in property <string> txt-finish-badge-err: "Failed";
-    in property <string> finish-title: "";
-    in property <string> finish-detail: "";
-    in property <bool> show-launch-option: false;
-    in-out property <bool> launch-on-finish: true;
-    in property <string> txt-finish-launch-label: "";
-    in property <string> txt-finish-launch-desc: "";
+    in property <InstallerState> state;
 
     callback set-language(string);
     callback set-maintenance-choice(string);
+    callback component-toggled(string, bool);
+    callback group-toggled(string, bool);
     callback install-dir-edited(string);
     callback browse-install-dir();
     callback remove-user-data-toggled(bool);
+    callback close-running();
+    callback recheck-running();
+    callback launch-on-finish-toggled(bool);
     callback go-back();
     callback go-next();
     callback confirm-exit();
@@ -490,95 +939,119 @@ export component InstallerView inherits Rectangle {
     background: transparent;
 
     shell := WizardLayout {
-        brand-title: root.app-name;
-        brand-badge: root.version-badge;
-        sidebar-status: root.sidebar-status;
-        sidebar-footer: root.sidebar-footer;
-        steps: root.steps;
-        page-title: root.page-title;
-        page-subtitle: root.page-subtitle;
-        cancel-text: root.txt-btn-cancel;
-        back-text: root.txt-btn-back;
-        primary-text: root.txt-btn-primary;
-        primary-destructive: root.primary-destructive;
-        can-go-back: root.can-go-back;
-        show-cancel: root.show-cancel;
-        busy: root.is-busy;
+        brand-title: root.state.app-name;
+        brand-badge: root.state.version-badge;
+        sidebar-status: root.state.sidebar-status;
+        sidebar-footer: root.state.sidebar-footer;
+        steps: root.state.steps;
+        page-title: root.state.page-title;
+        page-subtitle: root.state.page-subtitle;
+        cancel-text: root.state.cancel-text;
+        back-text: root.state.back-text;
+        primary-text: root.state.primary-text;
+        primary-destructive: root.state.primary-destructive;
+        can-go-back: root.state.can-go-back;
+        show-cancel: root.state.show-cancel;
+        busy: root.state.is-busy;
         confirm-cancel: true;
-        cancel-dialog-title: root.txt-cancel-dialog-title;
-        cancel-dialog-message: root.txt-cancel-dialog-message;
-        cancel-dialog-confirm: root.txt-cancel-dialog-confirm;
-        cancel-dialog-keep: root.txt-cancel-dialog-keep;
+        cancel-dialog-title: root.state.cancel-dialog-title;
+        cancel-dialog-message: root.state.cancel-dialog-message;
+        cancel-dialog-confirm: root.state.cancel-dialog-confirm;
+        cancel-dialog-keep: root.state.cancel-dialog-keep;
         go-back => { root.go-back(); }
-        go-next => { root.go-next(); }
+        go-next => {
+            if (root.state.current-page == "running") {
+                root.recheck-running();
+            } else {
+                root.go-next();
+            }
+        }
         cancelled => { root.confirm-exit(); }
 
-        if root.current-page == "welcome": InstallerWelcomePage {
-            body: root.welcome-body;
-            install-dir <=> root.install-dir;
-            destination-editable: root.destination-editable;
-            txt-btn-browse: root.txt-btn-browse;
-            txt-label-install-folder: root.txt-label-install-folder;
-            txt-label-license: root.txt-label-license;
-            txt-license-value: root.txt-license-value;
-            show-language-picker: root.show-language-picker;
-            txt-language-label: root.txt-language-label;
-            language-items: root.language-items;
-            language-code <=> root.language-code;
+        if root.state.current-page == "welcome": InstallerWelcomePage {
+            body: root.state.welcome-body;
+            install-dir: root.state.install-dir;
+            destination-editable: root.state.destination-editable;
+            browse-text: root.state.browse-text;
+            install-folder-label: root.state.install-folder-label;
+            license-label: root.state.license-label;
+            license-value: root.state.license-value;
+            show-language-picker: root.state.show-language-picker;
+            language-label: root.state.language-label;
+            language-items: root.state.language-items;
+            language-code: root.state.language-code;
             set-language(code) => { root.set-language(code); }
             install-dir-edited(val) => { root.install-dir-edited(val); }
             browse-install-dir => { root.browse-install-dir(); }
         }
 
-        if root.current-page == "maintenance": InstallerMaintenancePage {
-            show-change: root.show-maintenance-change;
-            choice: root.maintenance-choice;
-            txt-change-title: root.txt-maint-change-title;
-            txt-change-desc: root.txt-maint-change-desc;
-            txt-repair-title: root.txt-maint-repair-title;
-            txt-repair-desc: root.txt-maint-repair-desc;
-            txt-uninstall-title: root.txt-maint-uninstall-title;
-            txt-uninstall-desc: root.txt-maint-uninstall-desc;
-            show-language-picker: root.show-language-picker;
-            txt-language-label: root.txt-language-label;
-            language-items: root.language-items;
-            language-code <=> root.language-code;
+        if root.state.current-page == "maintenance": InstallerMaintenancePage {
+            show-change: root.state.show-maintenance-change;
+            choice: root.state.maintenance-choice;
+            change-title: root.state.maint-change-title;
+            change-desc: root.state.maint-change-desc;
+            repair-title: root.state.maint-repair-title;
+            repair-desc: root.state.maint-repair-desc;
+            uninstall-title: root.state.maint-uninstall-title;
+            uninstall-desc: root.state.maint-uninstall-desc;
+            show-language-picker: root.state.show-language-picker;
+            language-label: root.state.language-label;
+            language-items: root.state.language-items;
+            language-code: root.state.language-code;
             set-choice(c) => { root.set-maintenance-choice(c); }
             set-language(code) => { root.set-language(code); }
         }
 
+        if root.state.current-page == "components": InstallerComponentsPage {
+            groups: root.state.component-groups;
+            required-badge-text: root.state.required-badge-text;
+            component-toggled(id, val) => { root.component-toggled(id, val); }
+            group-toggled(id, val) => { root.group-toggled(id, val); }
+        }
+
         @children
 
-        if root.current-page == "confirm": InstallerConfirmPage {
-            summary-rows: root.confirm-summary-rows;
-            note-primary: root.confirm-note-primary;
-            note-secondary: root.confirm-note-secondary;
-            show-remove-user-data: root.show-remove-user-data;
-            opt-remove-user-data <=> root.opt-remove-user-data;
-            txt-remove-data-label: root.txt-uninstall-remove-data-label;
-            txt-remove-data-desc: root.txt-uninstall-remove-data-desc;
-            remove-user-data-toggled(v) => { root.remove-user-data-toggled(v); }
+        if root.state.current-page == "confirm": InstallerConfirmPage {
+            summary-rows: root.state.confirm-summary-rows;
+            notes: root.state.confirm-notes;
+            has-data-locations: root.state.has-data-locations;
+            show-remove-user-data: root.state.show-remove-user-data;
+            remove-user-data: root.state.remove-user-data;
+            remove-data-label: root.state.remove-data-label;
+            remove-data-desc: root.state.remove-data-desc;
+            data-locations-label: root.state.data-locations-label;
+            data-locations: root.state.data-locations;
+            remove-user-data-toggled(val) => { root.remove-user-data-toggled(val); }
         }
 
-        if root.current-page == "progress": InstallerProgressPage {
-            heading: root.progress-heading;
-            detail: root.progress-detail;
-            percent-text: root.progress-percent-text;
-            value: root.progress-value;
-            indeterminate: root.progress-indeterminate;
-            wait-note: root.progress-wait-note;
+        if root.state.current-page == "running": InstallerRunningPage {
+            running: root.state.running;
+            close-automatically => { root.close-running(); }
+            recheck => { root.recheck-running(); }
         }
 
-        if root.current-page == "finish": InstallerFinishPage {
-            finished-ok: root.finished-ok;
-            txt-badge-ok: root.txt-finish-badge-ok;
-            txt-badge-err: root.txt-finish-badge-err;
-            title: root.finish-title;
-            detail: root.finish-detail;
-            show-launch-option: root.show-launch-option;
-            launch-on-finish <=> root.launch-on-finish;
-            txt-launch-label: root.txt-finish-launch-label;
-            txt-launch-desc: root.txt-finish-launch-desc;
+        if root.state.current-page == "progress": InstallerProgressPage {
+            heading: root.state.progress-heading;
+            detail: root.state.progress-detail;
+            percent-text: root.state.progress-percent-text;
+            value: root.state.progress-value;
+            indeterminate: root.state.progress-indeterminate;
+            wait-note: root.state.progress-wait-note;
+        }
+
+        if root.state.current-page == "finish": InstallerFinishPage {
+            finished-ok: root.state.finished-ok;
+            badge-text: root.state.finish-badge;
+            badge-variant: root.state.finish-badge-variant;
+            title: root.state.finish-title;
+            detail: root.state.finish-detail;
+            data-results-label: root.state.data-results-label;
+            data-outcomes: root.state.finish-data-outcomes;
+            show-launch-option: root.state.show-launch-option;
+            launch-on-finish: root.state.launch-on-finish;
+            launch-label: root.state.finish-launch-label;
+            launch-desc: root.state.finish-launch-desc;
+            launch-on-finish-toggled(val) => { root.launch-on-finish-toggled(val); }
         }
     }
 }

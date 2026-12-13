@@ -191,6 +191,55 @@ pub fn configure(config: slint_build::CompilerConfiguration) -> slint_build::Com
     config.with_library_paths(library_paths())
 }
 
+/// Generates `$OUT_DIR/embedded_msi.rs` from `<ENV_PREFIX>_EMBEDDED_MSI` and
+/// `<ENV_PREFIX>_EMBEDDED_PRODUCT_CODE`.
+///
+/// The generated module defines:
+/// - `pub const EMBEDDED_MSI: &[u8]` (`include_bytes!(...)` when set, `&[]` otherwise)
+/// - `pub const EMBEDDED_PRODUCT_CODE: Option<&str>`
+pub fn embed_msi_from_env(env_prefix: &str) {
+    let msi_var = format!("{env_prefix}_EMBEDDED_MSI");
+    let code_var = format!("{env_prefix}_EMBEDDED_PRODUCT_CODE");
+    println!("cargo:rerun-if-env-changed={msi_var}");
+    println!("cargo:rerun-if-env-changed={code_var}");
+
+    let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR must be set by Cargo"));
+    let contents = embedded_msi_source(
+        std::env::var(&msi_var).ok().as_deref(),
+        std::env::var(&code_var).ok().as_deref(),
+        &msi_var,
+    );
+    if let Some((canonical, _)) = &contents.0 {
+        println!("cargo:rerun-if-changed={}", canonical.display());
+    }
+    std::fs::write(out_dir.join("embedded_msi.rs"), contents.1).expect("write embedded_msi.rs");
+}
+
+fn embedded_msi_source(
+    msi_path: Option<&str>,
+    product_code: Option<&str>,
+    msi_var: &str,
+) -> (Option<(PathBuf, ())>, String) {
+    let (resolved, msi_line) = match msi_path.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(raw) => {
+            let path = std::fs::canonicalize(raw).unwrap_or_else(|err| {
+                panic!("{msi_var} `{raw}` could not be resolved: {err}");
+            });
+            let line = format!(
+                "pub const EMBEDDED_MSI: &[u8] = include_bytes!(r#\"{}\"#);\n",
+                path.display()
+            );
+            (Some((path, ())), line)
+        }
+        None => (None, "pub const EMBEDDED_MSI: &[u8] = &[];\n".to_string()),
+    };
+    let code_line = match product_code.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(code) => format!("pub const EMBEDDED_PRODUCT_CODE: Option<&str> = Some({code:?});\n"),
+        None => "pub const EMBEDDED_PRODUCT_CODE: Option<&str> = None;\n".to_string(),
+    };
+    (resolved, format!("{msi_line}{code_line}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -238,5 +287,22 @@ mod tests {
 
         let paths = library_paths();
         assert_eq!(paths.get("origiri-installer"), Some(&dir));
+    }
+
+    #[test]
+    fn embedded_msi_source_handles_empty_and_present_inputs() {
+        let (_, empty) = embedded_msi_source(None, Some("  "), "APP_EMBEDDED_MSI");
+        assert!(empty.contains("EMBEDDED_MSI: &[u8] = &[];"));
+        assert!(empty.contains("EMBEDDED_PRODUCT_CODE: Option<&str> = None;"));
+
+        let existing = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+        let (resolved, populated) = embedded_msi_source(
+            Some(existing.to_str().unwrap()),
+            Some("{1234-5678}"),
+            "APP_EMBEDDED_MSI",
+        );
+        assert!(resolved.is_some());
+        assert!(populated.contains("include_bytes!"));
+        assert!(populated.contains("Some(\"{1234-5678}\")"));
     }
 }

@@ -1,22 +1,20 @@
-//! Headless wizard state machine, version comparison, and dynamic step list.
+//! The headless wizard state machine: which steps exist, how the user moves between
+//! them, and which [`Plan`] the finished wizard produces.
 
-use std::cmp::Ordering;
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use crate::msi::InstallOperation;
-use crate::spec::{CustomStepSpec, FeatureSpec};
+use crate::component::Selection;
+use crate::plan::{Action, DataPolicy, MaintenanceChoice, Plan, ProductState, Situation};
+use crate::spec::{CustomStep, InstallerSpec};
 
-/// Discrete screens of the installer wizard.
-///
-/// Built-in screens cover the universal installer lifecycle (`Welcome` or
-/// `Maintenance` -> optional `Custom` steps -> `Confirm` -> `Progress` ->
-/// `Finish`). Applications may insert zero, one, or many [`StepId::Custom`]
-/// steps without modifying `origiri-installer`.
+/// Pages of the wizard.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum StepId {
     Welcome,
     Maintenance,
+    /// The generated page listing the optional components.
+    Components,
+    /// An application-defined page rendered through `@children`.
     Custom(String),
     Confirm,
     Progress,
@@ -24,23 +22,20 @@ pub enum StepId {
 }
 
 impl StepId {
-    pub fn as_page_id(&self) -> &str {
+    /// The page id the Slint view switches on.
+    pub fn page_id(&self) -> &str {
         match self {
             Self::Welcome => "welcome",
             Self::Maintenance => "maintenance",
-            Self::Custom(id) => id.as_str(),
+            Self::Components => "components",
+            Self::Custom(id) => id,
             Self::Confirm => "confirm",
             Self::Progress => "progress",
             Self::Finish => "finish",
         }
     }
-
-    pub fn is_custom(&self) -> bool {
-        matches!(self, Self::Custom(_))
-    }
 }
 
-/// Visual role of a step entry in `StepIndicator`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StepKind {
     Normal,
@@ -60,16 +55,15 @@ impl StepKind {
     }
 }
 
-/// Visual state of a step entry in `StepIndicator`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StepVisualState {
+pub enum StepState {
     Pending,
     Active,
     Done,
     Error,
 }
 
-impl StepVisualState {
+impl StepState {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Pending => "pending",
@@ -80,308 +74,125 @@ impl StepVisualState {
     }
 }
 
-/// Slint-agnostic view model matching `@origiri/widgets/step_indicator.slint`'s `StepItem`.
+/// One sidebar entry, shaped for `StepIndicator`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StepViewModel {
+pub struct StepView {
     pub step: StepId,
     pub number: String,
     pub label: String,
     pub kind: StepKind,
-    pub state: StepVisualState,
+    pub state: StepState,
     pub is_first: bool,
     pub has_next: bool,
     pub prev_connector_done: bool,
     pub connector_done: bool,
 }
 
-/// Action chosen on the Maintenance screen when the same package is installed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum MaintenanceChoice {
-    #[default]
-    Change,
-    Repair,
-    Uninstall,
-}
-
-impl MaintenanceChoice {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Change => "change",
-            Self::Repair => "repair",
-            Self::Uninstall => "uninstall",
-        }
-    }
-
-    pub fn from_str_id(s: &str) -> Self {
-        match s {
-            "repair" => Self::Repair,
-            "uninstall" => Self::Uninstall,
-            _ => Self::Change,
-        }
-    }
-}
-
-/// Selected backend feature IDs keyed by [`FeatureSpec::id`].
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct FeatureSelection {
-    selected: BTreeSet<String>,
-}
-
-impl FeatureSelection {
-    /// Creates the default selection from `features` (all required + default-enabled).
-    pub fn from_defaults(features: &[FeatureSpec]) -> Self {
-        let selected = features
-            .iter()
-            .filter(|f| f.required || f.default_enabled)
-            .map(|f| f.id.clone())
-            .collect();
-        Self { selected }
-    }
-
-    /// Creates a selection from an explicit list of feature IDs, always
-    /// including every required feature.
-    pub fn from_ids<'a>(
-        ids: impl IntoIterator<Item = &'a str>,
-        features: &[FeatureSpec],
-    ) -> Self {
-        let mut selected: BTreeSet<String> = ids.into_iter().map(str::to_string).collect();
-        for f in features {
-            if f.required {
-                selected.insert(f.id.clone());
-            }
-        }
-        Self { selected }
-    }
-
-    /// Detects which features exist inside `install_dir` via each feature's
-    /// `probe_binary` (required features are always marked selected).
-    pub fn detect_from_dir(install_dir: &Path, features: &[FeatureSpec]) -> Self {
-        let mut selected = BTreeSet::new();
-        for f in features {
-            if f.required {
-                selected.insert(f.id.clone());
-            } else if let Some(bin) = f.probe_binary.as_deref()
-                && install_dir.join(bin).is_file()
-            {
-                selected.insert(f.id.clone());
-            }
-        }
-        Self { selected }
-    }
-
-    pub fn is_selected(&self, id: &str) -> bool {
-        self.selected.contains(id)
-    }
-
-    /// Updates a feature's selection state. Required features stay selected.
-    pub fn set(&mut self, id: &str, enabled: bool, features: &[FeatureSpec]) {
-        if let Some(feat) = features.iter().find(|f| f.id == id) {
-            if feat.required || enabled {
-                self.selected.insert(feat.id.clone());
-            } else {
-                self.selected.remove(&feat.id);
-            }
-        }
-    }
-
-    /// Returns the comma-separated MSI `ADDLOCAL` feature list in spec order
-    /// (or `"ALL"` when `features` is empty).
-    pub fn addlocal_csv(&self, features: &[FeatureSpec]) -> String {
-        if features.is_empty() {
-            return "ALL".to_string();
-        }
-        features
-            .iter()
-            .filter(|f| f.required || self.selected.contains(&f.id))
-            .map(|f| f.msi_feature.as_str())
-            .collect::<Vec<_>>()
-            .join(",")
-    }
-
-    /// Returns features present in `previously_installed` that are unchecked in
-    /// `self`, formatted for MSI's `REMOVE` property.
-    pub fn removed_csv(
-        &self,
-        previously_installed: &Self,
-        features: &[FeatureSpec],
-    ) -> Option<String> {
-        let removed: Vec<&str> = features
-            .iter()
-            .filter(|f| !f.required)
-            .filter(|f| previously_installed.is_selected(&f.id) && !self.is_selected(&f.id))
-            .map(|f| f.msi_feature.as_str())
-            .collect();
-        if removed.is_empty() {
-            None
-        } else {
-            Some(removed.join(","))
-        }
-    }
-
-    /// Returns non-required features removed relative to `previously_installed`.
-    pub fn removed_features<'a>(
-        &self,
-        previously_installed: &Self,
-        features: &'a [FeatureSpec],
-    ) -> Vec<&'a FeatureSpec> {
-        features
-            .iter()
-            .filter(|f| !f.required)
-            .filter(|f| previously_installed.is_selected(&f.id) && !self.is_selected(&f.id))
-            .collect()
-    }
-}
-
-/// Snapshot of an existing installation on this machine.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InstalledState {
-    pub version: Option<String>,
-    pub product_code: Option<String>,
-    pub install_dir: PathBuf,
-    pub features: FeatureSelection,
-}
-
-/// Relationship between the bundled version and any existing installation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum InstallMode {
-    FreshInstall,
-    SameVersion,
-    Upgrade,
-    Downgrade,
-}
-
-impl InstallMode {
-    pub fn detect(installed: Option<&InstalledState>, bundled_version: &str) -> Self {
-        let Some(state) = installed else {
-            return Self::FreshInstall;
-        };
-        let Some(installed_ver) = state.version.as_deref() else {
-            return Self::SameVersion;
-        };
-        match compare_versions(installed_ver, bundled_version) {
-            Ordering::Less => Self::Upgrade,
-            Ordering::Equal => Self::SameVersion,
-            Ordering::Greater => Self::Downgrade,
-        }
-    }
-}
-
-/// Compares dotted numeric versions (`0.1.0`, `0.2.10`, `v1.2.3`, etc.).
-pub fn compare_versions(a: &str, b: &str) -> Ordering {
-    let parse = |s: &str| -> Vec<u64> {
-        s.trim()
-            .trim_start_matches('v')
-            .split(['.', '-'])
-            .map_while(|part| part.parse::<u64>().ok())
-            .collect()
-    };
-    let va = parse(a);
-    let vb = parse(b);
-    let len = va.len().max(vb.len());
-    for i in 0..len {
-        let lhs = va.get(i).copied().unwrap_or(0);
-        let rhs = vb.get(i).copied().unwrap_or(0);
-        match lhs.cmp(&rhs) {
-            Ordering::Equal => {}
-            ord => return ord,
-        }
-    }
-    Ordering::Equal
-}
-
-/// Complete wizard navigation state.
 #[derive(Debug, Clone)]
 pub struct WizardState {
-    pub mode: InstallMode,
-    pub same_package: bool,
-    pub custom_steps: Vec<CustomStepSpec>,
+    pub situation: Situation,
     pub maintenance: MaintenanceChoice,
     pub current: StepId,
+    has_components: bool,
+    custom_steps: Vec<CustomStep>,
 }
 
 impl WizardState {
-    pub fn new(mode: InstallMode, same_package: bool, custom_steps: Vec<CustomStepSpec>) -> Self {
-        let has_change = custom_steps.iter().any(|s| s.show_on_change);
-        let initial_step = if mode == InstallMode::SameVersion && same_package {
-            StepId::Maintenance
-        } else {
-            StepId::Welcome
-        };
-        let default_maint = if has_change {
+    pub fn new(spec: &InstallerSpec, situation: Situation) -> Self {
+        let maintenance = if spec.has_change_steps() {
             MaintenanceChoice::Change
         } else {
             MaintenanceChoice::Repair
         };
         Self {
-            mode,
-            same_package,
-            custom_steps,
-            maintenance: default_maint,
-            current: initial_step,
+            situation,
+            maintenance,
+            current: if situation == Situation::Maintenance {
+                StepId::Maintenance
+            } else {
+                StepId::Welcome
+            },
+            has_components: spec.components.has_optional(),
+            custom_steps: spec.custom_steps.clone(),
         }
     }
 
-    /// Returns `true` when at least one custom step participates in Maintenance -> Change.
-    pub fn has_change_steps(&self) -> bool {
-        self.custom_steps.iter().any(|s| s.show_on_change)
+    pub fn is_maintenance(&self) -> bool {
+        self.situation == Situation::Maintenance
     }
 
-    /// Returns the ordered step list for the current mode and maintenance choice.
-    /// Changing `maintenance` on Step 1 immediately updates the sidebar steps.
+    pub fn is_uninstall(&self) -> bool {
+        self.is_maintenance() && self.maintenance == MaintenanceChoice::Uninstall
+    }
+
+    /// Maintenance -> Change.
+    pub fn is_change(&self) -> bool {
+        self.is_maintenance() && self.maintenance == MaintenanceChoice::Change
+    }
+
+    pub fn action(&self) -> Action {
+        Action::of(self.situation, self.maintenance)
+    }
+
+    /// The steps for the current situation and maintenance choice, in order.
     pub fn steps(&self) -> Vec<StepId> {
-        let mut out = Vec::with_capacity(self.custom_steps.len() + 4);
-        if self.mode == InstallMode::SameVersion && self.same_package {
+        let mut out = Vec::with_capacity(self.custom_steps.len() + 5);
+        if self.is_maintenance() {
             out.push(StepId::Maintenance);
-            if self.maintenance == MaintenanceChoice::Change {
-                for step in &self.custom_steps {
-                    if step.show_on_change {
-                        out.push(StepId::Custom(step.id.clone()));
-                    }
+            if self.is_change() {
+                if self.has_components {
+                    out.push(StepId::Components);
                 }
+                out.extend(
+                    self.custom_steps
+                        .iter()
+                        .filter(|s| s.show_on_change)
+                        .map(|s| StepId::Custom(s.id.clone())),
+                );
             }
         } else {
             out.push(StepId::Welcome);
-            for step in &self.custom_steps {
-                if step.show_on_install {
-                    out.push(StepId::Custom(step.id.clone()));
-                }
+            if self.has_components {
+                out.push(StepId::Components);
             }
+            out.extend(
+                self.custom_steps
+                    .iter()
+                    .filter(|s| s.show_on_install)
+                    .map(|s| StepId::Custom(s.id.clone())),
+            );
         }
-        out.push(StepId::Confirm);
-        out.push(StepId::Progress);
-        out.push(StepId::Finish);
+        out.extend([StepId::Confirm, StepId::Progress, StepId::Finish]);
         out
     }
 
-    /// Zero-based index of `self.current` inside `self.steps()`.
     pub fn current_index(&self) -> usize {
         self.steps()
             .iter()
-            .position(|s| s == &self.current)
+            .position(|s| *s == self.current)
             .unwrap_or(0)
     }
 
     pub fn can_go_back(&self, finished_ok: bool) -> bool {
-        match &self.current {
+        match self.current {
             StepId::Welcome | StepId::Maintenance | StepId::Progress => false,
-            StepId::Custom(_) | StepId::Confirm => true,
+            StepId::Components | StepId::Custom(_) | StepId::Confirm => true,
             StepId::Finish => !finished_ok,
         }
     }
 
-    /// Advances to the next step before `Progress`. Returns `true` if the next
-    /// step is `Progress` (caller should start the installer backend).
+    /// Moves to the next step. Returns `true` when that step is `Progress`, i.e. the
+    /// caller must start the backend.
     pub fn advance(&mut self) -> bool {
         let steps = self.steps();
-        let idx = self.current_index();
-        if let Some(next) = steps.get(idx + 1) {
+        if let Some(next) = steps.get(self.current_index() + 1) {
             self.current = next.clone();
             return self.current == StepId::Progress;
         }
         false
     }
 
-    /// Moves one step backward (from `Finish` on error, returns to `Confirm`).
+    /// Moves one step back; from a failed `Finish` it returns to `Confirm`.
     pub fn go_back(&mut self, finished_ok: bool) {
         if !self.can_go_back(finished_ok) {
             return;
@@ -391,296 +202,267 @@ impl WizardState {
             return;
         }
         let steps = self.steps();
-        let idx = self.current_index();
-        if idx > 0 {
-            self.current = steps[idx - 1].clone();
+        let index = self.current_index();
+        if index > 0 {
+            self.current = steps[index - 1].clone();
         }
     }
 
-    pub fn is_uninstall(&self) -> bool {
-        self.mode == InstallMode::SameVersion
-            && self.same_package
-            && self.maintenance == MaintenanceChoice::Uninstall
+    /// The plan this wizard run asks the backend to carry out.
+    pub fn to_plan(
+        &self,
+        selection: &Selection,
+        installed: Option<&ProductState>,
+        destination: PathBuf,
+        data: DataPolicy,
+    ) -> Plan {
+        if !self.is_maintenance() {
+            return Plan::Install {
+                components: selection.clone(),
+                destination,
+            };
+        }
+        match self.maintenance {
+            MaintenanceChoice::Uninstall => Plan::Uninstall { data },
+            MaintenanceChoice::Repair => Plan::Repair,
+            MaintenanceChoice::Change => match installed {
+                Some(state) if state.selection == *selection => Plan::Repair,
+                _ => Plan::Change {
+                    components: selection.clone(),
+                },
+            },
+        }
     }
 
-    pub fn is_change_flow(&self) -> bool {
-        self.mode == InstallMode::SameVersion
-            && self.same_package
-            && self.has_change_steps()
-            && self.maintenance == MaintenanceChoice::Change
-    }
-
-    /// Builds [`StepViewModel`] entries ready to bind to `StepIndicator`.
-    pub fn step_view_models(
+    /// Sidebar entries; `label_for` supplies the localized label of each step.
+    pub fn step_views(
         &self,
         finished_ok: bool,
         mut label_for: impl FnMut(&StepId) -> String,
-    ) -> Vec<StepViewModel> {
+    ) -> Vec<StepView> {
         let steps = self.steps();
-        let active_idx = self.current_index();
-        let last_idx = steps.len().saturating_sub(1);
-        let is_uninstall = self.is_uninstall();
+        let active = self.current_index();
+        let last = steps.len().saturating_sub(1);
         let failed = self.current == StepId::Finish && !finished_ok;
 
-        let step_state = |idx: usize, step: &StepId| -> StepVisualState {
+        let state_of = |index: usize, step: &StepId| -> StepState {
             if self.current == StepId::Finish {
-                if *step == StepId::Finish {
-                    if finished_ok {
-                        StepVisualState::Done
-                    } else {
-                        StepVisualState::Error
-                    }
-                } else if !finished_ok && *step == StepId::Progress {
-                    StepVisualState::Error
-                } else {
-                    StepVisualState::Done
+                match step {
+                    StepId::Finish if finished_ok => StepState::Done,
+                    StepId::Finish => StepState::Error,
+                    StepId::Progress if !finished_ok => StepState::Error,
+                    _ => StepState::Done,
                 }
-            } else if idx < active_idx {
-                StepVisualState::Done
-            } else if idx == active_idx {
-                StepVisualState::Active
+            } else if index < active {
+                StepState::Done
+            } else if index == active {
+                StepState::Active
             } else {
-                StepVisualState::Pending
+                StepState::Pending
             }
         };
-
-        let connector_done = |idx: usize| -> bool {
+        let connector_done = |index: usize| -> bool {
             if self.current == StepId::Finish {
-                if failed {
-                    idx < last_idx.saturating_sub(1)
-                } else {
-                    true
-                }
+                !failed || index < last.saturating_sub(1)
             } else {
-                idx < active_idx
+                index < active
             }
         };
 
         steps
             .iter()
             .enumerate()
-            .map(|(idx, step)| {
-                let kind = match step {
-                    StepId::Progress => {
-                        if is_uninstall {
-                            StepKind::Destructive
-                        } else {
-                            StepKind::Action
-                        }
-                    }
+            .map(|(index, step)| StepView {
+                step: step.clone(),
+                number: (index + 1).to_string(),
+                label: label_for(step),
+                kind: match step {
+                    StepId::Progress if self.is_uninstall() => StepKind::Destructive,
+                    StepId::Progress => StepKind::Action,
                     StepId::Finish => StepKind::Finish,
                     _ => StepKind::Normal,
-                };
-                StepViewModel {
-                    step: step.clone(),
-                    number: (idx + 1).to_string(),
-                    label: label_for(step),
-                    kind,
-                    state: step_state(idx, step),
-                    is_first: idx == 0,
-                    has_next: idx < last_idx,
-                    prev_connector_done: idx > 0 && connector_done(idx - 1),
-                    connector_done: idx < last_idx && connector_done(idx),
-                }
+                },
+                state: state_of(index, step),
+                is_first: index == 0,
+                has_next: index < last,
+                prev_connector_done: index > 0 && connector_done(index - 1),
+                connector_done: index < last && connector_done(index),
             })
             .collect()
-    }
-
-    /// Builds the [`InstallOperation`] corresponding to the current wizard path.
-    pub fn to_operation(
-        &self,
-        selection: &FeatureSelection,
-        installed: Option<&InstalledState>,
-        features: &[FeatureSpec],
-    ) -> InstallOperation {
-        if self.mode == InstallMode::SameVersion && self.same_package {
-            match self.maintenance {
-                MaintenanceChoice::Change if self.has_change_steps() => {
-                    let prev = installed
-                        .map(|s| s.features.clone())
-                        .unwrap_or_else(|| FeatureSelection::from_defaults(features));
-                    if &prev == selection {
-                        InstallOperation::Repair
-                    } else {
-                        InstallOperation::Modify {
-                            addlocal: selection.addlocal_csv(features),
-                            remove: selection.removed_csv(&prev, features),
-                        }
-                    }
-                }
-                MaintenanceChoice::Change | MaintenanceChoice::Repair => InstallOperation::Repair,
-                MaintenanceChoice::Uninstall => InstallOperation::Uninstall {
-                    product_code: installed.and_then(|s| s.product_code.clone()),
-                },
-            }
-        } else {
-            InstallOperation::InstallOrUpgrade {
-                addlocal: selection.addlocal_csv(features),
-            }
-        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::spec::LocalizedText;
+    use crate::component::Component;
+    use crate::lang::Text;
+    use crate::spec::Destination;
 
-    fn sample_features() -> Vec<FeatureSpec> {
-        vec![
-            FeatureSpec::required("core", "Core", LocalizedText::new("Core", "コア")),
-            FeatureSpec::optional("gui", "Gui", true, LocalizedText::new("GUI", "GUI")),
-            FeatureSpec::optional("extra", "Extra", false, LocalizedText::new("Extra", "追加")),
-        ]
+    fn spec(optional: bool, custom: Vec<CustomStep>) -> InstallerSpec {
+        let mut spec =
+            InstallerSpec::new("App", "1.0.0", Destination::Fixed(PathBuf::from("/app")));
+        spec.tagline = Text::en("t");
+        spec.components
+            .components
+            .push(Component::required("core", Text::en("Core")));
+        if optional {
+            spec.components
+                .components
+                .push(Component::optional("gui", Text::en("GUI"), true));
+        }
+        spec.custom_steps = custom;
+        spec
     }
 
-    fn one_custom_step() -> Vec<CustomStepSpec> {
-        vec![CustomStepSpec::install_and_change(
-            "options",
-            LocalizedText::new("Options", "オプション"),
-        )]
+    fn ids(w: &WizardState) -> Vec<&'static str> {
+        w.steps()
+            .iter()
+            .map(|s| match s {
+                StepId::Welcome => "welcome",
+                StepId::Maintenance => "maintenance",
+                StepId::Components => "components",
+                StepId::Custom(_) => "custom",
+                StepId::Confirm => "confirm",
+                StepId::Progress => "progress",
+                StepId::Finish => "finish",
+            })
+            .collect()
     }
 
     #[test]
-    fn zero_custom_steps_runs_four_linear_steps() {
-        let mut w = WizardState::new(InstallMode::FreshInstall, false, vec![]);
-        assert_eq!(
-            w.steps(),
-            vec![
-                StepId::Welcome,
-                StepId::Confirm,
-                StepId::Progress,
-                StepId::Finish
-            ]
-        );
+    fn without_choices_the_wizard_is_four_linear_steps() {
+        let mut w = WizardState::new(&spec(false, vec![]), Situation::Fresh);
+        assert_eq!(ids(&w), ["welcome", "confirm", "progress", "finish"]);
         assert!(!w.advance());
         assert_eq!(w.current, StepId::Confirm);
         assert!(w.advance());
         assert_eq!(w.current, StepId::Progress);
 
-        let wm = WizardState::new(InstallMode::SameVersion, true, vec![]);
-        assert_eq!(wm.maintenance, MaintenanceChoice::Repair);
-        assert!(!wm.has_change_steps());
+        let m = WizardState::new(&spec(false, vec![]), Situation::Maintenance);
         assert_eq!(
-            wm.steps(),
-            vec![
-                StepId::Maintenance,
-                StepId::Confirm,
-                StepId::Progress,
-                StepId::Finish
-            ]
+            m.maintenance,
+            MaintenanceChoice::Repair,
+            "nothing to change"
         );
+        assert_eq!(ids(&m), ["maintenance", "confirm", "progress", "finish"]);
     }
 
     #[test]
-    fn multiple_custom_steps_walk_in_declared_order() {
+    fn components_and_custom_steps_appear_in_order() {
         let steps = vec![
-            CustomStepSpec::install_only("license", LocalizedText::new("License", "ライセンス")),
-            CustomStepSpec::install_and_change(
-                "features",
-                LocalizedText::new("Features", "機能選択"),
-            ),
-            CustomStepSpec::install_and_change(
-                "network",
-                LocalizedText::new("Network", "ネットワーク"),
-            ),
+            CustomStep::install_only("license", Text::en("License")),
+            CustomStep::install_and_change("extra", Text::en("Extra")),
         ];
-        let mut w = WizardState::new(InstallMode::FreshInstall, false, steps.clone());
+        let spec = spec(true, steps);
+        let fresh = WizardState::new(&spec, Situation::Fresh);
         assert_eq!(
-            w.steps(),
-            vec![
-                StepId::Welcome,
-                StepId::Custom("license".into()),
-                StepId::Custom("features".into()),
-                StepId::Custom("network".into()),
-                StepId::Confirm,
-                StepId::Progress,
-                StepId::Finish,
+            ids(&fresh),
+            [
+                "welcome",
+                "components",
+                "custom",
+                "custom",
+                "confirm",
+                "progress",
+                "finish"
             ]
         );
-        assert!(!w.advance());
-        assert_eq!(w.current, StepId::Custom("license".into()));
-        assert!(!w.advance());
-        assert_eq!(w.current, StepId::Custom("features".into()));
-        assert!(!w.advance());
-        assert_eq!(w.current, StepId::Custom("network".into()));
-        assert!(!w.advance());
-        assert_eq!(w.current, StepId::Confirm);
-        assert!(w.advance());
-        assert_eq!(w.current, StepId::Progress);
-
-        // Maintenance -> Change only includes `show_on_change` steps.
-        let wm = WizardState::new(InstallMode::SameVersion, true, steps);
+        let mut m = WizardState::new(&spec, Situation::Maintenance);
+        assert_eq!(m.maintenance, MaintenanceChoice::Change);
         assert_eq!(
-            wm.steps(),
-            vec![
-                StepId::Maintenance,
-                StepId::Custom("features".into()),
-                StepId::Custom("network".into()),
-                StepId::Confirm,
-                StepId::Progress,
-                StepId::Finish,
+            ids(&m),
+            [
+                "maintenance",
+                "components",
+                "custom",
+                "confirm",
+                "progress",
+                "finish"
             ]
         );
+        m.maintenance = MaintenanceChoice::Repair;
+        assert_eq!(ids(&m), ["maintenance", "confirm", "progress", "finish"]);
+        m.maintenance = MaintenanceChoice::Uninstall;
+        assert!(m.is_uninstall());
+        assert_eq!(m.action(), Action::Uninstall);
     }
 
     #[test]
-    fn maintenance_sidebar_changes_dynamically_with_choice() {
-        let mut w = WizardState::new(InstallMode::SameVersion, true, one_custom_step());
-        assert_eq!(w.current, StepId::Maintenance);
-
-        w.maintenance = MaintenanceChoice::Change;
-        assert_eq!(w.steps().len(), 5);
-        assert!(w.steps().contains(&StepId::Custom("options".into())));
-
-        w.maintenance = MaintenanceChoice::Repair;
-        assert_eq!(w.steps().len(), 4);
-        assert!(!w.steps().contains(&StepId::Custom("options".into())));
-
-        w.maintenance = MaintenanceChoice::Uninstall;
-        assert_eq!(w.steps().len(), 4);
-        assert!(w.is_uninstall());
-
-        assert!(!w.advance());
-        assert_eq!(w.current, StepId::Confirm);
+    fn back_rules() {
+        let mut w = WizardState::new(&spec(true, vec![]), Situation::Fresh);
+        assert!(!w.can_go_back(false));
+        w.advance();
+        assert!(w.can_go_back(false));
         w.go_back(false);
-        assert_eq!(w.current, StepId::Maintenance);
-    }
+        assert_eq!(w.current, StepId::Welcome);
 
-    #[test]
-    fn error_on_finish_allows_back_to_confirm_while_success_does_not() {
-        let mut w = WizardState::new(InstallMode::FreshInstall, false, one_custom_step());
         w.current = StepId::Finish;
         assert!(!w.can_go_back(true));
         assert!(w.can_go_back(false));
-
         w.go_back(false);
         assert_eq!(w.current, StepId::Confirm);
     }
 
     #[test]
-    fn feature_selection_computes_addlocal_and_removed_csv() {
-        let feats = sample_features();
-        let prev = FeatureSelection::from_ids(["gui"], &feats);
-        assert_eq!(prev.addlocal_csv(&feats), "Core,Gui");
+    fn plans_follow_the_wizard_path() {
+        let spec = spec(true, vec![]);
+        let defaults = Selection::defaults(&spec.components);
+        let dest = PathBuf::from("/new");
 
-        let mut next = prev.clone();
-        next.set("core", false, &feats); // required cannot be cleared
-        next.set("gui", false, &feats);
-        next.set("extra", true, &feats);
-        assert!(next.is_selected("core"));
-        assert_eq!(next.addlocal_csv(&feats), "Core,Extra");
-        assert_eq!(next.removed_csv(&prev, &feats).as_deref(), Some("Gui"));
+        let fresh = WizardState::new(&spec, Situation::Fresh);
+        assert_eq!(
+            fresh.to_plan(&defaults, None, dest.clone(), DataPolicy::Keep),
+            Plan::Install {
+                components: defaults.clone(),
+                destination: dest.clone()
+            }
+        );
 
-        // Empty feature list defaults to `"ALL"`.
-        assert_eq!(FeatureSelection::default().addlocal_csv(&[]), "ALL");
+        let installed = ProductState {
+            version: Some("1.0.0".into()),
+            product_code: None,
+            install_dir: PathBuf::from("/app"),
+            selection: defaults.clone(),
+        };
+        let mut m = WizardState::new(&spec, Situation::Maintenance);
+        assert_eq!(
+            m.to_plan(&defaults, Some(&installed), dest.clone(), DataPolicy::Keep),
+            Plan::Repair
+        );
+
+        let mut changed = defaults.clone();
+        changed.deselect(&spec.components, "gui");
+        assert_eq!(
+            m.to_plan(&changed, Some(&installed), dest.clone(), DataPolicy::Keep),
+            Plan::Change {
+                components: changed.clone()
+            }
+        );
+
+        m.maintenance = MaintenanceChoice::Uninstall;
+        assert_eq!(
+            m.to_plan(&defaults, Some(&installed), dest, DataPolicy::Purge),
+            Plan::Uninstall {
+                data: DataPolicy::Purge
+            }
+        );
     }
 
     #[test]
-    fn version_comparison_handles_multi_digit_segments() {
-        assert_eq!(compare_versions("0.1.0", "0.1.0"), Ordering::Equal);
-        assert_eq!(compare_versions("0.1.0", "0.2.0"), Ordering::Less);
-        assert_eq!(compare_versions("0.10.0", "0.2.0"), Ordering::Greater);
-        assert_eq!(compare_versions("v0.1.2", "0.1.10"), Ordering::Less);
+    fn sidebar_marks_progress_and_failure() {
+        let mut w = WizardState::new(&spec(false, vec![]), Situation::Fresh);
+        let views = w.step_views(false, |s| s.page_id().to_string());
+        assert_eq!(views[0].state, StepState::Active);
+        assert_eq!(views[1].state, StepState::Pending);
+        assert!(views[0].is_first && !views[3].has_next);
+        assert_eq!(views[2].kind, StepKind::Action);
+
+        w.current = StepId::Finish;
+        let failed = w.step_views(false, |s| s.page_id().to_string());
+        assert_eq!(failed[2].state, StepState::Error);
+        assert_eq!(failed[3].state, StepState::Error);
+        let ok = w.step_views(true, |s| s.page_id().to_string());
+        assert!(ok.iter().all(|v| v.state == StepState::Done));
     }
 }

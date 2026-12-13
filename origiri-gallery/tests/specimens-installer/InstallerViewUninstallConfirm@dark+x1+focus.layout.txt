@@ -11,7 +11,7 @@ VerticalLayout#4 VerticalLayout (133, 16) 49x28 layout=VerticalLayout
 Badge#1 Badge (133, 20) 49x20
 Badge::frame Rectangle (133, 20) 49x20
 Badge::label Text (133, 20) 49x20 role=Text label="v1.0.0"
-Text#2 Text (16, 48) 192x18 role=Text label="Fresh install"
+Text#2 Text (16, 48) 192x18 role=Text label="Installed v0.9.0"
 Separator#1 Separator (16, 82) 192x1
 StepIndicator#1 StepIndicator (16, 99) 192x312
 Rectangle#2 Rectangle (16, 99) 192x40
@@ -29,85 +29,140 @@ Rectangle#9 Rectangle (35, 139) 2x6
 Rectangle#10 Rectangle (35, 173) 2x6
 Rectangle#11 Rectangle (24, 147) 24x24
 Text#5 Text (24, 147) 24x24 role=Text label="2"
-Text#6 Text (56, 139) 49x40 role=Text label="Confirm"
+Text#6 Text (56, 139) 53x40 role=Text label="Features"
 Rectangle#12 Rectangle (16, 179) 192x40
 HorizontalLayout#5 HorizontalLayout (16, 179) 192x40 layout=HorizontalLayout
 Rectangle#13 Rectangle (24, 179) 24x40
 Rectangle#14 Rectangle (35, 179) 2x6
 Rectangle#15 Rectangle (35, 213) 2x6
 Rectangle#16 Rectangle (24, 187) 24x24
-Icon#1 Icon (30, 193) 12x12 role=Image
-Text#7 Text (56, 179) 39x40 role=Text label="Install"
+Text#7 Text (24, 187) 24x24 role=Text label="3"
+Text#8 Text (56, 179) 49x40 role=Text label="Confirm"
 Rectangle#17 Rectangle (16, 219) 192x40
 HorizontalLayout#6 HorizontalLayout (16, 219) 192x40 layout=HorizontalLayout
 Rectangle#18 Rectangle (24, 219) 24x40
 Rectangle#19 Rectangle (35, 219) 2x6
-Rectangle#20 Rectangle (24, 227) 24x24
-Icon#2 Icon (30, 233) 12x12 role=Image
-Text#8 Text (56, 219) 37x40 role=Text label="Finish"
-Text#9 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
+Rectangle#20 Rectangle (35, 253) 2x6
+Rectangle#21 Rectangle (24, 227) 24x24
+Icon#1 Icon (30, 233) 12x12 role=Image
+Text#9 Text (56, 219) 39x40 role=Text label="Install"
+Rectangle#22 Rectangle (16, 259) 192x40
+HorizontalLayout#7 HorizontalLayout (16, 259) 192x40 layout=HorizontalLayout
+Rectangle#23 Rectangle (24, 259) 24x40
+Rectangle#24 Rectangle (35, 259) 2x6
+Rectangle#25 Rectangle (24, 267) 24x24
+Icon#2 Icon (30, 273) 12x12 role=Image
+Text#10 Text (56, 259) 37x40 role=Text label="Finish"
+Text#11 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
 VerticalSeparator#1 VerticalSeparator (224, 0) 1x461
 VerticalLayout#5 VerticalLayout (225, 0) 535x461 layout=VerticalLayout
 VerticalLayout#6 VerticalLayout (241, 16) 503x48 layout=VerticalLayout
-Text#10 Text (241, 16) 503x26 role=Text label="Install SampleApp v1.0.0"
-Text#11 Text (241, 46) 503x18 role=Text label="A reusable desktop application."
+Text#12 Text (241, 16) 503x26 role=Text label="Ready to uninstall"
+Text#13 Text (241, 46) 503x18 role=Text label="Review what will be removed before continuing."
 Separator#2 Separator (241, 72) 503x1
 ScrollView#1 ScrollView (241, 81) 503x364
 ScrollView::flickable Flickable (241, 81) 503x364
-#1  (241, 81) 503x364
-VerticalLayout#7 VerticalLayout (241, 81) 503x364 layout=VerticalLayout
-InstallerConfirmPage#1 InstallerConfirmPage (241, 81) 503x192
-PaddedCard#1 PaddedCard (241, 81) 503x85
-#2  (241, 81) 503x85
-Card::content VerticalLayout (241, 81) 503x85 layout=VerticalLayout
-VerticalLayout#8 VerticalLayout (241, 81) 503x85 layout=VerticalLayout
+#1  (241, 81) 503x373
+VerticalLayout#7 VerticalLayout (241, 81) 503x373 layout=VerticalLayout
+InstallerConfirmPage#1 InstallerConfirmPage (241, 81) 503x373
+PaddedCard#1 PaddedCard (241, 81) 503x120
+#2  (241, 81) 503x120
+Card::content VerticalLayout (241, 81) 503x120 layout=VerticalLayout
+VerticalLayout#8 VerticalLayout (241, 81) 503x120 layout=VerticalLayout
 VerticalLayout#9 VerticalLayout (257, 97) 471x18 layout=VerticalLayout
 SummaryRow#1 SummaryRow (257, 97) 471x18
-Text#12 Text (257, 97) 124x18 role=Text label="Action"
-Text#13 Text (389, 97) 150x18 role=Text label="Install SampleApp v1.0.0"
+Text#14 Text (257, 97) 124x18 role=Text label="Action"
+Text#15 Text (389, 97) 150x18 role=Text label="Install SampleApp v1.0.0"
 VerticalLayout#10 VerticalLayout (257, 123) 471x27 layout=VerticalLayout
 Separator#3 Separator (257, 123) 471x1
 SummaryRow#2 SummaryRow (257, 132) 471x18
-Text#14 Text (257, 132) 124x18 role=Text label="Install folder"
-Text#15 Text (389, 132) 179x18 role=Text label="C:\\Program Files\\SampleApp"
-PaddedCard#2 PaddedCard (241, 174) 503x73
-#3  (241, 174) 503x73
-Card::content VerticalLayout (241, 174) 503x73 layout=VerticalLayout
-VerticalLayout#11 VerticalLayout (241, 174) 503x73 layout=VerticalLayout
-PropertyRow#1 PropertyRow (257, 190) 471x41 layout=HorizontalLayout
-VerticalLayout#12 VerticalLayout (257, 190) 317x41 layout=VerticalLayout
-Text#16 Text (257, 190) 317x21 role=Text label="Remove user settings and data"
-Text#17 Text (257, 213) 317x18 role=Text label="Permanently delete %LOCALAPPDATA%\\SampleApp"
-HorizontalLayout#7 HorizontalLayout (690, 190) 38x41 layout=HorizontalLayout
-ToggleSwitch#1 ToggleSwitch (690, 190) 38x24 role=Switch label="Remove user settings and data"
-ToggleSwitch::control Pressable (690, 190) 38x24 focused
-Pressable::touch TouchArea (690, 190) 38x24
-ToggleSwitch::layout HorizontalLayout (690, 190) 38x24 layout=HorizontalLayout
-VerticalLayout#13 VerticalLayout (690, 190) 38x24 layout=VerticalLayout
-ToggleSwitch::track Track (690, 191) 38x22
-ToggleSwitch::knob Rectangle (693, 194) 16x16
-#4  (690, 190) 0x0
-FocusRing#1 FocusRing (690, 190) 38x24
-Rectangle#21 Rectangle (688, 188) 42x28
-VerticalLayout#14 VerticalLayout (241, 255) 503x18 layout=VerticalLayout
-Text#18 Text (241, 255) 503x18 role=Text label="• Windows will prompt for administrator permission (UAC)."
-#5  (241, 81) 0x0
-#6  (241, 81) 0x0
-Separator#4 Separator (0, 461) 760x1
-HorizontalLayout#8 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
-HorizontalLayout#9 HorizontalLayout (16, 470) 64x32 layout=HorizontalLayout
-VerticalLayout#15 VerticalLayout (16, 470) 64x32 layout=VerticalLayout
+Text#16 Text (257, 132) 124x18 role=Text label="Install folder"
+Text#17 Text (389, 132) 179x18 role=Text label="C:\\Program Files\\SampleApp"
+VerticalLayout#11 VerticalLayout (257, 158) 471x27 layout=VerticalLayout
+Separator#4 Separator (257, 158) 471x1
+SummaryRow#3 SummaryRow (257, 167) 471x18
+Text#18 Text (257, 167) 124x18 role=Text label="Features"
+Text#19 Text (389, 167) 228x18 role=Text label="Core application, Browser integration"
+PaddedCard#2 PaddedCard (241, 209) 503x197
+#3  (241, 209) 503x197
+Card::content VerticalLayout (241, 209) 503x197 layout=VerticalLayout
+VerticalLayout#12 VerticalLayout (241, 209) 503x197 layout=VerticalLayout
+WrappedToggleRow#1 WrappedToggleRow (257, 225) 471x41
+VerticalLayout#13 VerticalLayout (257, 225) 325x41 layout=VerticalLayout
+Text#20 Text (257, 225) 325x21 role=Text label="Also delete my data"
+Text#21 Text (257, 248) 325x18 role=Text label="Permanently delete settings, bookmarks, and history."
+Rectangle#26 Rectangle (690, 225) 38x41
+#4  (690, 225) 0x0
+#5  (690, 225) 0x0
+WrappedToggleRow::toggle ToggleSwitch (690, 234) 38x24 role=Switch label="Also delete my data"
+ToggleSwitch::control Pressable (690, 234) 38x24 focused
+Pressable::touch TouchArea (690, 234) 38x24
+ToggleSwitch::layout HorizontalLayout (690, 234) 38x24 layout=HorizontalLayout
+VerticalLayout#14 VerticalLayout (690, 234) 38x24 layout=VerticalLayout
+ToggleSwitch::track Track (690, 235) 38x22
+ToggleSwitch::knob Rectangle (709, 238) 16x16
+#6  (690, 234) 0x0
+FocusRing#1 FocusRing (690, 234) 38x24
+Rectangle#27 Rectangle (688, 232) 42x28
+Separator#5 Separator (257, 274) 471x1
+VerticalLayout#15 VerticalLayout (257, 283) 471x107 layout=VerticalLayout
+Text#22 Text (257, 283) 471x18 role=Text label="Deleting"
+VerticalLayout#16 VerticalLayout (257, 305) 471x38 layout=VerticalLayout
+HorizontalLayout#8 HorizontalLayout (257, 305) 471x38 layout=HorizontalLayout
+VerticalLayout#17 VerticalLayout (257, 305) 342x38 layout=VerticalLayout
+Text#23 Text (257, 305) 342x18 role=Text label="C:\\Users\\Alice\\AppData\\Roaming\\origiri\\sample-app"
+Text#24 Text (257, 325) 342x18 role=Text label="Settings, bookmarks, and browsing history"
+Badge#2 Badge (675, 314) 53x20
+Badge::frame Rectangle (675, 314) 53x20
+Badge::label Text (675, 314) 53x20 role=Text label="Delete"
+VerticalLayout#18 VerticalLayout (257, 347) 471x43 layout=VerticalLayout
+Separator#6 Separator (257, 347) 471x1
+HorizontalLayout#9 HorizontalLayout (257, 352) 471x38 layout=HorizontalLayout
+VerticalLayout#19 VerticalLayout (257, 352) 320x38 layout=VerticalLayout
+Text#25 Text (257, 352) 320x18 role=Text label="C:\\Users\\Alice\\AppData\\Local\\origiri\\sample-app"
+Text#26 Text (257, 372) 320x18 role=Text label="Browser cache and thumbnails"
+Badge#3 Badge (675, 361) 53x20
+Badge::frame Rectangle (675, 361) 53x20
+Badge::label Text (675, 361) 53x20 role=Text label="Delete"
+VerticalLayout#20 VerticalLayout (241, 414) 503x40 layout=VerticalLayout
+Text#27 Text (241, 414) 503x18 role=Text label="• Windows will ask for administrator permission (UAC) to install files."
+Text#28 Text (241, 436) 503x18 role=Text label="• Caches are removed in either case."
+#7  (241, 81) 0x0
+ScrollView::vertical-bar ScrollBar (730, 81) 14x364
+#8  (730, 81) 14x364
+ScrollBar::thumb Rectangle (738, 97) 2x323.9893
+ScrollBar::touch-area TouchArea (730, 81) 14x364
+#9  (733, 85) 8x6 opacity=0
+ScrollBar::up-scroll-button ScrollViewButton (733, 85) 8x6 opacity=0
+#10  (733, 85) 8x6 opacity=0
+ScrollViewButton::icon Image (733, 85) 8x6 opacity=0
+#11  (733, 435) 8x6 opacity=0
+ScrollBar::down-scroll-button ScrollViewButton (733, 435) 8x6 opacity=0
+#12  (733, 435) 8x6 opacity=0
+ScrollViewButton::icon Image (733, 435) 8x6 opacity=0
+#13  (241, 81) 0x0
+Separator#7 Separator (0, 461) 760x1
+HorizontalLayout#10 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
+HorizontalLayout#11 HorizontalLayout (16, 470) 64x32 layout=HorizontalLayout
+VerticalLayout#21 VerticalLayout (16, 470) 64x32 layout=VerticalLayout
 ActionButton#1 ActionButton (16, 470) 64x32 role=Button label="Cancel"
 ActionButton::frame PressableFace (16, 470) 64x32
 PressableFace::press Pressable (16, 470) 64x32
 Pressable::touch TouchArea (16, 470) 64x32
 ActionButton::label Text (24, 470) 48x32 role=Text label="Cancel"
-#7  (16, 470) 0x0
-HorizontalLayout#10 HorizontalLayout (680, 470) 64x32 layout=HorizontalLayout
-VerticalLayout#16 VerticalLayout (680, 470) 64x32 layout=VerticalLayout
-ActionButton#2 ActionButton (680, 470) 64x32 role=Button label="Next"
-ActionButton::frame PressableFace (680, 470) 64x32
-PressableFace::press Pressable (680, 470) 64x32
-Pressable::touch TouchArea (680, 470) 64x32
-ActionButton::label Text (688, 470) 48x32 role=Text label="Next"
-#8  (680, 470) 0x0
+#14  (16, 470) 0x0
+HorizontalLayout#12 HorizontalLayout (594, 470) 150x32 layout=HorizontalLayout
+VerticalLayout#22 VerticalLayout (594, 470) 64x32 layout=VerticalLayout
+ActionButton#2 ActionButton (594, 470) 64x32 role=Button label="Back"
+ActionButton::frame PressableFace (594, 470) 64x32
+PressableFace::press Pressable (594, 470) 64x32
+Pressable::touch TouchArea (594, 470) 64x32
+ActionButton::label Text (602, 470) 48x32 role=Text label="Back"
+#15  (594, 470) 0x0
+VerticalLayout#23 VerticalLayout (662, 470) 82x32 layout=VerticalLayout
+ActionButton#3 ActionButton (662, 470) 82x32 role=Button label="Uninstall"
+ActionButton::frame PressableFace (662, 470) 82x32
+PressableFace::press Pressable (662, 470) 82x32
+Pressable::touch TouchArea (662, 470) 82x32
+ActionButton::label Text (670, 470) 66x32 role=Text label="Uninstall"
+#16  (662, 470) 0x0

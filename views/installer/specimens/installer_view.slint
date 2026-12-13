@@ -1,11 +1,17 @@
-// Specimens for InstallerView and its composable page components (run by origiri-hyohon).
+// Specimens for InstallerView and every exported page component (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
 import { Card } from "@origiri/paint/card.slint";
 import { PropertyRow } from "@origiri/widgets/property_row.slint";
 import { ToggleSwitch } from "@origiri/widgets/toggle_switch.slint";
 import {
+    ComponentGroupItem,
+    ComponentItem,
+    DataLocationItem,
+    DataOutcomeItem,
+    InstallerState,
     InstallerView,
+    RunningBlock,
     StepItem,
     SummaryItem,
     ToggleItem,
@@ -13,104 +19,241 @@ import {
 
 export { Tokens }
 
-export component InstallerViewSpecimen inherits Window {
+component InstallerSpecimenShell inherits Window {
     in property <string> current-page: "welcome";
+    in property <string> page-title: "Install SampleApp v1.0.0";
+    in property <string> page-subtitle: "A fast, modular desktop application.";
+    in property <string> primary-text: "Next";
+    in property <bool> primary-destructive: false;
+    in property <bool> can-go-back: false;
+    in property <bool> show-cancel: true;
+    in property <bool> is-busy: false;
     in property <bool> destination-editable: false;
+    in property <bool> has-data-locations: false;
     in property <bool> show-remove-user-data: false;
+    in property <bool> remove-user-data: false;
     in property <bool> finished-ok: true;
     in property <bool> show-launch-option: true;
+    in property <[DataOutcomeItem]> finish-data-outcomes: [];
 
     preferred-width: 760px;
     preferred-height: 510px;
     background: Tokens.window-background;
 
     InstallerView {
-        app-name: "SampleApp";
-        version-badge: "v1.0.0";
-        sidebar-status: "Fresh install";
-        sidebar-footer: "GPL-3.0-or-later";
-        steps: [
-            {
-                number: "1",
-                label: "Welcome",
-                kind: "normal",
-                state: "active",
-                is-first: true,
-                has-next: true,
-                prev-connector-done: false,
-                connector-done: false,
+        state: {
+            window-title: "SampleApp Setup",
+            app-name: "SampleApp",
+            version-badge: "v1.0.0",
+            sidebar-status: "Installed v0.9.0",
+            sidebar-footer: "GPL-3.0-or-later",
+            steps: [
+                {
+                    number: "1",
+                    label: "Welcome",
+                    kind: "normal",
+                    state: "active",
+                    is-first: true,
+                    has-next: true,
+                    prev-connector-done: false,
+                    connector-done: false,
+                },
+                {
+                    number: "2",
+                    label: "Features",
+                    kind: "normal",
+                    state: "pending",
+                    is-first: false,
+                    has-next: true,
+                    prev-connector-done: false,
+                    connector-done: false,
+                },
+                {
+                    number: "3",
+                    label: "Confirm",
+                    kind: "normal",
+                    state: "pending",
+                    is-first: false,
+                    has-next: true,
+                    prev-connector-done: false,
+                    connector-done: false,
+                },
+                {
+                    number: "4",
+                    label: "Install",
+                    kind: "action",
+                    state: "pending",
+                    is-first: false,
+                    has-next: true,
+                    prev-connector-done: false,
+                    connector-done: false,
+                },
+                {
+                    number: "5",
+                    label: "Finish",
+                    kind: "finish",
+                    state: "pending",
+                    is-first: false,
+                    has-next: false,
+                    prev-connector-done: false,
+                    connector-done: false,
+                },
+            ],
+
+            current-page: root.current-page,
+            page-title: root.page-title,
+            page-subtitle: root.page-subtitle,
+            cancel-text: "Cancel",
+            back-text: "Back",
+            primary-text: root.primary-text,
+            primary-destructive: root.primary-destructive,
+            can-go-back: root.can-go-back,
+            show-cancel: root.show-cancel,
+            is-busy: root.is-busy,
+            cancel-dialog-title: "Exit SampleApp Setup?",
+            cancel-dialog-message: "Setup has not finished yet. Are you sure you want to exit?",
+            cancel-dialog-confirm: "Exit Setup",
+            cancel-dialog-keep: "Continue",
+
+            show-language-picker: true,
+            language-label: "Installer language",
+            language-code: "en",
+            language-items: [
+                { id: "en", label: "English", has-icon: false },
+                { id: "ja", label: "日本語", has-icon: false },
+            ],
+
+            welcome-body: "This wizard will install SampleApp on your PC.",
+            install-dir: "C:\\Program Files\\SampleApp",
+            destination-editable: root.destination-editable,
+            browse-text: "Browse...",
+            install-folder-label: "Install folder",
+            license-label: "License",
+            license-value: "GPL-3.0-or-later",
+
+            show-maintenance-change: true,
+            maintenance-choice: "change",
+            maint-change-title: "Change installation",
+            maint-change-desc: "Add or remove optional features of SampleApp.",
+            maint-repair-title: "Repair installation",
+            maint-repair-desc: "Reinstall the program files and settings of SampleApp.",
+            maint-uninstall-title: "Uninstall SampleApp",
+            maint-uninstall-desc: "Remove SampleApp from this PC. You can choose whether to keep your data on the next step.",
+
+            required-badge-text: "Required",
+            component-groups: [
+                {
+                    id: "",
+                    title: "",
+                    description: "",
+                    badge: "",
+                    badge-accent: false,
+                    collapsible: false,
+                    expanded: true,
+                    items: [
+                        {
+                            id: "core",
+                            label: "Core application",
+                            description: "Main executable, runtime libraries, and Start Menu shortcut.",
+                            required: true,
+                            checked: true,
+                        },
+                        {
+                            id: "browser",
+                            label: "Browser integration",
+                            description: "Register as a Windows default-browser candidate for http, https, and HTML files.",
+                            required: false,
+                            checked: true,
+                        },
+                        {
+                            id: "desktop",
+                            label: "Desktop shortcut",
+                            description: "Create a shortcut on your Desktop.",
+                            required: false,
+                            checked: false,
+                        },
+                    ],
+                },
+                {
+                    id: "net",
+                    title: "LAN Sharing",
+                    description: "Optional local-network sharing modules.",
+                    badge: "Network",
+                    badge-accent: true,
+                    collapsible: true,
+                    expanded: true,
+                    items: [
+                        {
+                            id: "clip",
+                            label: "Clipboard sync",
+                            description: "Share text and images across paired PCs.",
+                            required: false,
+                            checked: true,
+                        },
+                    ],
+                },
+            ],
+
+            confirm-summary-rows: [
+                { label: "Action", value: "Install SampleApp v1.0.0" },
+                { label: "Install folder", value: "C:\\Program Files\\SampleApp" },
+                { label: "Features", value: "Core application, Browser integration" },
+            ],
+            confirm-notes: [
+                "Windows will ask for administrator permission (UAC) to install files.",
+                "Caches are removed in either case.",
+            ],
+            has-data-locations: root.has-data-locations,
+            show-remove-user-data: root.show-remove-user-data,
+            remove-user-data: root.remove-user-data,
+            remove-data-label: "Also delete my data",
+            remove-data-desc: "Permanently delete settings, bookmarks, and history.",
+            data-locations-label: "Deleting",
+            data-locations: [
+                {
+                    path: "C:\\Users\\Alice\\AppData\\Roaming\\origiri\\sample-app",
+                    summary: "Settings, bookmarks, and browsing history",
+                    will-delete: root.remove-user-data,
+                    badge: root.remove-user-data ? "Delete" : "Keep",
+                },
+                {
+                    path: "C:\\Users\\Alice\\AppData\\Local\\origiri\\sample-app",
+                    summary: "Browser cache and thumbnails",
+                    will-delete: true,
+                    badge: "Delete",
+                },
+            ],
+
+            running: {
+                active: true,
+                body: "Close SampleApp (sample-app.exe) to continue. Unsaved work in it will not be changed by the installer.",
+                processes: ["sample-app.exe"],
+                can-close-automatically: true,
+                still-open: true,
+                still-open-note: "It is still running. Close it yourself and check again.",
+                close-text: "Close automatically",
+                recheck-text: "Check again",
             },
-            {
-                number: "2",
-                label: "Confirm",
-                kind: "normal",
-                state: "pending",
-                is-first: false,
-                has-next: true,
-                prev-connector-done: false,
-                connector-done: false,
-            },
-            {
-                number: "3",
-                label: "Install",
-                kind: "action",
-                state: "pending",
-                is-first: false,
-                has-next: true,
-                prev-connector-done: false,
-                connector-done: false,
-            },
-            {
-                number: "4",
-                label: "Finish",
-                kind: "finish",
-                state: "pending",
-                is-first: false,
-                has-next: false,
-                prev-connector-done: false,
-                connector-done: false,
-            },
-        ];
 
-        current-page: root.current-page;
-        page-title: "Install SampleApp v1.0.0";
-        page-subtitle: "A reusable desktop application.";
-        welcome-body: "This wizard will install SampleApp on your PC.";
-        install-dir: "C:\\Program Files\\SampleApp";
-        destination-editable: root.destination-editable;
-        txt-license-value: "GPL-3.0-or-later";
-        language-items: [
-            { id: "en", label: "English", has-icon: false },
-            { id: "ja", label: "日本語", has-icon: false },
-        ];
-        language-code: "en";
+            progress-heading: "Installing SampleApp...",
+            progress-detail: "Copying program files...",
+            progress-percent-text: "64%",
+            progress-value: 0.64,
+            progress-indeterminate: false,
+            progress-wait-note: "This may take a moment. Please keep this window open until it finishes.",
 
-        show-maintenance-change: false;
-        maintenance-choice: "repair";
-        txt-maint-repair-desc: "Reinstall program files and shortcuts for SampleApp.";
-        txt-maint-uninstall-desc: "Remove SampleApp from this PC.";
-
-        confirm-summary-rows: [
-            { label: "Action", value: "Install SampleApp v1.0.0" },
-            { label: "Install folder", value: "C:\\Program Files\\SampleApp" },
-        ];
-        confirm-note-primary: "Windows will prompt for administrator permission (UAC).";
-        show-remove-user-data: root.show-remove-user-data;
-        txt-uninstall-remove-data-desc: "Permanently delete %LOCALAPPDATA%\\SampleApp";
-
-        progress-heading: "Installing SampleApp...";
-        progress-detail: "Copying program files...";
-        progress-percent-text: "64%";
-        progress-value: 0.64;
-        progress-indeterminate: false;
-        progress-wait-note: "This may take a moment. Please keep this window open until it finishes.";
-
-        finished-ok: root.finished-ok;
-        finish-title: "SampleApp v1.0.0 was installed successfully.";
-        finish-detail: "You can now close this wizard.";
-        show-launch-option: root.show-launch-option;
-        txt-finish-launch-label: "Open SampleApp when finished";
-        txt-finish-launch-desc: "Launch SampleApp after closing this wizard";
+            finished-ok: root.finished-ok,
+            finish-badge: root.finished-ok ? "Completed" : "Failed",
+            finish-badge-variant: root.finished-ok ? "success" : "destructive",
+            finish-title: "SampleApp v1.0.0 is installed.",
+            finish-detail: "Your data was also deleted.",
+            data-results-label: "User data",
+            finish-data-outcomes: root.finish-data-outcomes,
+            show-launch-option: root.show-launch-option,
+            launch-on-finish: true,
+            finish-launch-label: "Open SampleApp when finished",
+            finish-launch-desc: "Launch SampleApp after closing this wizard",
+        };
 
         // Example app-defined custom step rendered through `@children`.
         if root.current-page == "options": Card {
@@ -119,11 +262,11 @@ export component InstallerViewSpecimen inherits Window {
                 spacing: Tokens.spacing-medium;
 
                 PropertyRow {
-                    label: "Create desktop shortcut";
-                    description: "Add a shortcut to SampleApp on your desktop";
+                    label: "Register command-line alias";
+                    description: "Add sample-app to your PATH";
 
                     ToggleSwitch {
-                        accessible-label: "Create desktop shortcut";
+                        accessible-label: "Register command-line alias";
                         checked: true;
                     }
                 }
@@ -132,23 +275,82 @@ export component InstallerViewSpecimen inherits Window {
     }
 }
 
-export component InstallerViewMaintenance inherits InstallerViewSpecimen {
+export component InstallerViewSpecimen inherits InstallerSpecimenShell {
+    current-page: "welcome";
+    destination-editable: true;
+}
+
+export component InstallerViewFixedWelcome inherits InstallerSpecimenShell {
+    current-page: "welcome";
+    destination-editable: false;
+}
+
+export component InstallerViewMaintenance inherits InstallerSpecimenShell {
     current-page: "maintenance";
+    page-title: "Modify, repair, or remove SampleApp";
+    page-subtitle: "Choose what you want to do with the existing installation.";
 }
 
-export component InstallerViewCustomStep inherits InstallerViewSpecimen {
+export component InstallerViewComponents inherits InstallerSpecimenShell {
+    current-page: "components";
+    page-title: "Choose features";
+    page-subtitle: "Select what to install. You can change this later.";
+    can-go-back: true;
+}
+
+export component InstallerViewCustomStep inherits InstallerSpecimenShell {
     current-page: "options";
+    page-title: "Additional options";
+    page-subtitle: "";
+    can-go-back: true;
 }
 
-export component InstallerViewUninstallConfirm inherits InstallerViewSpecimen {
+export component InstallerViewUninstallConfirm inherits InstallerSpecimenShell {
     current-page: "confirm";
+    page-title: "Ready to uninstall";
+    page-subtitle: "Review what will be removed before continuing.";
+    primary-text: "Uninstall";
+    primary-destructive: true;
+    can-go-back: true;
+    has-data-locations: true;
     show-remove-user-data: true;
+    remove-user-data: true;
 }
 
-export component InstallerViewProgress inherits InstallerViewSpecimen {
+export component InstallerViewRunning inherits InstallerSpecimenShell {
+    current-page: "running";
+    page-title: "SampleApp is running";
+    page-subtitle: "";
+    primary-text: "Check again";
+    can-go-back: true;
+}
+
+export component InstallerViewProgress inherits InstallerSpecimenShell {
     current-page: "progress";
+    page-title: "Install";
+    page-subtitle: "";
+    is-busy: true;
 }
 
-export component InstallerViewFinish inherits InstallerViewSpecimen {
+export component InstallerViewFinish inherits InstallerSpecimenShell {
     current-page: "finish";
+    page-title: "Finish";
+    page-subtitle: "";
+    primary-text: "Finish";
+    show-cancel: false;
+    show-launch-option: true;
+    finish-data-outcomes: [
+        {
+            path: "C:\\Users\\Alice\\AppData\\Roaming\\origiri\\sample-app",
+            badge: "Deleted",
+            badge-variant: "success",
+            error: "",
+        },
+        {
+            path: "C:\\Users\\Alice\\AppData\\Local\\origiri\\sample-app",
+            badge: "Failed",
+            badge-variant: "destructive",
+            error: "The process cannot access the file because it is being used by another process.",
+        },
+    ];
 }

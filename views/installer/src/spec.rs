@@ -1,60 +1,125 @@
-//! Declarative application specification driving `origiri-installer`.
-//!
-//! Consuming applications describe their metadata, optional custom intermediate
-//! steps (0, 1, or many), optional MSI feature flags, destination policy,
-//! optional user-data directory, optional post-install launch target, and MSI
-//! metadata through [`InstallerSpec`].
+//! The declarative description of an application's installer.
 
+use std::fmt;
 use std::path::PathBuf;
 
-use crate::i18n::Language;
+use crate::component::ComponentSet;
+use crate::data::UserData;
+use crate::lang::Text;
+use crate::stage::Stage;
 
-/// Bilingual (English / Japanese) string pair.
+/// Page ids the wizard reserves; application steps must not use them.
+pub const RESERVED_STEP_IDS: &[&str] = &[
+    "welcome",
+    "maintenance",
+    "components",
+    "confirm",
+    "progress",
+    "finish",
+];
+
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LocalizedText {
-    pub en: String,
-    pub ja: String,
+pub enum SpecError {
+    EmptyAppName,
+    EmptyVersion,
+    MissingEnglish(String),
+    DuplicateComponent(String),
+    DuplicateGroup(String),
+    UnknownDependency { component: String, requires: String },
+    UnknownGroup { component: String, group: String },
+    DependencyCycle(String),
+    RequiredNeedsOptional { component: String, requires: String },
+    DuplicateStep(String),
+    ReservedStep(String),
+    UnknownLaunchComponent(String),
+    UnsafeDataPath(String),
 }
 
-impl LocalizedText {
-    pub fn new(en: impl Into<String>, ja: impl Into<String>) -> Self {
-        Self {
-            en: en.into(),
-            ja: ja.into(),
+impl fmt::Display for SpecError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::EmptyAppName => f.write_str("the application name is empty"),
+            Self::EmptyVersion => f.write_str("the version is empty"),
+            Self::MissingEnglish(what) => write!(f, "{what} has no English text"),
+            Self::DuplicateComponent(id) => write!(f, "component `{id}` is declared twice"),
+            Self::DuplicateGroup(id) => write!(f, "group `{id}` is declared twice"),
+            Self::UnknownDependency {
+                component,
+                requires,
+            } => {
+                write!(
+                    f,
+                    "component `{component}` requires unknown component `{requires}`"
+                )
+            }
+            Self::UnknownGroup { component, group } => {
+                write!(f, "component `{component}` is in unknown group `{group}`")
+            }
+            Self::DependencyCycle(id) => {
+                write!(f, "component `{id}` is part of a dependency cycle")
+            }
+            Self::RequiredNeedsOptional {
+                component,
+                requires,
+            } => write!(
+                f,
+                "required component `{component}` requires optional component `{requires}`"
+            ),
+            Self::DuplicateStep(id) => write!(f, "step `{id}` is declared twice"),
+            Self::ReservedStep(id) => write!(f, "step id `{id}` is reserved"),
+            Self::UnknownLaunchComponent(id) => {
+                write!(f, "the launch target needs unknown component `{id}`")
+            }
+            Self::UnsafeDataPath(path) => write!(
+                f,
+                "user data path `{path}` is empty or leaves its base folder"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for SpecError {}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct License {
+    /// SPDX-style short name shown in the sidebar (`GPL-3.0-or-later`).
+    pub short: String,
+    pub detail: Text,
+}
+
+/// Whether the user may choose the install folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Destination {
+    Fixed(PathBuf),
+    /// New installs may change it; upgrades and maintenance keep the installed folder.
+    Editable {
+        default: PathBuf,
+    },
+}
+
+impl Destination {
+    pub fn default_path(&self) -> &PathBuf {
+        match self {
+            Self::Fixed(p) | Self::Editable { default: p } => p,
         }
     }
 
-    /// Returns the localized string for `lang`.
-    pub fn get(&self, lang: Language) -> &str {
-        match lang {
-            Language::En => &self.en,
-            Language::Ja => &self.ja,
-        }
+    pub fn is_editable(&self) -> bool {
+        matches!(self, Self::Editable { .. })
     }
 }
 
-/// An application-defined intermediate wizard step inserted between
-/// `Welcome` / `Maintenance` and `Confirm`.
-///
-/// Applications may declare zero, one, or multiple custom steps (for example,
-/// a license agreement, feature selection, or initial configuration page).
-/// The wizard renders the application's own Slint content for each custom step.
+/// An application-defined wizard page rendered through `@children`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CustomStepSpec {
-    /// Stable page identifier (must not collide with built-in `"welcome"`,
-    /// `"maintenance"`, `"confirm"`, `"progress"`, or `"finish"`).
+pub struct CustomStep {
     pub id: String,
-    /// Sidebar label shown in `StepIndicator`.
-    pub label: LocalizedText,
-    /// Show this step during Fresh Install / Upgrade / Downgrade / Reinstall.
+    pub label: Text,
     pub show_on_install: bool,
-    /// Show this step during Maintenance -> Change.
     pub show_on_change: bool,
 }
 
-impl CustomStepSpec {
-    /// Step shown on both initial installation/updates and Maintenance -> Change.
-    pub fn install_and_change(id: impl Into<String>, label: LocalizedText) -> Self {
+impl CustomStep {
+    pub fn install_and_change(id: impl Into<String>, label: Text) -> Self {
         Self {
             id: id.into(),
             label,
@@ -63,203 +128,206 @@ impl CustomStepSpec {
         }
     }
 
-    /// Step shown only during initial installation/updates (skipped in Maintenance).
-    pub fn install_only(id: impl Into<String>, label: LocalizedText) -> Self {
+    pub fn install_only(id: impl Into<String>, label: Text) -> Self {
         Self {
-            id: id.into(),
-            label,
-            show_on_install: true,
             show_on_change: false,
+            ..Self::install_and_change(id, label)
         }
     }
 }
 
-/// An installable backend feature (for example, an MSI `Feature` passed to
-/// `ADDLOCAL` / `REMOVE`).
-///
-/// UI presentation (cards, sections, descriptions, dependency rules) is owned
-/// by the consuming application; `origiri-installer` only tracks selection and
-/// probes installed binaries.
+/// The program offered on the finish page.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FeatureSpec {
-    /// Stable feature identifier (e.g. `"core"`, `"gui"`).
-    pub id: String,
-    /// Feature identifier passed to MSI `ADDLOCAL` / `REMOVE` (e.g. `"Core"`, `"Gui"`).
-    pub msi_feature: String,
-    /// Required features are always installed and cannot be unchecked.
-    pub required: bool,
-    /// Initial selection state on a fresh install.
-    pub default_enabled: bool,
-    /// Optional binary filename inside the install folder used to detect
-    /// whether this feature is already installed.
-    pub probe_binary: Option<String>,
-    /// Human-readable display label (e.g. for confirmation summaries).
-    pub label: LocalizedText,
-}
-
-impl FeatureSpec {
-    pub fn required(
-        id: impl Into<String>,
-        msi_feature: impl Into<String>,
-        label: LocalizedText,
-    ) -> Self {
-        Self {
-            id: id.into(),
-            msi_feature: msi_feature.into(),
-            required: true,
-            default_enabled: true,
-            probe_binary: None,
-            label,
-        }
-    }
-
-    pub fn optional(
-        id: impl Into<String>,
-        msi_feature: impl Into<String>,
-        default_enabled: bool,
-        label: LocalizedText,
-    ) -> Self {
-        Self {
-            id: id.into(),
-            msi_feature: msi_feature.into(),
-            required: false,
-            default_enabled,
-            probe_binary: None,
-            label,
-        }
-    }
-
-    pub fn with_probe_binary(mut self, binary: impl Into<String>) -> Self {
-        self.probe_binary = Some(binary.into());
-        self
-    }
-}
-
-/// Whether the installation folder is fixed by the package or user-editable.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum DestinationPolicy {
-    /// Read-only install path (e.g. fixed per-machine `Program Files\<app>`).
-    Fixed(PathBuf),
-    /// User-editable install path with a default suggestion.
-    Editable {
-        default: PathBuf,
-        /// Optional MSI property name set to the chosen path (e.g. `"INSTALLFOLDER"`).
-        msi_property: Option<String>,
-    },
-}
-
-impl DestinationPolicy {
-    pub fn default_path(&self) -> &PathBuf {
-        match self {
-            Self::Fixed(p) => p,
-            Self::Editable { default, .. } => default,
-        }
-    }
-
-    pub fn is_editable(&self) -> bool {
-        matches!(self, Self::Editable { .. })
-    }
-
-    pub fn msi_property(&self) -> Option<&str> {
-        match self {
-            Self::Fixed(_) => None,
-            Self::Editable { msi_property, .. } => msi_property.as_deref(),
-        }
-    }
-}
-
-/// Optional per-user data directory that the user can opt to delete on uninstall.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UserDataSpec {
-    /// Human-readable path shown in the UI (e.g. `"%LOCALAPPDATA%\\omniput"`).
-    pub display_path: String,
-    /// Environment variable pointing to the base directory (e.g. `"LOCALAPPDATA"`).
-    pub env_var: String,
-    /// Subdirectory beneath `env_var` (e.g. `"omniput"`).
-    pub subdir: String,
-    /// Localized description of what lives inside this directory
-    /// (e.g. `"settings, paired devices, and logs"`).
-    pub contents_summary: LocalizedText,
-}
-
-impl UserDataSpec {
-    /// Resolves the concrete path on the current host, or `None` if `env_var` is unset.
-    pub fn resolve_path(&self) -> Option<PathBuf> {
-        let base = std::env::var_os(&self.env_var).filter(|v| !v.is_empty())?;
-        Some(PathBuf::from(base).join(&self.subdir))
-    }
-}
-
-/// Optional application binary offered on the Finish screen ("Open app when finished").
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LaunchSpec {
-    /// Executable filename inside the install directory (e.g. `"omniput-gui.exe"`).
+pub struct Launch {
     pub exe_name: String,
-    /// If `Some(id)`, the launch option is only shown when feature `id` is installed.
-    pub required_feature_id: Option<String>,
-    pub label: LocalizedText,
-    pub description: LocalizedText,
+    /// Offered only when this component was installed.
+    pub requires: Option<String>,
+    pub label: Text,
+    pub description: Text,
 }
 
-/// Windows Installer (MSI) metadata for [`crate::backend::windows_msi::MsiBackend`].
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MsiSpec {
-    /// Registry key under `HKLM` storing `Version`, `ProductCode`, and `InstallDir`
-    /// (e.g. `"SOFTWARE\\omniput"`).
-    pub registry_subkey: String,
-    /// Core binary checked in the default install folder when no registry key exists yet.
-    pub probe_core_binary: String,
-    /// Optional MSI property populated with the interactive user's `DOMAIN\User` SAM name
-    /// (e.g. `"OMNIPUT_INSTALL_USER"`).
-    pub install_user_property: Option<String>,
-    /// Named Pipe prefix used between the UI process and elevated `--msi-worker`
-    /// (e.g. `"omniput-installer"`).
-    pub pipe_prefix: String,
+/// Processes that must not run while files are replaced or removed.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct RunningGuard {
+    /// Executable file names, e.g. `nitium.exe`. Only processes running from the
+    /// install folder count.
+    pub exe_names: Vec<String>,
 }
 
-/// Complete declarative description of an installer built on `origiri-installer`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InstallerSpec {
     pub app_name: String,
     pub version: String,
-    pub license_short: String,
-    pub license_detail: LocalizedText,
-    pub tagline: LocalizedText,
-    /// Optional custom Welcome body for a fresh installation.
-    pub welcome_fresh_body: Option<LocalizedText>,
-    /// Optional custom Maintenance choice title and descriptions.
-    pub maintenance_change_title: Option<LocalizedText>,
-    pub maintenance_change_desc: Option<LocalizedText>,
-    pub maintenance_repair_desc: Option<LocalizedText>,
-    pub maintenance_uninstall_desc: Option<LocalizedText>,
-    /// Optional primary note shown on the Confirm page for install/update/modify/repair.
-    pub confirm_install_note: Option<LocalizedText>,
-    /// Optional primary note shown on the Confirm page for uninstall.
-    pub confirm_uninstall_note: Option<LocalizedText>,
-    pub destination: DestinationPolicy,
-    /// Zero or more application-defined intermediate steps shown between
-    /// Welcome/Maintenance and Confirm.
-    pub custom_steps: Vec<CustomStepSpec>,
-    /// Zero or more backend features (e.g. MSI `ADDLOCAL`/`REMOVE` features).
-    pub features: Vec<FeatureSpec>,
-    pub user_data: Option<UserDataSpec>,
-    pub launch: Option<LaunchSpec>,
-    pub msi: Option<MsiSpec>,
+    pub license: License,
+    pub tagline: Text,
+    /// Replaces the default welcome sentence of a fresh install.
+    pub welcome_note: Option<Text>,
+    /// Extra sentences on the confirm page of install, change and repair.
+    pub install_notes: Vec<Text>,
+    /// Extra sentences on the confirm page of uninstall.
+    pub uninstall_notes: Vec<Text>,
+    pub destination: Destination,
+    pub components: ComponentSet,
+    pub custom_steps: Vec<CustomStep>,
+    pub user_data: Option<UserData>,
+    pub launch: Option<Launch>,
+    pub running_guard: Option<RunningGuard>,
+    /// Application-specific package actions and the stage each one belongs to.
+    pub custom_actions: Vec<(String, Stage)>,
 }
 
 impl InstallerSpec {
-    /// Returns `true` when at least one custom step is shown during Maintenance -> Change.
-    pub fn has_change_steps(&self) -> bool {
-        self.custom_steps.iter().any(|s| s.show_on_change)
+    pub fn new(
+        app_name: impl Into<String>,
+        version: impl Into<String>,
+        destination: Destination,
+    ) -> Self {
+        Self {
+            app_name: app_name.into(),
+            version: version.into(),
+            license: License {
+                short: String::new(),
+                detail: Text::default(),
+            },
+            tagline: Text::default(),
+            welcome_note: None,
+            install_notes: Vec::new(),
+            uninstall_notes: Vec::new(),
+            destination,
+            components: ComponentSet::default(),
+            custom_steps: Vec::new(),
+            user_data: None,
+            launch: None,
+            running_guard: None,
+            custom_actions: Vec::new(),
+        }
     }
 
-    /// Returns the custom step with `id`, if present.
-    pub fn custom_step(&self, id: &str) -> Option<&CustomStepSpec> {
+    pub fn custom_step(&self, id: &str) -> Option<&CustomStep> {
         self.custom_steps.iter().find(|s| s.id == id)
     }
 
-    /// Returns the feature with `id`, if present.
-    pub fn feature(&self, id: &str) -> Option<&FeatureSpec> {
-        self.features.iter().find(|f| f.id == id)
+    /// Whether a Maintenance -> Change run has anything to show.
+    pub fn has_change_steps(&self) -> bool {
+        self.components.has_optional() || self.custom_steps.iter().any(|s| s.show_on_change)
+    }
+
+    /// Checks the whole spec. Run it once at startup; the rest of the crate assumes it passed.
+    pub fn validate(&self) -> Result<(), SpecError> {
+        if self.app_name.trim().is_empty() {
+            return Err(SpecError::EmptyAppName);
+        }
+        if self.version.trim().is_empty() {
+            return Err(SpecError::EmptyVersion);
+        }
+        if !self.tagline.has_en() {
+            return Err(SpecError::MissingEnglish("the tagline".into()));
+        }
+        self.components.validate()?;
+
+        let mut seen = Vec::new();
+        for step in &self.custom_steps {
+            if RESERVED_STEP_IDS.contains(&step.id.as_str()) {
+                return Err(SpecError::ReservedStep(step.id.clone()));
+            }
+            if seen.contains(&step.id.as_str()) {
+                return Err(SpecError::DuplicateStep(step.id.clone()));
+            }
+            seen.push(step.id.as_str());
+            if !step.label.has_en() {
+                return Err(SpecError::MissingEnglish(format!(
+                    "step `{}` label",
+                    step.id
+                )));
+            }
+        }
+        if let Some(data) = &self.user_data {
+            for location in &data.locations {
+                location.validate()?;
+                if !location.summary.has_en() {
+                    return Err(SpecError::MissingEnglish("a user data summary".into()));
+                }
+            }
+        }
+        if let Some(launch) = &self.launch
+            && let Some(id) = &launch.requires
+            && self.components.get(id).is_none()
+        {
+            return Err(SpecError::UnknownLaunchComponent(id.clone()));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::component::Component;
+    use crate::data::{DataLocation, DataRole, KnownFolder};
+
+    fn valid() -> InstallerSpec {
+        let mut spec =
+            InstallerSpec::new("App", "1.0.0", Destination::Fixed(PathBuf::from("/app")));
+        spec.tagline = Text::en("An app");
+        spec.components
+            .components
+            .push(Component::required("core", Text::en("Core")));
+        spec
+    }
+
+    #[test]
+    fn a_complete_spec_is_valid() {
+        assert_eq!(valid().validate(), Ok(()));
+    }
+
+    #[test]
+    fn basic_fields_are_required() {
+        let mut spec = valid();
+        spec.app_name = " ".into();
+        assert_eq!(spec.validate(), Err(SpecError::EmptyAppName));
+        let mut spec = valid();
+        spec.tagline = Text::default();
+        assert!(matches!(spec.validate(), Err(SpecError::MissingEnglish(_))));
+    }
+
+    #[test]
+    fn custom_steps_cannot_shadow_builtin_pages_or_repeat() {
+        let mut spec = valid();
+        spec.custom_steps
+            .push(CustomStep::install_only("confirm", Text::en("x")));
+        assert_eq!(
+            spec.validate(),
+            Err(SpecError::ReservedStep("confirm".into()))
+        );
+        let mut spec = valid();
+        spec.custom_steps
+            .push(CustomStep::install_only("a", Text::en("x")));
+        spec.custom_steps
+            .push(CustomStep::install_only("a", Text::en("y")));
+        assert_eq!(spec.validate(), Err(SpecError::DuplicateStep("a".into())));
+    }
+
+    #[test]
+    fn data_and_launch_references_are_checked() {
+        let mut spec = valid();
+        spec.user_data = Some(UserData::new(vec![DataLocation::new(
+            KnownFolder::Local,
+            "../x",
+            DataRole::Cache,
+            Text::en("c"),
+        )]));
+        assert!(matches!(spec.validate(), Err(SpecError::UnsafeDataPath(_))));
+
+        let mut spec = valid();
+        spec.launch = Some(Launch {
+            exe_name: "a.exe".into(),
+            requires: Some("gui".into()),
+            label: Text::en("l"),
+            description: Text::en("d"),
+        });
+        assert_eq!(
+            spec.validate(),
+            Err(SpecError::UnknownLaunchComponent("gui".into()))
+        );
     }
 }

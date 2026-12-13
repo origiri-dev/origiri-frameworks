@@ -3376,6 +3376,19 @@ dependencies = [
 name = "origiri-installer"
 version = "0.1.0"
 dependencies = [
+ "origiri",
+ "origiri-build",
+ "origiri-hyohon",
+ "origiri-hyohon-lint",
+ "origiri-theme",
+ "slint",
+]
+
+[[package]]
+name = "origiri-installer-msi"
+version = "0.1.0"
+dependencies = [
+ "origiri-installer",
  "windows-sys 0.61.2",
 ]
 

@@ -30,6 +30,8 @@ Origiri Frameworks provides a composable, high-performance UI foundation designe
 -| **`crates/origiri-viewport`**: Hardware-accelerated offscreen Vulkan context and image rendering bridge for Slint viewports.
 -| **`views/richtext-flow` (`origiri-richtext-flow`)**: Pure-Rust document model (blocks of styled text runs and atomic embedded elements) and line-breaking engine for mixed text + element content.
 -| **`views/richtext` (`origiri-richtext`)**: `FlowView` Slint component embedding real widgets per element via `ComponentFactory`; ships `.slint` source only (see its README for why).
+-| **`views/installer` (`origiri-installer`)**: Package-independent desktop installer wizard: declarative `InstallerSpec` (DAG component dependencies, collapsible groups, multi-location user data, running-process guard), exhaustive typed `Catalog` translations, headless `Session` / `ViewModel`, cross-platform `PreviewBackend`, and `InstallerView` Slint pages.
+-| **`views/installer-msi` (`origiri-installer-msi`)**: Windows Installer (MSI) backend for `origiri-installer`: `Plan` to MSI property translation, External UI progress parser, elevated `--msi-worker` over Named Pipes, `MsiQueryFeatureStateW` detection, Restart Manager graceful app shutdown, and `KnownFolder` resolution.
 
 ===[ Gallery ]
 

@@ -11,7 +11,7 @@ VerticalLayout#4 VerticalLayout (133, 16) 49x28 layout=VerticalLayout
 Badge#1 Badge (133, 20) 49x20
 Badge::frame Rectangle (133, 20) 49x20
 Badge::label Text (133, 20) 49x20 role=Text label="v1.0.0"
-Text#2 Text (16, 48) 192x18 role=Text label="Fresh install"
+Text#2 Text (16, 48) 192x18 role=Text label="Installed v0.9.0"
 Separator#1 Separator (16, 82) 192x1
 StepIndicator#1 StepIndicator (16, 99) 192x312
 Rectangle#2 Rectangle (16, 99) 192x40
@@ -29,52 +29,59 @@ Rectangle#9 Rectangle (35, 139) 2x6
 Rectangle#10 Rectangle (35, 173) 2x6
 Rectangle#11 Rectangle (24, 147) 24x24
 Text#5 Text (24, 147) 24x24 role=Text label="2"
-Text#6 Text (56, 139) 49x40 role=Text label="Confirm"
+Text#6 Text (56, 139) 53x40 role=Text label="Features"
 Rectangle#12 Rectangle (16, 179) 192x40
 HorizontalLayout#5 HorizontalLayout (16, 179) 192x40 layout=HorizontalLayout
 Rectangle#13 Rectangle (24, 179) 24x40
 Rectangle#14 Rectangle (35, 179) 2x6
 Rectangle#15 Rectangle (35, 213) 2x6
 Rectangle#16 Rectangle (24, 187) 24x24
-Icon#1 Icon (30, 193) 12x12 role=Image
-Text#7 Text (56, 179) 39x40 role=Text label="Install"
+Text#7 Text (24, 187) 24x24 role=Text label="3"
+Text#8 Text (56, 179) 49x40 role=Text label="Confirm"
 Rectangle#17 Rectangle (16, 219) 192x40
 HorizontalLayout#6 HorizontalLayout (16, 219) 192x40 layout=HorizontalLayout
 Rectangle#18 Rectangle (24, 219) 24x40
 Rectangle#19 Rectangle (35, 219) 2x6
-Rectangle#20 Rectangle (24, 227) 24x24
-Icon#2 Icon (30, 233) 12x12 role=Image
-Text#8 Text (56, 219) 37x40 role=Text label="Finish"
-Text#9 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
+Rectangle#20 Rectangle (35, 253) 2x6
+Rectangle#21 Rectangle (24, 227) 24x24
+Icon#1 Icon (30, 233) 12x12 role=Image
+Text#9 Text (56, 219) 39x40 role=Text label="Install"
+Rectangle#22 Rectangle (16, 259) 192x40
+HorizontalLayout#7 HorizontalLayout (16, 259) 192x40 layout=HorizontalLayout
+Rectangle#23 Rectangle (24, 259) 24x40
+Rectangle#24 Rectangle (35, 259) 2x6
+Rectangle#25 Rectangle (24, 267) 24x24
+Icon#2 Icon (30, 273) 12x12 role=Image
+Text#10 Text (56, 259) 37x40 role=Text label="Finish"
+Text#11 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
 VerticalSeparator#1 VerticalSeparator (224, 0) 1x461
 VerticalLayout#5 VerticalLayout (225, 0) 535x461 layout=VerticalLayout
-VerticalLayout#6 VerticalLayout (241, 16) 503x48 layout=VerticalLayout
-Text#10 Text (241, 16) 503x26 role=Text label="Install SampleApp v1.0.0"
-Text#11 Text (241, 46) 503x18 role=Text label="A reusable desktop application."
-Separator#2 Separator (241, 72) 503x1
-ScrollView#1 ScrollView (241, 81) 503x364
-ScrollView::flickable Flickable (241, 81) 503x364
-#1  (241, 81) 503x364
-VerticalLayout#7 VerticalLayout (241, 81) 503x364 layout=VerticalLayout
-InstallerProgressPage#1 InstallerProgressPage (241, 81) 503x135
-PaddedCard#1 PaddedCard (241, 97) 503x93
-#2  (241, 97) 503x93
-Card::content VerticalLayout (241, 97) 503x93 layout=VerticalLayout
-VerticalLayout#8 VerticalLayout (241, 97) 503x93 layout=VerticalLayout
-HorizontalLayout#7 HorizontalLayout (257, 113) 471x21 layout=HorizontalLayout
-Text#12 Text (257, 113) 168x21 role=Text label="Installing SampleApp..."
-Text#13 Text (701, 113) 27x21 role=Text label="64%"
-ProgressBar#1 ProgressBar (257, 142) 471x6
-Rectangle#21 Rectangle (257, 142) 471x6
-#3  (257, 142) 471x6
-ProgressBar::fill Rectangle (257, 142) 301.44x6
-Text#14 Text (257, 156) 471x18 role=Text label="Copying program files..."
-Text#15 Text (241, 198) 503x18 role=Text label="This may take a moment. Please keep this window open until it finishes."
-#4  (241, 81) 0x0
-#5  (241, 81) 0x0
+VerticalLayout#6 VerticalLayout (241, 16) 503x26 layout=VerticalLayout
+Text#12 Text (241, 16) 503x26 role=Text label="Install"
+Separator#2 Separator (241, 50) 503x1
+ScrollView#1 ScrollView (241, 59) 503x386
+ScrollView::flickable Flickable (241, 59) 503x386
+#1  (241, 59) 503x386
+VerticalLayout#7 VerticalLayout (241, 59) 503x386 layout=VerticalLayout
+InstallerProgressPage#1 InstallerProgressPage (241, 59) 503x135
+PaddedCard#1 PaddedCard (241, 75) 503x93
+#2  (241, 75) 503x93
+Card::content VerticalLayout (241, 75) 503x93 layout=VerticalLayout
+VerticalLayout#8 VerticalLayout (241, 75) 503x93 layout=VerticalLayout
+HorizontalLayout#8 HorizontalLayout (257, 91) 471x21 layout=HorizontalLayout
+Text#13 Text (257, 91) 168x21 role=Text label="Installing SampleApp..."
+Text#14 Text (701, 91) 27x21 role=Text label="64%"
+ProgressBar#1 ProgressBar (257, 120) 471x6
+Rectangle#26 Rectangle (257, 120) 471x6
+#3  (257, 120) 471x6
+ProgressBar::fill Rectangle (257, 120) 301.44x6
+Text#15 Text (257, 134) 471x18 role=Text label="Copying program files..."
+Text#16 Text (241, 176) 503x18 role=Text label="This may take a moment. Please keep this window open until it finishes."
+#4  (241, 59) 0x0
+#5  (241, 59) 0x0
 Separator#3 Separator (0, 461) 760x1
-HorizontalLayout#8 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
-HorizontalLayout#9 HorizontalLayout (16, 470) 64x32 layout=HorizontalLayout
+HorizontalLayout#9 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
+HorizontalLayout#10 HorizontalLayout (16, 470) 64x32 layout=HorizontalLayout
 VerticalLayout#9 VerticalLayout (16, 470) 64x32 layout=VerticalLayout
 ActionButton#1 ActionButton (16, 470) 64x32 role=Button label="Cancel"
 ActionButton::frame PressableFace (16, 470) 64x32
@@ -82,7 +89,7 @@ PressableFace::press Pressable (16, 470) 64x32
 Pressable::touch TouchArea (16, 470) 64x32
 ActionButton::label Text (24, 470) 48x32 role=Text label="Cancel"
 #6  (16, 470) 0x0
-HorizontalLayout#10 HorizontalLayout (680, 470) 64x32 layout=HorizontalLayout
+HorizontalLayout#11 HorizontalLayout (680, 470) 64x32 layout=HorizontalLayout
 VerticalLayout#10 VerticalLayout (680, 470) 64x32 layout=VerticalLayout
 ActionButton#2 ActionButton (680, 470) 64x32 role=Button label="Next"
 ActionButton::frame PressableFace (680, 470) 64x32
@@ -90,4 +97,3 @@ PressableFace::press Pressable (680, 470) 64x32
 Pressable::touch TouchArea (680, 470) 64x32
 ActionButton::label Text (688, 470) 48x32 role=Text label="Next"
 #7  (680, 470) 0x0
-focus order: PressableFace::press

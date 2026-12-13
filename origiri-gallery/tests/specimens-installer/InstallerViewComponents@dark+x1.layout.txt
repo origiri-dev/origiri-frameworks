@@ -1,0 +1,184 @@
+InstallerView#1 InstallerView (0, 0) 760x510
+InstallerView::shell WizardLayout (0, 0) 760x510
+VerticalLayout#1 VerticalLayout (0, 0) 760x510 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (0, 0) 760x461 layout=HorizontalLayout
+Rectangle#1 Rectangle (0, 0) 224x461
+VerticalLayout#2 VerticalLayout (0, 0) 224x461 layout=VerticalLayout
+VerticalLayout#3 VerticalLayout (16, 16) 192x50 layout=VerticalLayout
+HorizontalLayout#2 HorizontalLayout (16, 16) 192x28 layout=HorizontalLayout
+Text#1 Text (16, 16) 113x28 role=Text label="SampleApp"
+VerticalLayout#4 VerticalLayout (133, 16) 49x28 layout=VerticalLayout
+Badge#1 Badge (133, 20) 49x20
+Badge::frame Rectangle (133, 20) 49x20
+Badge::label Text (133, 20) 49x20 role=Text label="v1.0.0"
+Text#2 Text (16, 48) 192x18 role=Text label="Installed v0.9.0"
+Separator#1 Separator (16, 82) 192x1
+StepIndicator#1 StepIndicator (16, 99) 192x312
+Rectangle#2 Rectangle (16, 99) 192x40
+Rectangle#3 Rectangle (16, 103) 192x32
+HorizontalLayout#3 HorizontalLayout (16, 99) 192x40 layout=HorizontalLayout
+Rectangle#4 Rectangle (24, 99) 24x40
+Rectangle#5 Rectangle (35, 133) 2x6
+Rectangle#6 Rectangle (24, 107) 24x24
+Text#3 Text (24, 107) 24x24 role=Text label="1"
+Text#4 Text (56, 99) 58x40 role=Text label="Welcome"
+Rectangle#7 Rectangle (16, 139) 192x40
+HorizontalLayout#4 HorizontalLayout (16, 139) 192x40 layout=HorizontalLayout
+Rectangle#8 Rectangle (24, 139) 24x40
+Rectangle#9 Rectangle (35, 139) 2x6
+Rectangle#10 Rectangle (35, 173) 2x6
+Rectangle#11 Rectangle (24, 147) 24x24
+Text#5 Text (24, 147) 24x24 role=Text label="2"
+Text#6 Text (56, 139) 53x40 role=Text label="Features"
+Rectangle#12 Rectangle (16, 179) 192x40
+HorizontalLayout#5 HorizontalLayout (16, 179) 192x40 layout=HorizontalLayout
+Rectangle#13 Rectangle (24, 179) 24x40
+Rectangle#14 Rectangle (35, 179) 2x6
+Rectangle#15 Rectangle (35, 213) 2x6
+Rectangle#16 Rectangle (24, 187) 24x24
+Text#7 Text (24, 187) 24x24 role=Text label="3"
+Text#8 Text (56, 179) 49x40 role=Text label="Confirm"
+Rectangle#17 Rectangle (16, 219) 192x40
+HorizontalLayout#6 HorizontalLayout (16, 219) 192x40 layout=HorizontalLayout
+Rectangle#18 Rectangle (24, 219) 24x40
+Rectangle#19 Rectangle (35, 219) 2x6
+Rectangle#20 Rectangle (35, 253) 2x6
+Rectangle#21 Rectangle (24, 227) 24x24
+Icon#1 Icon (30, 233) 12x12 role=Image
+Text#9 Text (56, 219) 39x40 role=Text label="Install"
+Rectangle#22 Rectangle (16, 259) 192x40
+HorizontalLayout#7 HorizontalLayout (16, 259) 192x40 layout=HorizontalLayout
+Rectangle#23 Rectangle (24, 259) 24x40
+Rectangle#24 Rectangle (35, 259) 2x6
+Rectangle#25 Rectangle (24, 267) 24x24
+Icon#2 Icon (30, 273) 12x12 role=Image
+Text#10 Text (56, 259) 37x40 role=Text label="Finish"
+Text#11 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
+VerticalSeparator#1 VerticalSeparator (224, 0) 1x461
+VerticalLayout#5 VerticalLayout (225, 0) 535x461 layout=VerticalLayout
+VerticalLayout#6 VerticalLayout (241, 16) 503x48 layout=VerticalLayout
+Text#12 Text (241, 16) 503x26 role=Text label="Choose features"
+Text#13 Text (241, 46) 503x18 role=Text label="Select what to install. You can change this later."
+Separator#2 Separator (241, 72) 503x1
+ScrollView#1 ScrollView (241, 81) 503x364
+ScrollView::flickable Flickable (241, 81) 503x364
+#1  (241, 81) 503x364
+VerticalLayout#7 VerticalLayout (241, 81) 503x364 layout=VerticalLayout
+InstallerComponentsPage#1 InstallerComponentsPage (241, 81) 503x347
+VerticalLayout#8 VerticalLayout (241, 81) 503x207 layout=VerticalLayout
+PaddedCard#1 PaddedCard (241, 81) 503x207
+#2  (241, 81) 503x207
+Card::content VerticalLayout (241, 81) 503x207 layout=VerticalLayout
+VerticalLayout#9 VerticalLayout (241, 81) 503x207 layout=VerticalLayout
+VerticalLayout#10 VerticalLayout (257, 97) 471x41 layout=VerticalLayout
+WrappedToggleRow#1 WrappedToggleRow (257, 97) 471x41
+VerticalLayout#11 VerticalLayout (257, 97) 365x41 layout=VerticalLayout
+Text#14 Text (257, 97) 365x21 role=Text label="Core application"
+Text#15 Text (257, 120) 365x18 role=Text label="Main executable, runtime libraries, and Start Menu shortcut."
+Rectangle#26 Rectangle (658, 97) 70x41
+#3  (658, 97) 0x0
+WrappedToggleRow::req-badge Badge (658, 108) 70x20
+Badge::frame Rectangle (658, 108) 70x20
+Badge::label Text (658, 108) 70x20 role=Text label="Required"
+#4  (658, 97) 0x0
+VerticalLayout#12 VerticalLayout (257, 146) 471x68 layout=VerticalLayout
+Separator#3 Separator (257, 146) 471x1
+WrappedToggleRow#2 WrappedToggleRow (257, 155) 471x59
+VerticalLayout#13 VerticalLayout (257, 155) 425x59 layout=VerticalLayout
+Text#16 Text (257, 155) 425x21 role=Text label="Browser integration"
+Text#17 Text (257, 178) 425x36 role=Text label="Register as a Windows default-browser candidate for http, https, and HTML files."
+Rectangle#27 Rectangle (690, 155) 38x59
+#5  (690, 155) 0x0
+#6  (690, 155) 0x0
+WrappedToggleRow::toggle ToggleSwitch (690, 173) 38x24 role=Switch label="Browser integration"
+ToggleSwitch::control Pressable (690, 173) 38x24
+Pressable::touch TouchArea (690, 173) 38x24
+ToggleSwitch::layout HorizontalLayout (690, 173) 38x24 layout=HorizontalLayout
+VerticalLayout#14 VerticalLayout (690, 173) 38x24 layout=VerticalLayout
+ToggleSwitch::track Track (690, 174) 38x22
+ToggleSwitch::knob Rectangle (709, 177) 16x16
+#7  (690, 173) 0x0
+VerticalLayout#15 VerticalLayout (257, 222) 471x50 layout=VerticalLayout
+Separator#4 Separator (257, 222) 471x1
+WrappedToggleRow#3 WrappedToggleRow (257, 231) 471x41
+VerticalLayout#16 VerticalLayout (257, 231) 212x41 layout=VerticalLayout
+Text#18 Text (257, 231) 212x21 role=Text label="Desktop shortcut"
+Text#19 Text (257, 254) 212x18 role=Text label="Create a shortcut on your Desktop."
+Rectangle#28 Rectangle (690, 231) 38x41
+#8  (690, 231) 0x0
+#9  (690, 231) 0x0
+WrappedToggleRow::toggle ToggleSwitch (690, 240) 38x24 role=Switch label="Desktop shortcut"
+ToggleSwitch::control Pressable (690, 240) 38x24
+Pressable::touch TouchArea (690, 240) 38x24
+ToggleSwitch::layout HorizontalLayout (690, 240) 38x24 layout=HorizontalLayout
+VerticalLayout#17 VerticalLayout (690, 240) 38x24 layout=VerticalLayout
+ToggleSwitch::track Track (690, 241) 38x22
+ToggleSwitch::knob Rectangle (693, 244) 16x16
+#10  (690, 240) 0x0
+VerticalLayout#18 VerticalLayout (241, 296) 503x132 layout=VerticalLayout
+ComponentGroupCard#1 ComponentGroupCard (241, 296) 503x132
+ComponentGroupCard::card CollapsibleCard (241, 296) 503x132
+#11  (241, 296) 503x132
+Card::content VerticalLayout (241, 296) 503x132 layout=VerticalLayout
+ComponentGroupCard::header DisclosureHeader (241, 296) 503x40
+DisclosureHeader::band Wash (241, 296) 503x40 role=Button label="LAN Sharing"
+DisclosureHeader::disclosure Disclosure (241, 296) 503x40
+Pressable::touch TouchArea (241, 296) 503x40
+DisclosureHeader::chevron-touch TouchArea (708, 296) 24x40
+#12  (241, 296) 0x0
+HorizontalLayout#8 HorizontalLayout (241, 296) 503x40 layout=HorizontalLayout
+Text#20 Text (257, 296) 372x40 role=Text label="LAN Sharing"
+VerticalLayout#19 VerticalLayout (637, 296) 67x40 layout=VerticalLayout
+Badge#2 Badge (637, 306) 67x20
+Badge::frame Rectangle (637, 306) 67x20
+Badge::label Text (637, 306) 67x20 role=Text label="Network"
+Rectangle#29 Rectangle (712, 296) 16x40
+Icon#3 Icon (714, 310) 12x12 role=Image
+#13  (241, 296) 0x0
+VerticalLayout#20 VerticalLayout (241, 336) 503x92 layout=VerticalLayout
+Text#21 Text (257, 336) 471x18 role=Text label="Optional local-network sharing modules."
+Separator#5 Separator (257, 362) 471x1
+VerticalLayout#21 VerticalLayout (257, 371) 471x41 layout=VerticalLayout
+WrappedToggleRow#4 WrappedToggleRow (257, 371) 471x41
+VerticalLayout#22 VerticalLayout (257, 371) 249x41 layout=VerticalLayout
+Text#22 Text (257, 371) 249x21 role=Text label="Clipboard sync"
+Text#23 Text (257, 394) 249x18 role=Text label="Share text and images across paired PCs."
+Rectangle#30 Rectangle (690, 371) 38x41
+#14  (690, 371) 0x0
+#15  (690, 371) 0x0
+WrappedToggleRow::toggle ToggleSwitch (690, 380) 38x24 role=Switch label="Clipboard sync"
+ToggleSwitch::control Pressable (690, 380) 38x24
+Pressable::touch TouchArea (690, 380) 38x24
+ToggleSwitch::layout HorizontalLayout (690, 380) 38x24 layout=HorizontalLayout
+VerticalLayout#23 VerticalLayout (690, 380) 38x24 layout=VerticalLayout
+ToggleSwitch::track Track (690, 381) 38x22
+ToggleSwitch::knob Rectangle (709, 384) 16x16
+#16  (690, 380) 0x0
+#17  (241, 81) 0x0
+#18  (241, 81) 0x0
+Separator#6 Separator (0, 461) 760x1
+HorizontalLayout#9 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
+HorizontalLayout#10 HorizontalLayout (16, 470) 64x32 layout=HorizontalLayout
+VerticalLayout#24 VerticalLayout (16, 470) 64x32 layout=VerticalLayout
+ActionButton#1 ActionButton (16, 470) 64x32 role=Button label="Cancel"
+ActionButton::frame PressableFace (16, 470) 64x32
+PressableFace::press Pressable (16, 470) 64x32
+Pressable::touch TouchArea (16, 470) 64x32
+ActionButton::label Text (24, 470) 48x32 role=Text label="Cancel"
+#19  (16, 470) 0x0
+HorizontalLayout#11 HorizontalLayout (612, 470) 132x32 layout=HorizontalLayout
+VerticalLayout#25 VerticalLayout (612, 470) 64x32 layout=VerticalLayout
+ActionButton#2 ActionButton (612, 470) 64x32 role=Button label="Back"
+ActionButton::frame PressableFace (612, 470) 64x32
+PressableFace::press Pressable (612, 470) 64x32
+Pressable::touch TouchArea (612, 470) 64x32
+ActionButton::label Text (620, 470) 48x32 role=Text label="Back"
+#20  (612, 470) 0x0
+VerticalLayout#26 VerticalLayout (680, 470) 64x32 layout=VerticalLayout
+ActionButton#3 ActionButton (680, 470) 64x32 role=Button label="Next"
+ActionButton::frame PressableFace (680, 470) 64x32
+PressableFace::press Pressable (680, 470) 64x32
+Pressable::touch TouchArea (680, 470) 64x32
+ActionButton::label Text (688, 470) 48x32 role=Text label="Next"
+#21  (680, 470) 0x0
+focus order: ToggleSwitch::control
