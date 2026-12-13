@@ -1,0 +1,224 @@
+// Shared building blocks for CalendarMonthView and CalendarTimeGrid.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { CalendarEventData, CalendarPalette } from "@origiri-calendar/types.slint";
+
+// A press that turns into a drag once it moves 4px; let go without that, it is a tap.
+export component CalendarDragArea inherits TouchArea {
+    out property <bool> dragging: false;
+    out property <length> dx: self.mouse-x - self.pressed-x;
+    out property <length> dy: self.mouse-y - self.pressed-y;
+    callback tapped();
+    callback drag-moved(length /* dx */, length /* dy */);
+    callback drag-ended(length /* dx */, length /* dy */);
+    callback drag-cancelled();
+
+    moved => {
+        if (!root.dragging && (abs(root.dx) > 4px || abs(root.dy) > 4px)) {
+            root.dragging = true;
+        }
+        if (root.dragging) {
+            root.drag-moved(root.dx, root.dy);
+        }
+    }
+    pointer-event(event) => {
+        if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
+            if (root.dragging) {
+                root.dragging = false;
+                root.drag-ended(root.dx, root.dy);
+            } else if (root.has-hover) {
+                root.tapped();
+            }
+        } else if (event.kind == PointerEventKind.cancel && root.dragging) {
+            root.dragging = false;
+            root.drag-cancelled();
+        }
+    }
+}
+
+// An event chip in the month grid, spanning bars, or all-day row.
+export component CalendarEventChip inherits Rectangle {
+    in property <CalendarEventData> event;
+    in property <bool> force-filled: false;
+    callback clicked(string /* key */);
+    callback drag-moved <=> touch.drag-moved;
+    callback drag-ended <=> touch.drag-ended;
+    callback drag-cancelled <=> touch.drag-cancelled;
+
+    property <color> tint: CalendarPalette.color(root.event.color);
+    property <bool> filled: root.force-filled || root.event.all-day
+        || root.event.continues-before || root.event.continues-after;
+
+    height: 20px;
+    border-radius: 4px;
+    background: root.filled
+        ? (touch.has-hover ? root.tint.darker(0.15) : root.tint)
+        : (touch.has-hover ? Tokens.on(Ground.background).hover : transparent);
+    opacity: touch.dragging ? 0.4 : (root.event.past ? 0.55 : 1.0);
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 4px;
+
+        if !root.filled: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 7px;
+                height: 7px;
+                border-radius: 3.5px;
+                background: root.tint;
+            }
+        }
+
+        if !root.filled && root.event.time != "": Text {
+            text: root.event.time;
+            color: Tokens.on(Ground.background).text-secondary;
+            font-size: Tokens.font-size-small;
+            vertical-alignment: center;
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.event.title;
+            color: root.filled ? #ffffff : Tokens.text-primary;
+            font-size: Tokens.font-size-small;
+            font-weight: root.filled ? 600 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.event.recurring: VerticalLayout {
+            alignment: center;
+            Icon {
+                source: TablerIcons.repeat;
+                colorize: root.filled ? #ffffffcc : Tokens.on(Ground.background).text-secondary;
+                width: 11px;
+                height: 11px;
+            }
+        }
+    }
+
+    touch := CalendarDragArea {
+        mouse-cursor: self.dragging ? MouseCursor.move : MouseCursor.pointer;
+        tapped => { root.clicked(root.event.key); }
+    }
+}
+
+// A timed event block in the week or day grid, with a left accent stripe and optional resize handle.
+export component CalendarEventBlock inherits Rectangle {
+    in property <CalendarEventData> event;
+    in property <bool> resizable;
+    callback clicked(string /* key */);
+    callback drag-moved <=> touch.drag-moved;
+    callback drag-ended <=> touch.drag-ended;
+    callback resize-moved(length /* dy */);
+    callback resize-ended(length /* dy */);
+    callback drag-cancelled();
+
+    property <color> tint: CalendarPalette.color(root.event.color);
+
+    border-radius: 4px;
+    background: touch.has-hover ? root.tint.darker(0.12) : root.tint.transparentize(0.12);
+    border-width: 1px;
+    border-color: root.tint.darker(0.2);
+    opacity: touch.dragging ? 0.4 : (root.event.past ? 0.55 : 1.0);
+    clip: true;
+
+    // Left accent stripe.
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 3px;
+        height: 100%;
+        background: root.tint.darker(0.28);
+    }
+
+    VerticalLayout {
+        padding-left: 7px;
+        padding-right: 4px;
+        padding-top: 2px;
+        alignment: start;
+
+        HorizontalLayout {
+            spacing: 4px;
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.event.title;
+                color: #ffffff;
+                font-size: Tokens.font-size-small;
+                font-weight: 600;
+                overflow: elide;
+            }
+
+            if root.event.recurring: VerticalLayout {
+                alignment: center;
+                Icon {
+                    source: TablerIcons.repeat;
+                    colorize: #ffffffcc;
+                    width: 11px;
+                    height: 11px;
+                }
+            }
+        }
+
+        if root.height > 34px && root.event.time != "": Text {
+            text: root.event.time;
+            color: #ffffffcc;
+            font-size: Tokens.font-size-small;
+            overflow: elide;
+        }
+    }
+
+    touch := CalendarDragArea {
+        mouse-cursor: self.dragging ? MouseCursor.move : MouseCursor.pointer;
+        tapped => { root.clicked(root.event.key); }
+    }
+
+    if root.resizable: Rectangle {
+        x: 0;
+        y: parent.height - 6px;
+        height: 6px;
+        width: parent.width;
+
+        CalendarDragArea {
+            mouse-cursor: MouseCursor.ns-resize;
+            drag-moved(dx, dy) => { root.resize-moved(dy); }
+            drag-ended(dx, dy) => { root.resize-ended(dy); }
+            drag-cancelled => { root.drag-cancelled(); }
+        }
+    }
+}
+
+// A day's number, circled when it is today.
+export component CalendarDayNumber inherits Rectangle {
+    in property <string> date;
+    in property <int> day;
+    in property <bool> today;
+    in property <bool> dimmed: false;
+    in property <length> size: 22px;
+    callback clicked(string /* date */);
+
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.today ? Tokens.accent
+        : (touch.has-hover ? Tokens.on(Ground.background).hover : transparent);
+
+    Text {
+        text: root.day;
+        color: root.today ? Tokens.text-on-accent
+            : (root.dimmed ? Tokens.on(Ground.background).text-disabled : Tokens.text-primary);
+        font-size: Tokens.font-size-small;
+        font-weight: root.today ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(root.date); }
+    }
+}

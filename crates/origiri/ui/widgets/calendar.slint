@@ -1,0 +1,470 @@
+// Calendar: a compact, self-contained date selector with day/month/year navigation,
+// adjacent-month overflow days, today indicator, configurable week start, and min/max bounds.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Wash } from "@origiri/paint/wash.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// Internal calendar arithmetic shared with templates/date_picker.slint (not re-exported from
+// widgets.slint).
+export global CalendarMath {
+    public pure function is-leap(year: int) -> bool {
+        (Math.mod(year, 4) == 0 && Math.mod(year, 100) != 0) || Math.mod(year, 400) == 0
+    }
+
+    public pure function days-in-month(year: int, month: int) -> int {
+        month == 2
+            ? (CalendarMath.is-leap(year) ? 29 : 28)
+            : ((month == 4 || month == 6 || month == 9 || month == 11) ? 30 : 31)
+    }
+
+    // Weekday of a date, Monday = 0 .. Sunday = 6 (Sakamoto's method).
+    public pure function weekday(year: int, month: int, day: int) -> int {
+        let y = month < 3 ? year - 1 : year;
+        let offset = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4][month - 1];
+        let sunday-first = Math.mod(
+            y + floor(y / 4) - floor(y / 100) + floor(y / 400) + offset + day, 7);
+        Math.mod(sunday-first + 6, 7)
+    }
+
+    public pure function two-digits(value: int) -> string {
+        (value < 10 ? "0" : "") + value
+    }
+
+    public pure function four-digits(value: int) -> string {
+        (value < 10 ? "000" : value < 100 ? "00" : value < 1000 ? "0" : "") + value
+    }
+
+    public pure function clamp-day(year: int, month: int, day: int) -> int {
+        clamp(day, 1, CalendarMath.days-in-month(year, month))
+    }
+
+    public pure function compare-date(
+        y1: int, m1: int, d1: int,
+        y2: int, m2: int, d2: int,
+    ) -> int {
+        y1 != y2 ? (y1 < y2 ? -1 : 1)
+            : m1 != m2 ? (m1 < m2 ? -1 : 1)
+            : d1 != d2 ? (d1 < d2 ? -1 : 1)
+            : 0
+    }
+
+    public pure function in-range(
+        y: int, m: int, d: int,
+        min-y: int, min-m: int, min-d: int,
+        max-y: int, max-m: int, max-d: int,
+    ) -> bool {
+        (min-y <= 0 || CalendarMath.compare-date(y, m, d, min-y, min-m, min-d) >= 0)
+            && (max-y <= 0 || CalendarMath.compare-date(y, m, d, max-y, max-m, max-d) <= 0)
+    }
+}
+
+component HeaderStep inherits Wash {
+    in property <image> icon;
+    in property <string> label;
+    in property <bool> step-enabled: true;
+    callback stepped();
+
+    ground: Ground.raised;
+    highlighted: root.step-enabled && touch.has-hover;
+    border-radius: Tokens.corner-radius;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.step-enabled;
+
+    Icon {
+        x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        source: root.icon;
+        colorize: root.step-enabled
+            ? Tokens.on(Ground.raised).text-secondary
+            : Tokens.on(Ground.raised).text-disabled;
+        width: Tokens.mark-size;
+        height: Tokens.mark-size;
+    }
+
+    touch := TouchArea {
+        enabled: root.step-enabled;
+        mouse-cursor: root.step-enabled ? pointer : default;
+        clicked => { root.stepped(); }
+    }
+}
+
+component CalendarDayCell inherits Wash {
+    in property <int> day;
+    in property <bool> in-month: true;
+    in property <bool> chosen: false;
+    in property <bool> is-today: false;
+    in property <bool> weekend: false;
+    in property <bool> cell-enabled: true;
+    callback picked();
+
+    ground: Ground.raised;
+    selected: root.chosen;
+    highlighted: root.cell-enabled && touch.has-hover;
+    border-radius: Tokens.corner-radius;
+    border-width: root.is-today && !root.chosen ? Tokens.border-width : 0px;
+    border-color: root.is-today && !root.chosen ? Tokens.accent : transparent;
+    accessible-role: button;
+    accessible-label: root.day;
+    accessible-enabled: root.cell-enabled;
+
+    Text {
+        text: root.day;
+        color: !root.cell-enabled
+            ? Tokens.on(Ground.raised).text-disabled
+            : root.chosen
+            ? Tokens.text-primary
+            : !root.in-month
+            ? Tokens.on(Ground.raised).text-disabled
+            : root.weekend
+            ? Tokens.on(Ground.raised).text-secondary
+            : Tokens.text-primary;
+        font-size: Tokens.font-size-normal;
+        font-weight: root.is-today || root.chosen ? 600 : 400;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.cell-enabled;
+        mouse-cursor: root.cell-enabled ? pointer : default;
+        clicked => { root.picked(); }
+    }
+}
+
+export component Calendar inherits VerticalLayout {
+    in-out property <int> year: 2026;
+    in-out property <int> month: 1;
+    in-out property <int> day: 1;
+    in property <int> today-year: 0;
+    in property <int> today-month: 0;
+    in property <int> today-day: 0;
+    // 0 = Monday .. 6 = Sunday.
+    in property <int> week-start: 0;
+    in property <int> min-year: 0;
+    in property <int> min-month: 1;
+    in property <int> min-day: 1;
+    in property <int> max-year: 0;
+    in property <int> max-month: 12;
+    in property <int> max-day: 31;
+    in property <length> cell-size: max(32px, Tokens.target-min);
+    in property <bool> enabled: true;
+    callback date-picked(int /* year */, int /* month */, int /* day */);
+
+    // Navigation state: 0 = days, 1 = months, 2 = years.
+    property <int> view-year: root.year;
+    property <int> view-month: root.month;
+    property <int> mode: 0;
+    property <int> year-page-start: floor(root.view-year / 10) * 10;
+
+    property <int> normalized-start: Math.mod(root.week-start + 7, 7);
+    property <int> first-weekday: Math.mod(
+        CalendarMath.weekday(root.view-year, root.view-month, 1) - root.normalized-start + 7, 7);
+    property <int> view-days: CalendarMath.days-in-month(root.view-year, root.view-month);
+    property <int> prev-year: root.view-month == 1 ? root.view-year - 1 : root.view-year;
+    property <int> prev-month: root.view-month == 1 ? 12 : root.view-month - 1;
+    property <int> prev-days: CalendarMath.days-in-month(root.prev-year, root.prev-month);
+    property <int> next-year: root.view-month == 12 ? root.view-year + 1 : root.view-year;
+    property <int> next-month: root.view-month == 12 ? 1 : root.view-month + 1;
+
+    property <length> header-height: Tokens.control-height;
+    property <length> weekday-height: 22px;
+    property <bool> has-today: root.today-year > 0 && root.today-month >= 1 && root.today-day >= 1;
+    property <bool> today-allowed: root.has-today && CalendarMath.in-range(
+        root.today-year, root.today-month, root.today-day,
+        root.min-year, root.min-month, root.min-day,
+        root.max-year, root.max-month, root.max-day);
+    property <length> footer-height: root.has-today ? Tokens.control-height : 0px;
+
+    padding: Tokens.spacing-small;
+    spacing: Tokens.spacing-small;
+    width: root.cell-size * 7 + Tokens.spacing-small * 2;
+
+    public function reset-view() {
+        root.view-year = root.year;
+        root.view-month = root.month;
+        root.mode = 0;
+        root.year-page-start = floor(root.year / 10) * 10;
+    }
+
+    public function step-month(delta: int) {
+        let index = root.view-year * 12 + root.view-month - 1 + delta;
+        root.view-year = clamp(floor(index / 12), 1, 9999);
+        root.view-month = Math.mod(index, 12) + 1;
+    }
+
+    function pick(y: int, m: int, d: int) {
+        if (!root.enabled) {
+            return;
+        }
+        if (!CalendarMath.in-range(
+            y, m, d,
+            root.min-year, root.min-month, root.min-day,
+            root.max-year, root.max-month, root.max-day)) {
+            return;
+        }
+        root.year = y;
+        root.month = m;
+        root.day = d;
+        root.view-year = y;
+        root.view-month = m;
+        root.date-picked(y, m, d);
+    }
+
+    // Header: <  [Month Year / Year / Decade]  >
+    HorizontalLayout {
+        height: root.header-height;
+        spacing: Tokens.spacing-small / 2;
+
+        HeaderStep {
+            width: root.cell-size;
+            icon: TablerIcons.chevron-left;
+            step-enabled: root.enabled;
+            label: root.mode == 0 ? "Previous month"
+                : root.mode == 1 ? "Previous year"
+                : "Previous decade";
+            stepped => {
+                if (root.mode == 0) {
+                    root.step-month(-1);
+                } else if (root.mode == 1) {
+                    root.view-year = max(1, root.view-year - 1);
+                } else {
+                    root.year-page-start = max(1, root.year-page-start - 10);
+                }
+            }
+        }
+
+        Wash {
+            horizontal-stretch: 1;
+            ground: Ground.raised;
+            highlighted: root.enabled && mode-touch.has-hover;
+            border-radius: Tokens.corner-radius;
+
+            Text {
+                text: root.mode == 0 ? (
+                    [
+                        "January", "February", "March", "April", "May", "June",
+                        "July", "August", "September", "October", "November", "December",
+                    ][root.view-month - 1] + " " + root.view-year
+                ) : root.mode == 1 ? (
+                    "" + root.view-year
+                ) : (
+                    root.year-page-start + " – " + (root.year-page-start + 9)
+                );
+                color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.raised).text-disabled;
+                font-size: Tokens.font-size-normal;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            mode-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? pointer : default;
+                clicked => {
+                    if (root.mode == 0) {
+                        root.mode = 1;
+                    } else if (root.mode == 1) {
+                        root.year-page-start = floor(root.view-year / 10) * 10;
+                        root.mode = 2;
+                    } else {
+                        root.mode = 0;
+                    }
+                }
+            }
+        }
+
+        HeaderStep {
+            width: root.cell-size;
+            icon: TablerIcons.chevron-right;
+            step-enabled: root.enabled;
+            label: root.mode == 0 ? "Next month"
+                : root.mode == 1 ? "Next year"
+                : "Next decade";
+            stepped => {
+                if (root.mode == 0) {
+                    root.step-month(1);
+                } else if (root.mode == 1) {
+                    root.view-year = min(9999, root.view-year + 1);
+                } else {
+                    root.year-page-start = min(9990, root.year-page-start + 10);
+                }
+            }
+        }
+    }
+
+    // Mode 0: 6x7 days grid.
+    if root.mode == 0: VerticalLayout {
+        spacing: Tokens.spacing-small / 2;
+
+        HorizontalLayout {
+            height: root.weekday-height;
+
+            for col in 7: Text {
+                property <int> wd: Math.mod(root.normalized-start + col, 7);
+                width: root.cell-size;
+                text: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"][self.wd];
+                color: Tokens.on(Ground.raised).text-secondary;
+                font-size: Tokens.font-size-small;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            width: root.cell-size * 7;
+            height: root.cell-size * 6;
+
+            for i in 42: CalendarDayCell {
+                property <int> offset: i - root.first-weekday + 1;
+                property <bool> is-prev: self.offset < 1;
+                property <bool> is-next: self.offset > root.view-days;
+                property <int> cell-year: self.is-prev ? root.prev-year
+                    : self.is-next ? root.next-year : root.view-year;
+                property <int> cell-month: self.is-prev ? root.prev-month
+                    : self.is-next ? root.next-month : root.view-month;
+                property <int> cell-day: self.is-prev ? (root.prev-days + self.offset)
+                    : self.is-next ? (self.offset - root.view-days) : self.offset;
+                property <int> wd: Math.mod(root.normalized-start + Math.mod(i, 7), 7);
+
+                x: Math.mod(i, 7) * root.cell-size;
+                y: floor(i / 7) * root.cell-size;
+                width: root.cell-size;
+                height: root.cell-size;
+                day: self.cell-day;
+                in-month: !self.is-prev && !self.is-next;
+                weekend: self.wd >= 5;
+                chosen: self.cell-year == root.year
+                    && self.cell-month == root.month
+                    && self.cell-day == root.day;
+                is-today: root.today-year > 0
+                    && self.cell-year == root.today-year
+                    && self.cell-month == root.today-month
+                    && self.cell-day == root.today-day;
+                cell-enabled: root.enabled && CalendarMath.in-range(
+                    self.cell-year, self.cell-month, self.cell-day,
+                    root.min-year, root.min-month, root.min-day,
+                    root.max-year, root.max-month, root.max-day);
+
+                picked => {
+                    root.pick(self.cell-year, self.cell-month, self.cell-day);
+                }
+            }
+        }
+    }
+
+    // Mode 1: 3x4 month grid.
+    if root.mode == 1: Rectangle {
+        width: root.cell-size * 7;
+        height: root.weekday-height + root.cell-size * 6 + Tokens.spacing-small / 2;
+
+        property <length> col-w: self.width / 3;
+        property <length> row-h: self.height / 4;
+
+        for m in 12: Wash {
+            x: Math.mod(m, 3) * parent.col-w + 2px;
+            y: floor(m / 3) * parent.row-h + 2px;
+            width: parent.col-w - 4px;
+            height: parent.row-h - 4px;
+            ground: Ground.raised;
+            selected: root.view-year == root.year && (m + 1) == root.month;
+            highlighted: root.enabled && m-touch.has-hover;
+            border-radius: Tokens.corner-radius;
+
+            Text {
+                text: [
+                    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+                ][m];
+                color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.raised).text-disabled;
+                font-size: Tokens.font-size-normal;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            m-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? pointer : default;
+                clicked => {
+                    root.view-month = m + 1;
+                    root.mode = 0;
+                }
+            }
+        }
+    }
+
+    // Mode 2: 3x4 decade year grid.
+    if root.mode == 2: Rectangle {
+        width: root.cell-size * 7;
+        height: root.weekday-height + root.cell-size * 6 + Tokens.spacing-small / 2;
+
+        property <length> col-w: self.width / 3;
+        property <length> row-h: self.height / 4;
+
+        for i in 12: Wash {
+            property <int> y-val: root.year-page-start - 1 + i;
+            property <bool> in-decade: i >= 1 && i <= 10;
+
+            x: Math.mod(i, 3) * parent.col-w + 2px;
+            y: floor(i / 3) * parent.row-h + 2px;
+            width: parent.col-w - 4px;
+            height: parent.row-h - 4px;
+            ground: Ground.raised;
+            selected: self.y-val == root.year;
+            highlighted: root.enabled && y-touch.has-hover;
+            border-radius: Tokens.corner-radius;
+
+            Text {
+                text: y-val;
+                color: !root.enabled
+                    ? Tokens.on(Ground.raised).text-disabled
+                    : in-decade
+                    ? Tokens.text-primary
+                    : Tokens.on(Ground.raised).text-secondary;
+                font-size: Tokens.font-size-normal;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            y-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? pointer : default;
+                clicked => {
+                    root.view-year = clamp(y-val, 1, 9999);
+                    root.mode = 1;
+                }
+            }
+        }
+    }
+
+    // Footer: Today button when host provides today's date.
+    if root.has-today: Wash {
+        height: root.footer-height;
+        ground: Ground.raised;
+        highlighted: root.enabled && root.today-allowed && today-touch.has-hover;
+        border-radius: Tokens.corner-radius;
+        accessible-role: button;
+        accessible-label: "Today";
+        accessible-enabled: root.enabled && root.today-allowed;
+
+        Text {
+            text: "Today";
+            color: root.enabled && root.today-allowed
+                ? Tokens.accent
+                : Tokens.on(Ground.raised).text-disabled;
+            font-size: Tokens.font-size-normal;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+
+        today-touch := TouchArea {
+            enabled: root.enabled && root.today-allowed;
+            mouse-cursor: root.enabled && root.today-allowed ? pointer : default;
+            clicked => {
+                root.pick(root.today-year, root.today-month, root.today-day);
+            }
+        }
+    }
+}

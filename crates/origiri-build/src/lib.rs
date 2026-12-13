@@ -143,6 +143,20 @@ pub fn installer_ui_dir() -> Option<PathBuf> {
     )
 }
 
+/// Returns the path to the `@origiri-calendar` Slint UI library directory,
+/// or `None` if unavailable.
+pub fn calendar_ui_dir() -> Option<PathBuf> {
+    optional_ui_dir(
+        "DEP_ORIGIRI_CALENDAR_UI_DIR",
+        "../../views/calendar/ui",
+        &[
+            "../views/calendar/ui",
+            "../../views/calendar/ui",
+            "../../../origiri-frameworks/views/calendar/ui",
+        ],
+    )
+}
+
 /// Returns the path to the `@origiri-richtext` Slint UI library directory,
 /// or `None` if unavailable.
 pub fn richtext_ui_dir() -> Option<PathBuf> {
@@ -179,6 +193,9 @@ pub fn library_paths() -> HashMap<String, PathBuf> {
     }
     if let Some(installer_dir) = installer_ui_dir() {
         paths.insert("origiri-installer".to_string(), installer_dir);
+    }
+    if let Some(calendar_dir) = calendar_ui_dir() {
+        paths.insert("origiri-calendar".to_string(), calendar_dir);
     }
     if let Some(richtext_dir) = richtext_ui_dir() {
         paths.insert("origiri-richtext".to_string(), richtext_dir);

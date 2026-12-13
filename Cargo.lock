@@ -3303,6 +3303,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "origiri-calendar"
+version = "0.1.0"
+dependencies = [
+ "origiri",
+]
+
+[[package]]
 name = "origiri-config"
 version = "0.1.0"
 dependencies = [

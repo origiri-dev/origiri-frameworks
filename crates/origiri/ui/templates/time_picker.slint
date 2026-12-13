@@ -1,0 +1,643 @@
+// TimePicker: a time of day (hour and minute) with inline segmented keyboard entry and a
+// column-scroll popup supporting 24-hour or 12-hour (AM/PM) display.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { FieldFace } from "@origiri/paint/field_face.slint";
+import { Raised } from "@origiri/paint/raised.slint";
+import { Wash } from "@origiri/paint/wash.slint";
+import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+
+component TimeSegmentLabel inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    in property <bool> field-enabled: true;
+    callback activated();
+
+    width: text-el.preferred-width + 4px;
+    height: Tokens.control-height - Tokens.border-width * 2 - 4px;
+    border-radius: max(2px, Tokens.corner-radius - 2px);
+    background: root.active && root.field-enabled
+        ? Tokens.accent.transparentize(0.75)
+        : (touch.has-hover && root.field-enabled ? Tokens.on(Ground.surface).hover : transparent);
+
+    text-el := Text {
+        text: root.text;
+        color: !root.field-enabled
+            ? Tokens.on(Ground.surface).text-disabled
+            : Tokens.text-primary;
+        font-size: Tokens.font-size-normal;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.field-enabled;
+        mouse-cursor: root.field-enabled ? MouseCursor.text : default;
+        clicked => { root.activated(); }
+    }
+}
+
+component TimeColumn inherits Flickable {
+    in property <int> count;
+    in property <int> step: 1;
+    in property <int> offset: 0;
+    in property <int> value;
+    in property <bool> active;
+    in property <length> row-height: max(28px, Tokens.target-min);
+    callback picked(int);
+
+    content-height: root.count * root.row-height;
+
+    public function reveal() {
+        let index = clamp(
+            floor((root.value - root.offset) / max(1, root.step)),
+            0,
+            max(0, root.count - 1),
+        );
+        root.content-y = -max(0px, min(
+            index * root.row-height - (root.height - root.row-height) / 2,
+            max(0px, root.content-height - root.height),
+        ));
+    }
+
+    init => { root.reveal(); }
+
+    Rectangle {
+        width: root.width;
+        height: root.content-height;
+        border-radius: Tokens.corner-radius;
+        background: root.active ? Tokens.on(Ground.raised).hover : transparent;
+    }
+
+    for i in root.count: Wash {
+        property <int> item-val: root.offset + i * root.step;
+        y: i * root.row-height;
+        width: root.width;
+        height: root.row-height;
+        ground: Ground.raised;
+        selected: self.item-val == root.value;
+        highlighted: touch.has-hover;
+        border-radius: Tokens.corner-radius;
+
+        Text {
+            text: (item-val < 10 ? "0" : "") + item-val;
+            color: Tokens.text-primary;
+            font-size: Tokens.font-size-normal;
+            font-weight: item-val == root.value ? 600 : 400;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+
+        touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.picked(item-val); }
+        }
+    }
+}
+
+export component TimePicker inherits FieldFace {
+    in-out property <int> hour: 0;
+    in-out property <int> minute: 0;
+    in property <bool> use-24-hour: true;
+    in property <int> minute-step: 1;
+    in property <int> now-hour: -1;
+    in property <int> now-minute: -1;
+    in property <string> label: "Time";
+    // Every committed change the user makes, with the new time.
+    callback value-changed(int /* hour */, int /* minute */);
+
+    // 0 = hour, 1 = minute, 2 = AM/PM (when !use-24-hour).
+    property <int> active-segment: 0;
+    property <int> pending-digits: 0;
+    property <int> pending-value: 0;
+    // Active column in the popup: 0 = hours, 1 = minutes, 2 = AM/PM.
+    property <int> active-column: 0;
+
+    property <int> step: max(1, root.minute-step);
+    property <int> max-segment: root.use-24-hour ? 1 : 2;
+    property <bool> is-pm: root.hour >= 12;
+    property <int> display-hour: root.use-24-hour
+        ? root.hour
+        : (Math.mod(root.hour, 12) == 0 ? 12 : Math.mod(root.hour, 12));
+
+    property <length> row-height: max(28px, Tokens.target-min);
+    property <int> visible-rows: 7;
+    property <length> col-width: 52px;
+    property <length> colon-width: 12px;
+    property <length> ampm-width: 48px;
+    property <length> footer-height: Tokens.control-height;
+    property <bool> has-now: root.now-hour >= 0 && root.now-hour < 24
+        && root.now-minute >= 0 && root.now-minute < 60;
+
+    property <string> hour-text: scope.has-focus && root.active-segment == 0 && root.pending-digits > 0
+        ? root.two-digits(root.pending-value)
+        : root.two-digits(root.display-hour);
+    property <string> minute-text: scope.has-focus && root.active-segment == 1 && root.pending-digits > 0
+        ? root.two-digits(root.pending-value)
+        : root.two-digits(root.minute);
+    property <string> ampm-text: root.is-pm ? "PM" : "AM";
+    property <string> full-text: root.two-digits(root.display-hour) + ":"
+        + root.two-digits(root.minute)
+        + (root.use-24-hour ? "" : " " + root.ampm-text);
+
+    accessible-role: combobox;
+    accessible-label: root.label;
+    accessible-value: root.full-text;
+    accessible-expandable: true;
+    accessible-enabled: root.enabled;
+    forward-focus: scope;
+
+    focused: scope.has-focus;
+    hovered: body-touch.has-hover;
+    height: Tokens.control-height;
+
+    pure function two-digits(value: int) -> string {
+        (value < 10 ? "0" : "") + value
+    }
+
+    pure function digit-of(s: string) -> int {
+        s == "0" ? 0 : s == "1" ? 1 : s == "2" ? 2 : s == "3" ? 3 : s == "4" ? 4
+            : s == "5" ? 5 : s == "6" ? 6 : s == "7" ? 7 : s == "8" ? 8 : s == "9" ? 9 : -1
+    }
+
+    function to-24h(h12: int, pm: bool) -> int {
+        let clamped = clamp(h12, 1, 12);
+        pm ? (clamped == 12 ? 12 : clamped + 12) : (clamped == 12 ? 0 : clamped)
+    }
+
+    function set-time(h: int, m: int) {
+        let ch = clamp(h, 0, 23);
+        let cm = clamp(m, 0, 59);
+        if (ch != root.hour || cm != root.minute) {
+            root.hour = ch;
+            root.minute = cm;
+            root.value-changed(ch, cm);
+        }
+    }
+
+    function clear-pending() {
+        root.pending-digits = 0;
+        root.pending-value = 0;
+    }
+
+    function commit-pending() {
+        if (root.pending-digits == 0) {
+            return;
+        }
+        let v = root.pending-value;
+        let seg = root.active-segment;
+        root.clear-pending();
+        if (seg == 0) {
+            if (root.use-24-hour) {
+                root.set-time(clamp(v, 0, 23), root.minute);
+            } else {
+                root.set-time(root.to-24h(max(1, v), root.is-pm), root.minute);
+            }
+        } else if (seg == 1) {
+            root.set-time(root.hour, clamp(v, 0, 59));
+        }
+    }
+
+    function select-segment(seg: int) {
+        root.commit-pending();
+        root.active-segment = clamp(seg, 0, root.max-segment);
+        scope.focus();
+    }
+
+    function step-segment(delta: int) {
+        root.commit-pending();
+        if (root.active-segment == 0) {
+            root.set-time(Math.mod(root.hour + delta + 24, 24), root.minute);
+        } else if (root.active-segment == 1) {
+            root.set-time(root.hour, Math.mod(root.minute + delta + 60, 60));
+        } else {
+            root.set-time(Math.mod(root.hour + 12, 24), root.minute);
+        }
+    }
+
+    function handle-digit(d: int) {
+        if (root.active-segment == 2) {
+            return;
+        }
+        let next = root.pending-value * 10 + d;
+        let digits = root.pending-digits + 1;
+        if (root.active-segment == 0) {
+            if (root.use-24-hour) {
+                if (digits == 1 && d >= 3) {
+                    root.clear-pending();
+                    root.set-time(d, root.minute);
+                    root.active-segment = 1;
+                } else if (digits >= 2) {
+                    root.clear-pending();
+                    root.set-time(clamp(next, 0, 23), root.minute);
+                    root.active-segment = 1;
+                } else {
+                    root.pending-digits = digits;
+                    root.pending-value = next;
+                }
+            } else {
+                if (digits == 1 && d >= 2) {
+                    root.clear-pending();
+                    root.set-time(root.to-24h(d, root.is-pm), root.minute);
+                    root.active-segment = 1;
+                } else if (digits >= 2) {
+                    root.clear-pending();
+                    root.set-time(root.to-24h(clamp(next, 1, 12), root.is-pm), root.minute);
+                    root.active-segment = 1;
+                } else {
+                    root.pending-digits = digits;
+                    root.pending-value = next;
+                }
+            }
+        } else {
+            if (digits == 1 && d >= 6) {
+                root.clear-pending();
+                root.set-time(root.hour, d);
+                if (!root.use-24-hour) {
+                    root.active-segment = 2;
+                }
+            } else if (digits >= 2) {
+                root.clear-pending();
+                root.set-time(root.hour, clamp(next, 0, 59));
+                if (!root.use-24-hour) {
+                    root.active-segment = 2;
+                }
+            } else {
+                root.pending-digits = digits;
+                root.pending-value = next;
+            }
+        }
+    }
+
+    public function open() {
+        if (!root.enabled) {
+            return;
+        }
+        root.commit-pending();
+        root.active-column = 0;
+        popup.show();
+    }
+
+    function move-popup(direction: int) {
+        if (root.active-column == 0) {
+            root.set-time(Math.mod(root.hour + direction + 24, 24), root.minute);
+        } else if (root.active-column == 1) {
+            let index = direction > 0
+                ? floor(root.minute / root.step) + 1
+                : ceil(root.minute / root.step) - 1;
+            root.set-time(root.hour, Math.mod(index * root.step + 60, 60));
+        } else {
+            root.set-time(Math.mod(root.hour + 12, 24), root.minute);
+        }
+    }
+
+    scope := FocusScope {
+        enabled: root.enabled;
+        focus-changed-event => {
+            if (!self.has-focus) {
+                root.commit-pending();
+            }
+        }
+        key-pressed(event) => {
+            if (!root.enabled) {
+                return reject;
+            }
+            if (event.text == Key.LeftArrow) {
+                root.select-segment(root.active-segment - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow || event.text == ":") {
+                root.select-segment(root.active-segment + 1);
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                if (event.modifiers.alt) {
+                    root.open();
+                } else {
+                    root.step-segment(1);
+                }
+                return accept;
+            }
+            if (event.text == Key.DownArrow) {
+                if (event.modifiers.alt) {
+                    root.open();
+                } else {
+                    root.step-segment(-1);
+                }
+                return accept;
+            }
+            if (event.text == Key.Backspace) {
+                if (root.pending-digits > 0) {
+                    root.pending-digits -= 1;
+                    root.pending-value = floor(root.pending-value / 10);
+                }
+                return accept;
+            }
+            if (!root.use-24-hour && (event.text == "a" || event.text == "A")) {
+                if (root.is-pm) {
+                    root.set-time(root.hour - 12, root.minute);
+                }
+                return accept;
+            }
+            if (!root.use-24-hour && (event.text == "p" || event.text == "P")) {
+                if (!root.is-pm) {
+                    root.set-time(root.hour + 12, root.minute);
+                }
+                return accept;
+            }
+            if (event.text == Key.Space) {
+                if (!root.use-24-hour && root.active-segment == 2) {
+                    root.step-segment(1);
+                } else {
+                    root.open();
+                }
+                return accept;
+            }
+            if (event.text == Key.Return) {
+                root.open();
+                return accept;
+            }
+            let d = root.digit-of(event.text);
+            if (d >= 0) {
+                root.handle-digit(d);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: Tokens.spacing-medium;
+        padding-right: Tokens.spacing-small;
+        padding-top: Tokens.border-width;
+        padding-bottom: Tokens.border-width;
+        spacing: Tokens.spacing-small;
+
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: segs.preferred-width;
+            height: 100%;
+
+            body-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? MouseCursor.text : default;
+                scroll-event(event) => {
+                    if (root.enabled && scope.has-focus) {
+                        if (event.delta-y > 0px) {
+                            root.step-segment(1);
+                            return accept;
+                        }
+                        if (event.delta-y < 0px) {
+                            root.step-segment(-1);
+                            return accept;
+                        }
+                    }
+                    reject
+                }
+                clicked => { scope.focus(); }
+            }
+
+            segs := HorizontalLayout {
+                y: (parent.height - self.height) / 2;
+                height: Tokens.control-height - Tokens.border-width * 2 - 4px;
+                alignment: start;
+                spacing: 0px;
+
+                TimeSegmentLabel {
+                    text: root.hour-text;
+                    active: scope.has-focus && root.active-segment == 0;
+                    field-enabled: root.enabled;
+                    activated => { root.select-segment(0); }
+                }
+
+                Text {
+                    height: 100%;
+                    text: ":";
+                    color: root.enabled
+                        ? Tokens.on(Ground.surface).text-secondary
+                        : Tokens.on(Ground.surface).text-disabled;
+                    font-size: Tokens.font-size-normal;
+                    vertical-alignment: center;
+                }
+
+                TimeSegmentLabel {
+                    text: root.minute-text;
+                    active: scope.has-focus && root.active-segment == 1;
+                    field-enabled: root.enabled;
+                    activated => { root.select-segment(1); }
+                }
+
+                if !root.use-24-hour: Rectangle {
+                    width: 4px;
+                }
+
+                if !root.use-24-hour: TimeSegmentLabel {
+                    text: root.ampm-text;
+                    active: scope.has-focus && root.active-segment == 2;
+                    field-enabled: root.enabled;
+                    activated => { root.select-segment(2); }
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            IconButton {
+                size: Tokens.target-min;
+                ground: Ground.surface;
+                icon: TablerIcons.clock;
+                enabled: root.enabled;
+                accessible-label: "Choose time";
+                clicked => { root.open(); }
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: (root.width - self.width) / 2;
+        y: root.height + 4px;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        width: root.col-width * 2 + root.colon-width
+            + (root.use-24-hour ? 0px : root.ampm-width + Tokens.spacing-small)
+            + Tokens.spacing-small * 2;
+        height: root.row-height * root.visible-rows
+            + root.footer-height
+            + Tokens.spacing-small * 3;
+
+        Raised {
+            width: 100%;
+            height: 100%;
+
+            FocusScope {
+                init => { self.focus(); }
+                key-pressed(event) => {
+                    if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
+                        root.move-popup(event.text == Key.UpArrow ? -1 : 1);
+                        hours.reveal();
+                        minutes.reveal();
+                        return accept;
+                    }
+                    if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                        let max-col = root.use-24-hour ? 1 : 2;
+                        root.active-column = clamp(
+                            root.active-column + (event.text == Key.LeftArrow ? -1 : 1),
+                            0,
+                            max-col,
+                        );
+                        return accept;
+                    }
+                    if (event.text == Key.Return || event.text == Key.Escape) {
+                        popup.close();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            VerticalLayout {
+                padding: Tokens.spacing-small;
+                spacing: Tokens.spacing-small;
+
+                HorizontalLayout {
+                    height: root.row-height * root.visible-rows;
+                    spacing: 0px;
+
+                    hours := TimeColumn {
+                        width: root.col-width;
+                        count: root.use-24-hour ? 24 : 12;
+                        offset: root.use-24-hour ? 0 : 1;
+                        value: root.display-hour;
+                        active: root.active-column == 0;
+                        row-height: root.row-height;
+                        picked(h) => {
+                            root.active-column = 0;
+                            if (root.use-24-hour) {
+                                root.set-time(h, root.minute);
+                            } else {
+                                root.set-time(root.to-24h(h, root.is-pm), root.minute);
+                            }
+                        }
+                    }
+
+                    Text {
+                        width: root.colon-width;
+                        text: ":";
+                        color: Tokens.on(Ground.raised).text-secondary;
+                        font-size: Tokens.font-size-normal;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    minutes := TimeColumn {
+                        width: root.col-width;
+                        count: ceil(60 / root.step);
+                        step: root.step;
+                        value: root.minute;
+                        active: root.active-column == 1;
+                        row-height: root.row-height;
+                        picked(m) => {
+                            root.active-column = 1;
+                            root.set-time(root.hour, m);
+                        }
+                    }
+
+                    if !root.use-24-hour: Rectangle {
+                        width: Tokens.spacing-small;
+                    }
+
+                    if !root.use-24-hour: VerticalLayout {
+                        width: root.ampm-width;
+                        alignment: center;
+                        spacing: Tokens.spacing-small / 2;
+
+                        for period[idx] in ["AM", "PM"]: Wash {
+                            height: root.row-height;
+                            ground: Ground.raised;
+                            selected: (idx == 1) == root.is-pm;
+                            highlighted: p-touch.has-hover;
+                            border-radius: Tokens.corner-radius;
+
+                            Text {
+                                text: period;
+                                color: Tokens.text-primary;
+                                font-size: Tokens.font-size-normal;
+                                font-weight: (idx == 1) == root.is-pm ? 600 : 400;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            p-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.active-column = 2;
+                                    if (idx == 0 && root.is-pm) {
+                                        root.set-time(root.hour - 12, root.minute);
+                                    } else if (idx == 1 && !root.is-pm) {
+                                        root.set-time(root.hour + 12, root.minute);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    height: root.footer-height;
+                    spacing: Tokens.spacing-small / 2;
+
+                    if root.has-now: Wash {
+                        horizontal-stretch: 1;
+                        ground: Ground.raised;
+                        highlighted: now-touch.has-hover;
+                        border-radius: Tokens.corner-radius;
+                        accessible-role: button;
+                        accessible-label: "Now";
+
+                        Text {
+                            text: "Now";
+                            color: Tokens.on(Ground.raised).text-secondary;
+                            font-size: Tokens.font-size-normal;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        now-touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.set-time(root.now-hour, root.now-minute);
+                                hours.reveal();
+                                minutes.reveal();
+                            }
+                        }
+                    }
+
+                    Wash {
+                        horizontal-stretch: 1;
+                        ground: Ground.raised;
+                        highlighted: done-touch.has-hover;
+                        border-radius: Tokens.corner-radius;
+                        accessible-role: button;
+                        accessible-label: "Done";
+
+                        Text {
+                            text: "Done";
+                            color: Tokens.accent;
+                            font-size: Tokens.font-size-normal;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        done-touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { popup.close(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

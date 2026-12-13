@@ -1,0 +1,9 @@
+[package]
+name              = "origiri-calendar"
+version.workspace = true
+edition.workspace = true
+links             = "origiri_calendar"
+build             = "build.rs"
+
+[dependencies]
+origiri = { workspace = true }

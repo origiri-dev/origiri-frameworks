@@ -1,0 +1,367 @@
+// CalendarTimeGrid: a week (7 columns) or day (1 column) time grid with continuous all-day
+// spanning bars, 30-minute guide lines, 12h/24h clock labels, current-time indicator, and
+// drag-and-drop move/resize/range creation.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import {
+    CalendarDayColumn,
+    CalendarPalette,
+    CalendarSpanBar,
+    CalendarTimedBlock,
+} from "@origiri-calendar/types.slint";
+import {
+    CalendarDayNumber,
+    CalendarDragArea,
+    CalendarEventBlock,
+    CalendarEventChip,
+} from "pieces.slint";
+
+export component CalendarTimeGrid inherits VerticalLayout {
+    in property <[CalendarDayColumn]> columns;
+    in property <[CalendarSpanBar]> all-day-bars: [];
+    in property <int> all-day-rows: 0;
+    in property <int> now-minute: 0;
+    in property <bool> use-24-hour: true;
+    in property <length> hour-height: 48px;
+    in property <length> gutter: 56px;
+
+    callback event-clicked(string /* key */);
+    callback day-clicked(string /* date */);
+    callback slot-clicked(string /* date */, int /* minute */);
+    callback range-selected(string /* date */, int /* start-minute */, int /* end-minute */);
+    callback event-moved(string /* key */, int /* days */, int /* minutes */);
+    callback event-resized(string /* key */, int /* end-minute */);
+
+    property <length> all-day-row: 22px;
+    property <int> count: max(1, root.columns.length);
+    property <length> column-width: (root.width - root.gutter) / root.count;
+
+    property <string> drag-kind: "";
+    property <int> drag-column;
+    property <int> drag-start;
+    property <int> drag-end;
+    property <int> drag-color: -1;
+    property <int> drag-days;
+    property <int> drag-minutes;
+
+    property <int> ghost-column: root.drag-kind == "create" || root.drag-kind == "resize"
+        ? root.drag-column
+        : clamp(root.drag-column + root.drag-days, 0, root.count - 1);
+    property <int> ghost-start: root.drag-kind == "move"
+        ? root.drag-start + root.drag-minutes
+        : root.drag-start;
+    property <int> ghost-end: root.drag-kind == "move"
+        ? root.drag-end + root.drag-minutes
+        : root.drag-kind == "resize"
+        ? clamp(root.drag-end + root.drag-minutes, root.drag-start + 15, 24 * 60)
+        : root.drag-end;
+
+    pure function days-of(dx: length) -> int {
+        round(dx / root.column-width)
+    }
+
+    pure function minutes-of(dy: length) -> int {
+        round(dy / root.hour-height * 4) * 15
+    }
+
+    pure function minute-at(y: length) -> int {
+        clamp(round(y / root.hour-height * 4) * 15, 0, 24 * 60)
+    }
+
+    pure function hour-label(hour: int) -> string {
+        if (root.use-24-hour) {
+            CalendarPalette.two-digits(hour) + ":00"
+        } else {
+            let h12 = Math.mod(hour, 12) == 0 ? 12 : Math.mod(hour, 12);
+            h12 + (hour >= 12 ? " PM" : " AM")
+        }
+    }
+
+    function begin(kind: string, column: int, block: CalendarTimedBlock) {
+        root.drag-kind = kind;
+        root.drag-column = column;
+        root.drag-start = block.start;
+        root.drag-end = block.end;
+        root.drag-color = block.event.color;
+    }
+
+    HorizontalLayout {
+        height: 52px;
+
+        Rectangle {
+            width: root.gutter;
+        }
+
+        for column in root.columns: VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+
+            Text {
+                text: column.weekday;
+                color: column.today ? Tokens.accent : Tokens.on(Ground.background).text-secondary;
+                font-size: Tokens.font-size-small;
+                font-weight: 600;
+                horizontal-alignment: center;
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                CalendarDayNumber {
+                    size: 28px;
+                    date: column.date;
+                    day: column.day;
+                    today: column.today;
+                    clicked(d) => { root.day-clicked(d); }
+                }
+            }
+        }
+    }
+
+    all-day := Rectangle {
+        height: max(1, root.all-day-rows) * root.all-day-row + 6px;
+
+        Text {
+            x: 0;
+            width: root.gutter - 8px;
+            height: root.all-day-row + 6px;
+            text: "All day";
+            color: Tokens.on(Ground.background).text-secondary;
+            font-size: Tokens.font-size-small;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+
+        for column[c] in root.columns: Rectangle {
+            x: root.gutter + c * root.column-width;
+            width: root.column-width;
+            background: column.today ? Tokens.accent.transparentize(0.96) : transparent;
+
+            TouchArea {
+                clicked => { root.slot-clicked(column.date, -1); }
+            }
+
+            Rectangle {
+                x: 0;
+                width: 1px;
+                background: Tokens.on(Ground.background).divider;
+            }
+        }
+
+        for bar in root.all-day-bars: CalendarEventChip {
+            x: root.gutter + bar.start-col * root.column-width + 3px;
+            y: 3px + bar.lane * root.all-day-row;
+            width: bar.span * root.column-width - 6px;
+            event: bar.event;
+            force-filled: true;
+            clicked(k) => { root.event-clicked(k); }
+            drag-moved(dx, dy) => {
+                root.drag-kind = "move-day";
+                root.drag-column = bar.start-col;
+                root.drag-color = bar.event.color;
+                root.drag-days = root.days-of(dx);
+            }
+            drag-ended(dx, dy) => {
+                let days = root.ghost-column - bar.start-col;
+                root.drag-kind = "";
+                if (days != 0) {
+                    root.event-moved(bar.event.key, days, 0);
+                }
+            }
+            drag-cancelled => { root.drag-kind = ""; }
+        }
+
+        if root.drag-kind == "move-day": Rectangle {
+            x: root.gutter + root.ghost-column * root.column-width + 2px;
+            y: 2px;
+            width: root.column-width - 4px;
+            height: parent.height - 4px;
+            border-radius: 4px;
+            border-width: 2px;
+            border-color: CalendarPalette.color(root.drag-color);
+            background: CalendarPalette.color(root.drag-color).transparentize(0.65);
+        }
+
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            background: Tokens.on(Ground.background).divider;
+        }
+    }
+
+    hours := Flickable {
+        vertical-stretch: 1;
+        interactive: false;
+        content-height: 24 * root.hour-height;
+        init => {
+            self.content-y = -7 * root.hour-height + 12px;
+        }
+
+        Rectangle {
+            width: hours.width;
+            height: 24 * root.hour-height;
+
+            for hour in 24: Rectangle {
+                y: hour * root.hour-height;
+                height: root.hour-height;
+
+                Rectangle {
+                    x: root.gutter;
+                    y: 0;
+                    width: parent.width - root.gutter;
+                    height: 1px;
+                    background: Tokens.on(Ground.background).divider;
+                }
+
+                Rectangle {
+                    x: root.gutter;
+                    y: root.hour-height / 2;
+                    width: parent.width - root.gutter;
+                    height: 1px;
+                    background: Tokens.on(Ground.background).divider.transparentize(0.55);
+                }
+
+                if hour > 0: Text {
+                    x: 0;
+                    y: -8px;
+                    width: root.gutter - 8px;
+                    height: 16px;
+                    text: root.hour-label(hour);
+                    color: Tokens.on(Ground.background).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                }
+            }
+
+            for column[c] in root.columns: Rectangle {
+                x: root.gutter + c * root.column-width;
+                width: root.column-width;
+                background: column.today ? Tokens.accent.transparentize(0.96) : transparent;
+
+                Rectangle {
+                    x: 0;
+                    width: 1px;
+                    background: Tokens.on(Ground.background).divider;
+                }
+
+                CalendarDragArea {
+                    tapped => {
+                        root.slot-clicked(
+                            column.date,
+                            floor(self.pressed-y / root.hour-height * 2) * 30,
+                        );
+                    }
+                    drag-moved(dx, dy) => {
+                        let from = root.minute-at(self.pressed-y);
+                        let to = root.minute-at(self.mouse-y);
+                        root.drag-kind = "create";
+                        root.drag-column = c;
+                        root.drag-color = -1;
+                        root.drag-start = min(from, to);
+                        root.drag-end = max(max(from, to), min(from, to) + 15);
+                    }
+                    drag-ended(dx, dy) => {
+                        root.drag-kind = "";
+                        root.range-selected(column.date, root.drag-start, root.drag-end);
+                    }
+                    drag-cancelled => { root.drag-kind = ""; }
+                }
+
+                for block in column.timed: CalendarEventBlock {
+                    x: 2px + block.lane * (parent.width - 6px) / block.lanes;
+                    y: block.start * root.hour-height / 60 + 1px;
+                    width: (parent.width - 6px) / block.lanes - 2px;
+                    height: max(18px, (block.end - block.start) * root.hour-height / 60 - 2px);
+                    event: block.event;
+                    resizable: !block.event.continues-after;
+                    clicked(k) => { root.event-clicked(k); }
+                    drag-moved(dx, dy) => {
+                        root.begin("move", c, block);
+                        root.drag-days = root.days-of(dx);
+                        root.drag-minutes = root.minutes-of(dy);
+                    }
+                    drag-ended(dx, dy) => {
+                        let days = root.ghost-column - c;
+                        let minutes = root.drag-minutes;
+                        root.drag-kind = "";
+                        if (days != 0 || minutes != 0) {
+                            root.event-moved(block.event.key, days, minutes);
+                        }
+                    }
+                    resize-moved(dy) => {
+                        root.begin("resize", c, block);
+                        root.drag-days = 0;
+                        root.drag-minutes = root.minutes-of(dy);
+                    }
+                    resize-ended(dy) => {
+                        let end = root.ghost-end;
+                        root.drag-kind = "";
+                        root.event-resized(block.event.key, end);
+                    }
+                    drag-cancelled => { root.drag-kind = ""; }
+                }
+
+                for mark in column.markers: Rectangle {
+                    property <color> mark-tint: mark.color >= 0
+                        ? CalendarPalette.color(mark.color)
+                        : Tokens.success;
+                    x: parent.width * 0.55;
+                    y: mark.minute * root.hour-height / 60 - 9px;
+                    width: parent.width * 0.45 - 4px;
+                    height: 18px;
+                    border-radius: 9px;
+                    background: self.mark-tint.transparentize(0.75);
+                    border-width: 1px;
+                    border-color: self.mark-tint;
+
+                    Text {
+                        x: 6px;
+                        width: parent.width - 10px;
+                        text: mark.label;
+                        color: Tokens.text-primary;
+                        font-size: Tokens.font-size-small;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+
+                if column.today: Rectangle {
+                    y: root.now-minute * root.hour-height / 60 - 1px;
+                    height: 2px;
+                    background: Tokens.accent;
+
+                    Rectangle {
+                        x: -4px;
+                        y: -3px;
+                        width: 8px;
+                        height: 8px;
+                        border-radius: 4px;
+                        background: Tokens.accent;
+                    }
+                }
+            }
+
+            if root.drag-kind == "move" || root.drag-kind == "resize" || root.drag-kind == "create": Rectangle {
+                x: root.gutter + root.ghost-column * root.column-width + 2px;
+                y: root.ghost-start * root.hour-height / 60 + 1px;
+                width: root.column-width - 6px;
+                height: max(18px, (root.ghost-end - root.ghost-start) * root.hour-height / 60 - 2px);
+                border-radius: 4px;
+                border-width: 2px;
+                border-color: CalendarPalette.color(root.drag-color);
+                background: CalendarPalette.color(root.drag-color).transparentize(0.65);
+
+                Text {
+                    x: 6px;
+                    y: 2px;
+                    text: CalendarPalette.clock(root.ghost-start, root.use-24-hour) + "–"
+                        + CalendarPalette.clock(root.ghost-end, root.use-24-hour);
+                    color: Tokens.text-primary;
+                    font-size: Tokens.font-size-small;
+                    font-weight: 600;
+                }
+            }
+        }
+    }
+}

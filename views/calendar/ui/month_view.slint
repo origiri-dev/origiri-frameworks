@@ -1,0 +1,329 @@
+// CalendarMonthView: a 6x7 month calendar grid with continuous multi-day spanning bars,
+// configurable week start, optional card-style cells, weekend/today shading, drag-and-drop
+// rescheduling, and an overflow "+n more" popover.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Raised } from "@origiri/paint/raised.slint";
+import {
+    CalendarEventData,
+    CalendarMonthCell,
+    CalendarSpanBar,
+} from "@origiri-calendar/types.slint";
+import {
+    CalendarDayNumber,
+    CalendarEventChip,
+} from "pieces.slint";
+
+component MonthDayCell inherits Rectangle {
+    in property <CalendarMonthCell> cell;
+    in property <bool> drop-target;
+    in property <bool> card-style: false;
+    callback event-clicked(string /* key */);
+    callback day-clicked(string /* date */);
+    callback slot-clicked(string /* date */);
+    callback more-clicked(CalendarMonthCell);
+    callback chip-moved(CalendarEventData, length /* dx */, length /* dy */);
+    callback chip-dropped(CalendarEventData, length /* dx */, length /* dy */);
+    callback chip-cancelled();
+
+    property <length> pad: root.card-style ? 3px : 0px;
+    property <length> head: root.card-style ? 31px : 28px;
+    property <length> row-step: 22px;
+    property <int> total-slots: max(0, floor((root.height - root.head - root.pad - 2px) / root.row-step));
+    property <int> available-slots: max(0, root.total-slots - root.cell.top-lanes);
+    property <int> shown: root.cell.events.length > root.available-slots
+        ? max(0, root.available-slots - 1)
+        : root.cell.events.length;
+
+    background: root.card-style
+        ? transparent
+        : (root.cell.today
+            ? Tokens.accent.transparentize(0.94)
+            : (root.cell.weekend ? Tokens.on(Ground.background).hover.transparentize(0.5) : transparent));
+
+    if root.card-style: Rectangle {
+        x: root.pad;
+        y: root.pad;
+        width: max(0px, parent.width - root.pad * 2);
+        height: max(0px, parent.height - root.pad * 2);
+        border-radius: Tokens.corner-radius;
+        border-width: root.drop-target ? 2px : Tokens.border-width;
+        border-color: root.drop-target
+            ? Tokens.accent
+            : (root.cell.today ? Tokens.accent : Tokens.on(Ground.surface).border);
+        background: root.drop-target
+            ? Tokens.accent.transparentize(0.85)
+            : (root.cell.today
+                ? Tokens.accent.transparentize(0.92)
+                : (root.cell.in-month
+                    ? (root.cell.weekend ? Tokens.surface.darker(0.03) : Tokens.surface)
+                    : Tokens.background));
+    }
+
+    TouchArea {
+        clicked => { root.slot-clicked(root.cell.date); }
+    }
+
+    if !root.card-style: Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        background: Tokens.on(Ground.background).divider;
+    }
+
+    if !root.card-style: Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Tokens.on(Ground.background).divider;
+    }
+
+    if !root.card-style && root.drop-target: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 3px;
+        height: parent.height - 3px;
+        border-width: 2px;
+        border-color: Tokens.accent;
+        background: Tokens.accent.transparentize(0.85);
+    }
+
+    CalendarDayNumber {
+        x: (parent.width - self.width) / 2;
+        y: root.card-style ? 6px : 3px;
+        date: root.cell.date;
+        day: root.cell.day;
+        today: root.cell.today;
+        dimmed: !root.cell.in-month;
+        clicked(d) => { root.day-clicked(d); }
+    }
+
+    if root.cell.badge != "": Text {
+        x: parent.width - self.width - (root.card-style ? 10px : 8px);
+        y: root.card-style ? 10px : 7px;
+        text: root.cell.badge;
+        color: Tokens.success;
+        font-size: Tokens.font-size-small;
+        font-weight: 600;
+    }
+
+    for event[i] in root.cell.events: CalendarEventChip {
+        visible: i < root.shown;
+        x: root.card-style ? 6px : 3px;
+        y: root.head + (root.cell.top-lanes + i) * root.row-step;
+        width: parent.width - (root.card-style ? 12px : 7px);
+        event: event;
+        clicked(k) => { root.event-clicked(k); }
+        drag-moved(dx, dy) => { root.chip-moved(event, dx, dy); }
+        drag-ended(dx, dy) => { root.chip-dropped(event, dx, dy); }
+        drag-cancelled => { root.chip-cancelled(); }
+    }
+
+    if root.cell.events.length > root.shown: Text {
+        x: root.card-style ? 11px : 9px;
+        y: root.head + (root.cell.top-lanes + root.shown) * root.row-step + 2px;
+        text: "+\{root.cell.events.length - root.shown} more";
+        color: Tokens.on(Ground.background).text-secondary;
+        font-size: Tokens.font-size-small;
+        font-weight: 600;
+
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.more-clicked(root.cell); }
+        }
+    }
+}
+
+export component CalendarMonthView inherits VerticalLayout {
+    in property <[CalendarMonthCell]> cells;
+    in property <[CalendarSpanBar]> span-bars: [];
+    // 0 = Monday .. 6 = Sunday.
+    in property <int> week-start: 0;
+    in property <bool> card-style: false;
+
+    callback event-clicked(string /* key */);
+    callback day-clicked(string /* date */);
+    callback slot-clicked(string /* date */);
+    callback event-moved(string /* key */, int /* days */);
+
+    property <int> drag-from: -1;
+    property <int> drag-to: -1;
+    property <int> normalized-start: Math.mod(root.week-start + 7, 7);
+
+    property <string> overflow-date: "";
+    property <[CalendarEventData]> overflow-events: [];
+    property <length> overflow-x: 8px;
+    property <length> overflow-y: 8px;
+
+    HorizontalLayout {
+        height: 28px;
+
+        for col in 7: Text {
+            property <int> wd: Math.mod(root.normalized-start + col, 7);
+            horizontal-stretch: 1;
+            text: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][self.wd];
+            color: self.wd >= 5
+                ? Tokens.on(Ground.background).text-secondary.transparentize(0.25)
+                : Tokens.on(Ground.background).text-secondary;
+            font-size: Tokens.font-size-small;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    grid := Rectangle {
+        vertical-stretch: 1;
+        property <length> cell-width: self.width / 7;
+        property <length> cell-height: self.height / 6;
+        property <length> head: root.card-style ? 31px : 28px;
+        property <length> row-step: 22px;
+
+        if !root.card-style: Rectangle {
+            height: 1px;
+            y: 0;
+            background: Tokens.on(Ground.background).divider;
+        }
+
+        for cell[i] in root.cells: MonthDayCell {
+            x: Math.mod(i, 7) * grid.cell-width;
+            y: floor(i / 7) * grid.cell-height;
+            width: grid.cell-width;
+            height: grid.cell-height;
+            cell: cell;
+            card-style: root.card-style;
+            drop-target: root.drag-from >= 0 && root.drag-to == i && i != root.drag-from;
+            event-clicked(k) => { root.event-clicked(k); }
+            day-clicked(d) => { root.day-clicked(d); }
+            slot-clicked(d) => { root.slot-clicked(d); }
+            more-clicked(c) => {
+                let pop-w = 240px;
+                let pop-h = min(320px, 44px + c.events.length * 24px);
+                root.overflow-date = c.date;
+                root.overflow-events = c.events;
+                root.overflow-x = clamp(
+                    Math.mod(i, 7) * grid.cell-width + 4px,
+                    8px,
+                    max(8px, grid.width - pop-w - 8px),
+                );
+                root.overflow-y = clamp(
+                    floor(i / 7) * grid.cell-height + 24px,
+                    8px,
+                    max(8px, grid.height - pop-h - 8px),
+                );
+                overflow-popup.show();
+            }
+            chip-moved(event, dx, dy) => {
+                root.drag-from = i;
+                root.drag-to = clamp(
+                    i + round(dx / grid.cell-width) + 7 * round(dy / grid.cell-height),
+                    0,
+                    41,
+                );
+            }
+            chip-dropped(event, dx, dy) => {
+                let days = root.drag-to - i;
+                root.drag-from = -1;
+                root.drag-to = -1;
+                if (days != 0) {
+                    root.event-moved(event.key, days);
+                }
+            }
+            chip-cancelled => {
+                root.drag-from = -1;
+                root.drag-to = -1;
+            }
+        }
+
+        for bar in root.span-bars: CalendarEventChip {
+            property <int> origin: bar.week * 7 + bar.start-col;
+            visible: (grid.head + (bar.lane + 1) * grid.row-step) <= grid.cell-height - (root.card-style ? 6px : 4px);
+            x: bar.start-col * grid.cell-width + (root.card-style ? 6px : 3px);
+            y: bar.week * grid.cell-height + grid.head + bar.lane * grid.row-step;
+            width: bar.span * grid.cell-width - (root.card-style ? 12px : 7px);
+            event: bar.event;
+            force-filled: true;
+            clicked(k) => { root.event-clicked(k); }
+            drag-moved(dx, dy) => {
+                root.drag-from = self.origin;
+                root.drag-to = clamp(
+                    self.origin + round(dx / grid.cell-width) + 7 * round(dy / grid.cell-height),
+                    0,
+                    41,
+                );
+            }
+            drag-ended(dx, dy) => {
+                let days = root.drag-to - self.origin;
+                root.drag-from = -1;
+                root.drag-to = -1;
+                if (days != 0) {
+                    root.event-moved(bar.event.key, days);
+                }
+            }
+            drag-cancelled => {
+                root.drag-from = -1;
+                root.drag-to = -1;
+            }
+        }
+
+        overflow-popup := PopupWindow {
+            x: root.overflow-x;
+            y: root.overflow-y;
+            close-policy: PopupClosePolicy.close-on-click-outside;
+            width: 240px;
+            height: min(320px, 44px + root.overflow-events.length * 24px);
+
+            Raised {
+                width: 100%;
+                height: 100%;
+
+                VerticalLayout {
+                    padding: Tokens.spacing-small;
+                    spacing: Tokens.spacing-small / 2;
+
+                    HorizontalLayout {
+                        height: 24px;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.overflow-date;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-small;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+
+                        Text {
+                            text: "Open day";
+                            color: Tokens.accent;
+                            font-size: Tokens.font-size-small;
+                            font-weight: 600;
+                            vertical-alignment: center;
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    overflow-popup.close();
+                                    root.day-clicked(root.overflow-date);
+                                }
+                            }
+                        }
+                    }
+
+                    Flickable {
+                        vertical-stretch: 1;
+                        content-height: root.overflow-events.length * 24px;
+
+                        VerticalLayout {
+                            spacing: 2px;
+                            for ev in root.overflow-events: CalendarEventChip {
+                                event: ev;
+                                clicked(k) => {
+                                    overflow-popup.close();
+                                    root.event-clicked(k);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

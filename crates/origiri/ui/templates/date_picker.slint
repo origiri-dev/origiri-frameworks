@@ -1,0 +1,424 @@
+// DatePicker: a calendar date (year, month, day) with inline segmented keyboard entry and
+// a Calendar popup.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { FieldFace } from "@origiri/paint/field_face.slint";
+import { Raised } from "@origiri/paint/raised.slint";
+import { Calendar, CalendarMath } from "@origiri/widgets/calendar.slint";
+import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+
+component SegmentLabel inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    in property <bool> field-enabled: true;
+    callback activated();
+
+    width: text-el.preferred-width + 4px;
+    height: Tokens.control-height - Tokens.border-width * 2 - 4px;
+    border-radius: max(2px, Tokens.corner-radius - 2px);
+    background: root.active && root.field-enabled
+        ? Tokens.accent.transparentize(0.75)
+        : (touch.has-hover && root.field-enabled ? Tokens.on(Ground.surface).hover : transparent);
+
+    text-el := Text {
+        text: root.text;
+        color: !root.field-enabled
+            ? Tokens.on(Ground.surface).text-disabled
+            : Tokens.text-primary;
+        font-size: Tokens.font-size-normal;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.field-enabled;
+        mouse-cursor: root.field-enabled ? MouseCursor.text : default;
+        clicked => { root.activated(); }
+    }
+}
+
+export component DatePicker inherits FieldFace {
+    in-out property <int> year: 2026;
+    in-out property <int> month: 1;
+    in-out property <int> day: 1;
+    in property <int> today-year: 0;
+    in property <int> today-month: 0;
+    in property <int> today-day: 0;
+    // 0 = Monday .. 6 = Sunday.
+    in property <int> week-start: 0;
+    in property <int> min-year: 0;
+    in property <int> min-month: 1;
+    in property <int> min-day: 1;
+    in property <int> max-year: 0;
+    in property <int> max-month: 12;
+    in property <int> max-day: 31;
+    in property <string> label: "Date";
+    // Every committed change the user makes, with the new date.
+    callback value-changed(int /* year */, int /* month */, int /* day */);
+
+    // 0 = year, 1 = month, 2 = day.
+    property <int> active-segment: 0;
+    property <int> pending-digits: 0;
+    property <int> pending-value: 0;
+
+    property <string> year-text: scope.has-focus && root.active-segment == 0 && root.pending-digits > 0
+        ? CalendarMath.four-digits(root.pending-value)
+        : CalendarMath.four-digits(root.year);
+    property <string> month-text: scope.has-focus && root.active-segment == 1 && root.pending-digits > 0
+        ? CalendarMath.two-digits(root.pending-value)
+        : CalendarMath.two-digits(root.month);
+    property <string> day-text: scope.has-focus && root.active-segment == 2 && root.pending-digits > 0
+        ? CalendarMath.two-digits(root.pending-value)
+        : CalendarMath.two-digits(root.day);
+    property <string> full-text: CalendarMath.four-digits(root.year) + "-"
+        + CalendarMath.two-digits(root.month) + "-"
+        + CalendarMath.two-digits(root.day);
+
+    accessible-role: combobox;
+    accessible-label: root.label;
+    accessible-value: root.full-text;
+    accessible-expandable: true;
+    accessible-enabled: root.enabled;
+    forward-focus: scope;
+
+    focused: scope.has-focus;
+    hovered: body-touch.has-hover;
+    height: Tokens.control-height;
+
+    pure function digit-of(s: string) -> int {
+        s == "0" ? 0 : s == "1" ? 1 : s == "2" ? 2 : s == "3" ? 3 : s == "4" ? 4
+            : s == "5" ? 5 : s == "6" ? 6 : s == "7" ? 7 : s == "8" ? 8 : s == "9" ? 9 : -1
+    }
+
+    function clamp-to-bounds(y: int, m: int, d: int) -> { year: int, month: int, day: int } {
+        let cy = clamp(y, 1, 9999);
+        let cm = clamp(m, 1, 12);
+        let cd = CalendarMath.clamp-day(cy, cm, d);
+        if (root.min-year > 0 && CalendarMath.compare-date(cy, cm, cd, root.min-year, root.min-month, root.min-day) < 0) {
+            return { year: root.min-year, month: root.min-month, day: root.min-day };
+        }
+        if (root.max-year > 0 && CalendarMath.compare-date(cy, cm, cd, root.max-year, root.max-month, root.max-day) > 0) {
+            return { year: root.max-year, month: root.max-month, day: root.max-day };
+        }
+        { year: cy, month: cm, day: cd }
+    }
+
+    function set-date(y: int, m: int, d: int) {
+        let clamped = root.clamp-to-bounds(y, m, d);
+        if (clamped.year != root.year || clamped.month != root.month || clamped.day != root.day) {
+            root.year = clamped.year;
+            root.month = clamped.month;
+            root.day = clamped.day;
+            root.value-changed(clamped.year, clamped.month, clamped.day);
+        }
+    }
+
+    function clear-pending() {
+        root.pending-digits = 0;
+        root.pending-value = 0;
+    }
+
+    function commit-pending() {
+        if (root.pending-digits == 0) {
+            return;
+        }
+        let v = root.pending-value;
+        let seg = root.active-segment;
+        root.clear-pending();
+        if (seg == 0) {
+            root.set-date(max(1, v), root.month, root.day);
+        } else if (seg == 1) {
+            root.set-date(root.year, clamp(v, 1, 12), root.day);
+        } else {
+            root.set-date(root.year, root.month, max(1, v));
+        }
+    }
+
+    function select-segment(seg: int) {
+        root.commit-pending();
+        root.active-segment = clamp(seg, 0, 2);
+        scope.focus();
+    }
+
+    function step-segment(delta: int) {
+        root.commit-pending();
+        if (root.active-segment == 0) {
+            root.set-date(root.year + delta, root.month, root.day);
+        } else if (root.active-segment == 1) {
+            let m = Math.mod(root.month - 1 + delta + 12, 12) + 1;
+            root.set-date(root.year, m, root.day);
+        } else {
+            let max-d = CalendarMath.days-in-month(root.year, root.month);
+            let d = Math.mod(root.day - 1 + delta + max-d, max-d) + 1;
+            root.set-date(root.year, root.month, d);
+        }
+    }
+
+    function handle-digit(d: int) {
+        let next = root.pending-value * 10 + d;
+        let digits = root.pending-digits + 1;
+        if (root.active-segment == 0) {
+            if (digits >= 4) {
+                root.clear-pending();
+                root.set-date(max(1, next), root.month, root.day);
+                root.active-segment = 1;
+            } else {
+                root.pending-digits = digits;
+                root.pending-value = next;
+            }
+        } else if (root.active-segment == 1) {
+            if (digits == 1 && d >= 2) {
+                root.clear-pending();
+                root.set-date(root.year, d, root.day);
+                root.active-segment = 2;
+            } else if (digits >= 2) {
+                root.clear-pending();
+                root.set-date(root.year, clamp(next, 1, 12), root.day);
+                root.active-segment = 2;
+            } else {
+                root.pending-digits = digits;
+                root.pending-value = next;
+            }
+        } else {
+            let max-d = CalendarMath.days-in-month(root.year, root.month);
+            if (digits == 1 && d * 10 > max-d) {
+                root.clear-pending();
+                root.set-date(root.year, root.month, clamp(d, 1, max-d));
+            } else if (digits >= 2) {
+                root.clear-pending();
+                root.set-date(root.year, root.month, clamp(next, 1, max-d));
+            } else {
+                root.pending-digits = digits;
+                root.pending-value = next;
+            }
+        }
+    }
+
+    public function open() {
+        if (!root.enabled) {
+            return;
+        }
+        root.commit-pending();
+        cal.reset-view();
+        popup.show();
+    }
+
+    function shift-popup-date(delta: int) {
+        let d = root.day + delta;
+        if (d < 1) {
+            let m = root.month == 1 ? 12 : root.month - 1;
+            let y = root.month == 1 ? root.year - 1 : root.year;
+            root.set-date(y, m, d + CalendarMath.days-in-month(y, m));
+        } else if (d > CalendarMath.days-in-month(root.year, root.month)) {
+            let m = root.month == 12 ? 1 : root.month + 1;
+            let y = root.month == 12 ? root.year + 1 : root.year;
+            root.set-date(y, m, d - CalendarMath.days-in-month(root.year, root.month));
+        } else {
+            root.set-date(root.year, root.month, d);
+        }
+        cal.reset-view();
+    }
+
+    scope := FocusScope {
+        enabled: root.enabled;
+        focus-changed-event => {
+            if (!self.has-focus) {
+                root.commit-pending();
+            }
+        }
+        key-pressed(event) => {
+            if (!root.enabled) {
+                return reject;
+            }
+            if (event.text == Key.LeftArrow) {
+                root.select-segment(root.active-segment - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow || event.text == "-" || event.text == "/") {
+                root.select-segment(root.active-segment + 1);
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                if (event.modifiers.alt) {
+                    root.open();
+                } else {
+                    root.step-segment(1);
+                }
+                return accept;
+            }
+            if (event.text == Key.DownArrow) {
+                if (event.modifiers.alt) {
+                    root.open();
+                } else {
+                    root.step-segment(-1);
+                }
+                return accept;
+            }
+            if (event.text == Key.Backspace) {
+                if (root.pending-digits > 0) {
+                    root.pending-digits -= 1;
+                    root.pending-value = floor(root.pending-value / 10);
+                }
+                return accept;
+            }
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.open();
+                return accept;
+            }
+            let d = root.digit-of(event.text);
+            if (d >= 0) {
+                root.handle-digit(d);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: Tokens.spacing-medium;
+        padding-right: Tokens.spacing-small;
+        padding-top: Tokens.border-width;
+        padding-bottom: Tokens.border-width;
+        spacing: Tokens.spacing-small;
+
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: segs.preferred-width;
+            height: 100%;
+
+            body-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? MouseCursor.text : default;
+                scroll-event(event) => {
+                    if (root.enabled && scope.has-focus) {
+                        if (event.delta-y > 0px) {
+                            root.step-segment(1);
+                            return accept;
+                        }
+                        if (event.delta-y < 0px) {
+                            root.step-segment(-1);
+                            return accept;
+                        }
+                    }
+                    reject
+                }
+                clicked => { scope.focus(); }
+            }
+
+            segs := HorizontalLayout {
+                y: (parent.height - self.height) / 2;
+                height: Tokens.control-height - Tokens.border-width * 2 - 4px;
+                alignment: start;
+                spacing: 0px;
+
+                SegmentLabel {
+                    text: root.year-text;
+                    active: scope.has-focus && root.active-segment == 0;
+                    field-enabled: root.enabled;
+                    activated => { root.select-segment(0); }
+                }
+
+                Text {
+                    height: 100%;
+                    text: "-";
+                    color: root.enabled ? Tokens.on(Ground.surface).text-secondary : Tokens.on(Ground.surface).text-disabled;
+                    font-size: Tokens.font-size-normal;
+                    vertical-alignment: center;
+                }
+
+                SegmentLabel {
+                    text: root.month-text;
+                    active: scope.has-focus && root.active-segment == 1;
+                    field-enabled: root.enabled;
+                    activated => { root.select-segment(1); }
+                }
+
+                Text {
+                    height: 100%;
+                    text: "-";
+                    color: root.enabled ? Tokens.on(Ground.surface).text-secondary : Tokens.on(Ground.surface).text-disabled;
+                    font-size: Tokens.font-size-normal;
+                    vertical-alignment: center;
+                }
+
+                SegmentLabel {
+                    text: root.day-text;
+                    active: scope.has-focus && root.active-segment == 2;
+                    field-enabled: root.enabled;
+                    activated => { root.select-segment(2); }
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            IconButton {
+                size: Tokens.target-min;
+                ground: Ground.surface;
+                icon: TablerIcons.calendar;
+                enabled: root.enabled;
+                accessible-label: "Choose date";
+                clicked => { root.open(); }
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: (root.width - self.width) / 2;
+        y: root.height + 4px;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        width: cal.preferred-width;
+        height: cal.preferred-height;
+
+        Raised {
+            width: 100%;
+            height: 100%;
+
+            FocusScope {
+                init => { self.focus(); }
+                key-pressed(event) => {
+                    if (event.text == Key.Escape || event.text == Key.Return) {
+                        popup.close();
+                        return accept;
+                    }
+                    if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                        root.shift-popup-date(event.text == Key.LeftArrow ? -1 : 1);
+                        return accept;
+                    }
+                    if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
+                        root.shift-popup-date(event.text == Key.UpArrow ? -7 : 7);
+                        return accept;
+                    }
+                    if (event.text == Key.PageUp || event.text == Key.PageDown) {
+                        cal.step-month(event.text == Key.PageUp ? -1 : 1);
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            cal := Calendar {
+                year: root.year;
+                month: root.month;
+                day: root.day;
+                today-year: root.today-year;
+                today-month: root.today-month;
+                today-day: root.today-day;
+                week-start: root.week-start;
+                min-year: root.min-year;
+                min-month: root.min-month;
+                min-day: root.min-day;
+                max-year: root.max-year;
+                max-month: root.max-month;
+                max-day: root.max-day;
+                enabled: root.enabled;
+                date-picked(y, m, d) => {
+                    root.set-date(y, m, d);
+                    popup.close();
+                }
+            }
+        }
+    }
+}

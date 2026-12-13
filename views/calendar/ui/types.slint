@@ -1,0 +1,93 @@
+// Generic data structures and color palette for `@origiri-calendar` views.
+
+import { Tokens } from "@origiri/tokens.slint";
+
+export global CalendarPalette {
+    out property <[color]> colors: [
+        #e5534b, // red
+        #e8833a, // orange
+        #d4a72c, // yellow
+        #3fa46a, // green
+        #2aa198, // teal
+        #4a7fd6, // blue
+        #8957e5, // purple
+        #d45d9b, // pink
+        #7a828e, // gray
+    ];
+
+    public pure function color(index: int) -> color {
+        index < 0 || index >= self.colors.length ? Tokens.accent : self.colors[index]
+    }
+
+    public pure function two-digits(value: int) -> string {
+        (value < 10 ? "0" : "") + value
+    }
+
+    // `"09:30"` or `"9:30 AM"` for minutes from midnight.
+    public pure function clock(minutes: int, use-24-hour: bool) -> string {
+        let m = Math.mod(minutes + 24 * 60 * 8, 24 * 60);
+        let h = floor(m / 60);
+        let min = Math.mod(m, 60);
+        if (use-24-hour) {
+            self.two-digits(h) + ":" + self.two-digits(min)
+        } else {
+            let h12 = Math.mod(h, 12) == 0 ? 12 : Math.mod(h, 12);
+            h12 + ":" + self.two-digits(min) + (h >= 12 ? " PM" : " AM")
+        }
+    }
+}
+
+export struct CalendarEventData {
+    key: string,
+    title: string,
+    time: string,
+    color: int,
+    all-day: bool,
+    past: bool,
+    recurring: bool,
+    continues-before: bool,
+    continues-after: bool,
+}
+
+export struct CalendarSpanBar {
+    event: CalendarEventData,
+    week: int,
+    start-col: int,
+    span: int,
+    lane: int,
+}
+
+export struct CalendarMonthCell {
+    date: string,
+    day: int,
+    in-month: bool,
+    today: bool,
+    weekend: bool,
+    badge: string,
+    top-lanes: int,
+    events: [CalendarEventData],
+}
+
+export struct CalendarTimedBlock {
+    event: CalendarEventData,
+    start: int,
+    end: int,
+    lane: int,
+    lanes: int,
+}
+
+export struct CalendarTimeMarker {
+    minute: int,
+    label: string,
+    color: int,
+}
+
+export struct CalendarDayColumn {
+    date: string,
+    weekday: string,
+    day: int,
+    today: bool,
+    all-day: [CalendarEventData],
+    timed: [CalendarTimedBlock],
+    markers: [CalendarTimeMarker],
+}
