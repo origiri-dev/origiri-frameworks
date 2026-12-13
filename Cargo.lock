@@ -3441,6 +3441,22 @@ name = "origiri-selection"
 version = "0.1.0"
 
 [[package]]
+name = "origiri-shortcuts"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "origiri-shortcuts-view"
+version = "0.1.0"
+dependencies = [
+ "origiri-keyboard",
+ "origiri-shortcuts",
+]
+
+[[package]]
 name = "origiri-theme"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,24 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { KeyCap } from "@origiri/widgets/key_cap.slint";
+
+// Renders a single shortcut combination as a row of `KeyCap` badges
+// (e.g. `["Ctrl", "Shift", "E"]`).
+export component KeyCombo inherits HorizontalLayout {
+    in property <[string]> keys: [];
+    in property <Ground> ground: Ground.surface;
+    in property <bool> active: false;
+    in property <bool> compact: false;
+
+    spacing: Tokens.spacing-small / 2;
+    alignment: start;
+
+    for k in root.keys: VerticalLayout {
+        alignment: center;
+        KeyCap {
+            label: k;
+            ground: root.ground;
+            active: root.active;
+            compact: root.compact;
+        }
+    }
+}

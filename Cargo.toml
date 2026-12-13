@@ -11,6 +11,7 @@ members = [
   "crates/origiri-mobile",
   "crates/origiri-panes",
   "crates/origiri-selection",
+  "crates/origiri-shortcuts",
   "crates/origiri-theme",
   "crates/origiri-viewport",
   "crates/origiri-windows",
@@ -22,6 +23,7 @@ members = [
   "views/overlay",
   "views/richtext",
   "views/richtext-flow",
+  "views/shortcuts",
   "origiri-gallery",
 ]
 
@@ -50,6 +52,8 @@ origiri-panes         = { path = "crates/origiri-panes" }
 origiri-richtext      = { path = "views/richtext" }
 origiri-richtext-flow = { path = "views/richtext-flow" }
 origiri-selection     = { path = "crates/origiri-selection" }
+origiri-shortcuts     = { path = "crates/origiri-shortcuts" }
+origiri-shortcuts-view = { path = "views/shortcuts" }
 origiri-theme         = { path = "crates/origiri-theme" }
 origiri-viewport      = { path = "crates/origiri-viewport" }
 origiri-windows       = { path = "crates/origiri-windows" }

@@ -6,6 +6,7 @@ import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { MenuState } from "menu_state.slint";
 import { Separator } from "@origiri/paint/separator.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { KeyCombo } from "key_combo.slint";
 
 export struct MenuEntry {
     // Reported to `triggered` when chosen.
@@ -23,6 +24,8 @@ export struct MenuEntry {
     // Both default to "top level, no submenu", so existing menus are unchanged.
     nested-in: int,
     has-submenu: bool,
+    // Optional right-aligned keycap tokens (e.g. `["Ctrl", "S"]`).
+    shortcut: [string],
 }
 
 export struct MenuBarMenu {
@@ -147,10 +150,20 @@ component MenuColumn inherits Raised {
                     spacing: Tokens.spacing-small * 1.5;
 
                     Text {
+                        horizontal-stretch: 1;
                         text: entry.label;
                         color: !entry.enabled ? Tokens.on(Ground.raised).text-disabled : Tokens.text-primary;
                         font-size: Tokens.font-size-small;
                         vertical-alignment: center;
+                    }
+
+                    if entry.shortcut.length > 0: VerticalLayout {
+                        alignment: center;
+                        KeyCombo {
+                            keys: entry.shortcut;
+                            ground: Ground.raised;
+                            compact: true;
+                        }
                     }
 
                     if entry.has-submenu: Rectangle {

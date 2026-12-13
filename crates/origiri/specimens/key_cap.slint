@@ -1,0 +1,47 @@
+// Specimens for KeyCap, KeyCombo, and KeyRecorder (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { KeyCap, KeyCombo, KeyRecorder } from "@origiri/widgets.slint";
+
+export { Tokens }
+
+export component KeyCapSpecimen inherits Window {
+    preferred-width: 220px;
+    background: Tokens.background;
+
+    HorizontalLayout {
+        padding: Tokens.spacing-large;
+        spacing: Tokens.spacing-small;
+        alignment: start;
+
+        KeyCap { label: "Ctrl"; }
+        KeyCap { label: "Shift"; }
+        KeyCap { label: "E"; active: true; }
+    }
+}
+
+export component KeyComboSpecimen inherits Window {
+    preferred-width: 220px;
+    background: Tokens.background;
+
+    HorizontalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        KeyCombo { keys: ["Ctrl", "Shift", "E"]; }
+    }
+}
+
+export component KeyRecorderSpecimen inherits Window {
+    preferred-width: 260px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        KeyRecorder {
+            keys: ["Ctrl", "S"];
+        }
+    }
+}

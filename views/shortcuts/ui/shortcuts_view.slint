@@ -1,0 +1,793 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import {
+    ActionButton,
+    Badge,
+    ButtonEmphasis,
+    CheckBox,
+    DropdownButton,
+    IconButton,
+    KeyCombo,
+    KeyRecorder,
+    PopoverButton,
+    Raised,
+    SearchField,
+    Separator,
+    ToggleButton,
+    ToggleGroup,
+} from "@origiri/widgets.slint";
+import { KeyboardKey, KeyboardView } from "@origiri-keyboard/keyboard_view.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+export struct ShortcutBindingItem {
+    tokens: [string],
+    label: string,
+    conflict: bool,
+}
+
+export struct ShortcutActionItem {
+    id: string,
+    label: string,
+    category: string,
+    description: string,
+    context: string,
+    bindings: [ShortcutBindingItem],
+    is-modified: bool,
+    has-conflict: bool,
+}
+
+export struct ShortcutKeyGroupItem {
+    stroke-label: string,
+    tokens: [string],
+    action-labels: string,
+    has-conflict: bool,
+}
+
+export struct ShortcutCategoryOption {
+    label: string,
+    selected: bool,
+}
+
+export struct ShortcutCategoryGroup {
+    category: string,
+    expanded: bool,
+    count: int,
+    items: [ShortcutActionItem],
+}
+
+export struct ShortcutConflictInfo {
+    active: bool,
+    action-id: string,
+    action-label: string,
+    stroke-label: string,
+    tokens: [string],
+    conflicting-labels: string,
+}
+
+// Unified, user-friendly shortcut manager view supporting Action, Shortcut, and
+// Visual Keyboard modes, live key reverse-lookup, multi-binding, and conflict
+// resolution.
+export component ShortcutsView inherits Rectangle {
+    in property <[ShortcutActionItem]> action-items: [];
+    in property <[ShortcutCategoryGroup]> category-groups: [];
+    in property <[ShortcutKeyGroupItem]> shortcut-items: [];
+    in property <[ShortcutCategoryOption]> category-options: [];
+    in property <[KeyboardKey]> keyboard-keys: [];
+    in property <float> keyboard-width-u: 15.0;
+    in property <float> keyboard-height-u: 5.0;
+    in property <ShortcutConflictInfo> pending-conflict;
+    in property <string> capturing-action-id: "";
+    in property <string> capturing-action-label: "";
+    in property <int> active-filter-count: 0;
+
+    in-out property <string> view-mode: "actions"; // "actions" | "shortcuts" | "keyboard"
+    in-out property <string> search-text: "";
+    in-out property <[string]> search-key-tokens: [];
+    in-out property <bool> filter-modified: false;
+    in-out property <bool> filter-conflicts: false;
+    in-out property <bool> filter-unbound: false;
+    in-out property <bool> mod-ctrl: false;
+    in-out property <bool> mod-shift: false;
+    in-out property <bool> mod-alt: false;
+    in-out property <bool> capture-mod-ctrl: false;
+    in-out property <bool> capture-mod-shift: false;
+    in-out property <bool> capture-mod-alt: false;
+    in-out property <bool> capture-mod-meta: false;
+    property <string> capture-live-hint: "";
+
+    callback search-text-changed(string);
+    callback category-toggled(string);
+    callback status-filters-changed(bool, bool, bool);
+    callback clear-filters();
+    callback toggle-category-section(string);
+    callback search-key-recorded(string, bool, bool, bool, bool);
+    callback search-key-cleared();
+    callback keyboard-modifiers-changed(bool, bool, bool);
+    callback keyboard-key-clicked(string);
+    callback capture-modifiers-changed(bool, bool, bool, bool);
+    callback start-capture(string);
+    callback cancel-capture();
+    callback key-captured(string, string, bool, bool, bool, bool);
+    callback remove-binding(string, int);
+    callback reset-action(string);
+    callback reset-all();
+    callback resolve-conflict(string); // "overwrite" | "keep-both" | "cancel"
+
+    property <[string]> special-keys: [
+        "F1", "F2", "F3", "F4", "F5", "F6",
+        "F7", "F8", "F9", "F10", "F11", "F12",
+        "PrintScreen", "Insert", "Delete", "Home", "End",
+        "PageUp", "PageDown", "Tab", "Space", "Enter", "Backspace", "Escape"
+    ];
+
+    background: Tokens.layer;
+    clip: true;
+
+    VerticalLayout {
+        padding: Tokens.spacing-medium;
+        spacing: Tokens.spacing-small;
+
+        // 1. Top Toolbar: Mode Switcher + Search + Reverse Key Lookup + Category + Filter
+        HorizontalLayout {
+            spacing: Tokens.spacing-small;
+
+            ToggleGroup {
+                items: [
+                    { id: "actions", label: "Actions" },
+                    { id: "shortcuts", label: "By Key" },
+                    { id: "keyboard", label: "Keyboard" },
+                ];
+                selected-id <=> root.view-mode;
+            }
+
+            SearchField {
+                horizontal-stretch: 1;
+                placeholder-text: "Search actions or shortcuts...";
+                text <=> root.search-text;
+                edited(t) => {
+                    root.search-text-changed(t);
+                }
+            }
+
+            KeyRecorder {
+                width: 156px;
+                keys: root.search-key-tokens;
+                placeholder: "Find by Key...";
+                recorded(text, ctrl, shift, alt, meta) => {
+                    root.search-key-recorded(text, ctrl, shift, alt, meta);
+                }
+            }
+
+            if root.search-key-tokens.length > 0: VerticalLayout {
+                alignment: center;
+                IconButton {
+                    ground: Ground.surface;
+                    size: Tokens.target-min;
+                    icon: TablerIcons.x;
+                    icon-size: 14px;
+                    accessible-label: "Clear key filter";
+                    clicked => { root.search-key-cleared(); }
+                }
+            }
+
+            PopoverButton {
+                icon: TablerIcons.filter;
+                text: root.active-filter-count > 0 ? "Filter (" + root.active-filter-count + ")" : "Filter";
+                popover-width: 320px;
+
+                Text {
+                    text: "Status";
+                    color: Tokens.on(Ground.raised).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    font-weight: 600;
+                }
+
+                HorizontalLayout {
+                    spacing: Tokens.spacing-medium;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        alignment: start;
+
+                        CheckBox {
+                            text: "Modified";
+                            checked <=> root.filter-modified;
+                            toggled(c) => {
+                                root.status-filters-changed(c, root.filter-conflicts, root.filter-unbound);
+                            }
+                        }
+
+                        CheckBox {
+                            text: "Unbound";
+                            checked <=> root.filter-unbound;
+                            toggled(c) => {
+                                root.status-filters-changed(root.filter-modified, root.filter-conflicts, c);
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        alignment: start;
+
+                        CheckBox {
+                            text: "Conflicts";
+                            checked <=> root.filter-conflicts;
+                            toggled(c) => {
+                                root.status-filters-changed(root.filter-modified, c, root.filter-unbound);
+                            }
+                        }
+                    }
+                }
+
+                Separator { ground: Ground.raised; }
+
+                Text {
+                    text: "Categories";
+                    color: Tokens.on(Ground.raised).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    font-weight: 600;
+                }
+
+                HorizontalLayout {
+                    spacing: Tokens.spacing-medium;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 0px;
+                        alignment: start;
+
+                        for cat[idx] in root.category-options: VerticalLayout {
+                            if Math.mod(idx, 2) == 0: VerticalLayout {
+                                padding-bottom: 2px;
+                                HorizontalLayout {
+                                    CheckBox {
+                                        text: cat.label;
+                                        checked: cat.selected;
+                                        toggled(_) => { root.category-toggled(cat.label); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 0px;
+                        alignment: start;
+
+                        for cat[idx] in root.category-options: VerticalLayout {
+                            if Math.mod(idx, 2) == 1: VerticalLayout {
+                                padding-bottom: 2px;
+                                HorizontalLayout {
+                                    CheckBox {
+                                        text: cat.label;
+                                        checked: cat.selected;
+                                        toggled(_) => { root.category-toggled(cat.label); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.active-filter-count > 0: Separator { ground: Ground.raised; }
+
+                if root.active-filter-count > 0: ActionButton {
+                    text: "Clear Filters";
+                    clicked => { root.clear-filters(); }
+                }
+            }
+
+            ActionButton {
+                text: "Reset All";
+                clicked => { root.reset-all(); }
+            }
+        }
+
+        // Optional Conflict Resolution Banner
+        if root.pending-conflict.active: Raised {
+            border-color: Tokens.warning;
+
+            HorizontalLayout {
+                padding: Tokens.spacing-medium;
+                spacing: Tokens.spacing-small;
+                alignment: start;
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: "\"" + root.pending-conflict.stroke-label + "\" is already used by: " + root.pending-conflict.conflicting-labels;
+                    color: Tokens.text-primary;
+                    font-size: Tokens.font-size-small;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                ActionButton {
+                    text: "Replace";
+                    emphasis: ButtonEmphasis.primary;
+                    clicked => { root.resolve-conflict("overwrite"); }
+                }
+
+                ActionButton {
+                    text: "Keep Both";
+                    clicked => { root.resolve-conflict("keep-both"); }
+                }
+
+                ActionButton {
+                    text: "Cancel";
+                    clicked => { root.resolve-conflict("cancel"); }
+                }
+            }
+        }
+
+        Separator {}
+
+        // 2A. Visual Keyboard Mode
+        if root.view-mode == "keyboard": VerticalLayout {
+            spacing: Tokens.spacing-small;
+
+            HorizontalLayout {
+                spacing: Tokens.spacing-small;
+                alignment: start;
+
+                Text {
+                    text: "Modifiers:";
+                    color: Tokens.on(Ground.surface).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    vertical-alignment: center;
+                }
+
+                ToggleButton {
+                    text: "Ctrl";
+                    checked <=> root.mod-ctrl;
+                    toggled(v) => { root.keyboard-modifiers-changed(v, root.mod-shift, root.mod-alt); }
+                }
+
+                ToggleButton {
+                    text: "Shift";
+                    checked <=> root.mod-shift;
+                    toggled(v) => { root.keyboard-modifiers-changed(root.mod-ctrl, v, root.mod-alt); }
+                }
+
+                ToggleButton {
+                    text: "Alt";
+                    checked <=> root.mod-alt;
+                    toggled(v) => { root.keyboard-modifiers-changed(root.mod-ctrl, root.mod-shift, v); }
+                }
+
+                Rectangle { horizontal-stretch: 1; }
+
+                Text {
+                    text: "Click a key to filter actions";
+                    color: Tokens.on(Ground.surface).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    vertical-alignment: center;
+                }
+            }
+
+            KeyboardView {
+                height: 220px;
+                keys: root.keyboard-keys;
+                width-u: root.keyboard-width-u;
+                height-u: root.keyboard-height-u;
+                key-clicked(id) => { root.keyboard-key-clicked(id); }
+            }
+
+            Separator {}
+        }
+
+        // 2B. Actions List (also shown below Visual Keyboard when in keyboard mode)
+        if root.view-mode != "shortcuts": Flickable {
+            vertical-stretch: 1;
+            interactive: false;
+            content-height: actions-col.preferred-height;
+
+            actions-col := VerticalLayout {
+                width: parent.width;
+                spacing: Tokens.spacing-small;
+                alignment: start;
+
+                for group in root.category-groups: VerticalLayout {
+                    spacing: Tokens.spacing-small / 2;
+
+                    // Collapsible Category Section Header
+                    Rectangle {
+                        height: Tokens.target-min + 4px;
+                        border-radius: Tokens.corner-radius;
+                        background: header-touch.has-hover ? Tokens.on(Ground.surface).hover : transparent;
+
+                        header-touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.toggle-category-section(group.category); }
+                        }
+
+                        HorizontalLayout {
+                            padding-left: Tokens.spacing-small;
+                            padding-right: Tokens.spacing-small;
+                            spacing: Tokens.spacing-small;
+
+                            VerticalLayout {
+                                alignment: center;
+                                Icon {
+                                    source: group.expanded ? TablerIcons.chevron-down : TablerIcons.chevron-right;
+                                    colorize: Tokens.on(Ground.surface).text-secondary;
+                                    width: 14px;
+                                    height: 14px;
+                                }
+                            }
+
+                            Text {
+                                text: group.category;
+                                color: Tokens.text-primary;
+                                font-size: Tokens.font-size-small;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: "(" + group.count + ")";
+                                color: Tokens.on(Ground.surface).text-secondary;
+                                font-size: Tokens.font-size-small;
+                                vertical-alignment: center;
+                            }
+
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                    }
+
+                    if group.expanded: VerticalLayout {
+                        spacing: Tokens.spacing-small / 2;
+                        padding-left: Tokens.spacing-medium;
+
+                        for row in group.items: Rectangle {
+                            height: max(Tokens.control-height + Tokens.spacing-small, row-layout.preferred-height);
+                            border-radius: Tokens.corner-radius;
+                            background: row.id == root.capturing-action-id
+                                ? Tokens.on(Ground.surface).selected
+                                : (row.has-conflict ? Tokens.on(Ground.surface).destructive-soft : Tokens.surface);
+
+                            row-layout := HorizontalLayout {
+                                padding-left: Tokens.spacing-medium;
+                                padding-right: Tokens.spacing-small;
+                                padding-top: Tokens.spacing-small / 2;
+                                padding-bottom: Tokens.spacing-small / 2;
+                                spacing: Tokens.spacing-small;
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+
+                                    Text {
+                                        text: row.label;
+                                        color: Tokens.text-primary;
+                                        font-size: Tokens.font-size-small;
+                                        font-weight: row.is-modified ? 600 : 400;
+                                        overflow: elide;
+                                    }
+
+                                    if row.description != "": Text {
+                                        text: row.description;
+                                        color: Tokens.on(Ground.surface).text-secondary;
+                                        font-size: 11px;
+                                        overflow: elide;
+                                    }
+                                }
+
+                                if row.context != "" && row.context != "global": VerticalLayout {
+                                    alignment: center;
+                                    Badge {
+                                        text: row.context;
+                                        variant: "neutral";
+                                    }
+                                }
+
+                                // Multiple bindings per action
+                                HorizontalLayout {
+                                    spacing: Tokens.spacing-small;
+                                    alignment: end;
+
+                                    for b[bi] in row.bindings: VerticalLayout {
+                                        alignment: center;
+
+                                        Rectangle {
+                                            height: Tokens.target-min;
+                                            border-radius: Tokens.corner-radius;
+                                            border-width: Tokens.border-width;
+                                            border-color: b.conflict ? Tokens.warning : Tokens.on(Ground.surface).border;
+                                            background: Tokens.layer;
+
+                                            HorizontalLayout {
+                                                padding-left: Tokens.spacing-small;
+                                                padding-right: 2px;
+                                                spacing: 2px;
+
+                                                KeyCombo {
+                                                    keys: b.tokens;
+                                                    compact: true;
+                                                }
+
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    IconButton {
+                                                        ground: Ground.surface;
+                                                        size: Tokens.target-min;
+                                                        icon: TablerIcons.x;
+                                                        icon-size: 11px;
+                                                        accessible-label: "Remove shortcut " + b.label;
+                                                        clicked => { root.remove-binding(row.id, bi); }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    if row.id == root.capturing-action-id: VerticalLayout {
+                                        alignment: center;
+                                        ActionButton {
+                                            text: "Assigning...";
+                                            emphasis: ButtonEmphasis.primary;
+                                            clicked => { root.cancel-capture(); }
+                                        }
+                                    }
+
+                                    if row.id != root.capturing-action-id: VerticalLayout {
+                                        alignment: center;
+                                        IconButton {
+                                            ground: Ground.surface;
+                                            size: Tokens.target-min;
+                                            icon: TablerIcons.plus;
+                                            icon-size: 14px;
+                                            accessible-label: "Add shortcut for " + row.label;
+                                            clicked => {
+                                                root.capture-live-hint = "";
+                                                root.capture-mod-ctrl = false;
+                                                root.capture-mod-shift = false;
+                                                root.capture-mod-alt = false;
+                                                root.capture-mod-meta = false;
+                                                root.start-capture(row.id);
+                                            }
+                                        }
+                                    }
+
+                                    if row.is-modified: VerticalLayout {
+                                        alignment: center;
+                                        IconButton {
+                                            ground: Ground.surface;
+                                            size: Tokens.target-min;
+                                            icon: TablerIcons.arrow-back-up;
+                                            icon-size: 14px;
+                                            accessible-label: "Reset " + row.label;
+                                            clicked => { root.reset-action(row.id); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2C. By-Shortcut View
+        if root.view-mode == "shortcuts": Flickable {
+            vertical-stretch: 1;
+            interactive: false;
+            content-height: shortcuts-col.preferred-height;
+
+            shortcuts-col := VerticalLayout {
+                width: parent.width;
+                spacing: Tokens.spacing-small / 2;
+                alignment: start;
+
+                for srow in root.shortcut-items: Rectangle {
+                    height: max(Tokens.control-height, srow-layout.preferred-height);
+                    border-radius: Tokens.corner-radius;
+                    background: srow.has-conflict ? Tokens.on(Ground.surface).destructive-soft : Tokens.surface;
+
+                    srow-layout := HorizontalLayout {
+                        padding-left: Tokens.spacing-medium;
+                        padding-right: Tokens.spacing-medium;
+                        padding-top: Tokens.spacing-small / 2;
+                        padding-bottom: Tokens.spacing-small / 2;
+                        spacing: Tokens.spacing-medium;
+
+                        VerticalLayout {
+                            width: 168px;
+                            alignment: center;
+                            KeyCombo {
+                                keys: srow.tokens;
+                                compact: true;
+                            }
+                        }
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: srow.action-labels;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-small;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if srow.has-conflict: VerticalLayout {
+                            alignment: center;
+                            Badge {
+                                text: "Conflict";
+                                variant: "warning";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Interactive Key Assignment Panel (Direct key press OR click-to-bind via KeyboardView / Special Keys)
+        if root.capturing-action-id != "": Raised {
+            border-color: Tokens.accent;
+
+            capture-scope := FocusScope {
+                width: 100%;
+                height: assign-col.preferred-height;
+                init => { self.focus(); }
+
+                key-pressed(event) => {
+                    if (event.text == Key.Escape) {
+                        root.capture-live-hint = "";
+                        root.cancel-capture();
+                        return accept;
+                    }
+                    if (event.text == Key.Shift || event.text == Key.Control || event.text == Key.Alt || event.text == Key.Meta || event.text == Key.AltGr) {
+                        root.capture-live-hint =
+                            (event.modifiers.control ? "Ctrl + " : "")
+                            + (event.modifiers.alt ? "Alt + " : "")
+                            + (event.modifiers.shift ? "Shift + " : "")
+                            + (event.modifiers.meta ? "Super + " : "")
+                            + "...";
+                        root.capture-modifiers-changed(
+                            event.modifiers.control,
+                            event.modifiers.shift,
+                            event.modifiers.alt,
+                            event.modifiers.meta,
+                        );
+                        return accept;
+                    }
+                    if (event.text != "") {
+                        root.capture-live-hint = "";
+                        root.key-captured(
+                            root.capturing-action-id,
+                            event.text,
+                            event.modifiers.control,
+                            event.modifiers.shift,
+                            event.modifiers.alt,
+                            event.modifiers.meta,
+                        );
+                        return accept;
+                    }
+                    reject
+                }
+
+                assign-col := VerticalLayout {
+                    padding: Tokens.spacing-medium;
+                    spacing: Tokens.spacing-small;
+
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-small;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.capture-live-hint != ""
+                                ? "Assign to \"" + root.capturing-action-label + "\": " + root.capture-live-hint
+                                : "Assign to \"" + root.capturing-action-label + "\" — Press a key, or click modifiers + key below:";
+                            color: Tokens.accent;
+                            font-size: Tokens.font-size-small;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        ActionButton {
+                            text: "Cancel";
+                            emphasis: ButtonEmphasis.destructive;
+                            clicked => {
+                                root.capture-live-hint = "";
+                                root.cancel-capture();
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-small;
+
+                        ToggleButton {
+                            text: "Ctrl";
+                            checked <=> root.capture-mod-ctrl;
+                            toggled(c) => {
+                                root.capture-modifiers-changed(c, root.capture-mod-shift, root.capture-mod-alt, root.capture-mod-meta);
+                                capture-scope.focus();
+                            }
+                        }
+                        ToggleButton {
+                            text: "Shift";
+                            checked <=> root.capture-mod-shift;
+                            toggled(c) => {
+                                root.capture-modifiers-changed(root.capture-mod-ctrl, c, root.capture-mod-alt, root.capture-mod-meta);
+                                capture-scope.focus();
+                            }
+                        }
+                        ToggleButton {
+                            text: "Alt";
+                            checked <=> root.capture-mod-alt;
+                            toggled(c) => {
+                                root.capture-modifiers-changed(root.capture-mod-ctrl, root.capture-mod-shift, c, root.capture-mod-meta);
+                                capture-scope.focus();
+                            }
+                        }
+                        ToggleButton {
+                            text: "Super";
+                            checked <=> root.capture-mod-meta;
+                            toggled(c) => {
+                                root.capture-modifiers-changed(root.capture-mod-ctrl, root.capture-mod-shift, root.capture-mod-alt, c);
+                                capture-scope.focus();
+                            }
+                        }
+
+                        Rectangle { horizontal-stretch: 1; }
+
+                        DropdownButton {
+                            width: 156px;
+                            text: "Special Key...";
+                            options: root.special-keys;
+                            picked(idx) => {
+                                root.key-captured(
+                                    root.capturing-action-id,
+                                    root.special-keys[idx],
+                                    root.capture-mod-ctrl,
+                                    root.capture-mod-shift,
+                                    root.capture-mod-alt,
+                                    root.capture-mod-meta,
+                                );
+                            }
+                        }
+                    }
+
+                    KeyboardView {
+                        height: 168px;
+                        keys: root.keyboard-keys;
+                        width-u: root.keyboard-width-u;
+                        height-u: root.keyboard-height-u;
+                        key-clicked(id) => {
+                            if (id == "mod:ctrl") {
+                                root.capture-mod-ctrl = !root.capture-mod-ctrl;
+                                root.capture-modifiers-changed(root.capture-mod-ctrl, root.capture-mod-shift, root.capture-mod-alt, root.capture-mod-meta);
+                                capture-scope.focus();
+                            } else if (id == "mod:shift") {
+                                root.capture-mod-shift = !root.capture-mod-shift;
+                                root.capture-modifiers-changed(root.capture-mod-ctrl, root.capture-mod-shift, root.capture-mod-alt, root.capture-mod-meta);
+                                capture-scope.focus();
+                            } else if (id == "mod:alt") {
+                                root.capture-mod-alt = !root.capture-mod-alt;
+                                root.capture-modifiers-changed(root.capture-mod-ctrl, root.capture-mod-shift, root.capture-mod-alt, root.capture-mod-meta);
+                                capture-scope.focus();
+                            } else if (id == "mod:meta") {
+                                root.capture-mod-meta = !root.capture-mod-meta;
+                                root.capture-modifiers-changed(root.capture-mod-ctrl, root.capture-mod-shift, root.capture-mod-alt, root.capture-mod-meta);
+                                capture-scope.focus();
+                            } else if (id != "") {
+                                root.key-captured(
+                                    root.capturing-action-id,
+                                    id,
+                                    root.capture-mod-ctrl,
+                                    root.capture-mod-shift,
+                                    root.capture-mod-alt,
+                                    root.capture-mod-meta,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

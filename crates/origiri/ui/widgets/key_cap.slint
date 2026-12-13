@@ -1,0 +1,28 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+
+// Renders a single physical keycap badge (e.g. "Ctrl", "Shift", "S").
+export component KeyCap inherits Rectangle {
+    in property <string> label;
+    in property <Ground> ground: Ground.surface;
+    in property <bool> active: false;
+    in property <bool> compact: false;
+
+    height: root.compact ? 20px : 24px;
+    min-width: root.compact ? 20px : 24px;
+    preferred-width: max(self.min-width, ceil(text-el.preferred-width / 1px) * 1px + (root.compact ? Tokens.spacing-small * 2 : Tokens.spacing-medium * 2));
+    border-radius: Tokens.corner-radius;
+    border-width: Tokens.border-width;
+    border-color: root.active ? Tokens.accent : Tokens.on(root.ground).border;
+    background: root.active ? Tokens.on(root.ground).selected : Tokens.surface-raised;
+
+    text-el := Text {
+        width: 100%;
+        height: 100%;
+        text: root.label;
+        color: root.active ? Tokens.accent : Tokens.text-primary;
+        font-size: Tokens.font-size-small;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}

@@ -101,6 +101,20 @@ pub fn keyboard_ui_dir() -> Option<PathBuf> {
     )
 }
 
+/// Returns the path to the `@origiri-shortcuts` Slint UI library directory,
+/// or `None` if unavailable.
+pub fn shortcuts_ui_dir() -> Option<PathBuf> {
+    optional_ui_dir(
+        "DEP_ORIGIRI_SHORTCUTS_UI_DIR",
+        "../../views/shortcuts/ui",
+        &[
+            "../views/shortcuts/ui",
+            "../../views/shortcuts/ui",
+            "../../../origiri-frameworks/views/shortcuts/ui",
+        ],
+    )
+}
+
 /// Returns the path to the `@origiri-overlay` Slint UI library directory,
 /// or `None` if unavailable.
 pub fn overlay_ui_dir() -> Option<PathBuf> {
@@ -184,6 +198,9 @@ pub fn library_paths() -> HashMap<String, PathBuf> {
     }
     if let Some(keyboard_dir) = keyboard_ui_dir() {
         paths.insert("origiri-keyboard".to_string(), keyboard_dir);
+    }
+    if let Some(shortcuts_dir) = shortcuts_ui_dir() {
+        paths.insert("origiri-shortcuts".to_string(), shortcuts_dir);
     }
     if let Some(overlay_dir) = overlay_ui_dir() {
         paths.insert("origiri-overlay".to_string(), overlay_dir);

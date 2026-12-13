@@ -1,0 +1,11 @@
+[package]
+name                   = "origiri-shortcuts-view"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+links                  = "origiri_shortcuts"
+build                  = "build.rs"
+
+[dependencies]
+origiri-keyboard  = { workspace = true }
+origiri-shortcuts = { workspace = true }

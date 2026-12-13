@@ -1,0 +1,9 @@
+[package]
+name              = "origiri-shortcuts"
+version.workspace = true
+edition.workspace = true
+description       = "Toolkit-independent action registry, multi-binding keymap, conflict detection, and search engine."
+
+[dependencies]
+serde      = { workspace = true }
+serde_json = { workspace = true }

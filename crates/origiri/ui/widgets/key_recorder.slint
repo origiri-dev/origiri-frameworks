@@ -1,0 +1,137 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { KeyCombo } from "@origiri/widgets/key_combo.slint";
+
+// Interactive keystroke recorder: clicking enters recording mode, displays live
+// feedback, and emits `recorded(text, ctrl, shift, alt, meta)` on the next
+// non-Escape key press.
+export component KeyRecorder inherits Rectangle {
+    in property <[string]> keys: [];
+    in property <string> placeholder: "Click to record...";
+    in-out property <bool> recording: false;
+    in property <bool> conflict: false;
+    in property <Ground> ground: Ground.surface;
+
+    property <string> live-mod-hint: "";
+
+    callback recording-started();
+    callback recording-cancelled();
+    callback recorded(string, bool, bool, bool, bool);
+
+    height: Tokens.control-height;
+    min-width: 120px;
+    preferred-width: max(140px, ceil(row.preferred-width / 1px) * 1px);
+    border-radius: Tokens.corner-radius;
+    border-width: Tokens.border-width;
+    border-color: root.recording ? Tokens.accent
+        : root.conflict ? Tokens.warning
+        : touch.has-hover ? Tokens.on(root.ground).border-hover
+        : Tokens.on(root.ground).border;
+    background: root.recording ? Tokens.on(root.ground).selected : Tokens.surface;
+
+    accessible-role: button;
+    accessible-label: root.recording ? "Recording shortcut" : root.placeholder;
+    accessible-action-default => {
+        root.recording = true;
+        scope.focus();
+        root.recording-started();
+    }
+
+    public function start-recording() {
+        root.live-mod-hint = "";
+        root.recording = true;
+        scope.focus();
+        root.recording-started();
+    }
+
+    public function stop-recording() {
+        root.live-mod-hint = "";
+        root.recording = false;
+    }
+
+    scope := FocusScope {
+        width: 100%;
+        height: 100%;
+
+        key-pressed(event) => {
+            if (!root.recording) {
+                if (event.text == Key.Return || event.text == Key.Space) {
+                    root.start-recording();
+                    return accept;
+                }
+                return reject;
+            }
+            if (event.text == Key.Escape) {
+                root.stop-recording();
+                root.recording-cancelled();
+                return accept;
+            }
+            if (event.text == Key.Shift || event.text == Key.Control || event.text == Key.Alt || event.text == Key.Meta || event.text == Key.AltGr) {
+                root.live-mod-hint =
+                    (event.modifiers.control ? "Ctrl + " : "")
+                    + (event.modifiers.alt ? "Alt + " : "")
+                    + (event.modifiers.shift ? "Shift + " : "")
+                    + (event.modifiers.meta ? "Super + " : "")
+                    + "...";
+                return accept;
+            }
+            if (event.text != "") {
+                root.stop-recording();
+                root.recorded(
+                    event.text,
+                    event.modifiers.control,
+                    event.modifiers.shift,
+                    event.modifiers.alt,
+                    event.modifiers.meta,
+                );
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            if (root.recording) {
+                root.recording = false;
+                root.recording-cancelled();
+            } else {
+                root.start-recording();
+            }
+        }
+    }
+
+    row := HorizontalLayout {
+        padding-left: Tokens.spacing-medium;
+        padding-right: Tokens.spacing-medium;
+        spacing: Tokens.spacing-small;
+        alignment: center;
+
+        if root.recording: Text {
+            text: root.live-mod-hint != "" ? root.live-mod-hint : "Press keys (Esc)...";
+            color: Tokens.accent;
+            font-size: Tokens.font-size-small;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+
+        if !root.recording && root.keys.length > 0: KeyCombo {
+            keys: root.keys;
+            ground: root.ground;
+            compact: true;
+        }
+
+        if !root.recording && root.keys.length == 0: Text {
+            text: root.placeholder;
+            color: Tokens.on(root.ground).text-secondary;
+            font-size: Tokens.font-size-small;
+            vertical-alignment: center;
+        }
+    }
+
+    FocusRing {
+        shown: scope.has-focus && !root.recording;
+        border-radius: root.border-radius;
+    }
+}
