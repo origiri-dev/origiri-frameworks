@@ -153,9 +153,9 @@ export component Calendar inherits VerticalLayout {
     callback date-picked(int /* year */, int /* month */, int /* day */);
 
     // Navigation state: 0 = days, 1 = months, 2 = years.
-    property <int> view-year: root.year;
-    property <int> view-month: root.month;
-    property <int> mode: 0;
+    in-out property <int> view-year: root.year;
+    in-out property <int> view-month: root.month;
+    in-out property <int> mode: 0;
     property <int> year-page-start: floor(root.view-year / 10) * 10;
 
     property <int> normalized-start: Math.mod(root.week-start + 7, 7);

@@ -62,6 +62,13 @@ export component DatePicker inherits FieldFace {
     property <int> pending-digits: 0;
     property <int> pending-value: 0;
 
+    // Popup navigation state bound into `Calendar`.
+    property <int> popup-view-year: root.year;
+    property <int> popup-view-month: root.month;
+    property <int> popup-mode: 0;
+    property <length> cell-size: max(32px, Tokens.target-min);
+    property <bool> has-today: root.today-year > 0 && root.today-month >= 1 && root.today-day >= 1;
+
     property <string> year-text: scope.has-focus && root.active-segment == 0 && root.pending-digits > 0
         ? CalendarMath.four-digits(root.pending-value)
         : CalendarMath.four-digits(root.year);
@@ -195,12 +202,24 @@ export component DatePicker inherits FieldFace {
         }
     }
 
+    function reset-popup-view() {
+        root.popup-view-year = root.year;
+        root.popup-view-month = root.month;
+        root.popup-mode = 0;
+    }
+
+    function step-popup-month(delta: int) {
+        let index = root.popup-view-year * 12 + root.popup-view-month - 1 + delta;
+        root.popup-view-year = clamp(floor(index / 12), 1, 9999);
+        root.popup-view-month = Math.mod(index, 12) + 1;
+    }
+
     public function open() {
         if (!root.enabled) {
             return;
         }
         root.commit-pending();
-        cal.reset-view();
+        root.reset-popup-view();
         popup.show();
     }
 
@@ -217,7 +236,7 @@ export component DatePicker inherits FieldFace {
         } else {
             root.set-date(root.year, root.month, d);
         }
-        cal.reset-view();
+        root.reset-popup-view();
     }
 
     scope := FocusScope {
@@ -369,8 +388,10 @@ export component DatePicker inherits FieldFace {
         x: (root.width - self.width) / 2;
         y: root.height + 4px;
         close-policy: PopupClosePolicy.close-on-click-outside;
-        width: cal.preferred-width;
-        height: cal.preferred-height;
+        width: root.cell-size * 7 + Tokens.spacing-small * 2;
+        height: Tokens.control-height + 22px + root.cell-size * 6
+            + (root.has-today ? Tokens.control-height : 0px)
+            + Tokens.spacing-small * (root.has-today ? 5 : 4);
 
         Raised {
             width: 100%;
@@ -392,7 +413,7 @@ export component DatePicker inherits FieldFace {
                         return accept;
                     }
                     if (event.text == Key.PageUp || event.text == Key.PageDown) {
-                        cal.step-month(event.text == Key.PageUp ? -1 : 1);
+                        root.step-popup-month(event.text == Key.PageUp ? -1 : 1);
                         return accept;
                     }
                     reject
@@ -403,6 +424,10 @@ export component DatePicker inherits FieldFace {
                 year: root.year;
                 month: root.month;
                 day: root.day;
+                view-year <=> root.popup-view-year;
+                view-month <=> root.popup-view-month;
+                mode <=> root.popup-mode;
+                cell-size: root.cell-size;
                 today-year: root.today-year;
                 today-month: root.today-month;
                 today-day: root.today-day;
