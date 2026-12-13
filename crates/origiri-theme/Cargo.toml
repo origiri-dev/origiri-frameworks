@@ -19,8 +19,10 @@ os = [
 ]
 
 [dependencies]
-dark-light         = { workspace = true, optional = true }
 mcu-material-color = { workspace = true }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+dark-light = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 winreg = { workspace = true, optional = true }

@@ -14,7 +14,7 @@ use windows_sys::Win32::System::Threading::{
     CreateEventW, INFINITE, SetEvent, WaitForMultipleObjects,
 };
 
-use super::{Changed, WatchError};
+use super::{Change, Changed, WatchError};
 
 const KEYS: [&str; 2] = [
     "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
@@ -128,7 +128,7 @@ pub(super) fn start(mut changed: Changed) -> Result<Watcher, WatchError> {
                 if keys[index - 1].arm().is_err() {
                     break;
                 }
-                changed();
+                changed(Change::All);
             }
         })
         .map_err(|err| os_error("spawning the watcher thread", err))?;

@@ -12,7 +12,7 @@ use objc2::runtime::AnyObject;
 use objc2_core_foundation::{CFRetained, CFRunLoop};
 use objc2_foundation::{NSDistributedNotificationCenter, NSNotification, NSString};
 
-use super::{Changed, WatchError};
+use super::{Change, Changed, WatchError};
 
 const NOTIFICATIONS: [&str; 3] = [
     // Light/dark.
@@ -49,7 +49,7 @@ pub(super) fn start(changed: Changed) -> Result<Watcher, WatchError> {
             let center = NSDistributedNotificationCenter::defaultCenter();
             let block = RcBlock::new(move |_: NonNull<NSNotification>| {
                 let mut changed = changed.lock().unwrap_or_else(|e| e.into_inner());
-                changed();
+                changed(Change::All);
             });
             // With no queue, distributed notifications are delivered through
             // the run loop of the thread that registered the observer.
