@@ -5,7 +5,7 @@
 
 // The one drag in progress among `ReorderList`s / `ReorderItem`s, shared so
 // an item can be dropped into another list.
-global ReorderDrag {
+export global ReorderDrag {
     // A `ReorderHandle` press: where (window coordinates), and a serial that
     // makes every `ReorderItem` check whether it holds that point.
     in-out property <length> press-x;
@@ -79,6 +79,9 @@ export component Reorderable inherits FocusScope {
     in property <int> list;
     in property <int> index;
     in property <string> kind;
+    // Vertical slop so pointer tracking does not drop to -1 in the gap
+    // between adjacent `ReorderItem`s.
+    in property <length> hit-slop-y: 2px;
     // A drop would land just before this item.
     out property <bool> insertion-before: ReorderDrag.active && ReorderDrag.target-list == root.list
         && ReorderDrag.target-index == root.index;
@@ -106,7 +109,7 @@ export component Reorderable inherits FocusScope {
     property <length> local-y: ReorderDrag.pointer-y - self.absolute-position.y;
     property <bool> under-pointer: ReorderDrag.active && ReorderDrag.kind == root.kind
         && root.local-x >= 0 && root.local-x < root.width
-        && root.local-y >= 0 && root.local-y < root.height;
+        && root.local-y >= -root.hit-slop-y && root.local-y < root.height + root.hit-slop-y;
     property <int> claim: root.under-pointer ? (root.local-y < root.height / 2 ? root.index : root.index + 1) : -1;
     property <string> me: root.list + "/" + root.index;
 

@@ -1,0 +1,194 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { Bar, BarStart, BarEnd } from "bar.slint";
+import { Separator } from "@origiri/paint/separator.slint";
+import { IconButton } from "icon_button.slint";
+import { PaneCell } from "pane_host.slint";
+
+// Fixed-layout split/drawer/tab host: renders frames, headers (title only,
+// no view-type switcher or "+" tab picker), tab strips, dividers, and drawer
+// rails for apps whose pane layout is fixed rather than user-switchable.
+export component SplitHost inherits Rectangle {
+    in property <[PaneCell]> cells: [];
+    in property <int> maximized-leaf-id: -1;
+
+    callback relayout(length, length);
+    callback select-tab(int, int);
+    callback toggle-drawer(int);
+    callback toggle-maximize(int);
+    callback resize-divider-start(int, int);
+    callback resize-divider(int, int, float, float);
+    callback resize-divider-end();
+    callback set-active-leaf(int);
+
+    init => { root.relayout(root.width, root.height); }
+    changed width => { root.relayout(root.width, root.height); }
+    changed height => { root.relayout(root.width, root.height); }
+
+    property <length> divider-press-x: 0px;
+    property <length> divider-press-y: 0px;
+
+    for cell in root.cells: Rectangle {
+        x: cell.x;
+        y: cell.y;
+        width: cell.width;
+        height: cell.height;
+
+        if cell.kind == "divider": TouchArea {
+            property <bool> vertical: cell.width < cell.height;
+            property <bool> active: self.has-hover || self.pressed;
+
+            z: 500;
+            width: 100%;
+            height: 100%;
+            mouse-cursor: self.vertical ? MouseCursor.col-resize : MouseCursor.row-resize;
+
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    root.divider-press-x = cell.x + self.mouse-x;
+                    root.divider-press-y = cell.y + self.mouse-y;
+                    root.resize-divider-start(cell.id, cell.index);
+                }
+                if (event.kind == PointerEventKind.move && self.pressed) {
+                    if (cell.width < cell.height) {
+                        root.resize-divider(cell.id, cell.index, cell.extra, (cell.x + self.mouse-x - root.divider-press-x) / 1px);
+                    } else {
+                        root.resize-divider(cell.id, cell.index, cell.extra, (cell.y + self.mouse-y - root.divider-press-y) / 1px);
+                    }
+                }
+                if (event.kind == PointerEventKind.up) {
+                    root.resize-divider-end();
+                }
+            }
+
+            Rectangle {
+                visible: parent.active;
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                border-radius: 1px;
+                background: Tokens.accent;
+            }
+
+            for i in 3: Rectangle {
+                visible: !parent.active;
+                width: 2px;
+                height: 2px;
+                background: Tokens.on(Ground.background).text-disabled;
+                x: parent.vertical ? floor((parent.width - self.width) / 2 / 1px) * 1px : floor((parent.width - 10px) / 2 / 1px) * 1px + i * 4px;
+                y: parent.vertical ? floor((parent.height - 10px) / 2 / 1px) * 1px + i * 4px : floor((parent.height - self.height) / 2 / 1px) * 1px;
+            }
+        }
+
+        if cell.kind == "group-frame": Rectangle {
+            background: transparent;
+            border-width: Tokens.border-width;
+            border-radius: Tokens.corner-radius;
+            border-color: Tokens.on(Ground.background).border;
+        }
+
+        if cell.kind == "header": Rectangle {
+            Separator {
+                y: parent.height - self.height;
+            }
+
+            header-click := TouchArea {
+                width: parent.width;
+                height: parent.height;
+                clicked => { root.set-active-leaf(cell.child-id >= 0 ? cell.child-id : cell.id); }
+            }
+
+            Bar {
+                width: parent.width;
+                height: parent.height;
+
+                BarStart {
+                    Text {
+                        text: cell.title;
+                        color: Tokens.text-primary;
+                        font-size: Tokens.font-size-small;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+
+                BarEnd {
+                    IconButton {
+                        size: Tokens.target-min;
+                        ground: Ground.surface;
+                        icon: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? TablerIcons.minimize : TablerIcons.maximize;
+                        icon-size: 14px;
+                        accessible-label: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? "Restore pane" : "Maximize pane";
+                        clicked => {
+                            root.toggle-maximize(cell.child-id >= 0 ? cell.child-id : cell.id);
+                        }
+                    }
+                }
+            }
+
+            if cell.active: Rectangle {
+                y: parent.height - 2px;
+                width: parent.width;
+                height: 2px;
+                background: Tokens.accent;
+            }
+        }
+
+        if cell.kind == "tab-label": Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: Tokens.corner-radius;
+            clip: true;
+            background: cell.active ? Tokens.on(Ground.surface).hover : Tokens.surface;
+
+            TouchArea {
+                clicked => { root.select-tab(cell.id, cell.index); }
+            }
+
+            Text {
+                x: Tokens.spacing-small;
+                width: parent.width - Tokens.spacing-small * 2;
+                height: 100%;
+                text: cell.title;
+                color: Tokens.text-primary;
+                overflow: elide;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        if cell.kind == "drawer-rail": Rectangle {
+            background: rail-touch.has-hover ? Tokens.surface-raised : Tokens.background;
+            clip: true;
+
+            if cell.width >= cell.height: Text {
+                width: 100%;
+                height: 100%;
+                text: cell.title;
+                color: Tokens.on(Ground.raised).text-secondary;
+                font-size: Tokens.font-size-small;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            if cell.width < cell.height: Icon {
+                source: TablerIcons.layout-sidebar;
+                colorize: Tokens.on(Ground.raised).text-secondary;
+                width: 16px;
+                height: 16px;
+                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            }
+
+            rail-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.toggle-drawer(cell.id); }
+            }
+        }
+    }
+}

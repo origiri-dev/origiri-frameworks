@@ -83,6 +83,27 @@ export component MenuBarMoreOpen inherits MenuBarOverflow {
     init => { MenuState.open("specimen", 5); }
 }
 
+// A menu open on a long entry (wider than the 160px floor): the column expands to fit.
+export component MenuBarLongItemOpen inherits Window {
+    in property <[MenuBarMenu]> menus: [{ id: "file", label: "File", items: [{ id: "export", label: "Export OpenRaster (.ora)...  (Ctrl+Shift+E)", enabled: true }, { id: "quit", label: "Quit", enabled: true }] }];
+
+    preferred-width: 480px;
+    preferred-height: 160px;
+    background: Tokens.background;
+
+    init => { MenuState.open("specimen", 0); }
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        MenuBar {
+            owner: "specimen";
+            menus: root.menus;
+        }
+    }
+}
+
 // A pinned first menu (it names what the bar belongs to) stays when the
 // rest move into "...", eliding its label to leave room for "...".
 export component MenuBarPinned inherits Window {

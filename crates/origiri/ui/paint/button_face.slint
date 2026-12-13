@@ -6,8 +6,9 @@ export enum ButtonEmphasis { normal, primary, destructive }
 
 // The face of a button: a bordered surface that shows the button's state.
 // It is a surface of its own (its fill is `surface`), so the tints on it
-// are the surface's. The accent border marks only a selected (toggled on)
-// face; hover only brightens the border.
+// are the surface's. Selection (toggled on) is carried by the fill and
+// `foreground()`, while the border stays neutral for containment and
+// brightens on hover (leaving accent borders to `FocusRing`).
 //
 // Its content (label, icon) is the children; `foreground()` is the color
 // that reads on the face in its current state.
@@ -34,7 +35,6 @@ export component ButtonFace inherits Rectangle {
     border-color: !root.enabled ? Tokens.on(Ground.surface).border
         : root.emphasis == ButtonEmphasis.primary ? (root.hovered ? Tokens.accent-hover : Tokens.accent)
         : root.emphasis == ButtonEmphasis.destructive ? (root.hovered ? Tokens.destructive-hover : Tokens.destructive)
-        : root.selected ? Tokens.accent
         : root.hovered ? Tokens.on(Ground.surface).border-hover
         : Tokens.on(Ground.surface).border;
     background: !root.enabled ? Tokens.surface

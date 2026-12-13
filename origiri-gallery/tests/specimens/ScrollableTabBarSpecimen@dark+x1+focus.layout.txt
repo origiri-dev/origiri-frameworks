@@ -9,32 +9,37 @@ TabBar::underline Rectangle (16, 50) 77.4x2
 TabBar::row HorizontalLayout (16, 16) 508x36 layout=HorizontalLayout
 Wash#1 Wash (16, 16) 77.4x36 role=Tab label="Files"
 #2  (16, 16) 77.4x36
-TabLabel#1 TabLabel (16, 16) 77.4x36 layout=HorizontalLayout
-Text#1 Text (38.7, 16) 32x36 role=Text label="Files"
 TabBar::tab-touch TouchArea (16, 16) 77.4x36
+HorizontalLayout#2 HorizontalLayout (16, 16) 77.4x36 layout=HorizontalLayout
+TabLabel#1 TabLabel (38.7, 16) 32x36
+Text#1 Text (38.7, 16) 32x36 role=Text label="Files"
 Wash#2 Wash (93.4, 16) 113.4x36 role=Tab label="Search"
 #3  (93.4, 16) 113.4x36
-TabLabel#2 TabLabel (93.4, 16) 113.4x36 layout=HorizontalLayout
+TabBar::tab-touch TouchArea (93.4, 16) 113.4x36
+HorizontalLayout#3 HorizontalLayout (93.4, 16) 113.4x36 layout=HorizontalLayout
+TabLabel#2 TabLabel (116.100006, 16) 68x36
 Text#2 Text (116.100006, 16) 48x36 role=Text label="Search"
 VerticalLayout#2 VerticalLayout (168.1, 16) 16x36 layout=VerticalLayout
 Rectangle#1 Rectangle (168.1, 26) 16x16
 TabLabel::badge-text Text (168.1, 26) 16x16 role=Text label="3"
-TabBar::tab-touch TouchArea (93.4, 16) 113.4x36
 Wash#3 Wash (206.8, 16) 97.4x36 role=Tab label="Outline"
 #4  (206.8, 16) 97.4x36
-TabLabel#3 TabLabel (206.8, 16) 97.4x36 layout=HorizontalLayout
-Text#3 Text (229.5, 16) 52x36 role=Text label="Outline"
 TabBar::tab-touch TouchArea (206.8, 16) 97.4x36
+HorizontalLayout#4 HorizontalLayout (206.8, 16) 97.4x36 layout=HorizontalLayout
+TabLabel#3 TabLabel (229.5, 16) 52x36
+Text#3 Text (229.5, 16) 52x36 role=Text label="Outline"
 Wash#4 Wash (304.2, 16) 112.4x36 role=Tab label="Problems"
 #5  (304.2, 16) 112.4x36
-TabLabel#4 TabLabel (304.2, 16) 112.4x36 layout=HorizontalLayout
-Text#4 Text (326.90002, 16) 67x36 role=Text label="Problems"
 TabBar::tab-touch TouchArea (304.2, 16) 112.4x36
+HorizontalLayout#5 HorizontalLayout (304.2, 16) 112.4x36 layout=HorizontalLayout
+TabLabel#4 TabLabel (326.90002, 16) 67x36
+Text#4 Text (326.90002, 16) 67x36 role=Text label="Problems"
 Wash#5 Wash (416.6, 16) 107.4x36 role=Tab label="Terminal"
 #6  (416.6, 16) 107.4x36
-TabLabel#5 TabLabel (416.6, 16) 107.4x36 layout=HorizontalLayout
-Text#5 Text (439.30002, 16) 62x36 role=Text label="Terminal"
 TabBar::tab-touch TouchArea (416.6, 16) 107.4x36
+HorizontalLayout#6 HorizontalLayout (416.6, 16) 107.4x36 layout=HorizontalLayout
+TabLabel#5 TabLabel (439.30002, 16) 62x36
+Text#5 Text (439.30002, 16) 62x36 role=Text label="Terminal"
 #7  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 508x36
 Rectangle#2 Rectangle (14, 14) 512x40

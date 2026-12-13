@@ -1,0 +1,155 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { ButtonFace } from "@origiri/paint/button_face.slint";
+import { Wash } from "@origiri/paint/wash.slint";
+import { Raised } from "@origiri/paint/raised.slint";
+import { Pressable } from "@origiri/behavior/pressable.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// Blender-style toggle with attached details popover: clicking the left body
+// toggles `checked` ON/OFF immediately; clicking the trailing chevron opens a
+// `@children` settings popover right below the control. Each half keeps its
+// own hover, press, and selection state inside a shared outer frame.
+export component OptionToggleButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> has-icon: root.icon.width > 0;
+    in property <length> icon-size: 16px;
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    in property <length> popover-width: 240px;
+
+    callback toggled(bool);
+
+    height: Tokens.control-height;
+    preferred-width: max(Tokens.control-height * 2, ceil(row.preferred-width / 1px) * 1px);
+    max-width: self.preferred-width;
+    horizontal-stretch: 0;
+    background: Tokens.surface;
+    border-radius: Tokens.corner-radius;
+    border-width: Tokens.border-width;
+    border-color: Tokens.on(Ground.surface).border;
+    clip: true;
+
+    row := HorizontalLayout {
+        spacing: 0px;
+
+        toggle-slot := ButtonFace {
+            horizontal-stretch: 1;
+            preferred-width: toggle-content.preferred-width;
+            height: 100%;
+            border-width: 0px;
+            border-radius: 0px;
+            enabled: root.enabled;
+            selected: root.checked;
+            hovered: toggle-press.has-hover;
+            pressed: toggle-press.pressed;
+
+            toggle-press := Pressable {
+                enabled: root.enabled;
+                accessible-role: checkbox;
+                accessible-label: root.text;
+                accessible-checkable: true;
+                accessible-checked: root.checked;
+                accessible-enabled: root.enabled;
+                accessible-action-default => { self.activate(); }
+                clicked => {
+                    root.checked = !root.checked;
+                    root.toggled(root.checked);
+                }
+
+                FocusRing {
+                    shown: toggle-press.focus-visible;
+                    inset: true;
+                    border-radius: 0px;
+                }
+            }
+
+            toggle-content := HorizontalLayout {
+                padding-left: Tokens.spacing-medium;
+                padding-right: Tokens.spacing-small;
+                spacing: Tokens.spacing-small;
+                alignment: center;
+
+                if root.has-icon: Rectangle {
+                    width: root.icon-size;
+                    height: 100%;
+
+                    Icon {
+                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                        source: root.icon;
+                        colorize: toggle-slot.foreground();
+                        width: root.icon-size;
+                        height: root.icon-size;
+                    }
+                }
+
+                if root.text != "": Text {
+                    height: 100%;
+                    text: root.text;
+                    color: toggle-slot.foreground();
+                    font-size: Tokens.font-size-normal;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+        }
+
+        Rectangle {
+            width: Tokens.border-width;
+            height: 100%;
+            background: Tokens.on(Ground.surface).divider;
+        }
+
+        detail-slot := Wash {
+            ground: Ground.surface;
+            width: Tokens.target-min;
+            height: 100%;
+            border-radius: 0px;
+            highlighted: detail-press.has-hover;
+            pressed: detail-press.pressed;
+
+            detail-press := Pressable {
+                enabled: root.enabled;
+                accessible-role: button;
+                accessible-label: root.text + " options";
+                accessible-expandable: true;
+                accessible-enabled: root.enabled;
+                accessible-action-default => { popup.show(); }
+                clicked => { popup.show(); }
+
+                FocusRing {
+                    shown: detail-press.focus-visible;
+                    inset: true;
+                    border-radius: 0px;
+                }
+            }
+
+            Icon {
+                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                source: TablerIcons.chevron-down;
+                colorize: !root.enabled ? Tokens.on(Ground.surface).text-disabled
+                    : detail-press.has-hover ? Tokens.text-primary
+                    : Tokens.on(Ground.surface).text-secondary;
+                width: Tokens.mark-size;
+                height: Tokens.mark-size;
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0px;
+        y: root.height + Tokens.spacing-small;
+        width: root.popover-width;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+
+        Raised {
+            VerticalLayout {
+                padding: Tokens.spacing-medium;
+                spacing: Tokens.spacing-small;
+                @children
+            }
+        }
+    }
+}

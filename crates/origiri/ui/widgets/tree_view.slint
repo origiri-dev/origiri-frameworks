@@ -1,0 +1,129 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { PressableWash } from "@origiri/assembly/pressable_wash.slint";
+import { ReorderList, ReorderItem, ReorderHandle } from "@origiri/assembly/reorder.slint";
+import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// One row in a `TreeView`: flat pre-order representation with `depth` so
+// Slint can render arbitrary nesting without recursive components.
+export struct TreeNode {
+    id: string,
+    label: string,
+    depth: int,
+    is-folder: bool,
+    expanded: bool,
+    selected: bool,
+    badge: string,
+    icon: image,
+    has-icon: bool,
+}
+
+// A scrollable, collapsible tree view with optional drag-and-drop reordering.
+// While a `ReorderHandle` drag is active, `Flickable.interactive` is disabled
+// so vertical drags are never stolen by scroll gestures.
+export component TreeView inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
+    in property <[TreeNode]> nodes: [];
+    in property <bool> reorderable: false;
+    in property <string> reorder-kind: "tree";
+    in property <length> indent-step: Tokens.spacing-large;
+
+    callback node-selected(int, string);
+    callback node-toggled(int, string);
+    callback node-reordered(int, int);
+
+    background: transparent;
+    clip: true;
+
+    Flickable {
+        width: 100%;
+        height: 100%;
+        interactive: !root.reorderable;
+        content-height: list.preferred-height + Tokens.spacing-small * 2;
+
+        VerticalLayout {
+            width: parent.width;
+            padding: Tokens.spacing-small;
+            alignment: start;
+
+            list := ReorderList {
+                list: 0;
+                kind: root.reorder-kind;
+                count: root.nodes.length;
+                spacing: Tokens.spacing-small / 2;
+
+                for node[i] in root.nodes: ReorderItem {
+                    list: 0;
+                    index: i;
+                    kind: root.reorder-kind;
+                    accessible-label: node.label;
+                    moved(_to_list, to_idx) => {
+                        if (root.reorderable && root.nodes.length > 0) {
+                            root.node-reordered(i, clamp(to_idx, 0, root.nodes.length - 1));
+                        }
+                    }
+
+                    PressableWash {
+                        ground: root.ground;
+                        selected: node.selected;
+                        focus-ring-inset: true;
+                        height: Tokens.control-height;
+                        accessible-label: node.label;
+                        clicked => { root.node-selected(i, node.id); }
+
+                        HorizontalLayout {
+                            padding-left: Tokens.spacing-small + node.depth * root.indent-step;
+                            padding-right: Tokens.spacing-small;
+                            spacing: Tokens.spacing-small;
+                            alignment: start;
+
+                            if root.reorderable: VerticalLayout {
+                                alignment: center;
+                                ReorderHandle {}
+                            }
+
+                            if node.is-folder: VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    ground: root.ground;
+                                    size: Tokens.target-min;
+                                    icon: node.expanded ? TablerIcons.chevron-down : TablerIcons.chevron-right;
+                                    icon-size: Tokens.mark-size;
+                                    accessible-label: (node.expanded ? "Collapse " : "Expand ") + node.label;
+                                    clicked => { root.node-toggled(i, node.id); }
+                                }
+                            }
+
+                            if node.has-icon: VerticalLayout {
+                                alignment: center;
+                                Icon {
+                                    source: node.icon;
+                                    colorize: Tokens.on(root.ground).text-secondary;
+                                    width: 14px;
+                                    height: 14px;
+                                }
+                            }
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: node.label;
+                                color: Tokens.text-primary;
+                                font-size: Tokens.font-size-small;
+                                font-weight: node.selected || node.is-folder ? 600 : 400;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+
+                            if node.badge != "": Text {
+                                text: node.badge;
+                                color: Tokens.on(root.ground).text-secondary;
+                                font-size: Tokens.font-size-small;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

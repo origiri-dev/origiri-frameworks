@@ -32,7 +32,7 @@ import {
     IconButton,
     RoundButton,
     ToggleButton,
-    DetailToggleButton,
+    CheckCard,
     AdaptiveToggleGroup,
     ToggleGroup,
     ToggleItem,
@@ -209,11 +209,11 @@ export component OrigiriPage inherits Rectangle {
                         }
                     }
 
-                    // RoundButton & ToggleButton & DetailToggleButton
+                    // RoundButton & ToggleButton & CheckCard
                     VerticalLayout {
                         spacing: Tokens.spacing-small;
                         Text {
-                            text: "RoundButton & ToggleButton & DetailToggleButton";
+                            text: "RoundButton & ToggleButton & CheckCard";
                             font-weight: 600;
                             font-size: Tokens.font-size-small;
                             color: Tokens.on(Ground.background).text-secondary;
@@ -267,12 +267,12 @@ export component OrigiriPage inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 horizontal-stretch: 1;
-                                DetailToggleButton {
+                                CheckCard {
                                     title: "Vulkan Hardware Acceleration";
                                     detail: "Use GPU pipeline for layout & rendering";
                                     checked <=> root.demo-detail-toggle;
                                     toggled(c) => {
-                                        root.status = "DetailToggleButton: Vulkan HW = " + (c ? "true" : "false");
+                                        root.status = "CheckCard: Vulkan HW = " + (c ? "true" : "false");
                                     }
                                 }
                             }
@@ -280,12 +280,12 @@ export component OrigiriPage inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 horizontal-stretch: 1;
-                                DetailToggleButton {
+                                CheckCard {
                                     title: "Real-time File Watcher";
                                     detail: "Auto-sync directory changes from disk";
                                     checked: true;
                                     toggled(c) => {
-                                        root.status = "DetailToggleButton: Watcher = " + (c ? "true" : "false");
+                                        root.status = "CheckCard: Watcher = " + (c ? "true" : "false");
                                     }
                                 }
                             }

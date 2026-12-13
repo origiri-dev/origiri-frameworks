@@ -172,7 +172,7 @@ fn slot_widths() -> Vec<Only<Size>> {
         "ActionButton",
         "ButtonGroup",
         "ColorSwatchRow",
-        "DetailToggleButton",
+        "CheckCard",
         "Slider",
         "ToggleGroup",
         "ValueSlider",
@@ -367,11 +367,11 @@ fn centering() -> observe::Centered {
         .within_inset("Chip::frame", 1.0, ["Chip::label"])
         .within("SearchField", ["SearchField::input"])
         .within_inset("SearchField", 1.0, ["SearchField::search-icon"])
-        .within("DetailToggleButton", ["DetailToggleButton::text-col"])
+        .within("CheckCard", ["CheckCard::text-col"])
         .within_inset(
-            "DetailToggleButton",
+            "CheckCard",
             2.0,
-            ["DetailToggleButton::check-circle"],
+            ["CheckCard::check-circle"],
         )
 }
 
@@ -432,7 +432,7 @@ fn specimens() {
         .observe(containment())
         .observe(symmetric_padding())
         // Overlays and states that must not move what is around them.
-        .observe(observe::LayoutNeutral::default().arg("DetailToggleButton", "checked"))
+        .observe(observe::LayoutNeutral::default().arg("CheckCard", "checked"))
         .observe(observe::Coverage::new(widgets))
         .golden(
             "origiri-gallery/tests/specimens",

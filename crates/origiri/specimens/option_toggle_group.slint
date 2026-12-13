@@ -1,0 +1,36 @@
+// Specimens for OptionToggleGroup (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { OptionToggleGroup, CheckBox } from "@origiri/widgets.slint";
+
+export { Tokens }
+
+export component OptionToggleGroupSpecimen inherits Window {
+    in-out property <string> mode: "solid";
+
+    preferred-width: 320px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            OptionToggleGroup {
+                items: [
+                    { id: "wire", label: "Wire" },
+                    { id: "solid", label: "Solid" },
+                    { id: "render", label: "Render" },
+                ];
+                selected-id <=> root.mode;
+
+                CheckBox {
+                    text: "Backface Culling";
+                    checked: false;
+                }
+            }
+        }
+    }
+}

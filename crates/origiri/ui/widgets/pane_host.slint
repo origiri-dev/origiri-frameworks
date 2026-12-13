@@ -22,9 +22,11 @@ export struct PaneCell {
     view-type: string,
     title: string,
     active: bool,
+    // When true, this pane's view type cannot be switched from its header.
+    locked: bool,
     // The view's own header menus (up to 3), shown between the view-type button
-    // and the view menu; empty keeps the built-in menus for `texteditor`/`board`.
-    // Choosing an entry reports `header-menu-action(view-type, entry id, pane id)`.
+    // and the view menu. Choosing an entry reports
+    // `header-menu-action(view-type, entry id, pane id)`.
     menus: [MenuBarMenu],
 }
 
@@ -58,7 +60,6 @@ export component PaneHost inherits Rectangle {
     in property <[PaneCell]> cells: [];
     in property <int> maximized-leaf-id: -1;
     out property <bool> menu-open: MenuState.index >= 0;
-    in property <string> editor-mode: "source";
 
     callback relayout(length, length);
     callback select-tab(int, int);
@@ -126,82 +127,50 @@ export component PaneHost inherits Rectangle {
         };
     }
 
-    // The menus of a pane header, by view type: the view-type button, then
-    // (per type) a mode switch, file and add menus, and a view menu for all.
-    pure function header-menus(view-type: string, title: string, mode: string, maximized: bool, extra: [MenuBarMenu]) -> [MenuBarMenu] {
+    // The menus of a pane header: the view-type button (or static label when
+    // `locked`), any app-supplied menus, and a view menu for all.
+    pure function header-menus(title: string, maximized: bool, locked: bool, extra: [MenuBarMenu]) -> [MenuBarMenu] {
         // App-supplied menus win. Slint cannot concatenate arrays, hence one
         // branch per count (1..3).
         if extra.length == 1 {
-            return [type-menu(view-type, title), extra[0], view-menu(maximized)];
+            return [type-menu(title, locked), extra[0], view-menu(maximized, locked)];
         }
         if extra.length == 2 {
-            return [type-menu(view-type, title), extra[0], extra[1], view-menu(maximized)];
+            return [type-menu(title, locked), extra[0], extra[1], view-menu(maximized, locked)];
         }
         if extra.length >= 3 {
             return [
-                type-menu(view-type, title),
+                type-menu(title, locked),
                 extra[0],
                 extra[1],
                 extra[2],
-                view-menu(maximized)
+                view-menu(maximized, locked)
             ];
         }
-        // texteditor gets a mode switch and a file menu, board a file and an add menu.
-        if view-type == "texteditor" {
-            return [
-                type-menu(view-type, title),
-                {
-                    id: "mode",
-                    label: mode == "block" ? "ブロック" : "ソース",
-                    icon: @image-url(""),
-                    has-icon: false,
-                    chevron: true,
-                    bold: false,
-                    items: [
-                        entry("mode-source", "ソース", mode != "block"),
-                        entry("mode-block", "ブロック", mode == "block")
-                    ]
-                },
-                menu("file", "ファイル", [entry("file-open", "開く...", false), entry("file-clear", "クリア", false)]),
-                view-menu(maximized),
-            ];
-        }
-        if view-type == "board" {
-            return [
-                type-menu(view-type, title),
-                menu("file", "ファイル", [
-                    entry("file-save", "名前を付けて保存...", false),
-                    entry("file-open", "開く...", false)
-                ]),
-                menu("add", "追加", [
-                    entry("add-text-input", "テキスト入力を追加", false),
-                    entry("add-image", "画像を追加", false)
-                ]),
-                view-menu(maximized),
-            ];
-        }
-        return [type-menu(view-type, title), view-menu(maximized)];
+        return [type-menu(title, locked), view-menu(maximized, locked)];
     }
 
-    pure function type-menu(view-type: string, title: string) -> MenuBarMenu {
+    pure function type-menu(title: string, locked: bool) -> MenuBarMenu {
         return {
             id: "type",
             label: title,
-            icon: view-type == "file-grid" ? TablerIcons.folder : TablerIcons.file,
+            icon: TablerIcons.layout-grid,
             has-icon: true,
-            chevron: true,
+            chevron: !locked && root.picker-items.length > 0,
             bold: true,
-            items: root.picker-items,
+            items: locked ? [] : root.picker-items,
             // Names the pane: stays in a narrow header (eliding).
             pinned: true
         };
     }
 
-    pure function view-menu(maximized: bool) -> MenuBarMenu {
-        return menu("view", "表示", [
-            entry("view-maximize", maximized ? "元のレイアウトに戻す" : "ペインを最大化", false),
-            entry("view-detach", "別ウィンドウに移動", false),
-        ]);
+    pure function view-menu(maximized: bool, locked: bool) -> MenuBarMenu {
+        return menu("view", "View", locked
+            ? [entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", false)]
+            : [
+                entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", false),
+                entry("view-detach", "Move to Window", false),
+            ]);
     }
 
     for cell in root.cells: Rectangle {
@@ -314,8 +283,8 @@ export component PaneHost inherits Rectangle {
                 height: parent.height;
 
                 BarStart {
-                    // 1. Drag Grip
-                    grip := TouchArea {
+                    // 1. Drag Grip (omitted for locked/pinned panes)
+                    if !cell.locked: TouchArea {
                         width: Tokens.target-min;
                         pointer-event(event) => {
                             if (event.kind == PointerEventKind.down) {
@@ -350,14 +319,14 @@ export component PaneHost inherits Rectangle {
                         alignment: center;
                         // Bar slots overlap: stop short of the end controls
                         // (the menus that do not fit collapse into "...").
-                        // Start padding + grip + spacing precede this.
-                        max-width: max(0px, maximize-btn.x - Tokens.spacing-small - (Tokens.spacing-small + grip.width + Tokens.spacing-small));
+                        // Start padding + optional grip + spacing precede this.
+                        max-width: max(0px, maximize-btn.x - Tokens.spacing-small - (Tokens.spacing-small + (cell.locked ? 0px : Tokens.target-min + Tokens.spacing-small)));
 
                         MenuBar {
                             height: Tokens.target-min;
                             owner: "pane-" + cell.id;
                             container-right: root.absolute-position.x + root.width;
-                            menus: root.header-menus(cell.view-type, cell.title, root.editor-mode, root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id), cell.menus);
+                            menus: root.header-menus(cell.title, root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id), cell.locked, cell.menus);
                             triggered(menu-id, item-id) => {
                                 if menu-id == "type" {
                                     root.picker-picked("change-type", cell.id, item-id);
@@ -386,7 +355,7 @@ export component PaneHost inherits Rectangle {
                         }
                     }
 
-                    detach-btn := IconButton {
+                    if !cell.locked: IconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
                         icon: TablerIcons.external-link;
@@ -397,7 +366,7 @@ export component PaneHost inherits Rectangle {
                         }
                     }
 
-                    close-leaf-btn := IconButton {
+                    if !cell.locked: IconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
                         icon: TablerIcons.x;
@@ -550,7 +519,7 @@ export component PaneHost inherits Rectangle {
             }
 
             if cell.width < cell.height: Icon {
-                source: cell.view-type == "file-grid" || cell.title == "Explorer" ? TablerIcons.folder : TablerIcons.file;
+                source: TablerIcons.layout-sidebar;
                 colorize: Tokens.on(Ground.raised).text-secondary;
                 width: 16px;
                 height: 16px;

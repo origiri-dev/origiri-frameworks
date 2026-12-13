@@ -1,0 +1,83 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Raised } from "@origiri/paint/raised.slint";
+import { PressableFace } from "@origiri/assembly/pressable_face.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// A button that opens an arbitrary `@children` settings popover right below it.
+// Unlike `DropdownButton` (flat string list), callers compose sliders, toggles,
+// and checkboxes directly inside the popover.
+export component PopoverButton inherits PressableFace {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> has-icon: root.icon.width > 0;
+    in property <length> icon-size: 16px;
+    in property <length> popover-width: 240px;
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-expandable: true;
+    accessible-action-default => { popup.show(); }
+    clicked => { popup.show(); }
+
+    height: Tokens.control-height;
+    preferred-width: max(Tokens.control-height * 2, ceil(content.preferred-width / 1px) * 1px);
+    max-width: self.preferred-width;
+    horizontal-stretch: 0;
+
+    content := HorizontalLayout {
+        padding-left: Tokens.spacing-medium;
+        padding-right: Tokens.spacing-small;
+        spacing: Tokens.spacing-small;
+        alignment: center;
+
+        if root.has-icon: Rectangle {
+            width: root.icon-size;
+            height: 100%;
+
+            Icon {
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                source: root.icon;
+                colorize: root.foreground();
+                width: root.icon-size;
+                height: root.icon-size;
+            }
+        }
+
+        if root.text != "": Text {
+            height: 100%;
+            text: root.text;
+            color: root.foreground();
+            font-size: Tokens.font-size-normal;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        Rectangle {
+            width: Tokens.mark-size;
+            height: 100%;
+
+            Icon {
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                source: TablerIcons.chevron-down;
+                colorize: Tokens.on(Ground.surface).text-secondary;
+                width: Tokens.mark-size;
+                height: Tokens.mark-size;
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0px;
+        y: root.height + Tokens.spacing-small;
+        width: root.popover-width;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+
+        Raised {
+            VerticalLayout {
+                padding: Tokens.spacing-medium;
+                spacing: Tokens.spacing-small;
+                @children
+            }
+        }
+    }
+}

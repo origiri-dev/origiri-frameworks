@@ -11,7 +11,10 @@ export component ScrollableTabBar inherits Rectangle {
     in property <Ground> ground: Ground.surface;
     in property <[TabItem]> tabs: [];
     in-out property <int> current-index: 0;
+    in property <bool> stretch-tabs: true;
+    in property <length> tab-max-width: 100000px;
     callback tab-selected(int, string);
+    callback tab-closed(int, string);
 
     height: 36px;
     preferred-width: inner.preferred-width;
@@ -57,7 +60,10 @@ export component ScrollableTabBar inherits Rectangle {
                 ground: root.ground;
                 tabs: root.tabs;
                 current-index <=> root.current-index;
+                stretch-tabs: root.stretch-tabs;
+                tab-max-width: root.tab-max-width;
                 tab-selected(i, id) => { root.tab-selected(i, id); }
+                tab-closed(i, id) => { root.tab-closed(i, id); }
             }
         }
 

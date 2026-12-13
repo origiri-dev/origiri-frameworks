@@ -12,10 +12,14 @@ export component DropdownButton inherits PressableFace {
 
     accessible-role: combobox;
     accessible-label: root.text;
-    accessible-expandable: true;
-    clicked => { popup.show(); }
+    accessible-expandable: root.options.length > 0;
+    clicked => {
+        if (root.options.length > 0) {
+            popup.show();
+        }
+    }
     key-pressed(event) => {
-        if (event.text == Key.DownArrow) {
+        if (event.text == Key.DownArrow && root.options.length > 0) {
             popup.show();
             return accept;
         }

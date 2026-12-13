@@ -9,6 +9,30 @@
 /// Absolute path to this crate's Slint UI library directory (`@origiri`).
 pub const UI_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/ui");
 
+/// Updates a `slint::VecModel` in place (via `set_row_data` / `push` /
+/// `remove`) instead of `set_vec`, preserving existing row elements and any
+/// active `TouchArea` pointer grabs across relayouts (e.g. `PaneHost` divider
+/// drags).
+#[macro_export]
+macro_rules! sync_vec_model {
+    ($model:expr, $rows:expr) => {{
+        use ::slint::Model as _;
+        let model = &$model;
+        let rows = $rows;
+        let new_len = rows.len();
+        for (i, row) in rows.into_iter().enumerate() {
+            if i < model.row_count() {
+                model.set_row_data(i, row);
+            } else {
+                model.push(row);
+            }
+        }
+        while model.row_count() > new_len {
+            model.remove(model.row_count() - 1);
+        }
+    }};
+}
+
 /// The single list of color tokens: each `Tokens` color property's setter
 /// and the `origiri_theme::ColorTokens` field it takes, then each ground's
 /// `GroundColors` property (getter, setter, field), then the fields every

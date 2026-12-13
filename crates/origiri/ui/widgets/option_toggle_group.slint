@@ -1,0 +1,88 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Raised } from "@origiri/paint/raised.slint";
+import { Pressable } from "@origiri/behavior/pressable.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { ToggleItem, ToggleGroup } from "@origiri/widgets/toggle_group.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// Blender-style segmented mode switcher paired with a trailing details popover
+// (e.g. Viewport Shading `[Wireframe | Solid | Material | Rendered | v]`).
+export component OptionToggleGroup inherits Rectangle {
+    in property <[ToggleItem]> items: [];
+    in-out property <string> selected-id;
+    in property <string> options-label: "Options";
+    in property <length> popover-width: 240px;
+
+    callback selected(string);
+
+    height: Tokens.control-height;
+    preferred-width: row.preferred-width;
+    min-width: 0px;
+    max-width: self.preferred-width;
+    background: Tokens.surface;
+    border-radius: Tokens.corner-radius-large;
+    border-width: Tokens.border-width;
+    border-color: Tokens.on(Ground.surface).border;
+    clip: true;
+
+    row := HorizontalLayout {
+        spacing: 0px;
+
+        ToggleGroup {
+            border-width: 0px;
+            background: transparent;
+            items: root.items;
+            selected-id <=> root.selected-id;
+            selected(id) => { root.selected(id); }
+        }
+
+        Rectangle {
+            width: Tokens.border-width;
+            height: 100%;
+            background: Tokens.on(Ground.surface).divider;
+        }
+
+        detail-slot := Rectangle {
+            width: Tokens.target-min;
+            height: 100%;
+
+            detail-press := Pressable {
+                accessible-role: button;
+                accessible-label: root.options-label;
+                accessible-expandable: true;
+                accessible-action-default => { popup.show(); }
+                clicked => { popup.show(); }
+
+                FocusRing {
+                    shown: detail-press.focus-visible;
+                    inset: true;
+                    border-radius: Tokens.corner-radius;
+                }
+            }
+
+            Icon {
+                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                source: TablerIcons.chevron-down;
+                colorize: detail-press.has-hover ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary;
+                width: Tokens.mark-size;
+                height: Tokens.mark-size;
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: max(0px, root.width - self.width);
+        y: root.height + Tokens.spacing-small;
+        width: root.popover-width;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+
+        Raised {
+            VerticalLayout {
+                padding: Tokens.spacing-medium;
+                spacing: Tokens.spacing-small;
+                @children
+            }
+        }
+    }
+}

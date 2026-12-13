@@ -9,6 +9,8 @@ export struct TabItem {
     icon: image,
     has-icon: bool,
     badge: string,
+    dirty: bool,
+    closable: bool,
 }
 
 // What a tab shows: its icon, its title and its badge, in the colors of
@@ -38,7 +40,7 @@ export component TabLabel inherits HorizontalLayout {
     Text {
         height: 100%;
         max-width: self.preferred-width;
-        text: root.tab.title;
+        text: root.tab.title + (root.tab.dirty ? " *" : "");
         overflow: elide;
         color: root.current ? Tokens.accent : root.hovered ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
         font-size: Tokens.font-size-normal;

@@ -1,0 +1,28 @@
+// Specimens for CheckCard (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { CheckCard } from "@origiri/widgets/check_card.slint";
+
+export { Tokens }
+
+export component CheckCardSpecimen inherits Window {
+    in-out property <bool> checked: false;
+
+    preferred-width: 280px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        CheckCard {
+            title: "Enable feature";
+            detail: "A short description of the option";
+            checked <=> root.checked;
+        }
+    }
+}
+
+export component CheckCardChecked inherits CheckCardSpecimen {
+    checked: true;
+}

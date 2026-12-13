@@ -19,8 +19,8 @@ MenuBar::fs KeyFocusScope (16, 16) 448x24 focused
 #5  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 448x24
 Rectangle#1 Rectangle (14, 14) 452x28
-MenuBar::popover Rectangle (16, 42) 376x95
-MenuBar::pfs KeyFocusScope (16, 42) 376x95
+MenuBar::popover Rectangle (16, 42) 316x95
+MenuBar::pfs KeyFocusScope (16, 42) 316x95
 #6  (16, 42) 0x0
 #7  (16, 42) 0x0
 MenuBar::col0 MenuColumn (16, 42) 160x95 role=List
@@ -31,49 +31,58 @@ MenuColumn::entries VerticalLayout (16, 42) 160x95 layout=VerticalLayout
 MenuColumn::row Rectangle (20, 46) 152x26
 Wash#1 Wash (20, 46) 152x26 role=ListItem label="New"
 Image#1 Image (28, 53) 12x12 role=Image
-HorizontalLayout#1 HorizontalLayout (20, 46) 152x26 layout=HorizontalLayout
-Text#3 Text (44, 46) 120x26 role=Text label="New"
 MenuColumn::entry-touch TouchArea (20, 46) 152x26
-#10  (20, 72) 0x0
+#10  (20, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 46) 152x26 layout=HorizontalLayout
+Text#3 Text (44, 46) 120x26 role=Text label="New"
+#11  (20, 72) 0x0
 MenuColumn::row Rectangle (20, 72) 152x26
 Wash#2 Wash (20, 72) 152x26 role=ListItem label="Open Recent"
 Image#2 Image (28, 79) 12x12 role=Image
-HorizontalLayout#2 HorizontalLayout (20, 72) 152x26 layout=HorizontalLayout
+MenuColumn::entry-touch TouchArea (20, 72) 152x26
+#12  (20, 72) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 72) 152x26 layout=HorizontalLayout
 Text#4 Text (44, 72) 104x26 role=Text label="Open Recent"
 Rectangle#2 Rectangle (154, 72) 10x26
 Icon#1 Icon (153, 79) 12x12 role=Image
-MenuColumn::entry-touch TouchArea (20, 72) 152x26
-#11  (20, 98) 0x0
-#12  (20, 98) 0x0
 #13  (20, 98) 0x0
+#14  (20, 98) 0x0
+#15  (20, 98) 0x0
 MenuColumn::row Rectangle (20, 98) 152x9
 Separator#1 Separator (20, 102) 152x1
-#14  (20, 107) 0x0
+#16  (20, 98) 0x0
+#17  (20, 107) 0x0
 MenuColumn::row Rectangle (20, 107) 152x26
 Wash#3 Wash (20, 107) 152x26 role=ListItem label="Quit"
 Image#3 Image (28, 114) 12x12 role=Image
-HorizontalLayout#3 HorizontalLayout (20, 107) 152x26 layout=HorizontalLayout
-Text#5 Text (44, 107) 120x26 role=Text label="Quit"
 MenuColumn::entry-touch TouchArea (20, 107) 152x26
-MenuColumn#1 MenuColumn (172, 42) 220x60 role=List
-MenuColumn::flick Flickable (172, 42) 220x60
-#15  (172, 42) 220x60
-MenuColumn::entries VerticalLayout (172, 42) 220x60 layout=VerticalLayout
-#16  (176, 46) 0x0
-#17  (176, 46) 0x0
-#18  (176, 46) 0x0
-MenuColumn::row Rectangle (176, 46) 212x26
-Wash#4 Wash (176, 46) 212x26 role=ListItem label="notes.md"
+#18  (20, 107) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 107) 152x26 layout=HorizontalLayout
+Text#5 Text (44, 107) 120x26 role=Text label="Quit"
+#19  (16, 42) 0x0
+MenuBar::col1 MenuColumn (172, 42) 160x60 role=List
+MenuColumn::flick Flickable (172, 42) 160x60
+#20  (172, 42) 160x60
+MenuColumn::entries VerticalLayout (172, 42) 160x60 layout=VerticalLayout
+#21  (176, 46) 0x0
+#22  (176, 46) 0x0
+#23  (176, 46) 0x0
+MenuColumn::row Rectangle (176, 46) 152x26
+Wash#4 Wash (176, 46) 152x26 role=ListItem label="notes.md"
 Image#4 Image (184, 53) 12x12 role=Image
-HorizontalLayout#4 HorizontalLayout (176, 46) 212x26 layout=HorizontalLayout
-Text#6 Text (200, 46) 180x26 role=Text label="notes.md"
-MenuColumn::entry-touch TouchArea (176, 46) 212x26
-#19  (176, 72) 0x0
-MenuColumn::row Rectangle (176, 72) 212x26
-Wash#5 Wash (176, 72) 212x26 role=ListItem label="todo.md"
+MenuColumn::entry-touch TouchArea (176, 46) 152x26
+#24  (176, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (176, 46) 152x26 layout=HorizontalLayout
+Text#6 Text (200, 46) 120x26 role=Text label="notes.md"
+#25  (176, 72) 0x0
+MenuColumn::row Rectangle (176, 72) 152x26
+Wash#5 Wash (176, 72) 152x26 role=ListItem label="todo.md"
 Image#5 Image (184, 79) 12x12 role=Image
-HorizontalLayout#5 HorizontalLayout (176, 72) 212x26 layout=HorizontalLayout
-Text#7 Text (200, 72) 180x26 role=Text label="todo.md"
-MenuColumn::entry-touch TouchArea (176, 72) 212x26
-#20  (176, 98) 0x0
-#21  (176, 98) 0x0
+MenuColumn::entry-touch TouchArea (176, 72) 152x26
+#26  (176, 72) 0x0
+MenuColumn::entry-content HorizontalLayout (176, 72) 152x26 layout=HorizontalLayout
+Text#7 Text (200, 72) 120x26 role=Text label="todo.md"
+#27  (176, 98) 0x0
+#28  (176, 98) 0x0
+#29  (16, 42) 0x0
+#30  (16, 42) 0x0

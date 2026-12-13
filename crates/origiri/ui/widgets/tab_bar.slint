@@ -1,7 +1,9 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { TabItem, TabLabel } from "@origiri/paint/tab_label.slint";
+import { IconButton } from "@origiri/widgets/icon_button.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
 
 // A row of tabs: picks which content is shown. Each tab is as wide as its
 // title; the current one is underlined in the accent. The column of tabs
@@ -11,7 +13,10 @@ export component TabBar inherits NavigableFrame {
     in property <Ground> ground: Ground.surface;
     in property <[TabItem]> tabs: [];
     in-out property <int> current-index: 0;
+    in property <bool> stretch-tabs: true;
+    in property <length> tab-max-width: 100000px;
     callback tab-selected(int, string);
+    callback tab-closed(int, string);
 
     accessible-role: tab-list;
 
@@ -57,14 +62,16 @@ export component TabBar inherits NavigableFrame {
         y: 0px;
         width: parent.width;
         height: parent.height;
+        alignment: root.stretch-tabs ? stretch : start;
 
         for tab[i] in root.tabs: Wash {
             ground: root.ground;
             highlighted: i != root.current-index && tab-touch.has-hover;
             // A narrow bar elides the titles: keep each tab's content inside it.
             clip: true;
-            horizontal-stretch: 1;
+            horizontal-stretch: root.stretch-tabs ? 1 : 0;
             min-width: 0px;
+            max-width: root.tab-max-width;
             // Qualified: the repeater variable is also called `tab`.
             accessible-role: AccessibleRole.tab;
             accessible-label: tab.title;
@@ -87,26 +94,44 @@ export component TabBar inherits NavigableFrame {
             init => { self.report(); }
             changed place => { self.report(); }
 
-            // Directly in the tab, so the tab reports its content's width
-            // to the bar.
-            TabLabel {
-                padding-left: Tokens.spacing-medium;
-                padding-right: Tokens.spacing-medium;
-                alignment: center;
-                ground: root.ground;
-                tab: tab;
-                current: i == root.current-index;
-                hovered: tab-touch.has-hover;
-            }
-
             tab-touch := TouchArea {
                 mouse-cursor: pointer;
                 pointer-event(event) => {
                     if (event.kind == PointerEventKind.down) {
                         root.focus-by-pointer();
+                    } else if (tab.closable && event.kind == PointerEventKind.up && event.button == PointerEventButton.middle) {
+                        root.tab-closed(i, tab.id);
                     }
                 }
                 clicked => { root.select(i); }
+            }
+
+            // Directly in the tab, so the tab reports its content's width
+            // to the bar.
+            HorizontalLayout {
+                padding-left: Tokens.spacing-medium;
+                padding-right: tab.closable ? Tokens.spacing-small : Tokens.spacing-medium;
+                spacing: Tokens.spacing-small;
+                alignment: center;
+
+                TabLabel {
+                    ground: root.ground;
+                    tab: tab;
+                    current: i == root.current-index;
+                    hovered: tab-touch.has-hover;
+                }
+
+                if tab.closable: VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        ground: root.ground;
+                        size: Tokens.target-min;
+                        icon: TablerIcons.x;
+                        icon-size: 12px;
+                        accessible-label: "Close " + tab.title;
+                        clicked => { root.tab-closed(i, tab.id); }
+                    }
+                }
             }
         }
     }

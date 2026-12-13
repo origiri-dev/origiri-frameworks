@@ -5,20 +5,23 @@ TabBar::underline Rectangle (16, 50) 90.66667x2
 TabBar::row HorizontalLayout (16, 16) 328x36 layout=HorizontalLayout
 Wash#1 Wash (16, 16) 90.66667x36 role=Tab label="Files"
 #1  (16, 16) 90.66667x36
-TabLabel#1 TabLabel (16, 16) 90.66667x36 layout=HorizontalLayout
-Text#1 Text (45.333336, 16) 32x36 role=Text label="Files"
 TabBar::tab-touch TouchArea (16, 16) 90.66667x36 pressed
+HorizontalLayout#1 HorizontalLayout (16, 16) 90.66667x36 layout=HorizontalLayout
+TabLabel#1 TabLabel (45.333336, 16) 32x36
+Text#1 Text (45.333336, 16) 32x36 role=Text label="Files"
 Wash#2 Wash (106.66667, 16) 126.66667x36 role=Tab label="Search"
 #2  (106.66667, 16) 126.66667x36
-TabLabel#2 TabLabel (106.66667, 16) 126.66667x36 layout=HorizontalLayout
+TabBar::tab-touch TouchArea (106.66667, 16) 126.66667x36
+HorizontalLayout#2 HorizontalLayout (106.66667, 16) 126.66667x36 layout=HorizontalLayout
+TabLabel#2 TabLabel (136, 16) 68x36
 Text#2 Text (136, 16) 48x36 role=Text label="Search"
 VerticalLayout#2 VerticalLayout (188, 16) 16x36 layout=VerticalLayout
 Rectangle#1 Rectangle (188, 26) 16x16
 TabLabel::badge-text Text (188, 26) 16x16 role=Text label="3"
-TabBar::tab-touch TouchArea (106.66667, 16) 126.66667x36
 Wash#3 Wash (233.33334, 16) 110.66667x36 role=Tab label="Outline"
 #3  (233.33334, 16) 110.66667x36
-TabLabel#3 TabLabel (233.33334, 16) 110.66667x36 layout=HorizontalLayout
-Text#3 Text (262.6667, 16) 52x36 role=Text label="Outline"
 TabBar::tab-touch TouchArea (233.33334, 16) 110.66667x36
+HorizontalLayout#3 HorizontalLayout (233.33334, 16) 110.66667x36 layout=HorizontalLayout
+TabLabel#3 TabLabel (262.6667, 16) 52x36
+Text#3 Text (262.6667, 16) 52x36 role=Text label="Outline"
 #4  (16, 16) 0x0

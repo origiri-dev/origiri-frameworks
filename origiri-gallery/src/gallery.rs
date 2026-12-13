@@ -177,6 +177,7 @@ fn to_cell(r: &PaneRect) -> PaneCell {
         view_type: SharedString::from(r.view_type.as_str()),
         title: SharedString::from(r.title.as_str()),
         active: r.active,
+        locked: false,
         menus: slint::ModelRc::default(),
     }
 }
@@ -2162,12 +2163,66 @@ const RICHTEXT_EL_ACTION_INSPECT: origiri_richtext_flow::ElementId = 4;
 const RICHTEXT_EL_TALL_CARD_A: origiri_richtext_flow::ElementId = 5;
 const RICHTEXT_EL_TALL_CARD_B: origiri_richtext_flow::ElementId = 6;
 
-fn measure_richtext_element(id: origiri_richtext_flow::ElementId, count: i32) -> (f32, f32) {
-    match id {
-        RICHTEXT_EL_TAG_INLINE => {
+#[derive(Clone)]
+enum DemoElementSpec {
+    Tag { label: String, variant: String },
+    Action { label: String, count: i32 },
+    TallCard { heading: String, subtitle: String },
+}
+
+fn default_demo_elements() -> std::collections::HashMap<origiri_richtext_flow::ElementId, DemoElementSpec> {
+    let mut map = std::collections::HashMap::new();
+    map.insert(
+        RICHTEXT_EL_TAG_INLINE,
+        DemoElementSpec::Tag {
+            label: "#inline".into(),
+            variant: "accent".into(),
+        },
+    );
+    map.insert(
+        RICHTEXT_EL_TAG_ATOM,
+        DemoElementSpec::Tag {
+            label: "atomic".into(),
+            variant: "neutral".into(),
+        },
+    );
+    map.insert(
+        RICHTEXT_EL_ACTION_PING,
+        DemoElementSpec::Action {
+            label: "Ping".into(),
+            count: 0,
+        },
+    );
+    map.insert(
+        RICHTEXT_EL_ACTION_INSPECT,
+        DemoElementSpec::Action {
+            label: "Inspect".into(),
+            count: 0,
+        },
+    );
+    map.insert(
+        RICHTEXT_EL_TALL_CARD_A,
+        DemoElementSpec::TallCard {
+            heading: "Embed Card A".into(),
+            subtitle: "44px tall".into(),
+        },
+    );
+    map.insert(
+        RICHTEXT_EL_TALL_CARD_B,
+        DemoElementSpec::TallCard {
+            heading: "Embed Card B".into(),
+            subtitle: "44px tall".into(),
+        },
+    );
+    map
+}
+
+fn measure_demo_spec(spec: &DemoElementSpec) -> (f32, f32) {
+    match spec {
+        DemoElementSpec::Tag { label, variant } => {
             if let Ok(chip) = RichTextTagChip::new() {
-                chip.set_label("#inline".into());
-                chip.set_variant("accent".into());
+                chip.set_label(label.as_str().into());
+                chip.set_variant(variant.as_str().into());
                 return (
                     chip.get_intrinsic_width().ceil(),
                     chip.get_intrinsic_height().ceil(),
@@ -2175,43 +2230,21 @@ fn measure_richtext_element(id: origiri_richtext_flow::ElementId, count: i32) ->
             }
             (56.0, 20.0)
         }
-        RICHTEXT_EL_TAG_ATOM => {
-            if let Ok(chip) = RichTextTagChip::new() {
-                chip.set_label("atomic".into());
-                chip.set_variant("neutral".into());
-                return (
-                    chip.get_intrinsic_width().ceil(),
-                    chip.get_intrinsic_height().ceil(),
-                );
-            }
-            (54.0, 20.0)
-        }
-        RICHTEXT_EL_ACTION_PING => {
+        DemoElementSpec::Action { label, count } => {
             if let Ok(chip) = RichTextActionChip::new() {
-                chip.set_label("Ping".into());
-                chip.set_count(count);
+                chip.set_label(label.as_str().into());
+                chip.set_count(*count);
                 return (
                     chip.get_intrinsic_width().ceil(),
                     chip.get_intrinsic_height().ceil(),
                 );
             }
-            (64.0, 28.0)
+            (72.0, 28.0)
         }
-        RICHTEXT_EL_ACTION_INSPECT => {
-            if let Ok(chip) = RichTextActionChip::new() {
-                chip.set_label("Inspect".into());
-                chip.set_count(count);
-                return (
-                    chip.get_intrinsic_width().ceil(),
-                    chip.get_intrinsic_height().ceil(),
-                );
-            }
-            (78.0, 28.0)
-        }
-        RICHTEXT_EL_TALL_CARD_A => {
+        DemoElementSpec::TallCard { heading, subtitle } => {
             if let Ok(card) = RichTextTallCard::new() {
-                card.set_heading("Embed Card A".into());
-                card.set_subtitle("44px tall".into());
+                card.set_heading(heading.as_str().into());
+                card.set_subtitle(subtitle.as_str().into());
                 return (
                     card.get_intrinsic_width().ceil(),
                     card.get_intrinsic_height().ceil(),
@@ -2219,37 +2252,34 @@ fn measure_richtext_element(id: origiri_richtext_flow::ElementId, count: i32) ->
             }
             (116.0, 44.0)
         }
-        RICHTEXT_EL_TALL_CARD_B => {
-            if let Ok(card) = RichTextTallCard::new() {
-                card.set_heading("Embed Card B".into());
-                card.set_subtitle("44px tall".into());
-                return (
-                    card.get_intrinsic_width().ceil(),
-                    card.get_intrinsic_height().ceil(),
-                );
-            }
-            (116.0, 44.0)
-        }
-        _ => (64.0, 24.0),
     }
 }
 
 struct RichTextDemoState {
     engine: origiri_richtext::RichTextEngine,
+    doc: origiri_richtext_flow::EditorDocument,
     preset: String,
     wrap_width: f32,
     font_size: f32,
     elements_model: Rc<VecModel<PlacedElement>>,
     active_element_ids: Vec<origiri_richtext_flow::ElementId>,
+    element_specs: std::collections::HashMap<origiri_richtext_flow::ElementId, DemoElementSpec>,
     element_sizes: std::collections::HashMap<origiri_richtext_flow::ElementId, (f32, f32)>,
+    next_element_id: origiri_richtext_flow::ElementId,
 }
 
 impl RichTextDemoState {
     fn size_of(&mut self, id: origiri_richtext_flow::ElementId) -> (f32, f32) {
-        *self
-            .element_sizes
-            .entry(id)
-            .or_insert_with(|| measure_richtext_element(id, 0))
+        if let Some(&sz) = self.element_sizes.get(&id) {
+            return sz;
+        }
+        let measured = self
+            .element_specs
+            .get(&id)
+            .map(measure_demo_spec)
+            .unwrap_or((64.0, 24.0));
+        self.element_sizes.insert(id, measured);
+        measured
     }
 }
 
@@ -2475,93 +2505,62 @@ fn build_richtext_blocks(preset: &str) -> Vec<origiri_richtext_flow::Block> {
 
 fn make_richtext_factory(
     id: origiri_richtext_flow::ElementId,
+    spec: DemoElementSpec,
     weak: slint::Weak<AppWindow>,
     state: Rc<RefCell<RichTextDemoState>>,
 ) -> slint::ComponentFactory {
-    match id {
-        RICHTEXT_EL_TAG_INLINE => slint::ComponentFactory::new(|_ctx| {
+    match spec {
+        DemoElementSpec::Tag { label, variant } => slint::ComponentFactory::new(move |_ctx| {
             let chip = RichTextTagChip::new().ok()?;
-            chip.set_label("#inline".into());
-            chip.set_variant("accent".into());
+            chip.set_label(label.as_str().into());
+            chip.set_variant(variant.as_str().into());
             Some(chip)
         }),
-        RICHTEXT_EL_TAG_ATOM => slint::ComponentFactory::new(|_ctx| {
-            let chip = RichTextTagChip::new().ok()?;
-            chip.set_label("atomic".into());
-            chip.set_variant("neutral".into());
-            Some(chip)
-        }),
-        RICHTEXT_EL_ACTION_PING => slint::ComponentFactory::new(move |_ctx| {
+        DemoElementSpec::Action { label, count } => slint::ComponentFactory::new(move |_ctx| {
             let chip = RichTextActionChip::new().ok()?;
-            chip.set_label("Ping".into());
+            chip.set_label(label.as_str().into());
+            chip.set_count(count);
             let weak = weak.clone();
             let state = state.clone();
-            chip.on_activated(move |count| {
-                let new_size = measure_richtext_element(RICHTEXT_EL_ACTION_PING, count);
-                state
-                    .borrow_mut()
-                    .element_sizes
-                    .insert(RICHTEXT_EL_ACTION_PING, new_size);
+            let label_for_cb = label.clone();
+            chip.on_activated(move |new_count| {
+                {
+                    let mut s = state.borrow_mut();
+                    let updated = DemoElementSpec::Action {
+                        label: label_for_cb.clone(),
+                        count: new_count,
+                    };
+                    let new_size = measure_demo_spec(&updated);
+                    s.element_specs.insert(id, updated);
+                    s.element_sizes.insert(id, new_size);
+                }
                 if let Some(app) = weak.upgrade() {
                     app.set_richtext_status_text(
-                        format!("Clicked 'Ping' widget ({count}x) -- try resizing; count persists.").into(),
+                        format!("Clicked '{label_for_cb}' widget ({new_count}x).").into(),
                     );
                     sync_richtext(&app, &state);
                 }
             });
             Some(chip)
         }),
-        RICHTEXT_EL_ACTION_INSPECT => slint::ComponentFactory::new(move |_ctx| {
-            let chip = RichTextActionChip::new().ok()?;
-            chip.set_label("Inspect".into());
-            let weak = weak.clone();
-            let state = state.clone();
-            chip.on_activated(move |count| {
-                let new_size = measure_richtext_element(RICHTEXT_EL_ACTION_INSPECT, count);
-                state
-                    .borrow_mut()
-                    .element_sizes
-                    .insert(RICHTEXT_EL_ACTION_INSPECT, new_size);
-                if let Some(app) = weak.upgrade() {
-                    app.set_richtext_status_text(
-                        format!("Clicked 'Inspect' widget ({count}x) -- try resizing; count persists.").into(),
-                    );
-                    sync_richtext(&app, &state);
-                }
-            });
-            Some(chip)
-        }),
-        RICHTEXT_EL_TALL_CARD_A => slint::ComponentFactory::new(move |_ctx| {
-            let card = RichTextTallCard::new().ok()?;
-            card.set_heading("Embed Card A".into());
-            card.set_subtitle("44px tall".into());
-            let weak = weak.clone();
-            card.on_toggled(move |active| {
-                if let Some(app) = weak.upgrade() {
-                    let state = if active { "active" } else { "inactive" };
-                    app.set_richtext_status_text(
-                        format!("Toggled 'Embed Card A' -> {state} (state survives resize).").into(),
-                    );
-                }
-            });
-            Some(card)
-        }),
-        RICHTEXT_EL_TALL_CARD_B => slint::ComponentFactory::new(move |_ctx| {
-            let card = RichTextTallCard::new().ok()?;
-            card.set_heading("Embed Card B".into());
-            card.set_subtitle("44px tall".into());
-            let weak = weak.clone();
-            card.on_toggled(move |active| {
-                if let Some(app) = weak.upgrade() {
-                    let state = if active { "active" } else { "inactive" };
-                    app.set_richtext_status_text(
-                        format!("Toggled 'Embed Card B' -> {state} (state survives resize).").into(),
-                    );
-                }
-            });
-            Some(card)
-        }),
-        _ => slint::ComponentFactory::default(),
+        DemoElementSpec::TallCard { heading, subtitle } => {
+            slint::ComponentFactory::new(move |_ctx| {
+                let card = RichTextTallCard::new().ok()?;
+                card.set_heading(heading.as_str().into());
+                card.set_subtitle(subtitle.as_str().into());
+                let weak = weak.clone();
+                let heading_for_cb = heading.clone();
+                card.on_toggled(move |active| {
+                    if let Some(app) = weak.upgrade() {
+                        let st = if active { "active" } else { "inactive" };
+                        app.set_richtext_status_text(
+                            format!("Toggled '{heading_for_cb}' -> {st}.").into(),
+                        );
+                    }
+                });
+                Some(card)
+            })
+        }
     }
 }
 
@@ -2573,11 +2572,22 @@ fn sync_richtext(app: &AppWindow, state: &Rc<RefCell<RichTextDemoState>>) {
     let tokens = app.global::<Tokens>();
     let text_color = color_to_rgba(tokens.get_text_primary());
     let mark_color = color_to_rgba(tokens.get_on_surface().accent_soft);
+    let accent = tokens.get_accent();
+    let selection_color = [accent.red(), accent.green(), accent.blue(), 96];
 
-    let (doc, same_elements, elements_model) = {
+    let (
+        rendered,
+        same_elements,
+        elements_model,
+        specs_snapshot,
+        active_style,
+        block_kind,
+        can_undo,
+        can_redo,
+    ) = {
         let mut s = state.borrow_mut();
-        let blocks = build_richtext_blocks(&s.preset);
-        for block in &blocks {
+        let blocks_snapshot = s.doc.blocks.clone();
+        for block in &blocks_snapshot {
             for inline in &block.content {
                 if let origiri_richtext_flow::Inline::Element { id } = inline {
                     let _ = s.size_of(*id);
@@ -2587,40 +2597,67 @@ fn sync_richtext(app: &AppWindow, state: &Rc<RefCell<RichTextDemoState>>) {
         let sizes = s.element_sizes.clone();
         let inner_width = (s.wrap_width - 32.0).max(120.0);
         let font_size = s.font_size;
-        let doc = s.engine.render(
-            &blocks,
+        let selection = s.doc.selection;
+        let rendered = s.engine.render_with_selection(
+            &blocks_snapshot,
+            Some(selection),
             origiri_richtext::RenderOptions {
                 max_width: inner_width,
                 font_size,
                 scale: 2.0,
                 text_color,
                 mark_color,
+                selection_color,
             },
             |id| sizes.get(&id).copied().unwrap_or((64.0, 24.0)),
         );
-        let new_ids: Vec<_> = doc.placed_elements.iter().map(|p| p.id).collect();
+        let new_ids: Vec<_> = rendered.placed_elements.iter().map(|p| p.id).collect();
         let same = new_ids == s.active_element_ids;
         if !same {
             s.active_element_ids = new_ids;
         }
-        (doc, same, s.elements_model.clone())
+        (
+            rendered,
+            same,
+            s.elements_model.clone(),
+            s.element_specs.clone(),
+            s.doc.active_style,
+            s.doc.current_block_kind(),
+            s.doc.can_undo(),
+            s.doc.can_redo(),
+        )
     };
 
     let pixel_buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
-        &doc.rgba,
-        doc.pixel_width,
-        doc.pixel_height,
+        &rendered.rgba,
+        rendered.pixel_width,
+        rendered.pixel_height,
     );
     app.set_richtext_text_layer(slint::Image::from_rgba8(pixel_buf));
-    app.set_richtext_content_width(doc.logical_width);
-    app.set_richtext_content_height(doc.logical_height);
-    app.set_richtext_line_count(doc.line_count as i32);
-    app.set_richtext_block_count(doc.block_count as i32);
+    app.set_richtext_content_width(rendered.logical_width);
+    app.set_richtext_content_height(rendered.logical_height);
+    app.set_richtext_line_count(rendered.line_count as i32);
+    app.set_richtext_block_count(rendered.block_count as i32);
 
-    if same_elements && elements_model.row_count() == doc.placed_elements.len() {
-        // Update coordinates in place so existing `ComponentContainer` instances
-        // keep their exact order and internal state across resizes.
-        for (idx, placed) in doc.placed_elements.iter().enumerate() {
+    if let Some(caret) = rendered.caret {
+        app.set_richtext_show_caret(true);
+        app.set_richtext_caret_x(caret.x);
+        app.set_richtext_caret_y(caret.y);
+        app.set_richtext_caret_height(caret.height);
+    } else {
+        app.set_richtext_show_caret(false);
+    }
+
+    app.set_richtext_style_bold(active_style.bold);
+    app.set_richtext_style_italic(active_style.italic);
+    app.set_richtext_style_mark(active_style.mark);
+    app.set_richtext_style_strikeout(active_style.strikeout);
+    app.set_richtext_block_kind(block_kind.into());
+    app.set_richtext_can_undo(can_undo);
+    app.set_richtext_can_redo(can_redo);
+
+    if same_elements && elements_model.row_count() == rendered.placed_elements.len() {
+        for (idx, placed) in rendered.placed_elements.iter().enumerate() {
             if let Some(mut row) = elements_model.row_data(idx) {
                 row.x = placed.x;
                 row.y = placed.y;
@@ -2631,15 +2668,24 @@ fn sync_richtext(app: &AppWindow, state: &Rc<RefCell<RichTextDemoState>>) {
         }
     } else {
         let weak = app.as_weak();
-        let rows: Vec<PlacedElement> = doc
+        let rows: Vec<PlacedElement> = rendered
             .placed_elements
             .iter()
-            .map(|placed| PlacedElement {
-                x: placed.x,
-                y: placed.y,
-                width: placed.width,
-                height: placed.height,
-                factory: make_richtext_factory(placed.id, weak.clone(), state.clone()),
+            .map(|placed| {
+                let spec = specs_snapshot
+                    .get(&placed.id)
+                    .cloned()
+                    .unwrap_or(DemoElementSpec::Tag {
+                        label: "#tag".into(),
+                        variant: "neutral".into(),
+                    });
+                PlacedElement {
+                    x: placed.x,
+                    y: placed.y,
+                    width: placed.width,
+                    height: placed.height,
+                    factory: make_richtext_factory(placed.id, spec, weak.clone(), state.clone()),
+                }
             })
             .collect();
         elements_model.set_vec(rows);
@@ -2652,12 +2698,15 @@ fn setup_richtext(app: &AppWindow) -> Rc<dyn Fn()> {
 
     let state = Rc::new(RefCell::new(RichTextDemoState {
         engine: origiri_richtext::RichTextEngine::new(),
+        doc: origiri_richtext_flow::EditorDocument::new(build_richtext_blocks("mixed")),
         preset: "mixed".to_owned(),
         wrap_width: 720.0,
         font_size: 18.0,
         elements_model,
         active_element_ids: Vec::new(),
+        element_specs: default_demo_elements(),
         element_sizes: std::collections::HashMap::new(),
+        next_element_id: 100,
     }));
 
     sync_richtext(app, &state);
@@ -2665,7 +2714,14 @@ fn setup_richtext(app: &AppWindow) -> Rc<dyn Fn()> {
     let weak = app.as_weak();
     let st = state.clone();
     app.on_richtext_select_preset(move |id| {
-        st.borrow_mut().preset = id.to_string();
+        {
+            let mut s = st.borrow_mut();
+            s.preset = id.to_string();
+            s.doc = origiri_richtext_flow::EditorDocument::new(build_richtext_blocks(&s.preset));
+            s.element_specs = default_demo_elements();
+            s.element_sizes.clear();
+            s.active_element_ids.clear();
+        }
         if let Some(app) = weak.upgrade() {
             sync_richtext(&app, &st);
         }
@@ -2691,6 +2747,180 @@ fn setup_richtext(app: &AppWindow) -> Rc<dyn Fn()> {
     app.on_richtext_select_font_size(move |id| {
         let parsed = id.parse::<f32>().unwrap_or(18.0);
         st.borrow_mut().font_size = parsed;
+        if let Some(app) = weak.upgrade() {
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_pointer_pressed(move |x, y| {
+        let pos = {
+            let mut s = st.borrow_mut();
+            let hit = s.engine.hit_test(x, y);
+            s.doc.set_cursor(hit, false);
+            s.doc.selection.focus
+        };
+        if let Some(app) = weak.upgrade() {
+            app.set_richtext_status_text(
+                format!("Cursor: block {}, offset {}", pos.block + 1, pos.offset).into(),
+            );
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_pointer_moved(move |x, y| {
+        {
+            let mut s = st.borrow_mut();
+            let hit = s.engine.hit_test(x, y);
+            if hit == s.doc.selection.focus {
+                return;
+            }
+            s.doc.set_cursor(hit, true);
+        }
+        if let Some(app) = weak.upgrade() {
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_text_committed(move |text| {
+        st.borrow_mut().doc.insert_text(&text);
+        if let Some(app) = weak.upgrade() {
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_key_command(move |cmd, shift, _ctrl| {
+        use origiri_richtext_flow::StyleToggle;
+        {
+            let mut s = st.borrow_mut();
+            match cmd.as_str() {
+                "left" => s.doc.move_left(shift),
+                "right" => s.doc.move_right(shift),
+                "up" => {
+                    let focus = s.doc.selection.focus;
+                    let next = s.engine.move_vertical(focus, -1);
+                    s.doc.set_cursor(next, shift);
+                }
+                "down" => {
+                    let focus = s.doc.selection.focus;
+                    let next = s.engine.move_vertical(focus, 1);
+                    s.doc.set_cursor(next, shift);
+                }
+                "home" => s.doc.move_to_block_start(shift),
+                "end" => s.doc.move_to_block_end(shift),
+                "backspace" => s.doc.delete_backward(),
+                "delete" => s.doc.delete_forward(),
+                "enter" => s.doc.split_block(),
+                "undo" => {
+                    s.doc.undo();
+                }
+                "redo" => {
+                    s.doc.redo();
+                }
+                "select-all" => s.doc.select_all(),
+                "bold" => s.doc.toggle_style(StyleToggle::Bold),
+                "italic" => s.doc.toggle_style(StyleToggle::Italic),
+                "mark" => s.doc.toggle_style(StyleToggle::Mark),
+                "strikeout" => s.doc.toggle_style(StyleToggle::Strikeout),
+                _ => {}
+            }
+        }
+        if let Some(app) = weak.upgrade() {
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_toggle_style(move |kind| {
+        use origiri_richtext_flow::StyleToggle;
+        let toggle = match kind.as_str() {
+            "bold" => StyleToggle::Bold,
+            "italic" => StyleToggle::Italic,
+            "mark" => StyleToggle::Mark,
+            "strikeout" => StyleToggle::Strikeout,
+            _ => return,
+        };
+        st.borrow_mut().doc.toggle_style(toggle);
+        if let Some(app) = weak.upgrade() {
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_set_block_kind(move |kind| {
+        let block_kind = match kind.as_str() {
+            "heading" => "heading",
+            "subheading" => "subheading",
+            _ => "paragraph",
+        };
+        st.borrow_mut().doc.set_block_kind(block_kind);
+        if let Some(app) = weak.upgrade() {
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_insert_element(move |kind| {
+        let label = {
+            let mut s = st.borrow_mut();
+            let id = s.next_element_id;
+            s.next_element_id += 1;
+            let (spec, label) = match kind.as_str() {
+                "action" => (
+                    DemoElementSpec::Action {
+                        label: format!("Run #{id}"),
+                        count: 0,
+                    },
+                    "Action widget",
+                ),
+                "card" => (
+                    DemoElementSpec::TallCard {
+                        heading: format!("Card #{id}"),
+                        subtitle: "inserted".into(),
+                    },
+                    "Tall card widget",
+                ),
+                _ => (
+                    DemoElementSpec::Tag {
+                        label: format!("#tag-{id}"),
+                        variant: "accent".into(),
+                    },
+                    "Tag chip",
+                ),
+            };
+            s.element_specs.insert(id, spec);
+            s.doc.insert_element(id);
+            label
+        };
+        if let Some(app) = weak.upgrade() {
+            app.set_richtext_status_text(format!("Inserted {label} at cursor.").into());
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_undo(move || {
+        st.borrow_mut().doc.undo();
+        if let Some(app) = weak.upgrade() {
+            sync_richtext(&app, &st);
+        }
+    });
+
+    let weak = app.as_weak();
+    let st = state.clone();
+    app.on_richtext_redo(move || {
+        st.borrow_mut().doc.redo();
         if let Some(app) = weak.upgrade() {
             sync_richtext(&app, &st);
         }

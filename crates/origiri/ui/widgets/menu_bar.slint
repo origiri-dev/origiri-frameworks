@@ -81,6 +81,7 @@ component MenuColumn inherits Raised {
                 property <bool> cursor-here: root.cursor == j;
                 visible: row.mine;
                 height: !row.mine ? 0px : (entry.separator ? 9px : 26px);
+                preferred-width: (!row.mine || entry.separator) ? 0px : entry-content.preferred-width;
 
                 // Keep the keyboard cursor in view (`entries` padding included).
                 changed cursor-here => {
@@ -120,34 +121,6 @@ component MenuColumn inherits Raised {
                         height: Tokens.mark-size;
                     }
 
-                    // A layout directly in the entry, so the entry reports its
-                    // text width and the popover can size to the widest one.
-                    HorizontalLayout {
-                        // Room for the check before the content.
-                        padding-left: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
-                        padding-right: Tokens.spacing-medium;
-                        spacing: Tokens.spacing-small * 1.5;
-
-                        Text {
-                            text: entry.label;
-                            color: !entry.enabled ? Tokens.on(Ground.raised).text-disabled : Tokens.text-primary;
-                            font-size: Tokens.font-size-small;
-                            vertical-alignment: center;
-                        }
-
-                        if entry.has-submenu: Rectangle {
-                            width: 10px;
-                            Icon {
-                                source: TablerIcons.chevron-right;
-                                colorize: Tokens.on(Ground.raised).text-secondary;
-                                width: Tokens.mark-size;
-                                height: Tokens.mark-size;
-                                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                            }
-                        }
-                    }
-
                     entry-touch := TouchArea {
                         enabled: entry.enabled;
                         mouse-cursor: entry.enabled ? pointer : default;
@@ -160,6 +133,35 @@ component MenuColumn inherits Raised {
                             if !entry.has-submenu {
                                 root.chosen(j);
                             }
+                        }
+                    }
+                }
+
+                // A direct child of `row` so `row.preferred-width` propagates
+                // the widest visible entry's text width to `entries`.
+                entry-content := HorizontalLayout {
+                    visible: row.mine && !entry.separator;
+                    // Room for the check before the content.
+                    padding-left: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
+                    padding-right: Tokens.spacing-medium;
+                    spacing: Tokens.spacing-small * 1.5;
+
+                    Text {
+                        text: entry.label;
+                        color: !entry.enabled ? Tokens.on(Ground.raised).text-disabled : Tokens.text-primary;
+                        font-size: Tokens.font-size-small;
+                        vertical-alignment: center;
+                    }
+
+                    if entry.has-submenu: Rectangle {
+                        width: 10px;
+                        Icon {
+                            source: TablerIcons.chevron-right;
+                            colorize: Tokens.on(Ground.raised).text-secondary;
+                            width: Tokens.mark-size;
+                            height: Tokens.mark-size;
+                            x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         }
                     }
                 }
@@ -194,13 +196,14 @@ component OverflowColumn inherits Raised {
             property <bool> hidden-menu: i >= root.first;
             visible: row.hidden-menu;
             height: row.hidden-menu ? 26px : 0px;
+            preferred-width: row.hidden-menu ? ov-content.preferred-width : 0px;
             accessible-role: list-item;
             accessible-label: menu.label;
             accessible-item-selected: root.cursor == i;
             accessible-expandable: true;
             accessible-expanded: root.open-child == i;
 
-            HorizontalLayout {
+            ov-content := HorizontalLayout {
                 padding-left: Tokens.spacing-medium;
                 padding-right: Tokens.spacing-medium;
                 spacing: Tokens.spacing-small * 1.5;
@@ -706,8 +709,9 @@ export component MenuBar inherits Rectangle {
 
             for menu[i] in root.menus: btn := Wash {
                 ground: Ground.background;
+                property <bool> interactive: menu.items.length > 0;
                 selected: btn.open;
-                highlighted: touch.has-hover || (fs.has-focus && i == root.cursor);
+                highlighted: btn.interactive && (touch.has-hover || (fs.focus-visible && i == root.cursor));
                 property <bool> fits: menu.pinned || !root.overflowing || self.x + self.width <= root.limit;
                 // The first button that does not fit: "..." takes its place.
                 property <length> cut-x: (root.overflowing && !self.fits && self.x - root.gap <= root.limit) ? self.x : -1px;
@@ -758,7 +762,8 @@ export component MenuBar inherits Rectangle {
                 }
 
                 touch := TouchArea {
-                    mouse-cursor: pointer;
+                    enabled: btn.interactive;
+                    mouse-cursor: btn.interactive ? pointer : default;
                     pointer-event(event) => {
                         if (event.kind == PointerEventKind.down) {
                             fs.focus-by-pointer();
@@ -766,6 +771,9 @@ export component MenuBar inherits Rectangle {
                         }
                     }
                     clicked => {
+                        if (!btn.interactive) {
+                            return;
+                        }
                         if btn.open {
                             root.close();
                         } else {
@@ -774,7 +782,7 @@ export component MenuBar inherits Rectangle {
                         }
                     }
                     changed has-hover => {
-                        if self.has-hover && root.any-open && MenuState.index != i {
+                        if btn.interactive && self.has-hover && root.any-open && MenuState.index != i {
                             root.close();
                             MenuState.open(root.owner, i);
                         }
@@ -787,7 +795,7 @@ export component MenuBar inherits Rectangle {
         if root.overflowing: more := Wash {
             ground: Ground.background;
             selected: root.overflow-open;
-            highlighted: more-touch.has-hover || (fs.has-focus && root.cursor == root.overflow-index);
+            highlighted: more-touch.has-hover || (fs.focus-visible && root.cursor == root.overflow-index);
             x: root.more-x;
             y: 0px;
             width: root.more-width;
@@ -856,16 +864,21 @@ export component MenuBar inherits Rectangle {
     if root.any-open: popover := Rectangle {
         property <bool> ov: root.overflow-open;
         property <length> overlap: Tokens.spacing-small;
-        property <length> nested-width: 220px;
         property <length> first-width: popover.ov ? max(160px, ovcol.content-width) : max(160px, col0.content-width);
-        // Entry columns shown (0 in the overflow menu before a pick).
-        property <int> levels: root.shown-menu < 0 ? 0 : (MenuState.sub0 < 0 ? 1 : (MenuState.sub1 < 0 ? 2 : (MenuState.sub2 < 0 || popover.ov ? 3 : 4)));
-        property <length> total-width: popover.ov
-            ? popover.first-width + popover.levels * (popover.nested-width - popover.overlap)
-            : popover.first-width + (popover.levels - 1) * (popover.nested-width - popover.overlap);
-        // x of entry level 0 / of deeper level n.
+        property <length> col0-w: popover.ov ? (root.shown-menu >= 0 ? max(160px, col0.content-width) : 0px) : popover.first-width;
+        property <length> col1-w: (root.shown-menu >= 0 && MenuState.sub0 >= 0) ? max(160px, col1.content-width) : 0px;
+        property <length> col2-w: (root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0) ? max(160px, col2.content-width) : 0px;
+        property <length> col3-w: (!popover.ov && root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0 && MenuState.sub2 >= 0) ? max(160px, col3.content-width) : 0px;
+        property <length> total-width: (popover.ov ? popover.first-width : 0px)
+            + (popover.col0-w > 0px ? popover.col0-w - (popover.ov ? popover.overlap : 0px) : 0px)
+            + (popover.col1-w > 0px ? popover.col1-w - popover.overlap : 0px)
+            + (popover.col2-w > 0px ? popover.col2-w - popover.overlap : 0px)
+            + (popover.col3-w > 0px ? popover.col3-w - popover.overlap : 0px);
+        // x of entry level 0 / level 1 / level 2 / level 3.
         property <length> level0-x: popover.ov ? popover.first-width - popover.overlap : 0px;
-        property <length> nested-x: popover.ov ? popover.first-width + popover.nested-width - popover.overlap * 2 : popover.first-width - popover.overlap;
+        property <length> level1-x: popover.level0-x + popover.col0-w - popover.overlap;
+        property <length> level2-x: popover.level1-x + popover.col1-w - popover.overlap;
+        property <length> level3-x: popover.level2-x + popover.col2-w - popover.overlap;
 
         // Pulled back left to stay within `container-right`, but never
         // past the window's left edge.
@@ -906,7 +919,7 @@ export component MenuBar inherits Rectangle {
         col0 := MenuColumn {
             x: popover.level0-x;
             y: 0px;
-            width: popover.ov ? popover.nested-width : popover.first-width;
+            width: popover.col0-w;
             visible: root.shown-menu >= 0;
             items: root.shown-items;
             parent: 0;
@@ -919,10 +932,11 @@ export component MenuBar inherits Rectangle {
             chosen(j) => { root.choose(j); }
         }
 
-        if root.shown-menu >= 0 && MenuState.sub0 >= 0: MenuColumn {
-            x: popover.nested-x;
+        col1 := MenuColumn {
+            x: popover.level1-x;
             y: 0px;
-            width: popover.nested-width;
+            width: popover.col1-w;
+            visible: root.shown-menu >= 0 && MenuState.sub0 >= 0;
             items: root.shown-items;
             parent: MenuState.sub0 + 1;
             open-child: MenuState.sub1;
@@ -934,10 +948,11 @@ export component MenuBar inherits Rectangle {
             chosen(j) => { root.choose(j); }
         }
 
-        if root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0: MenuColumn {
-            x: popover.nested-x + popover.nested-width - popover.overlap;
+        col2 := MenuColumn {
+            x: popover.level2-x;
             y: 0px;
-            width: popover.nested-width;
+            width: popover.col2-w;
+            visible: root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0;
             items: root.shown-items;
             parent: MenuState.sub1 + 1;
             open-child: popover.ov ? -1 : MenuState.sub2;
@@ -949,10 +964,11 @@ export component MenuBar inherits Rectangle {
             chosen(j) => { root.choose(j); }
         }
 
-        if !popover.ov && root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0 && MenuState.sub2 >= 0: MenuColumn {
-            x: popover.nested-x + (popover.nested-width - popover.overlap) * 2;
+        col3 := MenuColumn {
+            x: popover.level3-x;
             y: 0px;
-            width: popover.nested-width;
+            width: popover.col3-w;
+            visible: !popover.ov && root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0 && MenuState.sub2 >= 0;
             items: root.shown-items;
             parent: MenuState.sub2 + 1;
             cursor: root.k3;

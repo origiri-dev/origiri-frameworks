@@ -1,0 +1,25 @@
+// Specimens for TreeView (run by origiri-hyohon).
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { TreeView } from "@origiri/widgets/tree_view.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+
+export { Tokens }
+
+export component TreeViewSpecimen inherits Window {
+    preferred-width: 280px;
+    preferred-height: 220px;
+    background: Tokens.layer;
+
+    TreeView {
+        width: 100%;
+        height: 100%;
+        ground: Ground.surface;
+        reorderable: true;
+        nodes: [
+            { id: "folder", label: "Character", depth: 0, is-folder: true, expanded: true, selected: false, badge: "", icon: TablerIcons.folder-open, has-icon: true },
+            { id: "line", label: "Lineart", depth: 1, is-folder: false, expanded: false, selected: true, badge: "100%", icon: TablerIcons.photo, has-icon: true },
+            { id: "bg", label: "Background", depth: 0, is-folder: false, expanded: false, selected: false, badge: "80%", icon: TablerIcons.photo, has-icon: true },
+        ];
+    }
+}

@@ -29,6 +29,10 @@ MenuColumn::entries VerticalLayout (52, 42) 160x34 layout=VerticalLayout
 MenuColumn::row Rectangle (56, 46) 152x26
 Wash#1 Wash (56, 46) 152x26 role=ListItem label="Undo"
 Image#1 Image (64, 53) 12x12 role=Image
-HorizontalLayout#1 HorizontalLayout (56, 46) 152x26 layout=HorizontalLayout
-Text#3 Text (80, 46) 120x26 role=Text label="Undo"
 MenuColumn::entry-touch TouchArea (56, 46) 152x26
+#10  (56, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (56, 46) 152x26 layout=HorizontalLayout
+Text#3 Text (80, 46) 120x26 role=Text label="Undo"
+#11  (52, 42) 0x0
+#12  (52, 42) 0x0
+#13  (52, 42) 0x0

@@ -1,0 +1,41 @@
+VerticalLayout#1 VerticalLayout (0, 0) 480x160 layout=VerticalLayout
+MenuBar#1 MenuBar (16, 16) 448x24 role=TabList
+TouchArea#1 TouchArea (-49984, -49984) 100000x100000
+MenuBar::strip Rectangle (16, 16) 448x24
+#1  (16, 16) 448x24
+#2  (16, 16) 0x0
+MenuBar::row HorizontalLayout (16, 16) 448x24 layout=HorizontalLayout
+#3  (16, 16) 0x0
+MenuBar::btn Wash (16, 16) 34x24 role=Button label="File"
+MenuButtonFace#1 MenuButtonFace (16, 16) 34x24
+Text#1 Text (22, 16) 22x24 role=Text label="File"
+MenuBar::touch TouchArea (16, 16) 34x24 pressed
+MenuBar::fs KeyFocusScope (16, 16) 448x24 focused
+#4  (16, 16) 0x0
+MenuBar::popover Rectangle (16, 42) 291x60
+MenuBar::pfs KeyFocusScope (16, 42) 291x60
+#5  (16, 42) 0x0
+#6  (16, 42) 0x0
+MenuBar::col0 MenuColumn (16, 42) 291x60 role=List
+MenuColumn::flick Flickable (16, 42) 291x60
+#7  (16, 42) 291x60
+MenuColumn::entries VerticalLayout (16, 42) 291x60 layout=VerticalLayout
+#8  (20, 46) 0x0
+MenuColumn::row Rectangle (20, 46) 283x26
+Wash#1 Wash (20, 46) 283x26 role=ListItem label="Export OpenRaster (.ora)...  (Ctrl+Shift+E)"
+Image#1 Image (28, 53) 12x12 role=Image
+MenuColumn::entry-touch TouchArea (20, 46) 283x26
+#9  (20, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 46) 283x26 layout=HorizontalLayout
+Text#2 Text (44, 46) 251x26 role=Text label="Export OpenRaster (.ora)...  (Ctrl+Shift+E)"
+#10  (20, 72) 0x0
+MenuColumn::row Rectangle (20, 72) 283x26
+Wash#2 Wash (20, 72) 283x26 role=ListItem label="Quit"
+Image#2 Image (28, 79) 12x12 role=Image
+MenuColumn::entry-touch TouchArea (20, 72) 283x26
+#11  (20, 72) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 72) 283x26 layout=HorizontalLayout
+Text#3 Text (44, 72) 251x26 role=Text label="Quit"
+#12  (16, 42) 0x0
+#13  (16, 42) 0x0
+#14  (16, 42) 0x0

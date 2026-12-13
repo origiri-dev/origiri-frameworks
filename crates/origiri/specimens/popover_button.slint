@@ -1,0 +1,31 @@
+// Specimens for PopoverButton (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { PopoverButton, CheckBox } from "@origiri/widgets.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+
+export { Tokens }
+
+export component PopoverButtonSpecimen inherits Window {
+    preferred-width: 240px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            PopoverButton {
+                text: "Shading";
+                icon: TablerIcons.sun;
+
+                CheckBox {
+                    text: "Show Shadows";
+                    checked: true;
+                }
+            }
+        }
+    }
+}

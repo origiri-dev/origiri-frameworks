@@ -1,0 +1,38 @@
+// Specimens for SplitHost (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { PaneGrounds, PaneCell, SplitHost } from "@origiri/widgets.slint";
+
+export { Tokens }
+
+export component SplitHostSpecimen inherits Window {
+    in property <[PaneCell]> cells: [
+        { id: 1, child-id: -1, kind: "group-frame", x: 0px, y: 0px, width: 178px, height: 160px, title: "Left", view-type: "left", active: true },
+        { id: 1, child-id: -1, kind: "header", x: 0px, y: 0px, width: 178px, height: 32px, title: "Left", view-type: "left", active: true },
+        { id: 1, child-id: -1, kind: "content", x: 0px, y: 32px, width: 178px, height: 128px, title: "Left", view-type: "left", active: true },
+        { id: 10, child-id: -1, kind: "divider", x: 178px, y: 0px, width: 4px, height: 160px },
+        { id: 2, child-id: -1, kind: "group-frame", x: 182px, y: 0px, width: 218px, height: 160px, title: "Right", view-type: "right", active: false },
+        { id: 2, child-id: -1, kind: "header", x: 182px, y: 0px, width: 218px, height: 32px, title: "Right", view-type: "right", active: false },
+        { id: 2, child-id: -1, kind: "content", x: 182px, y: 32px, width: 218px, height: 128px, title: "Right", view-type: "right", active: false },
+    ];
+
+    preferred-width: 432px;
+    preferred-height: 192px;
+    background: Tokens.background;
+
+    PaneGrounds {
+        x: Tokens.spacing-large;
+        y: Tokens.spacing-large;
+        width: 400px;
+        height: 160px;
+        cells: root.cells;
+    }
+
+    SplitHost {
+        x: Tokens.spacing-large;
+        y: Tokens.spacing-large;
+        width: 400px;
+        height: 160px;
+        cells: root.cells;
+    }
+}

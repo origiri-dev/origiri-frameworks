@@ -1,0 +1,38 @@
+// Specimens for OptionToggleButton (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { OptionToggleButton, CheckBox } from "@origiri/widgets.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+
+export { Tokens }
+
+export component OptionToggleButtonSpecimen inherits Window {
+    in-out property <bool> checked: false;
+
+    preferred-width: 240px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            OptionToggleButton {
+                text: "Grid";
+                icon: TablerIcons.grid-pattern;
+                checked <=> root.checked;
+
+                CheckBox {
+                    text: "Snap to Grid";
+                    checked: true;
+                }
+            }
+        }
+    }
+}
+
+export component OptionToggleButtonChecked inherits OptionToggleButtonSpecimen {
+    checked: true;
+}

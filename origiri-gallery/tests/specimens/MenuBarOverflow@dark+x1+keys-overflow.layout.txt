@@ -27,37 +27,41 @@ Icon#1 Icon (140, 22) 13x13 role=Image
 MenuBar::more-touch TouchArea (134, 16) 24x24
 MenuBar::fs KeyFocusScope (16, 16) 168x24
 #7  (16, 16) 0x0
-MenuBar::popover Rectangle (104, 42) 376x60
-MenuBar::pfs KeyFocusScope (104, 42) 376x60 focused
-#8  (104, 42) 0x0
-MenuBar::ovcol OverflowColumn (104, 42) 160x60 role=List
-OverflowColumn::entries VerticalLayout (104, 42) 160x60 layout=VerticalLayout
-#9  (108, 46) 0x0
-#10  (108, 46) 0x0
-#11  (108, 46) 0x0
-#12  (108, 46) 0x0
-OverflowColumn::row Wash (108, 46) 152x26 role=ListItem label="Window"
-HorizontalLayout#2 HorizontalLayout (108, 46) 152x26 layout=HorizontalLayout
-Text#4 Text (116, 46) 120x26 role=Text label="Window"
-Rectangle#1 Rectangle (242, 46) 10x26
-Icon#2 Icon (241, 53) 12x12 role=Image
-OverflowColumn::touch TouchArea (108, 46) 152x26
-#13  (108, 72) 0x0
-OverflowColumn::row Wash (108, 72) 152x26 role=ListItem label="Help"
-HorizontalLayout#3 HorizontalLayout (108, 72) 152x26 layout=HorizontalLayout
-Text#5 Text (116, 72) 120x26 role=Text label="Help"
-Rectangle#2 Rectangle (242, 72) 10x26
-Icon#3 Icon (241, 79) 12x12 role=Image
-OverflowColumn::touch TouchArea (108, 72) 152x26
-#14  (104, 42) 0x0
-MenuBar::col0 MenuColumn (260, 42) 220x34 role=List
-MenuColumn::flick Flickable (260, 42) 220x34
-#15  (260, 42) 220x34
-MenuColumn::entries VerticalLayout (260, 42) 220x34 layout=VerticalLayout
-#16  (264, 46) 0x0
-MenuColumn::row Rectangle (264, 46) 212x26
-Wash#1 Wash (264, 46) 212x26 role=ListItem label="Tile"
-Image#1 Image (272, 53) 12x12 role=Image
-HorizontalLayout#4 HorizontalLayout (264, 46) 212x26 layout=HorizontalLayout
-Text#6 Text (288, 46) 180x26 role=Text label="Tile"
-MenuColumn::entry-touch TouchArea (264, 46) 212x26
+MenuBar::popover Rectangle (134, 42) 316x60
+MenuBar::pfs KeyFocusScope (134, 42) 316x60 focused
+#8  (134, 42) 0x0
+MenuBar::ovcol OverflowColumn (134, 42) 160x60 role=List
+OverflowColumn::entries VerticalLayout (134, 42) 160x60 layout=VerticalLayout
+#9  (138, 46) 0x0
+#10  (138, 46) 0x0
+#11  (138, 46) 0x0
+#12  (138, 46) 0x0
+OverflowColumn::row Wash (138, 46) 152x26 role=ListItem label="Window"
+OverflowColumn::ov-content HorizontalLayout (138, 46) 152x26 layout=HorizontalLayout
+Text#4 Text (146, 46) 120x26 role=Text label="Window"
+Rectangle#1 Rectangle (272, 46) 10x26
+Icon#2 Icon (271, 53) 12x12 role=Image
+OverflowColumn::touch TouchArea (138, 46) 152x26
+#13  (138, 72) 0x0
+OverflowColumn::row Wash (138, 72) 152x26 role=ListItem label="Help"
+OverflowColumn::ov-content HorizontalLayout (138, 72) 152x26 layout=HorizontalLayout
+Text#5 Text (146, 72) 120x26 role=Text label="Help"
+Rectangle#2 Rectangle (272, 72) 10x26
+Icon#3 Icon (271, 79) 12x12 role=Image
+OverflowColumn::touch TouchArea (138, 72) 152x26
+#14  (134, 42) 0x0
+MenuBar::col0 MenuColumn (290, 42) 160x34 role=List
+MenuColumn::flick Flickable (290, 42) 160x34
+#15  (290, 42) 160x34
+MenuColumn::entries VerticalLayout (290, 42) 160x34 layout=VerticalLayout
+#16  (294, 46) 0x0
+MenuColumn::row Rectangle (294, 46) 152x26
+Wash#1 Wash (294, 46) 152x26 role=ListItem label="Tile"
+Image#1 Image (302, 53) 12x12 role=Image
+MenuColumn::entry-touch TouchArea (294, 46) 152x26
+#17  (294, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (294, 46) 152x26 layout=HorizontalLayout
+Text#6 Text (318, 46) 120x26 role=Text label="Tile"
+#18  (134, 42) 0x0
+#19  (134, 42) 0x0
+#20  (134, 42) 0x0
