@@ -1,0 +1,26 @@
+VerticalLayout#1 VerticalLayout (0, 0) 440x64 layout=VerticalLayout
+LanguagePicker#1 LanguagePicker (16, 16) 408x32
+HorizontalLayout#1 HorizontalLayout (16, 16) 134x32 layout=HorizontalLayout
+Rectangle#1 Rectangle (16, 16) 16x32
+Icon#1 Icon (16, 24) 16x16 role=Image
+Text#1 Text (36, 16) 114x32 role=Text label="Installer language"
+VerticalLayout#2 VerticalLayout (290, 16) 134x32 layout=VerticalLayout
+AdaptiveToggleGroup#1 AdaptiveToggleGroup (290, 16) 134x32
+#1  (357, 32) 0x0
+#2  (357, 32) 0x0
+#3  (290, 16) 0x0
+AdaptiveToggleGroup::toggle ToggleGroup (290, 16) 134x32 role=RadioGroup
+NavigableFrame::nav Navigable (290, 16) 134x32
+ToggleGroup::raised Raised (293, 19) 67x26
+ToggleGroup::row HorizontalLayout (290, 16) 134x32 layout=HorizontalLayout
+ToggleGroup::item-btn Wash (293, 19) 67x26 role=RadioButton label="English"
+#4  (293, 19) 67x26
+HorizontalLayout#2 HorizontalLayout (293, 19) 67x26 layout=HorizontalLayout
+Text#2 Text (301, 19) 51x26 role=Text label="English"
+ToggleGroup::item-touch TouchArea (293, 19) 67x26
+ToggleGroup::item-btn Wash (360, 19) 61x26 role=RadioButton label="日本語"
+#5  (360, 19) 61x26
+HorizontalLayout#3 HorizontalLayout (360, 19) 61x26 layout=HorizontalLayout
+Text#3 Text (368, 19) 45x26 role=Text label="日本語"
+ToggleGroup::item-touch TouchArea (360, 19) 61x26
+#6  (290, 16) 0x0

@@ -1,0 +1,31 @@
+// Specimens for LanguagePicker (run by origiri-hyohon).
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { ToggleItem } from "@origiri/widgets/toggle_group.slint";
+import { LanguagePicker } from "@origiri/templates/language_picker.slint";
+
+export { Tokens }
+
+export component LanguagePickerSpecimen inherits Window {
+    in property <string> label: "Installer language";
+    in property <[ToggleItem]> items: [
+        { id: "en", label: "English", has-icon: false },
+        { id: "ja", label: "日本語", has-icon: false },
+    ];
+    in property <string> selected-id: "en";
+
+    preferred-width: 440px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        LanguagePicker {
+            label: root.label;
+            items: root.items;
+            selected-id: root.selected-id;
+            ground: Ground.background;
+        }
+    }
+}

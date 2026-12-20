@@ -1,0 +1,511 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
+import { Card } from "@origiri/paint/card.slint";
+import { Separator } from "@origiri/paint/separator.slint";
+import { ActionButton } from "@origiri/widgets/action_button.slint";
+import { Badge } from "@origiri/widgets/badge.slint";
+import { ProgressBar } from "@origiri/widgets/progress_bar.slint";
+import { PropertyRow } from "@origiri/widgets/property_row.slint";
+import { RadioCard } from "@origiri/widgets/radio_card.slint";
+import { StepItem } from "@origiri/widgets/step_indicator.slint";
+import { TextField } from "@origiri/widgets/text_field.slint";
+import { ToggleItem } from "@origiri/widgets/toggle_group.slint";
+import { ToggleSwitch } from "@origiri/widgets/toggle_switch.slint";
+import { LanguagePicker } from "@origiri/templates/language_picker.slint";
+import { WizardLayout } from "@origiri/templates/wizard_layout.slint";
+
+export { StepItem, ToggleItem }
+
+// One row displayed on the Components wizard step.
+export struct ComponentRow {
+    id: string,
+    label: string,
+    description: string,
+    required: bool,
+    selected: bool,
+    separator-before: bool,
+}
+
+component PaddedCard inherits Card {
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        spacing: Tokens.spacing-medium;
+
+        @children
+    }
+}
+
+component SummaryRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+
+    spacing: Tokens.spacing-medium;
+    alignment: start;
+
+    Text {
+        width: 124px;
+        text: root.label;
+        color: Tokens.on(Ground.surface).text-secondary;
+        font-size: Tokens.font-size-small;
+        font-weight: 600;
+        vertical-alignment: top;
+        overflow: elide;
+    }
+
+    Text {
+        horizontal-stretch: 1;
+        text: root.value;
+        color: Tokens.text-primary;
+        font-size: Tokens.font-size-small;
+        wrap: word-wrap;
+    }
+}
+
+// Generic step-by-step installer wizard view built on `WizardLayout`.
+//
+// Driven entirely by properties and callbacks so consuming apps supply their
+// own `InstallerSpec` metadata, dynamic `ComponentRow` list, optional
+// destination picker, optional user-data removal toggle, and optional
+// post-install launch option without duplicating any Slint layout.
+export component InstallerView inherits Rectangle {
+    // Brand & sidebar chrome
+    in property <string> app-name: "";
+    in property <string> version-badge: "";
+    in property <string> sidebar-status: "";
+    in property <string> sidebar-footer: "";
+    in property <[StepItem]> steps: [];
+
+    // Navigation chrome
+    in property <string> current-page: "welcome"; // "welcome" | "maintenance" | "components" | "confirm" | "progress" | "finish"
+    in property <string> page-title: "";
+    in property <string> page-subtitle: "";
+    in property <string> txt-btn-cancel: "Cancel";
+    in property <string> txt-btn-back: "Back";
+    in property <string> txt-btn-primary: "Next";
+    in property <bool> primary-destructive: false;
+    in property <bool> can-go-back: false;
+    in property <bool> show-cancel: true;
+    in property <bool> is-busy: false;
+
+    // Language picker (shown on step 1: Welcome / Maintenance)
+    in property <bool> show-language-picker: true;
+    in property <string> txt-language-label: "Installer language";
+    in property <[ToggleItem]> language-items: [];
+    in-out property <string> language-code: "en";
+
+    // Welcome page
+    in property <string> welcome-body: "";
+    in-out property <string> install-dir: "";
+    in property <bool> destination-editable: false;
+    in property <string> txt-btn-browse: "Browse...";
+    in property <string> txt-label-install-folder: "Install folder";
+    in property <string> txt-label-license: "License";
+    in property <string> txt-license-value: "";
+
+    // Maintenance page
+    in property <bool> show-maintenance-change: true;
+    in property <string> maintenance-choice: "change"; // "change" | "repair" | "uninstall"
+    in property <string> txt-maint-change-title: "Change components";
+    in property <string> txt-maint-change-desc: "";
+    in property <string> txt-maint-repair-title: "Repair installation";
+    in property <string> txt-maint-repair-desc: "";
+    in property <string> txt-maint-uninstall-title: "Uninstall";
+    in property <string> txt-maint-uninstall-desc: "";
+
+    // Components page (dynamic model)
+    in property <string> txt-comp-required: "Required";
+    in property <[ComponentRow]> components: [];
+
+    // Confirm page
+    in property <string> txt-label-action: "Action";
+    in property <string> txt-label-components: "Components";
+    in property <string> txt-label-removing: "Removing";
+    in property <string> confirm-action-text: "";
+    in property <string> confirm-components-text: "";
+    in property <string> confirm-removing-text: "";
+    in property <string> confirm-note-primary: "";
+    in property <string> confirm-note-secondary: "";
+    in property <bool> show-remove-user-data: false;
+    in-out property <bool> opt-remove-user-data: false;
+    in property <string> txt-uninstall-remove-data-label: "Remove user settings and data";
+    in property <string> txt-uninstall-remove-data-desc: "";
+
+    // Cancel confirmation dialog
+    in property <string> txt-cancel-dialog-title: "Exit Setup?";
+    in property <string> txt-cancel-dialog-message: "Setup has not finished yet. Are you sure you want to exit?";
+    in property <string> txt-cancel-dialog-confirm: "Exit Setup";
+    in property <string> txt-cancel-dialog-keep: "Continue";
+
+    // Progress page
+    in property <string> progress-heading: "";
+    in property <string> progress-detail: "";
+    in property <string> progress-percent-text: "";
+    in property <float> progress-value: 0.0;
+    in property <bool> progress-indeterminate: true;
+    in property <string> progress-wait-note: "";
+
+    // Finish page
+    in property <bool> finished-ok: false;
+    in property <string> txt-finish-badge-ok: "Completed";
+    in property <string> txt-finish-badge-err: "Failed";
+    in property <string> finish-title: "";
+    in property <string> finish-detail: "";
+    in property <bool> show-launch-option: false;
+    in-out property <bool> launch-on-finish: true;
+    in property <string> txt-finish-launch-label: "";
+    in property <string> txt-finish-launch-desc: "";
+
+    callback set-language(string);
+    callback set-maintenance-choice(string);
+    callback component-toggled(string, bool);
+    callback install-dir-edited(string);
+    callback browse-install-dir();
+    callback remove-user-data-toggled(bool);
+    callback go-back();
+    callback go-next();
+    callback confirm-exit();
+
+    public function request-cancel() {
+        shell.request-cancel();
+    }
+
+    background: transparent;
+
+    shell := WizardLayout {
+        brand-title: root.app-name;
+        brand-badge: root.version-badge;
+        sidebar-status: root.sidebar-status;
+        sidebar-footer: root.sidebar-footer;
+        steps: root.steps;
+        page-title: root.page-title;
+        page-subtitle: root.page-subtitle;
+        cancel-text: root.txt-btn-cancel;
+        back-text: root.txt-btn-back;
+        primary-text: root.txt-btn-primary;
+        primary-destructive: root.primary-destructive;
+        can-go-back: root.can-go-back;
+        show-cancel: root.show-cancel;
+        busy: root.is-busy;
+        confirm-cancel: true;
+        cancel-dialog-title: root.txt-cancel-dialog-title;
+        cancel-dialog-message: root.txt-cancel-dialog-message;
+        cancel-dialog-confirm: root.txt-cancel-dialog-confirm;
+        cancel-dialog-keep: root.txt-cancel-dialog-keep;
+        go-back => { root.go-back(); }
+        go-next => { root.go-next(); }
+        cancelled => { root.confirm-exit(); }
+
+        // --- PAGE: WELCOME ---
+        if root.current-page == "welcome": VerticalLayout {
+            spacing: Tokens.spacing-large;
+
+            if root.welcome-body != "": Text {
+                text: root.welcome-body;
+                color: Tokens.text-primary;
+                font-size: Tokens.font-size-normal;
+                wrap: word-wrap;
+            }
+
+            PaddedCard {
+                if !root.destination-editable: SummaryRow {
+                    label: root.txt-label-install-folder;
+                    value: root.install-dir;
+                }
+
+                if root.destination-editable: VerticalLayout {
+                    spacing: Tokens.spacing-small;
+
+                    Text {
+                        text: root.txt-label-install-folder;
+                        color: Tokens.on(Ground.surface).text-secondary;
+                        font-size: Tokens.font-size-small;
+                        font-weight: 600;
+                        overflow: elide;
+                    }
+
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-small;
+
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+
+                            TextField {
+                                text <=> root.install-dir;
+                                edited(val) => { root.install-dir-edited(val); }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+
+                            ActionButton {
+                                text: root.txt-btn-browse;
+                                emphasis: ButtonEmphasis.normal;
+                                clicked => { root.browse-install-dir(); }
+                            }
+                        }
+                    }
+                }
+
+                if root.txt-license-value != "": Separator {
+                    ground: Ground.surface;
+                }
+
+                if root.txt-license-value != "": SummaryRow {
+                    label: root.txt-label-license;
+                    value: root.txt-license-value;
+                }
+
+                if root.show-language-picker: Separator {
+                    ground: Ground.surface;
+                }
+
+                if root.show-language-picker: LanguagePicker {
+                    label: root.txt-language-label;
+                    items: root.language-items;
+                    selected-id <=> root.language-code;
+                    ground: Ground.surface;
+                    selected(code) => { root.set-language(code); }
+                }
+            }
+        }
+
+        // --- PAGE: MAINTENANCE ---
+        if root.current-page == "maintenance": VerticalLayout {
+            spacing: Tokens.spacing-medium;
+
+            if root.show-maintenance-change: RadioCard {
+                title: root.txt-maint-change-title;
+                description: root.txt-maint-change-desc;
+                icon: TablerIcons.adjustments;
+                selected: root.maintenance-choice == "change";
+                clicked => { root.set-maintenance-choice("change"); }
+            }
+
+            RadioCard {
+                title: root.txt-maint-repair-title;
+                description: root.txt-maint-repair-desc;
+                icon: TablerIcons.tool;
+                selected: root.maintenance-choice == "repair";
+                clicked => { root.set-maintenance-choice("repair"); }
+            }
+
+            RadioCard {
+                title: root.txt-maint-uninstall-title;
+                description: root.txt-maint-uninstall-desc;
+                icon: TablerIcons.trash;
+                selected: root.maintenance-choice == "uninstall";
+                destructive: true;
+                clicked => { root.set-maintenance-choice("uninstall"); }
+            }
+
+            if root.show-language-picker: PaddedCard {
+                LanguagePicker {
+                    label: root.txt-language-label;
+                    items: root.language-items;
+                    selected-id <=> root.language-code;
+                    ground: Ground.surface;
+                    selected(code) => { root.set-language(code); }
+                }
+            }
+        }
+
+        // --- PAGE: COMPONENTS ---
+        if root.current-page == "components": PaddedCard {
+            for comp in root.components: VerticalLayout {
+                spacing: Tokens.spacing-medium;
+
+                if comp.separator-before: Separator {
+                    ground: Ground.surface;
+                }
+
+                PropertyRow {
+                    label: comp.label;
+                    description: comp.description;
+
+                    if comp.required: Badge {
+                        text: root.txt-comp-required;
+                        variant: "neutral";
+                    }
+
+                    if !comp.required: ToggleSwitch {
+                        accessible-label: comp.label;
+                        checked: comp.selected;
+                        toggled => { root.component-toggled(comp.id, self.checked); }
+                    }
+                }
+            }
+        }
+
+        // --- PAGE: CONFIRM ---
+        if root.current-page == "confirm": VerticalLayout {
+            spacing: Tokens.spacing-medium;
+
+            PaddedCard {
+                SummaryRow {
+                    label: root.txt-label-action;
+                    value: root.confirm-action-text;
+                }
+
+                Separator {
+                    ground: Ground.surface;
+                }
+
+                SummaryRow {
+                    label: root.txt-label-install-folder;
+                    value: root.install-dir;
+                }
+
+                if root.confirm-components-text != "": Separator {
+                    ground: Ground.surface;
+                }
+
+                if root.confirm-components-text != "": SummaryRow {
+                    label: root.txt-label-components;
+                    value: root.confirm-components-text;
+                }
+
+                if root.confirm-removing-text != "": Separator {
+                    ground: Ground.surface;
+                }
+
+                if root.confirm-removing-text != "": SummaryRow {
+                    label: root.txt-label-removing;
+                    value: root.confirm-removing-text;
+                }
+            }
+
+            if root.show-remove-user-data: PaddedCard {
+                PropertyRow {
+                    label: root.txt-uninstall-remove-data-label;
+                    description: root.txt-uninstall-remove-data-desc;
+
+                    ToggleSwitch {
+                        accessible-label: root.txt-uninstall-remove-data-label;
+                        checked <=> root.opt-remove-user-data;
+                        toggled => { root.remove-user-data-toggled(self.checked); }
+                    }
+                }
+            }
+
+            if root.confirm-note-primary != "" || root.confirm-note-secondary != "": VerticalLayout {
+                spacing: Tokens.spacing-small;
+
+                if root.confirm-note-primary != "": Text {
+                    text: "• " + root.confirm-note-primary;
+                    color: Tokens.on(Ground.background).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    wrap: word-wrap;
+                }
+
+                if root.confirm-note-secondary != "": Text {
+                    text: "• " + root.confirm-note-secondary;
+                    color: Tokens.on(Ground.background).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // --- PAGE: PROGRESS ---
+        if root.current-page == "progress": VerticalLayout {
+            padding-top: Tokens.spacing-large;
+            spacing: Tokens.spacing-medium;
+
+            PaddedCard {
+                HorizontalLayout {
+                    alignment: space-between;
+                    spacing: Tokens.spacing-medium;
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.progress-heading;
+                        color: Tokens.text-primary;
+                        font-size: Tokens.font-size-normal;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+
+                    if root.progress-percent-text != "": Text {
+                        text: root.progress-percent-text;
+                        color: Tokens.on(Ground.surface).text-secondary;
+                        font-size: Tokens.font-size-small;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+
+                ProgressBar {
+                    indeterminate: root.progress-indeterminate;
+                    progress: root.progress-value;
+                    ground: Ground.surface;
+                }
+
+                if root.progress-detail != "": Text {
+                    text: root.progress-detail;
+                    color: Tokens.on(Ground.surface).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    wrap: word-wrap;
+                }
+            }
+
+            if root.progress-wait-note != "": Text {
+                text: root.progress-wait-note;
+                color: Tokens.on(Ground.background).text-secondary;
+                font-size: Tokens.font-size-small;
+                wrap: word-wrap;
+            }
+        }
+
+        // --- PAGE: FINISH ---
+        if root.current-page == "finish": VerticalLayout {
+            spacing: Tokens.spacing-medium;
+
+            PaddedCard {
+                HorizontalLayout {
+                    spacing: Tokens.spacing-small;
+                    alignment: start;
+
+                    VerticalLayout {
+                        alignment: center;
+
+                        Badge {
+                            text: root.finished-ok ? root.txt-finish-badge-ok : root.txt-finish-badge-err;
+                            variant: root.finished-ok ? "success" : "neutral";
+                        }
+                    }
+                }
+
+                Text {
+                    text: root.finish-title;
+                    color: root.finished-ok ? Tokens.text-primary : Tokens.destructive;
+                    font-size: Tokens.font-size-normal;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+
+                if root.finish-detail != "": Text {
+                    text: root.finish-detail;
+                    color: Tokens.on(Ground.surface).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    wrap: word-wrap;
+                }
+            }
+
+            if root.finished-ok && root.show-launch-option: PaddedCard {
+                PropertyRow {
+                    label: root.txt-finish-launch-label;
+                    description: root.txt-finish-launch-desc;
+
+                    ToggleSwitch {
+                        accessible-label: root.txt-finish-launch-label;
+                        checked <=> root.launch-on-finish;
+                    }
+                }
+            }
+        }
+    }
+}

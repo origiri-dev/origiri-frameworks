@@ -129,6 +129,20 @@ pub fn explorer_ui_dir() -> Option<PathBuf> {
     )
 }
 
+/// Returns the path to the `@origiri-installer` Slint UI library directory,
+/// or `None` if unavailable.
+pub fn installer_ui_dir() -> Option<PathBuf> {
+    optional_ui_dir(
+        "DEP_ORIGIRI_INSTALLER_UI_DIR",
+        "../../views/installer/ui",
+        &[
+            "../views/installer/ui",
+            "../../views/installer/ui",
+            "../../../origiri-frameworks/views/installer/ui",
+        ],
+    )
+}
+
 /// Returns the path to the `@origiri-richtext` Slint UI library directory,
 /// or `None` if unavailable.
 pub fn richtext_ui_dir() -> Option<PathBuf> {
@@ -145,8 +159,8 @@ pub fn richtext_ui_dir() -> Option<PathBuf> {
 
 /// Returns a HashMap mapping `"origiri"` and `"origiri-icons"` to their UI
 /// directory paths, plus `"origiri-mobile"`, `"origiri-keyboard"`,
-/// `"origiri-overlay"`, `"origiri-explorer"`, and `"origiri-richtext"` when
-/// those are also available.
+/// `"origiri-overlay"`, `"origiri-explorer"`, `"origiri-installer"`, and
+/// `"origiri-richtext"` when those are also available.
 pub fn library_paths() -> HashMap<String, PathBuf> {
     let mut paths = HashMap::new();
     paths.insert("origiri".to_string(), ui_dir());
@@ -162,6 +176,9 @@ pub fn library_paths() -> HashMap<String, PathBuf> {
     }
     if let Some(explorer_dir) = explorer_ui_dir() {
         paths.insert("origiri-explorer".to_string(), explorer_dir);
+    }
+    if let Some(installer_dir) = installer_ui_dir() {
+        paths.insert("origiri-installer".to_string(), installer_dir);
     }
     if let Some(richtext_dir) = richtext_ui_dir() {
         paths.insert("origiri-richtext".to_string(), richtext_dir);
@@ -212,5 +229,14 @@ mod tests {
 
         let paths = library_paths();
         assert_eq!(paths.get("origiri-richtext"), Some(&dir));
+    }
+
+    #[test]
+    fn discovers_installer_ui_dir_and_registers_library_path() {
+        let dir = installer_ui_dir().expect("views/installer/ui should be discoverable");
+        assert!(dir.join("installer_view.slint").is_file());
+
+        let paths = library_paths();
+        assert_eq!(paths.get("origiri-installer"), Some(&dir));
     }
 }

@@ -1,0 +1,26 @@
+VerticalLayout#1 VerticalLayout (0, 0) 420x287.2 layout=VerticalLayout
+RadioCard#1 RadioCard (16, 16) 388x77 role=RadioButton label="Change components"
+RadioCard::control Pressable (16, 16) 388x77
+Pressable::touch TouchArea (16, 16) 388x77
+RadioCard::layout HorizontalLayout (16, 16) 388x77 layout=HorizontalLayout
+Rectangle#1 Rectangle (24, 24) 18x61
+Rectangle#2 Rectangle (24, 46) 18x18
+Rectangle#3 Rectangle (29, 51) 8x8
+Rectangle#4 Rectangle (50, 24) 20x61
+Icon#1 Icon (50, 45) 20x20 role=Image
+VerticalLayout#2 VerticalLayout (78, 24) 318x61 layout=VerticalLayout
+Text#1 Text (78, 24) 318x21 role=Text label="Change components"
+Text#2 Text (78, 49) 318x36 role=Text label="Add or remove optional modules for this installation."
+#1  (16, 16) 0x0
+RadioCard#2 RadioCard (16, 101) 388x59 role=RadioButton label="Repair installation"
+RadioCard::control Pressable (16, 101) 388x59
+Pressable::touch TouchArea (16, 101) 388x59
+RadioCard::layout HorizontalLayout (16, 101) 388x59 layout=HorizontalLayout
+Rectangle#5 Rectangle (24, 109) 18x43
+Rectangle#6 Rectangle (24, 122) 18x18
+Rectangle#7 Rectangle (50, 109) 20x43
+Icon#2 Icon (50, 121) 20x20 role=Image
+VerticalLayout#3 VerticalLayout (78, 109) 227x43 layout=VerticalLayout
+Text#3 Text (78, 109) 227x21 role=Text label="Repair installation"
+Text#4 Text (78, 134) 227x18 role=Text label="Reinstall program files and shortcuts."
+#2  (16, 101) 0x0

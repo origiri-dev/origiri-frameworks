@@ -1,0 +1,26 @@
+VerticalLayout#1 VerticalLayout (0, 0) 420x252 layout=VerticalLayout
+RadioCard#1 RadioCard (16, 16) 388x59 role=RadioButton label="Uninstall application"
+RadioCard::control Pressable (16, 16) 388x59 focused
+Pressable::touch TouchArea (16, 16) 388x59 pressed
+RadioCard::layout HorizontalLayout (16, 16) 388x59 layout=HorizontalLayout
+Rectangle#1 Rectangle (24, 24) 18x43
+Rectangle#2 Rectangle (24, 37) 18x18
+Rectangle#3 Rectangle (30, 43) 6x6
+Rectangle#4 Rectangle (50, 24) 20x43
+Icon#1 Icon (50, 36) 20x20 role=Image
+VerticalLayout#2 VerticalLayout (78, 24) 215x43 layout=VerticalLayout
+Text#1 Text (78, 24) 215x21 role=Text label="Uninstall application"
+Text#2 Text (78, 49) 215x18 role=Text label="Remove program files from this PC."
+#1  (16, 16) 0x0
+RadioCard#2 RadioCard (16, 83) 388x59 role=RadioButton label="Repair installation"
+RadioCard::control Pressable (16, 83) 388x59
+Pressable::touch TouchArea (16, 83) 388x59
+RadioCard::layout HorizontalLayout (16, 83) 388x59 layout=HorizontalLayout
+Rectangle#5 Rectangle (24, 91) 18x43
+Rectangle#6 Rectangle (24, 104) 18x18
+Rectangle#7 Rectangle (50, 91) 20x43
+Icon#2 Icon (50, 103) 20x20 role=Image
+VerticalLayout#3 VerticalLayout (78, 91) 227x43 layout=VerticalLayout
+Text#3 Text (78, 91) 227x21 role=Text label="Repair installation"
+Text#4 Text (78, 116) 227x18 role=Text label="Reinstall program files and shortcuts."
+#2  (16, 83) 0x0

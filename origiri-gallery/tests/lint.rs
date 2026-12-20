@@ -20,6 +20,7 @@ fn slint_sources() {
             "crates/origiri/ui",
             "views/keyboard/ui",
             "views/explorer/ui",
+            "views/installer/ui",
             "views/overlay/ui",
             "views/richtext/ui",
         ])
@@ -54,15 +55,17 @@ fn slint_sources() {
         .rule(rules::ClippedTextElides)
         .rule(rules::CenteredTextHeight)
         .rule(rules::ForbiddenGlyphs::new(UI_CONTROL_GLYPHS))
-        // origiri's layers, lowest first (see ui/widgets.slint). Views sit
-        // beside the templates, on top of the widgets.
+        // origiri's layers, lowest first (see ui/widgets.slint). Views sit on
+        // top of the templates and widgets so view crates can reuse templates
+        // like `WizardLayout` and `LanguagePicker`.
         .rule(
             rules::LayerImports::new("@origiri", "crates/origiri/ui")
                 .layer(["crates/origiri/ui/tokens.slint"])
                 .layer(["crates/origiri/ui/paint", "crates/origiri/ui/behavior"])
                 .layer(["crates/origiri/ui/assembly"])
                 .layer(["crates/origiri/ui/widgets"])
-                .layer(["crates/origiri/ui/templates", "views"])
+                .layer(["crates/origiri/ui/templates"])
+                .layer(["views"])
                 .entries(["crates/origiri/ui/widgets.slint"]),
         )
         .rule(

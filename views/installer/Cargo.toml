@@ -1,0 +1,29 @@
+[package]
+name                   = "origiri-installer"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+# Exposes `ui/` to the consuming app's Slint build as
+# `DEP_ORIGIRI_INSTALLER_UI_DIR` (same mechanism `origiri-explorer` uses).
+links = "origiri_installer"
+build = "build.rs"
+
+[lints.rust]
+unsafe_code            = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { workspace = true, features = [
+  "Win32_Foundation",
+  "Win32_Globalization",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Storage_FileSystem",
+  "Win32_System_ApplicationInstallationAndServicing",
+  "Win32_System_IO",
+  "Win32_System_Pipes",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }

@@ -1,0 +1,59 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { ToggleItem } from "@origiri/widgets/toggle_group.slint";
+import { AdaptiveToggleGroup } from "@origiri/templates/adaptive_toggle_group.slint";
+
+// Reusable inline language picker: a world icon and label paired with an
+// `AdaptiveToggleGroup` that renders as a segmented control while languages
+// fit and collapses into a dropdown as more languages are added.
+export component LanguagePicker inherits HorizontalLayout {
+    in property <string> label: "Language";
+    in property <[ToggleItem]> items: [];
+    in-out property <string> selected-id: "en";
+    in property <Ground> ground: Ground.surface;
+    in property <length> dropdown-width: 180px;
+    callback selected(string);
+
+    spacing: Tokens.spacing-medium;
+    alignment: space-between;
+
+    HorizontalLayout {
+        spacing: Tokens.spacing-small;
+        alignment: start;
+
+        Rectangle {
+            width: 16px;
+            height: 100%;
+
+            Icon {
+                x: 0px;
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                source: TablerIcons.world;
+                colorize: Tokens.on(root.ground).text-secondary;
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        Text {
+            height: Tokens.control-height;
+            text: root.label;
+            color: Tokens.on(root.ground).text-secondary;
+            font-size: Tokens.font-size-small;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    if root.items.length > 0: VerticalLayout {
+        alignment: center;
+
+        AdaptiveToggleGroup {
+            items: root.items;
+            selected-id <=> root.selected-id;
+            dropdown-width: root.dropdown-width;
+            selected(id) => { root.selected(id); }
+        }
+    }
+}

@@ -15,6 +15,7 @@ members = [
   "crates/origiri-viewport",
   "crates/origiri-windows",
   "views/explorer",
+  "views/installer",
   "views/keyboard",
   "views/overlay",
   "views/richtext",
@@ -37,6 +38,7 @@ origiri-explorer      = { path = "views/explorer" }
 origiri-hyohon        = { path = "crates/origiri-hyohon" }
 origiri-hyohon-lint   = { path = "crates/origiri-hyohon-lint" }
 origiri-icons         = { path = "crates/origiri-icons" }
+origiri-installer     = { path = "views/installer" }
 origiri-keyboard      = { path = "views/keyboard" }
 origiri-mobile        = { path = "crates/origiri-mobile" }
 origiri-overlay       = { path = "views/overlay" }

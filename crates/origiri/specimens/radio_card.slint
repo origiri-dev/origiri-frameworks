@@ -1,0 +1,48 @@
+// Specimens for RadioCard (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { RadioCard } from "@origiri/widgets/radio_card.slint";
+
+export { Tokens }
+
+export component RadioCardSpecimen inherits Window {
+    in property <string> card-title: "Change components";
+    in property <string> description: "Add or remove optional modules for this installation.";
+    in property <bool> selected: true;
+    in property <bool> destructive: false;
+    in property <bool> enabled: true;
+
+    preferred-width: 420px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        spacing: Tokens.spacing-medium;
+        alignment: start;
+
+        RadioCard {
+            title: root.card-title;
+            description: root.description;
+            icon: TablerIcons.adjustments;
+            selected: root.selected;
+            destructive: root.destructive;
+            enabled: root.enabled;
+        }
+
+        RadioCard {
+            title: "Repair installation";
+            description: "Reinstall program files and shortcuts.";
+            icon: TablerIcons.tool;
+            selected: false;
+            enabled: root.enabled;
+        }
+    }
+}
+
+export component RadioCardDestructive inherits RadioCardSpecimen {
+    card-title: "Uninstall application";
+    description: "Remove program files from this PC.";
+    selected: true;
+    destructive: true;
+}

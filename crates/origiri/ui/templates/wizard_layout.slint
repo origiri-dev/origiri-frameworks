@@ -1,0 +1,235 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
+import { Separator } from "@origiri/paint/separator.slint";
+import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
+import { ActionButton } from "@origiri/widgets/action_button.slint";
+import { Badge } from "@origiri/widgets/badge.slint";
+import { StepItem, StepIndicator } from "@origiri/widgets/step_indicator.slint";
+import { ConfirmDialog } from "@origiri/templates/confirm_dialog.slint";
+
+// Two-pane step-by-step wizard shell: a transparent Fluent sidebar rail on the
+// left (`StepIndicator` + brand header + footer caption), a focused header and
+// scrollable `@children` body on the right, a fixed bottom navigation bar, and
+// an optional exit confirmation dialog.
+export component WizardLayout inherits Rectangle {
+    in property <string> brand-title: "";
+    in property <string> brand-badge: "";
+    in property <string> sidebar-status: "";
+    in property <string> sidebar-footer: "";
+    in property <length> sidebar-width: 224px;
+    in property <[StepItem]> steps: [];
+
+    in property <string> page-title: "";
+    in property <string> page-subtitle: "";
+
+    in property <string> cancel-text: "Cancel";
+    in property <string> back-text: "Back";
+    in property <string> primary-text: "Next";
+    in property <bool> primary-destructive: false;
+    in property <bool> can-go-back: false;
+    in property <bool> show-cancel: true;
+    in property <bool> busy: false;
+
+    in property <bool> confirm-cancel: true;
+    in property <string> cancel-dialog-title: "Exit Setup?";
+    in property <string> cancel-dialog-message: "Setup has not finished yet. Are you sure you want to exit?";
+    in property <string> cancel-dialog-confirm: "Exit";
+    in property <string> cancel-dialog-keep: "Continue";
+
+    callback go-back();
+    callback go-next();
+    callback cancelled();
+
+    public function request-cancel() {
+        if (!root.busy) {
+            if (root.confirm-cancel) {
+                cancel-dialog.show();
+            } else {
+                root.cancelled();
+            }
+        }
+    }
+
+    background: transparent;
+
+    VerticalLayout {
+        spacing: 0px;
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 0px;
+
+            // Left Fluent sidebar rail sitting directly on window-background / Mica.
+            Rectangle {
+                width: root.sidebar-width;
+                background: transparent;
+
+                VerticalLayout {
+                    padding: Tokens.spacing-large;
+                    spacing: Tokens.spacing-large;
+
+                    VerticalLayout {
+                        spacing: Tokens.spacing-small;
+
+                        HorizontalLayout {
+                            spacing: Tokens.spacing-small;
+                            alignment: start;
+
+                            Text {
+                                text: root.brand-title;
+                                color: Tokens.text-primary;
+                                font-size: Tokens.font-size-large + 3px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+
+                            if root.brand-badge != "": VerticalLayout {
+                                alignment: center;
+
+                                Badge {
+                                    text: root.brand-badge;
+                                    variant: "neutral";
+                                }
+                            }
+                        }
+
+                        if root.sidebar-status != "": Text {
+                            text: root.sidebar-status;
+                            color: Tokens.on(Ground.background).text-secondary;
+                            font-size: Tokens.font-size-small;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    Separator {
+                        ground: Ground.background;
+                    }
+
+                    StepIndicator {
+                        vertical-stretch: 1;
+                        items: root.steps;
+                        ground: Ground.background;
+                    }
+
+                    if root.sidebar-footer != "": Text {
+                        text: root.sidebar-footer;
+                        color: Tokens.on(Ground.background).text-secondary;
+                        font-size: Tokens.font-size-small;
+                        overflow: elide;
+                    }
+                }
+            }
+
+            VerticalSeparator {
+                ground: Ground.background;
+            }
+
+            // Right content pane.
+            VerticalLayout {
+                horizontal-stretch: 1;
+                padding: Tokens.spacing-large;
+                spacing: Tokens.spacing-medium;
+
+                VerticalLayout {
+                    spacing: Tokens.spacing-small;
+
+                    Text {
+                        text: root.page-title;
+                        color: Tokens.text-primary;
+                        font-size: Tokens.font-size-large + 2px;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                    }
+
+                    if root.page-subtitle != "": Text {
+                        text: root.page-subtitle;
+                        color: Tokens.on(Ground.background).text-secondary;
+                        font-size: Tokens.font-size-small;
+                        wrap: word-wrap;
+                    }
+                }
+
+                Separator {
+                    ground: Ground.background;
+                }
+
+                ScrollView {
+                    vertical-stretch: 1;
+
+                    VerticalLayout {
+                        spacing: Tokens.spacing-medium;
+                        alignment: start;
+
+                        @children
+                    }
+                }
+            }
+        }
+
+        Separator {
+            ground: Ground.background;
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 0;
+            padding-left: Tokens.spacing-large;
+            padding-right: Tokens.spacing-large;
+            padding-top: Tokens.spacing-medium;
+            padding-bottom: Tokens.spacing-medium;
+            alignment: space-between;
+
+            HorizontalLayout {
+                if root.show-cancel: VerticalLayout {
+                    alignment: center;
+
+                    ActionButton {
+                        text: root.cancel-text;
+                        emphasis: ButtonEmphasis.normal;
+                        enabled: !root.busy;
+                        clicked => { root.request-cancel(); }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: Tokens.spacing-small;
+
+                if root.can-go-back: VerticalLayout {
+                    alignment: center;
+
+                    ActionButton {
+                        text: root.back-text;
+                        emphasis: ButtonEmphasis.normal;
+                        enabled: !root.busy;
+                        clicked => { root.go-back(); }
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+
+                    ActionButton {
+                        text: root.primary-text;
+                        emphasis: root.primary-destructive ? ButtonEmphasis.destructive : ButtonEmphasis.primary;
+                        enabled: !root.busy;
+                        clicked => { root.go-next(); }
+                    }
+                }
+            }
+        }
+    }
+
+    cancel-dialog := ConfirmDialog {
+        x: round(((root.width - self.width) / 2) / 1px) * 1px;
+        y: round(((root.height - self.height) / 2) / 1px) * 1px;
+        dialog-width: 400px;
+        title: root.cancel-dialog-title;
+        message: root.cancel-dialog-message;
+        confirm-text: root.cancel-dialog-confirm;
+        cancel-text: root.cancel-dialog-keep;
+        is-destructive: true;
+        confirmed => { root.cancelled(); }
+    }
+}
