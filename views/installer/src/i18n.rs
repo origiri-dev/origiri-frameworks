@@ -94,17 +94,10 @@ pub struct InstallerStrings {
     pub maint_uninstall_title: String,
     pub maint_uninstall_desc: String,
 
-    // Components
-    pub comp_title: String,
-    pub comp_subtitle: String,
-    pub comp_required: String,
-
     // Confirm
     pub confirm_subtitle_install: String,
     pub confirm_subtitle_uninstall: String,
     pub label_action: String,
-    pub label_components: String,
-    pub label_removing: String,
     pub note_install_primary: String,
     pub note_uninstall_primary: String,
     pub note_data_kept: String,
@@ -169,7 +162,7 @@ impl InstallerStrings {
                     .map(|t| t.get(lang).to_string())
                     .unwrap_or_else(|| format!("This wizard will install {app} on your PC.")),
                 welcome_body_update: format!(
-                    "A newer version of {app} is ready to install. Your settings and previous component selections will be preserved."
+                    "A newer version of {app} is ready to install. Your settings will be preserved."
                 ),
                 welcome_body_downgrade:
                     "This installer is older than the currently installed version. Continuing will replace the installed binaries while keeping your settings."
@@ -184,14 +177,16 @@ impl InstallerStrings {
                 maint_title: format!("Modify, repair, or remove {app}"),
                 maint_subtitle: "Choose what you want to do with the existing installation."
                     .to_string(),
-                maint_change_title: "Change components".to_string(),
+                maint_change_title: spec
+                    .maintenance_change_title
+                    .as_ref()
+                    .map(|t| t.get(lang).to_string())
+                    .unwrap_or_else(|| "Change installation".to_string()),
                 maint_change_desc: spec
                     .maintenance_change_desc
                     .as_ref()
                     .map(|t| t.get(lang).to_string())
-                    .unwrap_or_else(|| {
-                        format!("Add or remove optional components of {app}.")
-                    }),
+                    .unwrap_or_else(|| format!("Modify installation options for {app}.")),
                 maint_repair_title: "Repair installation".to_string(),
                 maint_repair_desc: spec
                     .maintenance_repair_desc
@@ -215,16 +210,10 @@ impl InstallerStrings {
                         }
                     }),
 
-                comp_title: "Choose components".to_string(),
-                comp_subtitle: format!("Select the optional components to install with {app}."),
-                comp_required: "Required".to_string(),
-
                 confirm_subtitle_install: "Review your choices below before starting.".to_string(),
                 confirm_subtitle_uninstall: "Review what will be removed before continuing."
                     .to_string(),
                 label_action: "Action".to_string(),
-                label_components: "Components".to_string(),
-                label_removing: "Removing".to_string(),
                 note_install_primary: spec
                     .confirm_install_note
                     .as_ref()
@@ -293,7 +282,7 @@ impl InstallerStrings {
                         format!("このウィザードでは、{app} をこの PC にインストールします。")
                     }),
                 welcome_body_update: format!(
-                    "新しいバージョンの {app} をインストールします。設定と前回のコンポーネント選択はそのまま引き継がれます。"
+                    "新しいバージョンの {app} をインストールします。設定はそのまま引き継がれます。"
                 ),
                 welcome_body_downgrade:
                     "現在インストールされているバージョンより古いインストーラーです。続行すると設定を残したまま置き換えます。"
@@ -307,12 +296,16 @@ impl InstallerStrings {
 
                 maint_title: format!("{app} の変更・修復・アンインストール"),
                 maint_subtitle: "既存のインストールに対して行う操作を選んでください。".to_string(),
-                maint_change_title: "コンポーネントの変更".to_string(),
+                maint_change_title: spec
+                    .maintenance_change_title
+                    .as_ref()
+                    .map(|t| t.get(lang).to_string())
+                    .unwrap_or_else(|| "インストール構成の変更".to_string()),
                 maint_change_desc: spec
                     .maintenance_change_desc
                     .as_ref()
                     .map(|t| t.get(lang).to_string())
-                    .unwrap_or_else(|| format!("{app} のオプション機能を追加または削除します。")),
+                    .unwrap_or_else(|| format!("{app} のインストールオプションを変更します。")),
                 maint_repair_title: "インストールの修復".to_string(),
                 maint_repair_desc: spec
                     .maintenance_repair_desc
@@ -336,17 +329,11 @@ impl InstallerStrings {
                         }
                     }),
 
-                comp_title: "コンポーネントの選択".to_string(),
-                comp_subtitle: format!("{app} と一緒にインストールする機能を選んでください。"),
-                comp_required: "必須".to_string(),
-
                 confirm_subtitle_install: "以下の内容で実行します。問題なければ開始してください。"
                     .to_string(),
                 confirm_subtitle_uninstall: "以下の内容で削除します。問題なければ開始してください。"
                     .to_string(),
                 label_action: "操作".to_string(),
-                label_components: "コンポーネント".to_string(),
-                label_removing: "削除する機能".to_string(),
                 note_install_primary: spec
                     .confirm_install_note
                     .as_ref()
@@ -398,40 +385,48 @@ impl InstallerStrings {
     }
 }
 
+/// Resolves the sidebar step label for `step`, looking up custom step labels in `spec`.
 pub fn step_label(
+    spec: &InstallerSpec,
     lang: Language,
-    step: StepId,
+    step: &StepId,
     mode: InstallMode,
     maint: MaintenanceChoice,
     same_pkg: bool,
-) -> &'static str {
+) -> String {
     match (lang, step) {
-        (Language::En, StepId::Welcome) => "Welcome",
-        (Language::Ja, StepId::Welcome) => "ようこそ",
-        (Language::En, StepId::Maintenance) => "Maintenance",
-        (Language::Ja, StepId::Maintenance) => "メンテナンス",
-        (Language::En, StepId::Components) => "Components",
-        (Language::Ja, StepId::Components) => "コンポーネント",
-        (Language::En, StepId::Confirm) => "Confirm",
-        (Language::Ja, StepId::Confirm) => "確認",
+        (Language::En, StepId::Welcome) => "Welcome".to_string(),
+        (Language::Ja, StepId::Welcome) => "ようこそ".to_string(),
+        (Language::En, StepId::Maintenance) => "Maintenance".to_string(),
+        (Language::Ja, StepId::Maintenance) => "メンテナンス".to_string(),
+        (_, StepId::Custom(id)) => spec
+            .custom_step(id)
+            .map(|s| s.label.get(lang).to_string())
+            .unwrap_or_else(|| id.clone()),
+        (Language::En, StepId::Confirm) => "Confirm".to_string(),
+        (Language::Ja, StepId::Confirm) => "確認".to_string(),
         (Language::En, StepId::Progress) => match (mode, same_pkg, maint) {
-            (InstallMode::Upgrade, _, _) => "Update",
-            (InstallMode::Downgrade, _, _) => "Downgrade",
-            (InstallMode::SameVersion, true, MaintenanceChoice::Change) => "Apply",
-            (InstallMode::SameVersion, true, MaintenanceChoice::Repair) => "Repair",
-            (InstallMode::SameVersion, true, MaintenanceChoice::Uninstall) => "Uninstall",
-            _ => "Install",
+            (InstallMode::Upgrade, _, _) => "Update".to_string(),
+            (InstallMode::Downgrade, _, _) => "Downgrade".to_string(),
+            (InstallMode::SameVersion, true, MaintenanceChoice::Change) => "Apply".to_string(),
+            (InstallMode::SameVersion, true, MaintenanceChoice::Repair) => "Repair".to_string(),
+            (InstallMode::SameVersion, true, MaintenanceChoice::Uninstall) => {
+                "Uninstall".to_string()
+            }
+            _ => "Install".to_string(),
         },
         (Language::Ja, StepId::Progress) => match (mode, same_pkg, maint) {
-            (InstallMode::Upgrade, _, _) => "アップデート実行",
-            (InstallMode::Downgrade, _, _) => "ダウングレード実行",
-            (InstallMode::SameVersion, true, MaintenanceChoice::Change) => "変更を適用",
-            (InstallMode::SameVersion, true, MaintenanceChoice::Repair) => "修復を実行",
-            (InstallMode::SameVersion, true, MaintenanceChoice::Uninstall) => "削除を実行",
-            _ => "インストール実行",
+            (InstallMode::Upgrade, _, _) => "アップデート実行".to_string(),
+            (InstallMode::Downgrade, _, _) => "ダウングレード実行".to_string(),
+            (InstallMode::SameVersion, true, MaintenanceChoice::Change) => "変更を適用".to_string(),
+            (InstallMode::SameVersion, true, MaintenanceChoice::Repair) => "修復を実行".to_string(),
+            (InstallMode::SameVersion, true, MaintenanceChoice::Uninstall) => {
+                "削除を実行".to_string()
+            }
+            _ => "インストール実行".to_string(),
         },
-        (Language::En, StepId::Finish) => "Finish",
-        (Language::Ja, StepId::Finish) => "完了",
+        (Language::En, StepId::Finish) => "Finish".to_string(),
+        (Language::Ja, StepId::Finish) => "完了".to_string(),
     }
 }
 
@@ -553,10 +548,10 @@ pub fn action_summary_text(
             format!("{app_name} v{bundled_ver} を再インストール")
         }
         (Language::En, InstallMode::SameVersion, true, MaintenanceChoice::Change) => {
-            format!("Change installed components of {app_name} v{bundled_ver}")
+            format!("Modify {app_name} v{bundled_ver}")
         }
         (Language::Ja, InstallMode::SameVersion, true, MaintenanceChoice::Change) => {
-            format!("{app_name} v{bundled_ver} のコンポーネント構成を変更")
+            format!("{app_name} v{bundled_ver} の構成を変更")
         }
         (Language::En, InstallMode::SameVersion, true, MaintenanceChoice::Repair) => {
             format!("Repair {app_name} v{bundled_ver}")
@@ -590,10 +585,10 @@ pub fn progress_heading(
             format!("{app_name} をダウングレードしています...")
         }
         (Language::En, InstallMode::SameVersion, true, MaintenanceChoice::Change) => {
-            "Applying component changes...".to_string()
+            format!("Updating {app_name} configuration...")
         }
         (Language::Ja, InstallMode::SameVersion, true, MaintenanceChoice::Change) => {
-            "コンポーネントの変更を適用しています...".to_string()
+            format!("{app_name} の変更を適用しています...")
         }
         (Language::En, InstallMode::SameVersion, true, MaintenanceChoice::Repair) => {
             format!("Repairing {app_name}...")
@@ -659,7 +654,7 @@ pub fn msi_stage_label(lang: Language, app_name: &str, stage: MsiProgressStage) 
     }
 }
 
-pub fn format_selected_components(
+pub fn format_selected_features(
     lang: Language,
     spec: &InstallerSpec,
     selection: &FeatureSelection,
@@ -668,15 +663,15 @@ pub fn format_selected_components(
         Language::En => ", ",
         Language::Ja => " / ",
     };
-    spec.components
+    spec.features
         .iter()
-        .filter(|c| c.required || selection.is_selected(&c.id))
-        .map(|c| c.label.get(lang))
+        .filter(|f| f.required || selection.is_selected(&f.id))
+        .map(|f| f.label.get(lang))
         .collect::<Vec<_>>()
         .join(sep)
 }
 
-pub fn format_removed_components(
+pub fn format_removed_features(
     lang: Language,
     spec: &InstallerSpec,
     prev: &FeatureSelection,
@@ -686,9 +681,9 @@ pub fn format_removed_components(
         Language::En => ", ",
         Language::Ja => " / ",
     };
-    next.removed_components(prev, &spec.components)
+    next.removed_features(prev, &spec.features)
         .into_iter()
-        .map(|c| c.label.get(lang))
+        .map(|f| f.label.get(lang))
         .collect::<Vec<_>>()
         .join(sep)
 }

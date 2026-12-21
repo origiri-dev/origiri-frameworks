@@ -184,7 +184,7 @@ pub fn detect_installed_state(spec: &InstallerSpec) -> Option<InstalledState> {
         let install_dir = read_reg_string(key.0, "InstallDir")
             .map(PathBuf::from)
             .unwrap_or(default_dir);
-        let features = FeatureSelection::detect_from_dir(&install_dir, &spec.components);
+        let features = FeatureSelection::detect_from_dir(&install_dir, &spec.features);
         return Some(InstalledState {
             version,
             product_code,
@@ -194,7 +194,7 @@ pub fn detect_installed_state(spec: &InstallerSpec) -> Option<InstalledState> {
     }
 
     if !msi.probe_core_binary.is_empty() && default_dir.join(&msi.probe_core_binary).is_file() {
-        let features = FeatureSelection::detect_from_dir(&default_dir, &spec.components);
+        let features = FeatureSelection::detect_from_dir(&default_dir, &spec.features);
         return Some(InstalledState {
             version: None,
             product_code: None,

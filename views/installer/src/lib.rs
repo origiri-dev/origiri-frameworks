@@ -1,7 +1,8 @@
 //! Reusable desktop installer wizard view crate: a data-driven specification,
-//! headless wizard state machine, built-in EN/JA copy, pluggable installer
-//! backends (including a Windows MSI External UI worker and an offline preview
-//! backend), and the Slint view (`@origiri-installer/installer_view.slint`).
+//! headless wizard state machine supporting arbitrary app-defined intermediate
+//! steps, built-in EN/JA copy, pluggable installer backends (including a
+//! Windows MSI External UI worker and an offline preview backend), and
+//! composable Slint page views (`@origiri-installer/installer_view.slint`).
 //!
 //! Like `origiri-explorer` and `origiri-overlay`, this crate has no `slint`
 //! dependency and does not run `slint-build`: Slint's generated types belong to
@@ -28,8 +29,8 @@ pub use msi::{
     MsiProgressStage, MsiProgressTracker, WorkerArgs, WorkerEvent,
 };
 pub use spec::{
-    ComponentSpec, DestinationPolicy, InstallerSpec, LaunchSpec, LocalizedText, MsiSpec,
-    UserDataSpec,
+    CustomStepSpec, DestinationPolicy, FeatureSpec, InstallerSpec, LaunchSpec, LocalizedText,
+    MsiSpec, UserDataSpec,
 };
 pub use wizard::{
     FeatureSelection, InstallMode, InstalledState, MaintenanceChoice, StepId, StepKind,

@@ -5,29 +5,38 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::msi::InstallOperation;
-use crate::spec::ComponentSpec;
+use crate::spec::{CustomStepSpec, FeatureSpec};
 
 /// Discrete screens of the installer wizard.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+///
+/// Built-in screens cover the universal installer lifecycle (`Welcome` or
+/// `Maintenance` -> optional `Custom` steps -> `Confirm` -> `Progress` ->
+/// `Finish`). Applications may insert zero, one, or many [`StepId::Custom`]
+/// steps without modifying `origiri-installer`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum StepId {
     Welcome,
     Maintenance,
-    Components,
+    Custom(String),
     Confirm,
     Progress,
     Finish,
 }
 
 impl StepId {
-    pub const fn as_page_id(self) -> &'static str {
+    pub fn as_page_id(&self) -> &str {
         match self {
             Self::Welcome => "welcome",
             Self::Maintenance => "maintenance",
-            Self::Components => "components",
+            Self::Custom(id) => id.as_str(),
             Self::Confirm => "confirm",
             Self::Progress => "progress",
             Self::Finish => "finish",
         }
+    }
+
+    pub fn is_custom(&self) -> bool {
+        matches!(self, Self::Custom(_))
     }
 }
 
@@ -112,49 +121,49 @@ impl MaintenanceChoice {
     }
 }
 
-/// Selected component IDs keyed by [`ComponentSpec::id`].
+/// Selected backend feature IDs keyed by [`FeatureSpec::id`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FeatureSelection {
     selected: BTreeSet<String>,
 }
 
 impl FeatureSelection {
-    /// Creates the default selection from `components` (all required + default-enabled).
-    pub fn from_defaults(components: &[ComponentSpec]) -> Self {
-        let selected = components
+    /// Creates the default selection from `features` (all required + default-enabled).
+    pub fn from_defaults(features: &[FeatureSpec]) -> Self {
+        let selected = features
             .iter()
-            .filter(|c| c.required || c.default_enabled)
-            .map(|c| c.id.clone())
+            .filter(|f| f.required || f.default_enabled)
+            .map(|f| f.id.clone())
             .collect();
         Self { selected }
     }
 
-    /// Creates a selection from an explicit list of component IDs, always
-    /// including every required component.
+    /// Creates a selection from an explicit list of feature IDs, always
+    /// including every required feature.
     pub fn from_ids<'a>(
         ids: impl IntoIterator<Item = &'a str>,
-        components: &[ComponentSpec],
+        features: &[FeatureSpec],
     ) -> Self {
         let mut selected: BTreeSet<String> = ids.into_iter().map(str::to_string).collect();
-        for c in components {
-            if c.required {
-                selected.insert(c.id.clone());
+        for f in features {
+            if f.required {
+                selected.insert(f.id.clone());
             }
         }
         Self { selected }
     }
 
-    /// Detects which components exist inside `install_dir` via each component's
-    /// `probe_binary` (required components are always marked selected).
-    pub fn detect_from_dir(install_dir: &Path, components: &[ComponentSpec]) -> Self {
+    /// Detects which features exist inside `install_dir` via each feature's
+    /// `probe_binary` (required features are always marked selected).
+    pub fn detect_from_dir(install_dir: &Path, features: &[FeatureSpec]) -> Self {
         let mut selected = BTreeSet::new();
-        for c in components {
-            if c.required {
-                selected.insert(c.id.clone());
-            } else if let Some(bin) = c.probe_binary.as_deref()
+        for f in features {
+            if f.required {
+                selected.insert(f.id.clone());
+            } else if let Some(bin) = f.probe_binary.as_deref()
                 && install_dir.join(bin).is_file()
             {
-                selected.insert(c.id.clone());
+                selected.insert(f.id.clone());
             }
         }
         Self { selected }
@@ -164,23 +173,27 @@ impl FeatureSelection {
         self.selected.contains(id)
     }
 
-    /// Updates a component's selection state. Required components stay selected.
-    pub fn set(&mut self, id: &str, enabled: bool, components: &[ComponentSpec]) {
-        if let Some(comp) = components.iter().find(|c| c.id == id) {
-            if comp.required || enabled {
-                self.selected.insert(comp.id.clone());
+    /// Updates a feature's selection state. Required features stay selected.
+    pub fn set(&mut self, id: &str, enabled: bool, features: &[FeatureSpec]) {
+        if let Some(feat) = features.iter().find(|f| f.id == id) {
+            if feat.required || enabled {
+                self.selected.insert(feat.id.clone());
             } else {
-                self.selected.remove(&comp.id);
+                self.selected.remove(&feat.id);
             }
         }
     }
 
-    /// Returns the comma-separated MSI `ADDLOCAL` feature list in spec order.
-    pub fn addlocal_csv(&self, components: &[ComponentSpec]) -> String {
-        components
+    /// Returns the comma-separated MSI `ADDLOCAL` feature list in spec order
+    /// (or `"ALL"` when `features` is empty).
+    pub fn addlocal_csv(&self, features: &[FeatureSpec]) -> String {
+        if features.is_empty() {
+            return "ALL".to_string();
+        }
+        features
             .iter()
-            .filter(|c| c.required || self.selected.contains(&c.id))
-            .map(|c| c.msi_feature.as_str())
+            .filter(|f| f.required || self.selected.contains(&f.id))
+            .map(|f| f.msi_feature.as_str())
             .collect::<Vec<_>>()
             .join(",")
     }
@@ -190,13 +203,13 @@ impl FeatureSelection {
     pub fn removed_csv(
         &self,
         previously_installed: &Self,
-        components: &[ComponentSpec],
+        features: &[FeatureSpec],
     ) -> Option<String> {
-        let removed: Vec<&str> = components
+        let removed: Vec<&str> = features
             .iter()
-            .filter(|c| !c.required)
-            .filter(|c| previously_installed.is_selected(&c.id) && !self.is_selected(&c.id))
-            .map(|c| c.msi_feature.as_str())
+            .filter(|f| !f.required)
+            .filter(|f| previously_installed.is_selected(&f.id) && !self.is_selected(&f.id))
+            .map(|f| f.msi_feature.as_str())
             .collect();
         if removed.is_empty() {
             None
@@ -205,16 +218,16 @@ impl FeatureSelection {
         }
     }
 
-    /// Returns IDs of non-required components removed relative to `previously_installed`.
-    pub fn removed_components<'a>(
+    /// Returns non-required features removed relative to `previously_installed`.
+    pub fn removed_features<'a>(
         &self,
         previously_installed: &Self,
-        components: &'a [ComponentSpec],
-    ) -> Vec<&'a ComponentSpec> {
-        components
+        features: &'a [FeatureSpec],
+    ) -> Vec<&'a FeatureSpec> {
+        features
             .iter()
-            .filter(|c| !c.required)
-            .filter(|c| previously_installed.is_selected(&c.id) && !self.is_selected(&c.id))
+            .filter(|f| !f.required)
+            .filter(|f| previously_installed.is_selected(&f.id) && !self.is_selected(&f.id))
             .collect()
     }
 }
@@ -281,19 +294,20 @@ pub fn compare_versions(a: &str, b: &str) -> Ordering {
 pub struct WizardState {
     pub mode: InstallMode,
     pub same_package: bool,
-    pub has_optional_components: bool,
+    pub custom_steps: Vec<CustomStepSpec>,
     pub maintenance: MaintenanceChoice,
     pub current: StepId,
 }
 
 impl WizardState {
-    pub fn new(mode: InstallMode, same_package: bool, has_optional_components: bool) -> Self {
+    pub fn new(mode: InstallMode, same_package: bool, custom_steps: Vec<CustomStepSpec>) -> Self {
+        let has_change = custom_steps.iter().any(|s| s.show_on_change);
         let initial_step = if mode == InstallMode::SameVersion && same_package {
             StepId::Maintenance
         } else {
             StepId::Welcome
         };
-        let default_maint = if has_optional_components {
+        let default_maint = if has_change {
             MaintenanceChoice::Change
         } else {
             MaintenanceChoice::Repair
@@ -301,61 +315,56 @@ impl WizardState {
         Self {
             mode,
             same_package,
-            has_optional_components,
+            custom_steps,
             maintenance: default_maint,
             current: initial_step,
         }
     }
 
+    /// Returns `true` when at least one custom step participates in Maintenance -> Change.
+    pub fn has_change_steps(&self) -> bool {
+        self.custom_steps.iter().any(|s| s.show_on_change)
+    }
+
     /// Returns the ordered step list for the current mode and maintenance choice.
     /// Changing `maintenance` on Step 1 immediately updates the sidebar steps.
     pub fn steps(&self) -> Vec<StepId> {
+        let mut out = Vec::with_capacity(self.custom_steps.len() + 4);
         if self.mode == InstallMode::SameVersion && self.same_package {
-            match self.maintenance {
-                MaintenanceChoice::Change if self.has_optional_components => vec![
-                    StepId::Maintenance,
-                    StepId::Components,
-                    StepId::Confirm,
-                    StepId::Progress,
-                    StepId::Finish,
-                ],
-                _ => vec![
-                    StepId::Maintenance,
-                    StepId::Confirm,
-                    StepId::Progress,
-                    StepId::Finish,
-                ],
+            out.push(StepId::Maintenance);
+            if self.maintenance == MaintenanceChoice::Change {
+                for step in &self.custom_steps {
+                    if step.show_on_change {
+                        out.push(StepId::Custom(step.id.clone()));
+                    }
+                }
             }
-        } else if self.has_optional_components {
-            vec![
-                StepId::Welcome,
-                StepId::Components,
-                StepId::Confirm,
-                StepId::Progress,
-                StepId::Finish,
-            ]
         } else {
-            vec![
-                StepId::Welcome,
-                StepId::Confirm,
-                StepId::Progress,
-                StepId::Finish,
-            ]
+            out.push(StepId::Welcome);
+            for step in &self.custom_steps {
+                if step.show_on_install {
+                    out.push(StepId::Custom(step.id.clone()));
+                }
+            }
         }
+        out.push(StepId::Confirm);
+        out.push(StepId::Progress);
+        out.push(StepId::Finish);
+        out
     }
 
     /// Zero-based index of `self.current` inside `self.steps()`.
     pub fn current_index(&self) -> usize {
         self.steps()
             .iter()
-            .position(|&s| s == self.current)
+            .position(|s| s == &self.current)
             .unwrap_or(0)
     }
 
     pub fn can_go_back(&self, finished_ok: bool) -> bool {
-        match self.current {
+        match &self.current {
             StepId::Welcome | StepId::Maintenance | StepId::Progress => false,
-            StepId::Components | StepId::Confirm => true,
+            StepId::Custom(_) | StepId::Confirm => true,
             StepId::Finish => !finished_ok,
         }
     }
@@ -365,9 +374,9 @@ impl WizardState {
     pub fn advance(&mut self) -> bool {
         let steps = self.steps();
         let idx = self.current_index();
-        if let Some(&next) = steps.get(idx + 1) {
-            self.current = next;
-            return next == StepId::Progress;
+        if let Some(next) = steps.get(idx + 1) {
+            self.current = next.clone();
+            return self.current == StepId::Progress;
         }
         false
     }
@@ -384,7 +393,7 @@ impl WizardState {
         let steps = self.steps();
         let idx = self.current_index();
         if idx > 0 {
-            self.current = steps[idx - 1];
+            self.current = steps[idx - 1].clone();
         }
     }
 
@@ -397,7 +406,7 @@ impl WizardState {
     pub fn is_change_flow(&self) -> bool {
         self.mode == InstallMode::SameVersion
             && self.same_package
-            && self.has_optional_components
+            && self.has_change_steps()
             && self.maintenance == MaintenanceChoice::Change
     }
 
@@ -405,7 +414,7 @@ impl WizardState {
     pub fn step_view_models(
         &self,
         finished_ok: bool,
-        mut label_for: impl FnMut(StepId) -> String,
+        mut label_for: impl FnMut(&StepId) -> String,
     ) -> Vec<StepViewModel> {
         let steps = self.steps();
         let active_idx = self.current_index();
@@ -413,15 +422,15 @@ impl WizardState {
         let is_uninstall = self.is_uninstall();
         let failed = self.current == StepId::Finish && !finished_ok;
 
-        let step_state = |idx: usize, step: StepId| -> StepVisualState {
+        let step_state = |idx: usize, step: &StepId| -> StepVisualState {
             if self.current == StepId::Finish {
-                if step == StepId::Finish {
+                if *step == StepId::Finish {
                     if finished_ok {
                         StepVisualState::Done
                     } else {
                         StepVisualState::Error
                     }
-                } else if !finished_ok && step == StepId::Progress {
+                } else if !finished_ok && *step == StepId::Progress {
                     StepVisualState::Error
                 } else {
                     StepVisualState::Done
@@ -450,7 +459,7 @@ impl WizardState {
         steps
             .iter()
             .enumerate()
-            .map(|(idx, &step)| {
+            .map(|(idx, step)| {
                 let kind = match step {
                     StepId::Progress => {
                         if is_uninstall {
@@ -463,7 +472,7 @@ impl WizardState {
                     _ => StepKind::Normal,
                 };
                 StepViewModel {
-                    step,
+                    step: step.clone(),
                     number: (idx + 1).to_string(),
                     label: label_for(step),
                     kind,
@@ -482,20 +491,20 @@ impl WizardState {
         &self,
         selection: &FeatureSelection,
         installed: Option<&InstalledState>,
-        components: &[ComponentSpec],
+        features: &[FeatureSpec],
     ) -> InstallOperation {
         if self.mode == InstallMode::SameVersion && self.same_package {
             match self.maintenance {
-                MaintenanceChoice::Change if self.has_optional_components => {
+                MaintenanceChoice::Change if self.has_change_steps() => {
                     let prev = installed
                         .map(|s| s.features.clone())
-                        .unwrap_or_else(|| FeatureSelection::from_defaults(components));
+                        .unwrap_or_else(|| FeatureSelection::from_defaults(features));
                     if &prev == selection {
                         InstallOperation::Repair
                     } else {
                         InstallOperation::Modify {
-                            addlocal: selection.addlocal_csv(components),
-                            remove: selection.removed_csv(&prev, components),
+                            addlocal: selection.addlocal_csv(features),
+                            remove: selection.removed_csv(&prev, features),
                         }
                     }
                 }
@@ -506,7 +515,7 @@ impl WizardState {
             }
         } else {
             InstallOperation::InstallOrUpgrade {
-                addlocal: selection.addlocal_csv(components),
+                addlocal: selection.addlocal_csv(features),
             }
         }
     }
@@ -517,62 +526,24 @@ mod tests {
     use super::*;
     use crate::spec::LocalizedText;
 
-    fn sample_components() -> Vec<ComponentSpec> {
+    fn sample_features() -> Vec<FeatureSpec> {
         vec![
-            ComponentSpec::required(
-                "core",
-                "Core",
-                LocalizedText::new("Core", "コア"),
-                LocalizedText::new("Core daemon", "コアデーモン"),
-            ),
-            ComponentSpec::optional(
-                "gui",
-                "Gui",
-                true,
-                LocalizedText::new("GUI", "GUI"),
-                LocalizedText::new("Settings UI", "設定画面"),
-            ),
-            ComponentSpec::optional(
-                "extra",
-                "Extra",
-                false,
-                LocalizedText::new("Extra", "追加機能"),
-                LocalizedText::new("Optional module", "オプション"),
-            ),
+            FeatureSpec::required("core", "Core", LocalizedText::new("Core", "コア")),
+            FeatureSpec::optional("gui", "Gui", true, LocalizedText::new("GUI", "GUI")),
+            FeatureSpec::optional("extra", "Extra", false, LocalizedText::new("Extra", "追加")),
         ]
     }
 
-    #[test]
-    fn fresh_install_walks_five_linear_steps() {
-        let mut w = WizardState::new(InstallMode::FreshInstall, false, true);
-        assert_eq!(w.current, StepId::Welcome);
-        assert_eq!(
-            w.steps(),
-            vec![
-                StepId::Welcome,
-                StepId::Components,
-                StepId::Confirm,
-                StepId::Progress,
-                StepId::Finish
-            ]
-        );
-        assert!(!w.can_go_back(false));
-
-        assert!(!w.advance());
-        assert_eq!(w.current, StepId::Components);
-        assert!(w.can_go_back(false));
-
-        assert!(!w.advance());
-        assert_eq!(w.current, StepId::Confirm);
-
-        assert!(w.advance());
-        assert_eq!(w.current, StepId::Progress);
-        assert!(!w.can_go_back(false));
+    fn one_custom_step() -> Vec<CustomStepSpec> {
+        vec![CustomStepSpec::install_and_change(
+            "options",
+            LocalizedText::new("Options", "オプション"),
+        )]
     }
 
     #[test]
-    fn single_component_app_skips_components_step() {
-        let w = WizardState::new(InstallMode::FreshInstall, false, false);
+    fn zero_custom_steps_runs_four_linear_steps() {
+        let mut w = WizardState::new(InstallMode::FreshInstall, false, vec![]);
         assert_eq!(
             w.steps(),
             vec![
@@ -582,23 +553,89 @@ mod tests {
                 StepId::Finish
             ]
         );
-        let wm = WizardState::new(InstallMode::SameVersion, true, false);
+        assert!(!w.advance());
+        assert_eq!(w.current, StepId::Confirm);
+        assert!(w.advance());
+        assert_eq!(w.current, StepId::Progress);
+
+        let wm = WizardState::new(InstallMode::SameVersion, true, vec![]);
         assert_eq!(wm.maintenance, MaintenanceChoice::Repair);
-        assert!(!wm.steps().contains(&StepId::Components));
+        assert!(!wm.has_change_steps());
+        assert_eq!(
+            wm.steps(),
+            vec![
+                StepId::Maintenance,
+                StepId::Confirm,
+                StepId::Progress,
+                StepId::Finish
+            ]
+        );
+    }
+
+    #[test]
+    fn multiple_custom_steps_walk_in_declared_order() {
+        let steps = vec![
+            CustomStepSpec::install_only("license", LocalizedText::new("License", "ライセンス")),
+            CustomStepSpec::install_and_change(
+                "features",
+                LocalizedText::new("Features", "機能選択"),
+            ),
+            CustomStepSpec::install_and_change(
+                "network",
+                LocalizedText::new("Network", "ネットワーク"),
+            ),
+        ];
+        let mut w = WizardState::new(InstallMode::FreshInstall, false, steps.clone());
+        assert_eq!(
+            w.steps(),
+            vec![
+                StepId::Welcome,
+                StepId::Custom("license".into()),
+                StepId::Custom("features".into()),
+                StepId::Custom("network".into()),
+                StepId::Confirm,
+                StepId::Progress,
+                StepId::Finish,
+            ]
+        );
+        assert!(!w.advance());
+        assert_eq!(w.current, StepId::Custom("license".into()));
+        assert!(!w.advance());
+        assert_eq!(w.current, StepId::Custom("features".into()));
+        assert!(!w.advance());
+        assert_eq!(w.current, StepId::Custom("network".into()));
+        assert!(!w.advance());
+        assert_eq!(w.current, StepId::Confirm);
+        assert!(w.advance());
+        assert_eq!(w.current, StepId::Progress);
+
+        // Maintenance -> Change only includes `show_on_change` steps.
+        let wm = WizardState::new(InstallMode::SameVersion, true, steps);
+        assert_eq!(
+            wm.steps(),
+            vec![
+                StepId::Maintenance,
+                StepId::Custom("features".into()),
+                StepId::Custom("network".into()),
+                StepId::Confirm,
+                StepId::Progress,
+                StepId::Finish,
+            ]
+        );
     }
 
     #[test]
     fn maintenance_sidebar_changes_dynamically_with_choice() {
-        let mut w = WizardState::new(InstallMode::SameVersion, true, true);
+        let mut w = WizardState::new(InstallMode::SameVersion, true, one_custom_step());
         assert_eq!(w.current, StepId::Maintenance);
 
         w.maintenance = MaintenanceChoice::Change;
         assert_eq!(w.steps().len(), 5);
-        assert!(w.steps().contains(&StepId::Components));
+        assert!(w.steps().contains(&StepId::Custom("options".into())));
 
         w.maintenance = MaintenanceChoice::Repair;
         assert_eq!(w.steps().len(), 4);
-        assert!(!w.steps().contains(&StepId::Components));
+        assert!(!w.steps().contains(&StepId::Custom("options".into())));
 
         w.maintenance = MaintenanceChoice::Uninstall;
         assert_eq!(w.steps().len(), 4);
@@ -612,7 +649,7 @@ mod tests {
 
     #[test]
     fn error_on_finish_allows_back_to_confirm_while_success_does_not() {
-        let mut w = WizardState::new(InstallMode::FreshInstall, false, true);
+        let mut w = WizardState::new(InstallMode::FreshInstall, false, one_custom_step());
         w.current = StepId::Finish;
         assert!(!w.can_go_back(true));
         assert!(w.can_go_back(false));
@@ -623,17 +660,20 @@ mod tests {
 
     #[test]
     fn feature_selection_computes_addlocal_and_removed_csv() {
-        let comps = sample_components();
-        let prev = FeatureSelection::from_ids(["gui"], &comps);
-        assert_eq!(prev.addlocal_csv(&comps), "Core,Gui");
+        let feats = sample_features();
+        let prev = FeatureSelection::from_ids(["gui"], &feats);
+        assert_eq!(prev.addlocal_csv(&feats), "Core,Gui");
 
         let mut next = prev.clone();
-        next.set("core", false, &comps); // required cannot be cleared
-        next.set("gui", false, &comps);
-        next.set("extra", true, &comps);
+        next.set("core", false, &feats); // required cannot be cleared
+        next.set("gui", false, &feats);
+        next.set("extra", true, &feats);
         assert!(next.is_selected("core"));
-        assert_eq!(next.addlocal_csv(&comps), "Core,Extra");
-        assert_eq!(next.removed_csv(&prev, &comps).as_deref(), Some("Gui"));
+        assert_eq!(next.addlocal_csv(&feats), "Core,Extra");
+        assert_eq!(next.removed_csv(&prev, &feats).as_deref(), Some("Gui"));
+
+        // Empty feature list defaults to `"ALL"`.
+        assert_eq!(FeatureSelection::default().addlocal_csv(&[]), "ALL");
     }
 
     #[test]

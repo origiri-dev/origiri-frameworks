@@ -124,13 +124,13 @@ impl InstallerBackend for PreviewBackend {
                 version: Some("0.0.9".to_string()),
                 product_code: Some("{00000000-0000-0000-0000-000000000001}".to_string()),
                 install_dir,
-                features: FeatureSelection::from_defaults(&spec.components),
+                features: FeatureSelection::from_defaults(&spec.features),
             }),
             PreviewScenario::Maintenance => Some(InstalledState {
                 version: Some(spec.version.clone()),
                 product_code: Some("{00000000-0000-0000-0000-000000000002}".to_string()),
                 install_dir,
-                features: FeatureSelection::from_defaults(&spec.components),
+                features: FeatureSelection::from_defaults(&spec.features),
             }),
         }
     }

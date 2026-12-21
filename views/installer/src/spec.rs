@@ -1,8 +1,9 @@
 //! Declarative application specification driving `origiri-installer`.
 //!
-//! Consuming applications describe their metadata, components, destination
-//! policy, optional user-data directory, optional post-install launch target,
-//! and MSI metadata through [`InstallerSpec`].
+//! Consuming applications describe their metadata, optional custom intermediate
+//! steps (0, 1, or many), optional MSI feature flags, destination policy,
+//! optional user-data directory, optional post-install launch target, and MSI
+//! metadata through [`InstallerSpec`].
 
 use std::path::PathBuf;
 
@@ -32,43 +33,83 @@ impl LocalizedText {
     }
 }
 
-/// An installable component displayed on the Components wizard step.
+/// An application-defined intermediate wizard step inserted between
+/// `Welcome` / `Maintenance` and `Confirm`.
+///
+/// Applications may declare zero, one, or multiple custom steps (for example,
+/// a license agreement, feature selection, or initial configuration page).
+/// The wizard renders the application's own Slint content for each custom step.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ComponentSpec {
-    /// Stable component identifier (e.g. `"core"`, `"gui"`).
+pub struct CustomStepSpec {
+    /// Stable page identifier (must not collide with built-in `"welcome"`,
+    /// `"maintenance"`, `"confirm"`, `"progress"`, or `"finish"`).
+    pub id: String,
+    /// Sidebar label shown in `StepIndicator`.
+    pub label: LocalizedText,
+    /// Show this step during Fresh Install / Upgrade / Downgrade / Reinstall.
+    pub show_on_install: bool,
+    /// Show this step during Maintenance -> Change.
+    pub show_on_change: bool,
+}
+
+impl CustomStepSpec {
+    /// Step shown on both initial installation/updates and Maintenance -> Change.
+    pub fn install_and_change(id: impl Into<String>, label: LocalizedText) -> Self {
+        Self {
+            id: id.into(),
+            label,
+            show_on_install: true,
+            show_on_change: true,
+        }
+    }
+
+    /// Step shown only during initial installation/updates (skipped in Maintenance).
+    pub fn install_only(id: impl Into<String>, label: LocalizedText) -> Self {
+        Self {
+            id: id.into(),
+            label,
+            show_on_install: true,
+            show_on_change: false,
+        }
+    }
+}
+
+/// An installable backend feature (for example, an MSI `Feature` passed to
+/// `ADDLOCAL` / `REMOVE`).
+///
+/// UI presentation (cards, sections, descriptions, dependency rules) is owned
+/// by the consuming application; `origiri-installer` only tracks selection and
+/// probes installed binaries.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FeatureSpec {
+    /// Stable feature identifier (e.g. `"core"`, `"gui"`).
     pub id: String,
     /// Feature identifier passed to MSI `ADDLOCAL` / `REMOVE` (e.g. `"Core"`, `"Gui"`).
     pub msi_feature: String,
-    /// Required components are always installed and cannot be unchecked.
+    /// Required features are always installed and cannot be unchecked.
     pub required: bool,
     /// Initial selection state on a fresh install.
     pub default_enabled: bool,
-    /// Visual group index; when consecutive components have different groups,
-    /// the UI inserts a subtle horizontal separator between them.
-    pub group: u8,
     /// Optional binary filename inside the install folder used to detect
-    /// whether this component is already installed.
+    /// whether this feature is already installed.
     pub probe_binary: Option<String>,
+    /// Human-readable display label (e.g. for confirmation summaries).
     pub label: LocalizedText,
-    pub description: LocalizedText,
 }
 
-impl ComponentSpec {
+impl FeatureSpec {
     pub fn required(
         id: impl Into<String>,
         msi_feature: impl Into<String>,
         label: LocalizedText,
-        description: LocalizedText,
     ) -> Self {
         Self {
             id: id.into(),
             msi_feature: msi_feature.into(),
             required: true,
             default_enabled: true,
-            group: 0,
             probe_binary: None,
             label,
-            description,
         }
     }
 
@@ -77,23 +118,15 @@ impl ComponentSpec {
         msi_feature: impl Into<String>,
         default_enabled: bool,
         label: LocalizedText,
-        description: LocalizedText,
     ) -> Self {
         Self {
             id: id.into(),
             msi_feature: msi_feature.into(),
             required: false,
             default_enabled,
-            group: 1,
             probe_binary: None,
             label,
-            description,
         }
-    }
-
-    pub fn with_group(mut self, group: u8) -> Self {
-        self.group = group;
-        self
     }
 
     pub fn with_probe_binary(mut self, binary: impl Into<String>) -> Self {
@@ -162,8 +195,8 @@ impl UserDataSpec {
 pub struct LaunchSpec {
     /// Executable filename inside the install directory (e.g. `"omniput-gui.exe"`).
     pub exe_name: String,
-    /// If `Some(id)`, the launch option is only shown when component `id` is installed.
-    pub required_component_id: Option<String>,
+    /// If `Some(id)`, the launch option is only shown when feature `id` is installed.
+    pub required_feature_id: Option<String>,
     pub label: LocalizedText,
     pub description: LocalizedText,
 }
@@ -194,7 +227,8 @@ pub struct InstallerSpec {
     pub tagline: LocalizedText,
     /// Optional custom Welcome body for a fresh installation.
     pub welcome_fresh_body: Option<LocalizedText>,
-    /// Optional custom Maintenance choice descriptions.
+    /// Optional custom Maintenance choice title and descriptions.
+    pub maintenance_change_title: Option<LocalizedText>,
     pub maintenance_change_desc: Option<LocalizedText>,
     pub maintenance_repair_desc: Option<LocalizedText>,
     pub maintenance_uninstall_desc: Option<LocalizedText>,
@@ -203,20 +237,29 @@ pub struct InstallerSpec {
     /// Optional primary note shown on the Confirm page for uninstall.
     pub confirm_uninstall_note: Option<LocalizedText>,
     pub destination: DestinationPolicy,
-    pub components: Vec<ComponentSpec>,
+    /// Zero or more application-defined intermediate steps shown between
+    /// Welcome/Maintenance and Confirm.
+    pub custom_steps: Vec<CustomStepSpec>,
+    /// Zero or more backend features (e.g. MSI `ADDLOCAL`/`REMOVE` features).
+    pub features: Vec<FeatureSpec>,
     pub user_data: Option<UserDataSpec>,
     pub launch: Option<LaunchSpec>,
     pub msi: Option<MsiSpec>,
 }
 
 impl InstallerSpec {
-    /// Returns `true` when at least one optional (non-required) component is defined.
-    pub fn has_optional_components(&self) -> bool {
-        self.components.iter().any(|c| !c.required)
+    /// Returns `true` when at least one custom step is shown during Maintenance -> Change.
+    pub fn has_change_steps(&self) -> bool {
+        self.custom_steps.iter().any(|s| s.show_on_change)
     }
 
-    /// Returns the component with `id`, if present.
-    pub fn component(&self, id: &str) -> Option<&ComponentSpec> {
-        self.components.iter().find(|c| c.id == id)
+    /// Returns the custom step with `id`, if present.
+    pub fn custom_step(&self, id: &str) -> Option<&CustomStepSpec> {
+        self.custom_steps.iter().find(|s| s.id == id)
+    }
+
+    /// Returns the feature with `id`, if present.
+    pub fn feature(&self, id: &str) -> Option<&FeatureSpec> {
+        self.features.iter().find(|f| f.id == id)
     }
 }
