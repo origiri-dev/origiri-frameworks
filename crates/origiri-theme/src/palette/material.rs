@@ -1,8 +1,10 @@
 //! Material Design 3 (M3) Dynamic Color calculation using Material Color Utilities.
 
-use mcu_material_color::{
-    ColorSpecDelegate, ColorSpecDelegateImpl2021, ColorSpecDelegateImpl2025, prelude::*,
+use mcu_dynamiccolor::{
+    ColorSpecDelegate, ColorSpecDelegateImpl2021, ColorSpecDelegateImpl2025, DynamicColor,
+    DynamicScheme, DynamicSchemeOptions, Platform, SpecVersion, Variant,
 };
+use mcu_hct::Hct;
 
 use crate::palette::RgbColor;
 use crate::tokens::{ColorTokens, GroundTokens, Rgba};

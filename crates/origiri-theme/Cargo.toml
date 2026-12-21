@@ -19,7 +19,8 @@ os = [
 ]
 
 [dependencies]
-mcu-material-color = { workspace = true }
+mcu-dynamiccolor = { workspace = true }
+mcu-hct = { workspace = true }
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 dark-light = { workspace = true, optional = true }
