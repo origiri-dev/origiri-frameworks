@@ -1,30 +1,32 @@
-//! Origiri's theme: named color palettes, the design tokens resolved from
-//! them, and the settings an app passes in to choose between them.
+//! Origiri's theme: what the user chooses ([`ThemeSettings`]: a look, a
+//! mode and an accent), the facts about where the app runs
+//! ([`Environment`]), and the design tokens resolved from both
+//! ([`resolve`] → [`ResolvedTheme`]).
 //!
-//! Pure Rust with no UI-toolkit dependency. There is no settings file: an
-//! app builds a [`ThemeSettings`], calls [`resolve`], and pushes the result
-//! into its UI (for Slint, onto the `Tokens` global from `origiri-slint`'s
-//! `ui/tokens.slint`).
-//!
-//! Folded in from what used to be the separate Ayame crates
-//! (`ayame-colors`, `ayame-config`, the Rust half of `ayame-slint`).
-//!
-//! The `os` feature adds [`os`], which reads the OS's own light/dark
-//! preference and accent color (a registry read on Windows, a D-Bus
-//! portal call on Linux, a shell-out on macOS). It's feature-gated, not a
-//! separate crate: with the feature off, none of that platform-specific
-//! code is compiled and none of its dependencies are pulled in, so this
-//! crate stays exactly as pure as before for anyone who doesn't need it.
+//! Pure Rust with no UI-toolkit dependency and no I/O: resolution always
+//! gives the same tokens for the same inputs. The `system` feature adds
+//! [`system`], which reads the user's appearance preferences from the OS
+//! (a registry read on Windows, a D-Bus portal call and `kdeglobals` on
+//! Linux, a shell-out on macOS) and watches them. With the feature off none
+//! of that platform code is compiled and none of its dependencies are
+//! pulled in.
 
+pub mod environment;
 pub mod palette;
 pub mod settings;
 mod tokens;
 
-#[cfg(feature = "os")]
-pub mod os;
+#[cfg(feature = "system")]
+pub mod system;
 
-pub use palette::material::{MaterialSettings, MaterialSpecVersion, MaterialVariant};
-pub use settings::{AnimationSpeed, BorderWidth, CornerRadius, ThemeEngine, ThemeSettings};
+pub use environment::{
+    ColorScheme, DesktopPalette, Environment, MaterialSupport, Platform, SystemAppearance,
+    WindowMaterial,
+};
+pub use palette::material::{MaterialLook, MaterialSpecVersion, MaterialVariant};
+pub use settings::{
+    Accent, AnimationSpeed, BorderWidth, CornerRadius, Look, MaterialChoice, Mode, ThemeSettings,
+};
 pub use tokens::{
     AnimationTokens, ColorTokens, GroundTokens, ResolvedTheme, Rgba, ShapeTokens, SpacingTokens,
     resolve,

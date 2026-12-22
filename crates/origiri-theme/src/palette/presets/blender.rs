@@ -1,6 +1,7 @@
 use crate::palette::{PalettePreset, RgbColor};
 
 use super::VariantInfo;
+use crate::environment::ColorScheme;
 
 // Source: Blender default theme (Blender 4.x / 5.x `userdef_default_theme.c` & `Blender_Dark.xml` / `Blender_Light.xml`)
 // base = editor/properties background (#303030), window = gutter/dark background (#1d1d1d),
@@ -35,14 +36,16 @@ pub const BLENDER_LIGHT: PalettePreset = PalettePreset {
 
 pub const BLENDER_VARIANTS: &[VariantInfo] = &[
     VariantInfo {
-        id: "blender-dark",
-        name: "ダーク",
+        id: "dark",
+        name: "Dark",
+        color_scheme: ColorScheme::Dark,
         preset: BLENDER_DARK,
         default_accent: RgbColor::new(0x47, 0x72, 0xb3), // Blender Blue
     },
     VariantInfo {
-        id: "blender-light",
-        name: "ライト",
+        id: "light",
+        name: "Light",
+        color_scheme: ColorScheme::Light,
         preset: BLENDER_LIGHT,
         default_accent: RgbColor::new(0x56, 0x80, 0xc2), // Blender Blue Light
     },

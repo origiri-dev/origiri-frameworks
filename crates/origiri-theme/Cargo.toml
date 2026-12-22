@@ -5,7 +5,7 @@ edition.workspace = true
 readme            = "README.md"
 
 [features]
-os = [
+system = [
   "dep:dark-light",
   "dep:winreg",
   "dep:windows-sys",

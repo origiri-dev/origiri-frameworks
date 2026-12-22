@@ -1,0 +1,70 @@
+::id(spec-appearance)
+::meta(
+  lang: en
+)
+
+=[ origiri-appearance ]
+
+`origiri-appearance` keeps an app's Slint windows showing its resolved theme: it pushes tokens into the app's `Tokens` global, follows the system while the theme depends on it, and shows the window material the theme resolved. Every origiri app needs exactly this, and it is the one implementation of it.
+
+==[ Why a crate of its own ]
+
+The work needs Slint, and for window materials winit and the OS integration crates. Neither existing home can take that:
+
+- `origiri-theme` resolves themes and has no UI-toolkit dependency.
+- `origiri` is the component library: Slint source, plus the token schema mirrored as tables for Rust. It has no runtime logic and no dependencies.
+
+Without this crate each app carries its own copy of the same glue, and copies drift apart: in what "follow the system" means, and in whether a window that shows a material also follows the system, which it must.
+
+==[ Binding to the app's `Tokens` ]
+
+`Tokens` is generated inside each app by its own Slint compile, so its Rust type exists only there. A macro bridges that:
+
+```rust
+`` origiri_appearance::bind_tokens!(Tokens);
+```
+
+It implements `origiri_appearance::TokenSink` for every component `C` the app's `Tokens` is a global of, so one binding serves the main window, popups and floating windows alike. The property list comes from the token tables in `origiri`, which mirror `tokens.slint` completely (colors, ground colors, shape, spacing, animation) and change together with it.
+
+==[ `Appearance` ]
+
+```rust
+`` let appearance = Appearance::new(settings);   // detects the system, resolves
+`` appearance.attach(&main_window);              // pushes tokens, shows the material
+`` appearance.attach(&floating_window);          // each window has its own Tokens instance
+`` appearance.set_settings(new_settings);        // the user changed the theme
+`` appearance.set_adjust(adjust);                // optional: adjust solid colors before presented()
+```
+
+`Appearance` lives on the UI thread and is not `Send`. Every change (new settings, a new system snapshot, a new adjustment) runs one path: build the `Environment`, `resolve`, adjust, `presented()`, push to every attached window, update every window's material.
+
+===[ Following the system ]
+
+The system is watched exactly while the result depends on it:
+
+- the settings read it (`Mode::System`, `Accent::System`, `Look::Native`), or
+- a window material is shown, since the material's own tint follows the OS by itself.
+
+The watch starts and stops as `set_settings` changes this; an app never starts one itself. Snapshots arrive on a background thread and are handed to the UI thread with `slint::invoke_from_event_loop`.
+
+A Slint platform without an event-loop proxy (a custom platform drawing software-rendered windows, for example) cannot receive them that way. `Appearance::manual(settings)` builds an `Appearance` that never watches; the app polls or listens itself and calls `appearance.system_changed(snapshot)`.
+
+===[ Window materials ]
+
+Behind the `winit` feature:
+
+- `origiri_appearance::window_attributes` is the winit window-attributes hook: it creates windows transparent where a material is supported. `Environment::materials` reports a material as supported only for windows created this way.
+- After a window's native window exists, the resolved material is applied, retinted on scheme changes and cleared when none is resolved.
+- The platform work goes to the OS integration crates by target: `origiri-windows` (feature `backdrop`) on Windows, `origiri-macos` on macOS. This crate maps `WindowMaterial` onto theirs.
+
+Without the feature, no material is ever supported and everything else works unchanged.
+
+==[ Features ]
+
+@table[[ Feature ][ Adds ]
+[ `system` ][ detecting and watching the system (`origiri-theme/system`). Without it the environment's system part is the default, and `Mode::System` / `Accent::System` behave as an OS that reports nothing. ]
+[ `winit` ][ the window-attributes hook and window materials ]]
+
+==[ Specimens ]
+
+Specimen runs set tokens by property name on an interpreted stage, not through generated types. `origiri-appearance` gives the resolved tokens by name (`named_tokens(&ResolvedTheme)`), so every specimen suite uses the same list as the live app. A specimen condition is a `ThemeSettings` plus a hand-built `Environment`, so a suite can cover every look, mode and platform on one host.

@@ -1,23 +1,27 @@
 use crate::palette::{DARK_PRESET, DEFAULT_ACCENT, LIGHT_PRESET, RICE_CARD_PRESET};
 
 use super::VariantInfo;
+use crate::environment::ColorScheme;
 
 pub const ORIGIRI_VARIANTS: &[VariantInfo] = &[
     VariantInfo {
         id: "light",
-        name: "塩むすび",
+        name: "Shio-musubi",
+        color_scheme: ColorScheme::Light,
         preset: LIGHT_PRESET,
         default_accent: DEFAULT_ACCENT,
     },
     VariantInfo {
         id: "dark",
-        name: "海苔むすび",
+        name: "Nori-musubi",
+        color_scheme: ColorScheme::Dark,
         preset: DARK_PRESET,
         default_accent: DEFAULT_ACCENT,
     },
     VariantInfo {
-        id: "origiri-rice-card",
-        name: "海苔むすび (白米カード)",
+        id: "rice-card",
+        name: "Nori-musubi (rice card)",
+        color_scheme: ColorScheme::Dark,
         preset: RICE_CARD_PRESET,
         default_accent: DEFAULT_ACCENT,
     },

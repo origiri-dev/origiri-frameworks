@@ -10,7 +10,7 @@ use origiri_installer::{
     Component, DataLocation, DataRole, Destination, InstallerSpec, KnownFolder, Lang,
     PreviewBackend, PreviewScenario, Session, Text, UserData, slint_state,
 };
-use origiri_theme::{ResolvedTheme, ThemeSettings};
+use origiri_theme::{Environment, Mode, ResolvedTheme, ThemeSettings};
 use slint::{Brush, Color, Model};
 
 const UI_CONTROL_GLYPHS: [char; 13] = [
@@ -32,14 +32,14 @@ const THIN_BY_DESIGN: &[&str] = &["ResizeEdges", "TableView::grip", "ScrollBar"]
 const ALWAYS_ANIMATED: &[&str] = &["ProgressBar"];
 
 struct OrigiriTheme {
-    variant: &'static str,
+    mode: Mode,
 }
 
 impl OrigiriTheme {
     fn light_and_dark() -> [OrigiriTheme; 2] {
         [
-            OrigiriTheme { variant: "dark" },
-            OrigiriTheme { variant: "light" },
+            OrigiriTheme { mode: Mode::Dark },
+            OrigiriTheme { mode: Mode::Light },
         ]
     }
 }
@@ -64,15 +64,15 @@ fn scalar_tokens(theme: &ResolvedTheme) -> [(&'static str, f32); 9] {
 
 impl Condition for OrigiriTheme {
     fn label(&self) -> String {
-        self.variant.to_string()
+        mode_label(self.mode).to_string()
     }
 
     fn prepare(&self, stage: &mut Stage) -> Result<(), String> {
         let settings = ThemeSettings {
-            variant: self.variant.to_string(),
+            mode: self.mode,
             ..ThemeSettings::default()
         };
-        let resolved = origiri_theme::resolve(&settings);
+        let resolved = origiri_theme::resolve(&settings, &Environment::default());
         let brush = |rgba| Value::Brush(Brush::SolidColor(rgba_color(rgba)));
         for (name, token) in origiri::color_tokens_by_name!(resolved.colors) {
             let value = match token {
@@ -350,4 +350,13 @@ fn slint_state_macro_populates_every_field() {
     assert_eq!(state.app_name.as_str(), "Nitium");
     assert_eq!(state.current_page.as_str(), "maintenance");
     assert_eq!(state.steps.row_count(), 4);
+}
+
+/// A theme condition's label, which names its golden files (`@dark`, `@light`).
+fn mode_label(mode: Mode) -> &'static str {
+    match mode {
+        Mode::Dark => "dark",
+        Mode::Light => "light",
+        Mode::System => "system",
+    }
 }

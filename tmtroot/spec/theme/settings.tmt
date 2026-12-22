@@ -1,0 +1,128 @@
+::id(spec-theme-settings)
+::meta(
+  lang: en
+)
+
+=[ Theme settings and looks ]
+
+`origiri-theme` turns what the user chose (`ThemeSettings`) and facts about where the app runs (`Environment`) into concrete token values (`ResolvedTheme`). Resolution is pure: the same two inputs always give the same tokens, and nothing in it touches the OS.
+
+```rust
+`` pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme
+```
+
+==[ What the user chooses: three axes ]
+
+A theme choice is three independent axes. Each word a user sees means one thing on one axis.
+
+- **Look** (a named scheme, Material, Native): which visual design. It decides the palette, the default accent, the shape and the window material.
+- **Mode** (Light, Dark, System): which of the look's two modes.
+- **Accent** (Look, System, a custom color): which accent color.
+
+**Native** is a look: the design of the platform the app runs on. **System** means "as the OS reports it" and is a value of the Mode and Accent axes only. Because the axes are independent, every combination is meaningful: the Origiri look with the system's mode and accent, the native look forced dark, a custom accent on the native look.
+
+```rust
+`` pub struct ThemeSettings {
+``     pub look: Look,
+``     pub mode: Mode,
+``     pub accent: Accent,
+``     /// `None` takes the look's own value.
+``     pub corner_radius: Option<CornerRadius>,
+``     pub border_width: Option<BorderWidth>,
+``     pub window_material: MaterialChoice,
+``     pub animation_speed: AnimationSpeed,
+``     pub animations_enabled: bool,
+``     /// Multiplies the spacing tokens only (not shapes or fonts).
+``     pub ui_scale: f32,
+`` }
+``
+`` pub enum Look {
+``     /// A scheme from the catalogue. `dark` / `light` pin one of its variants
+``     /// for that mode; `None` takes the scheme's declared default.
+``     Scheme { id: String, dark: Option<String>, light: Option<String> },
+``     /// A palette generated from a seed color.
+``     Material(MaterialLook), // seed, variant, contrast, spec version: no mode
+``     /// The platform's own look (see below).
+``     Native,
+`` }
+``
+`` pub enum Mode { Light, Dark, System }
+``
+`` pub enum Accent { Look, System, Custom(RgbColor) }
+``
+`` pub enum MaterialChoice { FromLook, None, Use(WindowMaterial) }
+```
+
+`ThemeSettings::default()` is the Origiri look, `Mode::System`, `Accent::Look`, no shape overrides and `MaterialChoice::FromLook`.
+
+Mode is applied by resolution, never stored inside a look: a Material look has no `is_dark` of its own, and a scheme is chosen as a whole, its variant for each mode following from it.
+
+==[ The environment ]
+
+```rust
+`` pub struct Environment {
+``     pub platform: Platform,
+``     pub system: SystemAppearance,
+``     /// The window materials the app's windows can actually show.
+``     pub materials: MaterialSupport,
+`` }
+```
+
+`Environment::default()` is deterministic: `Platform::Other`, `SystemAppearance::default()`, no materials. An app fills it from the running system (`origiri-appearance` does). A test or specimen fills it by hand, which is how any platform's look is rendered and checked on any host.
+
+==[ Looks ]
+
+A look decides four things: the palette for each mode, the default accent, the shape (corner radius, border width) and the window material it prefers. Shape is part of the look: a look whose controls are rounder or flatter than Origiri's changes the shape tokens, not only the colors.
+
+===[ Schemes ]
+
+Every scheme in the catalogue declares:
+
+- its variants, each tagged with the `ColorScheme` it is for;
+- a default dark variant and a default light variant. Both are required, so `Mode::System` always has a variant to switch to; a test enforces this for the whole catalogue;
+- its shape (a `CornerRadius` and a `BorderWidth` step);
+- its preferred window material, or none.
+
+The scheme decides which variant a mode maps to. An app never maps modes to variant ids itself.
+
+===[ Material ]
+
+The palette is generated from the `MaterialLook` (`seed`, `variant`, `contrast`, `spec_version`), dark or light as the resolved mode says. Since the palette grows from the seed, the accent axis chooses the seed: `Accent::Look` keeps the look's own, `System` and `Custom` replace it. Shape is Origiri's; no preferred window material.
+
+===[ Native ]
+
+`Look::Native` stands for one look per `Environment::platform`:
+
+@table[[ Platform ][ Palette ][ Shape ][ Preferred material ]
+[ Windows ][ the Fluent scheme                            ][ Fluent's    ][ Mica                      ]
+[ macOS   ][ the Cupertino scheme                         ][ Cupertino's ][ the macOS window material ]
+[ Linux   ][ the desktop palette, else the Origiri scheme ][ Origiri's   ][ none                      ]
+[ Other ][ the Origiri scheme ][ Origiri's ][ none ]]
+
+On Linux the desktop palette is used only when it was written for the resolved mode (`DesktopPalette::color_scheme`). Its own accent is the desktop's selection color (`DesktopPalette::accent`), else the Origiri variant's. Forcing the opposite mode falls back to the Origiri variant for that mode, since the desktop published no palette for it. Linux desktops do not share one platform design and those that publish no palette expose only mode and accent, so Linux has no fixed native scheme of its own.
+
+The Cupertino scheme and the macOS window material are part of this design; they arrive with the Cupertino palette and the macOS integration crate (`origiri-macos`).
+
+==[ Accent ]
+
+- `Accent::Look`: the look's own accent (the variant's, the desktop's selection color, or the Material seed).
+- `Accent::System`: `env.system.accent`; when the OS reports none, the look's own accent.
+- `Accent::Custom(color)`: that color.
+
+==[ Window material ]
+
+`WindowMaterial` names a material the OS draws behind a window (`Mica`, `MicaAlt`, `Acrylic`, and the macOS materials once `origiri-macos` exists). It is plain data here; drawing it is the OS integration crates' job.
+
+The material is decided in one place, during resolution:
+
++ The wanted material is `settings.window_material`: the look's preferred one for `FromLook`, nothing for `None`, the named one for `Use`.
++ It is shown only when `env.materials` supports it.
++ `ResolvedTheme::window_material` is the shown material, or `None`.
+
+The colors drawn on the window's ground resolve over the backdrop (the window background transparent, the colors on it translucent) exactly when a material is shown. Because both come from the same step, the tokens and the material behind them can never disagree.
+
+`ResolvedTheme` keeps the solid colors; `ResolvedTheme::presented()` gives the colors to push, transformed over the backdrop when a material is shown. An app that adjusts colors (contrast, say) adjusts the solid ones, between `resolve` and `presented`, so the transparency is always derived from the colors it really shows.
+
+==[ Persistence ]
+
+`ThemeSettings` is plain data with no persistence of its own. An app that remembers the user's theme stores the three axes separately, as the user chose them.

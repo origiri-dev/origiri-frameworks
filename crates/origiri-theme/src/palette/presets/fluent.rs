@@ -1,6 +1,7 @@
 use crate::palette::{PalettePreset, RgbColor};
 
 use super::VariantInfo;
+use crate::environment::ColorScheme;
 
 // Source: Windows 11 Fluent Design / WinUI 3 solid neutral surface tokens.
 // Dark: SolidBackgroundFillColorBase (#202020), CardBackgroundFillColorDefault
@@ -35,14 +36,16 @@ pub const FLUENT_LIGHT: PalettePreset = PalettePreset {
 
 pub const FLUENT_VARIANTS: &[VariantInfo] = &[
     VariantInfo {
-        id: "fluent-dark",
-        name: "ダーク",
+        id: "dark",
+        name: "Dark",
+        color_scheme: ColorScheme::Dark,
         preset: FLUENT_DARK,
         default_accent: RgbColor::new(0x60, 0xcd, 0xff), // Windows 11 Dark Accent Blue
     },
     VariantInfo {
-        id: "fluent-light",
-        name: "ライト",
+        id: "light",
+        name: "Light",
+        color_scheme: ColorScheme::Light,
         preset: FLUENT_LIGHT,
         default_accent: RgbColor::new(0x00, 0x5f, 0xb8), // Windows 11 Light Accent Blue
     },

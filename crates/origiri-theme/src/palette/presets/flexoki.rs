@@ -1,6 +1,7 @@
 use crate::palette::{PalettePreset, RgbColor};
 
 use super::VariantInfo;
+use crate::environment::ColorScheme;
 
 // Source: stephango.com/flexoki (official site): `paper`/`bg` for the content,
 // `bg-2` for the chrome, `ui` for the raised shade; `window`/`alternate_base`
@@ -34,14 +35,16 @@ pub const FLEXOKI_DARK: PalettePreset = PalettePreset {
 
 pub const FLEXOKI_VARIANTS: &[VariantInfo] = &[
     VariantInfo {
-        id: "flexoki-light",
-        name: "ライト",
+        id: "light",
+        name: "Light",
+        color_scheme: ColorScheme::Light,
         preset: FLEXOKI_LIGHT,
         default_accent: RgbColor::new(0x20, 0x5e, 0xa6), // blue-600
     },
     VariantInfo {
-        id: "flexoki-dark",
-        name: "ダーク",
+        id: "dark",
+        name: "Dark",
+        color_scheme: ColorScheme::Dark,
         preset: FLEXOKI_DARK,
         default_accent: RgbColor::new(0x43, 0x85, 0xbe), // blue-400
     },

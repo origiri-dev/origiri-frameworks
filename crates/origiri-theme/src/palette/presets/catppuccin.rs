@@ -1,6 +1,7 @@
 use crate::palette::{PalettePreset, RgbColor};
 
 use super::VariantInfo;
+use crate::environment::ColorScheme;
 
 // Source: github.com/catppuccin/catppuccin's own README palette table
 // (Base/Mantle/Text/Surface0/Surface2 per flavor). Default accent is Mauve
@@ -60,26 +61,30 @@ pub const CATPPUCCIN_MOCHA: PalettePreset = PalettePreset {
 
 pub const CATPPUCCIN_VARIANTS: &[VariantInfo] = &[
     VariantInfo {
-        id: "catppuccin-latte",
+        id: "latte",
         name: "Latte",
+        color_scheme: ColorScheme::Light,
         preset: CATPPUCCIN_LATTE,
         default_accent: RgbColor::new(0x88, 0x39, 0xef), // mauve
     },
     VariantInfo {
-        id: "catppuccin-frappe",
+        id: "frappe",
         name: "Frappé",
+        color_scheme: ColorScheme::Dark,
         preset: CATPPUCCIN_FRAPPE,
         default_accent: RgbColor::new(0xca, 0x9e, 0xe6), // mauve
     },
     VariantInfo {
-        id: "catppuccin-macchiato",
+        id: "macchiato",
         name: "Macchiato",
+        color_scheme: ColorScheme::Dark,
         preset: CATPPUCCIN_MACCHIATO,
         default_accent: RgbColor::new(0xc6, 0xa0, 0xf6), // mauve
     },
     VariantInfo {
-        id: "catppuccin-mocha",
+        id: "mocha",
         name: "Mocha",
+        color_scheme: ColorScheme::Dark,
         preset: CATPPUCCIN_MOCHA,
         default_accent: RgbColor::new(0xcb, 0xa6, 0xf7), // mauve
     },

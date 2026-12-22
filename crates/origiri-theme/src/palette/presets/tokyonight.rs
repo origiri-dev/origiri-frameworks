@@ -1,6 +1,7 @@
 use crate::palette::{PalettePreset, RgbColor};
 
 use super::VariantInfo;
+use crate::environment::ColorScheme;
 
 // Source: github.com/folke/tokyonight.nvim, `lua/tokyonight/colors/storm.lua`
 // and `colors/night.lua` (bg/bg_dark/bg_highlight/fg/fg_dark/blue), and the
@@ -48,20 +49,23 @@ pub const TOKYONIGHT_DAY: PalettePreset = PalettePreset {
 
 pub const TOKYONIGHT_VARIANTS: &[VariantInfo] = &[
     VariantInfo {
-        id: "tokyonight-storm",
+        id: "storm",
         name: "Storm",
+        color_scheme: ColorScheme::Dark,
         preset: TOKYONIGHT_STORM,
         default_accent: RgbColor::new(0x7a, 0xa2, 0xf7), // blue
     },
     VariantInfo {
-        id: "tokyonight-night",
+        id: "night",
         name: "Night",
+        color_scheme: ColorScheme::Dark,
         preset: TOKYONIGHT_NIGHT,
         default_accent: RgbColor::new(0x7a, 0xa2, 0xf7), // blue (inherited from storm)
     },
     VariantInfo {
-        id: "tokyonight-day",
+        id: "day",
         name: "Day",
+        color_scheme: ColorScheme::Light,
         preset: TOKYONIGHT_DAY,
         default_accent: RgbColor::new(0x2e, 0x7d, 0xe9), // blue
     },

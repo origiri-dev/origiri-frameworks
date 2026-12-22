@@ -2,26 +2,33 @@
 
 Origiri's theme, as pure Rust with no UI-toolkit dependency:
 
-- `palette` -- the light/dark presets and a registry of named color schemes
-  (`palette::presets::SCHEMES`), plus the logic that composes a preset with
-  an accent color into the full set of roles.
-- `ThemeSettings` -- what an app chooses: palette variant, optional accent,
-  corner radius, border width, animation speed, UI scale. Plain data; there
-  is no settings file. An app that persists the user's choices builds a
-  `ThemeSettings` from them at startup.
-- `resolve(&ThemeSettings) -> ResolvedTheme` -- concrete color, shape,
-  spacing and animation tokens. For Slint, push them onto the `Tokens`
-  global from `origiri-slint`'s `ui/tokens.slint`.
+- `ThemeSettings` -- what the user chooses, on three independent axes: the
+  look (a scheme, Material, or Native: the platform's own look), the mode
+  (Light, Dark, System) and the accent (the look's own, the system's, or a
+  custom color), plus shape overrides, window material, motion and UI scale.
+  Plain data; an app that remembers the user's choice stores the axes itself.
+- `Environment` -- where the app runs: the platform, what the system reports
+  (`SystemAppearance`: color scheme, accent, desktop palette) and which
+  window materials can be shown. Plain data, built by hand in tests.
+- `resolve(&ThemeSettings, &Environment) -> ResolvedTheme` -- concrete
+  color, shape, spacing and animation tokens, the resolved mode and the
+  window material shown. Push `ResolvedTheme::presented()` onto the `Tokens`
+  global from `origiri`'s `ui/tokens.slint`.
+- `palette::presets::SCHEMES` -- the scheme catalogue. Each scheme declares
+  its variant for each mode, its shape and its preferred window material.
+- `system` (feature `system`) -- reads and watches the user's appearance
+  preferences from the OS.
 
-Folded in from what used to be the separate Ayame crates.
+The design is in `tmtroot/spec/theme/settings.tmt` and
+`tmtroot/spec/theme/system.tmt`.
 
 ## Color scheme credits
 
-Every scheme in `presets::SCHEMES` besides Ayame's own is ported from a
-third-party project's published palette. Only the numeric color values
-were used (no source code); each is cited in `presets.rs` alongside the
-exact upstream file/page it came from. Credited here per each project's
-license terms:
+Every editor color scheme in `presets::SCHEMES` besides Origiri's own is
+ported from a third-party project's published palette. Only the numeric
+color values were used (no source code); each is cited in its
+`palette/presets/*.rs` file alongside the exact source it came from.
+Credited here per each project's license terms:
 
 | Scheme | Project | License |
 | --- | --- | --- |
@@ -29,3 +36,6 @@ license terms:
 | Catppuccin | [catppuccin/catppuccin](https://github.com/catppuccin/catppuccin) | MIT License |
 | Flexoki | [kepano/flexoki](https://github.com/kepano/flexoki) ([stephango.com/flexoki](https://stephango.com/flexoki)) | MIT License |
 | Blender | [Blender](https://www.blender.org) | GPL-2.0-or-later |
+
+The platform schemes (Fluent, Cupertino) use the platforms' system colors
+as they render; each file names the system color every role is taken from.

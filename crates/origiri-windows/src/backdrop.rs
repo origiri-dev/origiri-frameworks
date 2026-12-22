@@ -8,13 +8,14 @@
 //! backdrop should be. The sequence:
 //!
 //! 1. [`is_supported`] decides once whether the app shows a backdrop.
-//! 2. That same answer goes into the theme (`origiri_theme::ThemeSettings::
-//!    backdrop`), so the window's ground (`Tokens.window-background`) is
-//!    transparent exactly when a backdrop is behind it.
+//! 2. That same answer goes into the theme (`origiri_theme::Environment::
+//!    materials`), so the resolved theme shows a material, and the window's
+//!    ground (`Tokens.window-background`) is transparent, exactly when a
+//!    backdrop is behind it.
 //! 3. Once the native window exists, [`apply`] turns the backdrop on, with the
 //!    tint matching the app's color scheme; [`set_dark`] follows later
 //!    scheme changes, and [`clear`] turns it off again.
-//! 4. The app follows the OS theme (`origiri_theme::os::watch`) and
+//! 4. The app follows the OS theme (`origiri_theme::system::watch`) and
 //!    re-resolves its tokens and calls [`set_dark`] on each change. This is
 //!    not optional: the backdrop's own tint follows the OS by itself, so
 //!    tokens resolved once drift away from it.

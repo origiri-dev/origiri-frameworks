@@ -1,19 +1,24 @@
-//! Resolves a [`ThemeSettings`] into concrete design tokens (colors, shape,
-//! spacing, animation durations). The values mirror `ui/tokens.slint`'s
-//! `Tokens` global in `origiri-slint` 1:1 -- keep both in sync by hand if
-//! either changes.
+//! Resolves a [`ThemeSettings`] for an [`Environment`] into concrete design
+//! tokens (colors, shape, spacing, animation durations). The values mirror
+//! the `Tokens` global in `origiri`'s `ui/tokens.slint` 1:1 -- keep both in
+//! sync by hand if either changes.
 
 use crate::palette::{self, RgbColor, contrast_ratio};
-use crate::settings::{AnimationSpeed, BorderWidth, CornerRadius, ThemeSettings};
+use crate::environment::{ColorScheme, Environment, Platform, WindowMaterial};
+use crate::palette::material::MaterialLook;
+use crate::palette::presets::{self, LookShape, SchemeInfo};
+use crate::settings::{
+    Accent, AnimationSpeed, BorderWidth, CornerRadius, Look, MaterialChoice, Mode, ThemeSettings,
+};
 
 /// 8-bit RGBA, straight (not premultiplied) alpha, as Slint's `Color`.
 ///
-/// Every token is opaque (`a: 255`) unless [`ThemeSettings::backdrop`] is
-/// set: a translucent color changes with whatever is drawn under it, so each
-/// ground gets its own pre-blended set instead (see [`GroundTokens`]). With a
-/// backdrop the background ground is no longer a known color, so
-/// `window_background` and the washes in `on_background` turn translucent
-/// (see [`resolve`]).
+/// Every solid token is opaque (`a: 255`): a translucent color changes with
+/// whatever is drawn under it, so each ground gets its own pre-blended set
+/// instead (see [`GroundTokens`]). Over a window material the background
+/// ground is no longer a known color, so [`ResolvedTheme::presented`] turns
+/// `window_background` and the washes in `on_background` translucent
+/// (see [`ColorTokens::over_backdrop`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rgba {
     pub r: u8,
@@ -109,13 +114,13 @@ pub struct ColorTokens {
     /// disabled fills that sit on top of other content paint with it too.
     pub background: Rgba,
     /// What the window's own ground (its root, and the shell regions that are
-    /// the background ground) paints: `background`, or fully transparent while
-    /// [`ThemeSettings::backdrop`] is set.
+    /// the background ground) paints: `background`, or fully transparent over a
+    /// window material ([`ColorTokens::over_backdrop`]).
     pub window_background: Rgba,
     pub surface: Rgba,
     pub surface_raised: Rgba,
     /// An in-window layer on the window's ground (a card, a section): the
-    /// `surface` color, or with [`ThemeSettings::backdrop`] its translucent
+    /// `surface` color, or over a window material its translucent
     /// equivalent over `background`, so the backdrop tints it. Floating
     /// things (menus, popups, dialogs, toasts) stay on the opaque `surface` /
     /// `surface_raised`: they sit over content, not over the backdrop. Both
@@ -148,7 +153,7 @@ pub struct ColorTokens {
 /// blended against that ground. A view picks the set for the ground it
 /// sits on instead of tinting a color at the point of use.
 ///
-/// With [`ThemeSettings::backdrop`], `on_background`'s washes are instead the
+/// Over a window material, `on_background`'s washes are instead the
 /// translucent colors that blend to the same result over the solid
 /// `background`; its text colors stay opaque.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -172,57 +177,6 @@ pub struct GroundTokens {
     pub destructive_border: Rgba,
     pub success_soft: Rgba,
     pub success_border: Rgba,
-}
-
-impl ColorTokens {
-    /// Every color under its path in `ui/tokens.slint`'s `Tokens`: a color
-    /// property (`text-primary`) or a field of a ground's `GroundColors`
-    /// property (`on-surface.hover`).
-    pub fn slint_properties(&self) -> Vec<(String, Rgba)> {
-        let mut out: Vec<(String, Rgba)> = vec![
-            ("background".into(), self.background),
-            ("window-background".into(), self.window_background),
-            ("surface".into(), self.surface),
-            ("surface-raised".into(), self.surface_raised),
-            ("layer".into(), self.layer),
-            ("accent".into(), self.accent),
-            ("text-on-accent".into(), self.text_on_accent),
-            ("text-on-destructive".into(), self.text_on_destructive),
-            ("text-primary".into(), self.text_primary),
-            ("destructive".into(), self.destructive),
-            ("accent-hover".into(), self.accent_hover),
-            ("accent-pressed".into(), self.accent_pressed),
-            ("destructive-hover".into(), self.destructive_hover),
-            ("destructive-pressed".into(), self.destructive_pressed),
-            ("success".into(), self.success),
-            ("warning".into(), self.warning),
-        ];
-        for (ground, g) in [
-            ("on-background", &self.on_background),
-            ("on-surface", &self.on_surface),
-            ("on-raised", &self.on_raised),
-        ] {
-            for (name, color) in [
-                ("border", g.border),
-                ("border-hover", g.border_hover),
-                ("divider", g.divider),
-                ("hover", g.hover),
-                ("pressed", g.pressed),
-                ("selected", g.selected),
-                ("text-secondary", g.text_secondary),
-                ("text-disabled", g.text_disabled),
-                ("accent-soft", g.accent_soft),
-                ("accent-strong", g.accent_strong),
-                ("destructive-soft", g.destructive_soft),
-                ("destructive-border", g.destructive_border),
-                ("success-soft", g.success_soft),
-                ("success-border", g.success_border),
-            ] {
-                out.push((format!("{ground}.{name}"), color));
-            }
-        }
-        out
-    }
 }
 
 /// A fixed semantic constant (`Theme.qml`'s `negativeTextColor`)
@@ -285,51 +239,51 @@ fn ground_tokens(ground: RgbColor, text: RgbColor, accent: RgbColor) -> GroundTo
 /// - Everything drawn over a ground is blended against that ground, once
 ///   per ground (`on_background`, `on_surface`, `on_raised`), all opaque.
 fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorTokens {
-    let composed = palette::compose_palette(preset, accent);
-    let bg_text = if contrast_ratio(composed.base, composed.text) >= 4.5 {
-        composed.text
+    let text_on_accent = palette::contrasting_text_color(accent);
+    let bg_text = if contrast_ratio(preset.base, preset.text) >= 4.5 {
+        preset.text
     } else {
-        palette::contrasting_text_color(composed.base)
+        palette::contrasting_text_color(preset.base)
     };
-    let surf_text = if contrast_ratio(composed.button, composed.button_text) >= 4.5 {
-        composed.button_text
+    let surf_text = if contrast_ratio(preset.button, preset.button_text) >= 4.5 {
+        preset.button_text
     } else {
-        composed.text
+        preset.text
     };
-    let raised_text = if contrast_ratio(composed.light, composed.button_text) >= 4.5 {
-        composed.button_text
+    let raised_text = if contrast_ratio(preset.light, preset.button_text) >= 4.5 {
+        preset.button_text
     } else {
-        composed.text
+        preset.text
     };
-    let on_bg = ground_tokens(composed.base, bg_text, composed.highlight);
-    let on_surf = ground_tokens(composed.button, surf_text, composed.highlight);
-    let on_raised = ground_tokens(composed.light, raised_text, composed.highlight);
+    let on_bg = ground_tokens(preset.base, bg_text, accent);
+    let on_surf = ground_tokens(preset.button, surf_text, accent);
+    let on_raised = ground_tokens(preset.light, raised_text, accent);
 
-    let primary = Rgba::opaque(composed.highlight);
-    let on_primary = Rgba::opaque(composed.highlighted_text);
-    let primary_container = Rgba::opaque(opaque_blend(composed.highlight, composed.base, 0.25));
-    let on_primary_container = Rgba::opaque(composed.text);
+    let primary = Rgba::opaque(accent);
+    let on_primary = Rgba::opaque(text_on_accent);
+    let primary_container = Rgba::opaque(opaque_blend(accent, preset.base, 0.25));
+    let on_primary_container = Rgba::opaque(preset.text);
 
-    let secondary = Rgba::opaque(composed.highlight);
-    let on_secondary = Rgba::opaque(composed.highlighted_text);
-    let secondary_container = Rgba::opaque(opaque_blend(composed.highlight, composed.button, 0.15));
-    let on_secondary_container = Rgba::opaque(composed.text);
+    let secondary = Rgba::opaque(accent);
+    let on_secondary = Rgba::opaque(text_on_accent);
+    let secondary_container = Rgba::opaque(opaque_blend(accent, preset.button, 0.15));
+    let on_secondary_container = Rgba::opaque(preset.text);
 
-    let tertiary = Rgba::opaque(opaque_blend(composed.highlight, composed.text, 0.4));
-    let on_tertiary = Rgba::opaque(composed.highlighted_text);
-    let tertiary_container = Rgba::opaque(opaque_blend(composed.highlight, composed.base, 0.15));
-    let on_tertiary_container = Rgba::opaque(composed.text);
+    let tertiary = Rgba::opaque(opaque_blend(accent, preset.text, 0.4));
+    let on_tertiary = Rgba::opaque(text_on_accent);
+    let tertiary_container = Rgba::opaque(opaque_blend(accent, preset.base, 0.15));
+    let on_tertiary_container = Rgba::opaque(preset.text);
 
     let error = Rgba::opaque(DESTRUCTIVE);
     let on_error = Rgba::opaque(palette::contrasting_text_color(DESTRUCTIVE));
-    let error_container = Rgba::opaque(opaque_blend(DESTRUCTIVE, composed.base, 0.2));
+    let error_container = Rgba::opaque(opaque_blend(DESTRUCTIVE, preset.base, 0.2));
     let on_error_container = Rgba::opaque(DESTRUCTIVE);
 
-    let surface_container_lowest = Rgba::opaque(composed.base);
-    let surface_container_low = Rgba::opaque(composed.base);
-    let surface_container = Rgba::opaque(composed.button);
-    let surface_container_high = Rgba::opaque(composed.light);
-    let surface_container_highest = Rgba::opaque(composed.light);
+    let surface_container_lowest = Rgba::opaque(preset.base);
+    let surface_container_low = Rgba::opaque(preset.base);
+    let surface_container = Rgba::opaque(preset.button);
+    let surface_container_high = Rgba::opaque(preset.light);
+    let surface_container_highest = Rgba::opaque(preset.light);
 
     let on_surface_variant = on_bg.text_secondary;
     let outline = on_bg.border;
@@ -366,18 +320,18 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
         outline,
         outline_variant,
 
-        background: Rgba::opaque(composed.base),
-        window_background: Rgba::opaque(composed.base),
-        surface: Rgba::opaque(composed.button),
-        surface_raised: Rgba::opaque(composed.light),
-        layer: Rgba::opaque(composed.button),
-        accent: Rgba::opaque(composed.highlight),
-        text_on_accent: Rgba::opaque(composed.highlighted_text),
+        background: Rgba::opaque(preset.base),
+        window_background: Rgba::opaque(preset.base),
+        surface: Rgba::opaque(preset.button),
+        surface_raised: Rgba::opaque(preset.light),
+        layer: Rgba::opaque(preset.button),
+        accent: Rgba::opaque(accent),
+        text_on_accent: Rgba::opaque(text_on_accent),
         text_on_destructive: Rgba::opaque(palette::contrasting_text_color(DESTRUCTIVE)),
-        text_primary: Rgba::opaque(composed.text),
+        text_primary: Rgba::opaque(preset.text),
         destructive: Rgba::opaque(DESTRUCTIVE),
-        accent_hover: Rgba::opaque(opaque_blend(WHITE, composed.highlight, 0.12)),
-        accent_pressed: Rgba::opaque(opaque_blend(BLACK, composed.highlight, 0.2)),
+        accent_hover: Rgba::opaque(opaque_blend(WHITE, accent, 0.12)),
+        accent_pressed: Rgba::opaque(opaque_blend(BLACK, accent, 0.2)),
         destructive_hover: Rgba::opaque(opaque_blend(WHITE, DESTRUCTIVE, 0.12)),
         destructive_pressed: Rgba::opaque(opaque_blend(BLACK, DESTRUCTIVE, 0.2)),
         success: Rgba::opaque(SUCCESS),
@@ -463,12 +417,31 @@ pub struct AnimationTokens {
     pub very_long_ms: i32,
 }
 
+/// A theme resolved for one environment: the solid token values, the mode
+/// they were resolved for, and the window material shown behind them.
 #[derive(Debug, Clone, Copy)]
 pub struct ResolvedTheme {
+    /// The colors as on an opaque window. Push [`presented`](Self::presented),
+    /// which is these unless a window material is shown; adjust these.
     pub colors: ColorTokens,
+    pub color_scheme: ColorScheme,
+    /// The material shown behind the app's windows, or `None`.
+    pub window_material: Option<WindowMaterial>,
     pub shape: ShapeTokens,
     pub spacing: SpacingTokens,
     pub animation: AnimationTokens,
+}
+
+impl ResolvedTheme {
+    /// The colors to push: [`colors`](Self::colors) over the backdrop
+    /// ([`ColorTokens::over_backdrop`]) when a window material is shown,
+    /// else as they are. An app that adjusts colors adjusts `colors` first.
+    pub fn presented(&self) -> ColorTokens {
+        match self.window_material {
+            Some(_) => self.colors.over_backdrop(),
+            None => self.colors,
+        }
+    }
 }
 
 /// The least-alpha color that, composited over `ground`, gives `opaque` again
@@ -531,7 +504,7 @@ fn translucent_washes(g: &mut GroundTokens, ground: RgbColor) {
 }
 
 impl ColorTokens {
-    /// These solid tokens over a system backdrop ([`ThemeSettings::backdrop`]):
+    /// These solid tokens over a window material:
     /// the window's ground becomes transparent, the in-window `layer` becomes
     /// the translucent equivalent of `surface` over `background`, and the
     /// washes drawn on the background and surface grounds become their
@@ -541,11 +514,10 @@ impl ColorTokens {
     /// read, not layered, and its contrast was checked against the solid
     /// ground.
     ///
-    /// [`resolve`] applies this when [`ThemeSettings::backdrop`] is set. An app
-    /// that adjusts the solid tokens itself (its own `background` / `surface` /
-    /// ground washes) resolves without the backdrop, makes its adjustments,
-    /// and calls this last, so the translucent tokens are derived from the
-    /// colors it actually shows.
+    /// [`ResolvedTheme::presented`] applies this when a material is shown. An
+    /// app that adjusts the solid tokens itself adjusts
+    /// [`ResolvedTheme::colors`] first, so the translucent tokens are derived
+    /// from the colors it actually shows.
     pub fn over_backdrop(mut self) -> Self {
         let rgb = |c: Rgba| RgbColor::new(c.r, c.g, c.b);
         let (background, surface) = (rgb(self.background), rgb(self.surface));
@@ -560,38 +532,38 @@ impl ColorTokens {
     }
 }
 
-/// Resolves `settings` into concrete token values. Pure arithmetic --
-/// cheap enough to call again on every settings change rather than patching
-/// individual fields.
-pub fn resolve(settings: &ThemeSettings) -> ResolvedTheme {
-    let solid = match &settings.engine {
-        crate::settings::ThemeEngine::Material(material_settings) => {
-            palette::material::resolve_material_colors(material_settings, ground_tokens)
-        }
-        crate::settings::ThemeEngine::Preset => {
-            let accent = settings
-                .accent
-                .unwrap_or_else(|| palette::default_accent_for(&settings.variant));
-            let preset = settings
-                .preset_override
-                .unwrap_or_else(|| palette::preset_by_id(&settings.variant));
-            resolve_colors(preset, accent)
-        }
+/// Resolves what the user chose (`settings`) for where the app runs (`env`)
+/// into concrete token values. Pure: the same inputs always give the same
+/// tokens, cheap enough to call again on every change.
+pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
+    let color_scheme = match settings.mode {
+        Mode::Light => ColorScheme::Light,
+        Mode::Dark => ColorScheme::Dark,
+        Mode::System => env.system.color_scheme,
     };
-    let colors = if settings.backdrop {
-        solid.over_backdrop()
-    } else {
-        solid
+    let look = resolve_look(&settings.look, color_scheme, settings.accent, env);
+
+    let wanted = match settings.window_material {
+        MaterialChoice::FromLook => look.material,
+        MaterialChoice::None => None,
+        MaterialChoice::Use(material) => Some(material),
     };
+    let window_material = wanted.filter(|material| env.materials.supports(*material));
 
     let multiplier = animation_speed_multiplier(settings.animation_speed);
     let duration = |base_ms: f32| scaled_duration(base_ms, multiplier, settings.animations_enabled);
 
     ResolvedTheme {
-        colors,
+        colors: look.colors,
+        color_scheme,
+        window_material,
         shape: ShapeTokens {
-            corner_radius_px: corner_radius_px(settings.corner_radius),
-            border_width_px: border_width_px(settings.border_width),
+            corner_radius_px: corner_radius_px(
+                settings.corner_radius.unwrap_or(look.shape.corner_radius),
+            ),
+            border_width_px: border_width_px(
+                settings.border_width.unwrap_or(look.shape.border_width),
+            ),
         },
         spacing: SpacingTokens {
             small_px: BASE_SPACING_SMALL_PX * settings.ui_scale,
@@ -608,9 +580,215 @@ pub fn resolve(settings: &ThemeSettings) -> ResolvedTheme {
     }
 }
 
+/// What a look contributes for one mode: its solid colors (with the accent
+/// axis applied), its shape and its preferred window material.
+struct ResolvedLook {
+    colors: ColorTokens,
+    shape: LookShape,
+    material: Option<WindowMaterial>,
+}
+
+fn resolve_look(
+    look: &Look,
+    color_scheme: ColorScheme,
+    accent: Accent,
+    env: &Environment,
+) -> ResolvedLook {
+    match look {
+        Look::Scheme { id, dark, light } => {
+            let scheme = presets::scheme(id).unwrap_or_else(presets::origiri);
+            let pinned = match color_scheme {
+                ColorScheme::Dark => dark.as_deref(),
+                ColorScheme::Light => light.as_deref(),
+            };
+            resolve_scheme(scheme, color_scheme, pinned, accent, env)
+        }
+        Look::Material(material) => {
+            // A Material palette is generated from its seed, so the accent
+            // axis chooses the seed.
+            let seed = accent_color(accent, env, material.seed);
+            let look = MaterialLook {
+                seed,
+                ..material.clone()
+            };
+            ResolvedLook {
+                colors: palette::material::resolve_material_colors(
+                    &look,
+                    color_scheme.is_dark(),
+                    ground_tokens,
+                ),
+                shape: presets::ORIGIRI_SHAPE,
+                material: None,
+            }
+        }
+        Look::Native => resolve_native(color_scheme, accent, env),
+    }
+}
+
+/// The look [`Look::Native`] stands for on `env.platform`.
+fn resolve_native(color_scheme: ColorScheme, accent: Accent, env: &Environment) -> ResolvedLook {
+    let scheme_look = |id: &str| {
+        let scheme = presets::scheme(id).unwrap_or_else(presets::origiri);
+        resolve_scheme(scheme, color_scheme, None, accent, env)
+    };
+    match env.platform {
+        Platform::Windows => scheme_look(presets::FLUENT),
+        Platform::MacOS => scheme_look(presets::CUPERTINO),
+        Platform::Linux => match env
+            .system
+            .desktop_palette
+            .filter(|desktop| desktop.color_scheme == color_scheme)
+        {
+            Some(desktop) => {
+                let own = desktop.accent.unwrap_or_else(|| {
+                    presets::origiri()
+                        .variant_for(color_scheme, None)
+                        .default_accent
+                });
+                ResolvedLook {
+                    colors: resolve_colors(desktop.palette, accent_color(accent, env, own)),
+                    shape: presets::ORIGIRI_SHAPE,
+                    material: None,
+                }
+            }
+            None => scheme_look(presets::ORIGIRI),
+        },
+        Platform::Other => scheme_look(presets::ORIGIRI),
+    }
+}
+
+fn resolve_scheme(
+    scheme: &SchemeInfo,
+    color_scheme: ColorScheme,
+    pinned: Option<&str>,
+    accent: Accent,
+    env: &Environment,
+) -> ResolvedLook {
+    let variant = scheme.variant_for(color_scheme, pinned);
+    ResolvedLook {
+        colors: resolve_colors(
+            variant.preset,
+            accent_color(accent, env, variant.default_accent),
+        ),
+        shape: scheme.shape,
+        material: scheme.material,
+    }
+}
+
+/// The accent the accent axis picks, given the look's own (`look_accent`).
+fn accent_color(accent: Accent, env: &Environment, look_accent: RgbColor) -> RgbColor {
+    match accent {
+        Accent::Look => look_accent,
+        Accent::System => env.system.accent.unwrap_or(look_accent),
+        Accent::Custom(color) => color,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::environment::{DesktopPalette, MaterialSupport, SystemAppearance};
+    use crate::palette::material::MaterialVariant;
+
+    fn dark(look: Look) -> ThemeSettings {
+        ThemeSettings {
+            look,
+            mode: Mode::Dark,
+            ..ThemeSettings::default()
+        }
+    }
+
+    fn on(platform: Platform) -> Environment {
+        Environment {
+            platform,
+            ..Environment::default()
+        }
+    }
+
+    /// Every scheme variant, pinned in its own mode.
+    fn every_variant() -> Vec<ThemeSettings> {
+        presets::SCHEMES
+            .iter()
+            .flat_map(|scheme| {
+                scheme.variants.iter().map(|v| {
+                    let pin = Some(v.id.to_string());
+                    let (mode, look) = match v.color_scheme {
+                        ColorScheme::Dark => (
+                            Mode::Dark,
+                            Look::Scheme { id: scheme.id.into(), dark: pin, light: None },
+                        ),
+                        ColorScheme::Light => (
+                            Mode::Light,
+                            Look::Scheme { id: scheme.id.into(), dark: None, light: pin },
+                        ),
+                    };
+                    ThemeSettings { look, mode, ..ThemeSettings::default() }
+                })
+            })
+            .collect()
+    }
+
+    /// Every scheme variant plus a Material look in both modes.
+    fn every_look() -> Vec<ThemeSettings> {
+        let mut all = every_variant();
+        for mode in [Mode::Light, Mode::Dark] {
+            all.push(ThemeSettings {
+                look: Look::Material(MaterialLook::default()),
+                mode,
+                ..ThemeSettings::default()
+            });
+        }
+        all
+    }
+
+    /// Every color under its path in `ui/tokens.slint`'s `Tokens`: a color
+    /// property (`text-primary`) or a field of a ground's `GroundColors`
+    /// property (`on-surface.hover`).
+    fn slint_properties(c: &ColorTokens) -> Vec<(String, Rgba)> {
+        let mut out: Vec<(String, Rgba)> = vec![
+            ("background".into(), c.background),
+            ("window-background".into(), c.window_background),
+            ("surface".into(), c.surface),
+            ("surface-raised".into(), c.surface_raised),
+            ("layer".into(), c.layer),
+            ("accent".into(), c.accent),
+            ("text-on-accent".into(), c.text_on_accent),
+            ("text-on-destructive".into(), c.text_on_destructive),
+            ("text-primary".into(), c.text_primary),
+            ("destructive".into(), c.destructive),
+            ("accent-hover".into(), c.accent_hover),
+            ("accent-pressed".into(), c.accent_pressed),
+            ("destructive-hover".into(), c.destructive_hover),
+            ("destructive-pressed".into(), c.destructive_pressed),
+            ("success".into(), c.success),
+            ("warning".into(), c.warning),
+        ];
+        for (ground, g) in [
+            ("on-background", &c.on_background),
+            ("on-surface", &c.on_surface),
+            ("on-raised", &c.on_raised),
+        ] {
+            for (name, color) in [
+                ("border", g.border),
+                ("border-hover", g.border_hover),
+                ("divider", g.divider),
+                ("hover", g.hover),
+                ("pressed", g.pressed),
+                ("selected", g.selected),
+                ("text-secondary", g.text_secondary),
+                ("text-disabled", g.text_disabled),
+                ("accent-soft", g.accent_soft),
+                ("accent-strong", g.accent_strong),
+                ("destructive-soft", g.destructive_soft),
+                ("destructive-border", g.destructive_border),
+                ("success-soft", g.success_soft),
+                ("success-border", g.success_border),
+            ] {
+                out.push((format!("{ground}.{name}"), color));
+            }
+        }
+        out
+    }
 
     #[test]
     fn corner_radius_presets() {
@@ -637,296 +815,297 @@ mod tests {
 
     #[test]
     fn animation_speed_scales_base_durations() {
-        assert_eq!(
-            scaled_duration(50.0, animation_speed_multiplier(AnimationSpeed::Slow), true),
-            88
-        );
-        assert_eq!(
-            scaled_duration(
-                500.0,
-                animation_speed_multiplier(AnimationSpeed::Fast),
-                true
-            ),
-            250
-        );
-        assert_eq!(
-            scaled_duration(
-                300.0,
-                animation_speed_multiplier(AnimationSpeed::Normal),
-                true
-            ),
-            360
-        );
+        let at = |speed, base| scaled_duration(base, animation_speed_multiplier(speed), true);
+        assert_eq!(at(AnimationSpeed::Slow, 50.0), 88);
+        assert_eq!(at(AnimationSpeed::Fast, 500.0), 250);
+        assert_eq!(at(AnimationSpeed::Normal, 300.0), 360);
     }
 
     #[test]
-    fn opaque_blend_matches_the_qml_formula() {
+    fn opaque_blend_mixes_linearly_in_8_bit() {
         let white = RgbColor::new(255, 255, 255);
         let black = RgbColor::new(0, 0, 0);
-        assert_eq!(
-            opaque_blend(white, black, 0.5),
-            RgbColor::new(128, 128, 128)
-        );
+        assert_eq!(opaque_blend(white, black, 0.5), RgbColor::new(128, 128, 128));
     }
 
     #[test]
     fn ui_scale_scales_spacing_only() {
-        let theme = resolve(&ThemeSettings {
-            ui_scale: 2.0,
-            ..ThemeSettings::default()
-        });
+        let settings = ThemeSettings { ui_scale: 2.0, ..ThemeSettings::default() };
+        let theme = resolve(&settings, &Environment::default());
         assert_eq!(theme.spacing.small_px, 8.0);
         assert_eq!(theme.spacing.medium_px, 16.0);
         assert_eq!(theme.spacing.large_px, 32.0);
-        assert_eq!(
-            theme.shape.corner_radius_px, 4.0,
-            "shape is unaffected by ui_scale"
-        );
+        assert_eq!(theme.shape.corner_radius_px, 4.0, "shape is unaffected by ui_scale");
     }
 
     #[test]
-    fn default_settings_use_the_dark_variant_with_its_own_accent() {
-        let theme = resolve(&ThemeSettings::default());
-        let accent = palette::DEFAULT_ACCENT;
-        assert_eq!(theme.colors.accent, Rgba::opaque(accent));
-        let dark = palette::DARK_PRESET;
-        assert_eq!(theme.colors.background, Rgba::opaque(dark.base));
-    }
-
-    #[test]
-    fn explicit_accent_and_variant_override_the_defaults() {
-        let accent = RgbColor::new(0x11, 0x22, 0x33);
-        let theme = resolve(&ThemeSettings::preset("catppuccin-mocha", Some(accent)));
-        assert_eq!(theme.colors.accent, Rgba::opaque(accent));
-        let mocha = palette::preset_by_id("catppuccin-mocha");
-        assert_eq!(theme.colors.background, Rgba::opaque(mocha.base));
-    }
-
-    #[test]
-    fn variant_accent_is_used_when_none_is_given() {
-        let theme = resolve(&ThemeSettings::preset("catppuccin-mocha", None));
-        assert_eq!(
-            theme.colors.accent,
-            Rgba::opaque(palette::default_accent_for("catppuccin-mocha"))
-        );
-    }
-
-    #[test]
-    fn material_engine_resolves_all_m3_roles() {
-        let c = resolve(&ThemeSettings::default()).colors;
-        let hex = |r: Rgba| format!("#{:02x}{:02x}{:02x}", r.r, r.g, r.b);
-        println!("primary: {}", hex(c.primary));
-        println!("on-primary: {}", hex(c.on_primary));
-        println!("primary-container: {}", hex(c.primary_container));
-        println!("on-primary-container: {}", hex(c.on_primary_container));
-        println!("secondary: {}", hex(c.secondary));
-        println!("on-secondary: {}", hex(c.on_secondary));
-        println!("secondary-container: {}", hex(c.secondary_container));
-        println!("on-secondary-container: {}", hex(c.on_secondary_container));
-        println!("tertiary: {}", hex(c.tertiary));
-        println!("on-tertiary: {}", hex(c.on_tertiary));
-        println!("tertiary-container: {}", hex(c.tertiary_container));
-        println!("on-tertiary-container: {}", hex(c.on_tertiary_container));
-        println!("error: {}", hex(c.error));
-        println!("on-error: {}", hex(c.on_error));
-        println!("error-container: {}", hex(c.error_container));
-        println!("on-error-container: {}", hex(c.on_error_container));
-        println!(
-            "surface-container-lowest: {}",
-            hex(c.surface_container_lowest)
-        );
-        println!("surface-container-low: {}", hex(c.surface_container_low));
-        println!("surface-container: {}", hex(c.surface_container));
-        println!("surface-container-high: {}", hex(c.surface_container_high));
-        println!(
-            "surface-container-highest: {}",
-            hex(c.surface_container_highest)
-        );
-        println!("outline: {}", hex(c.outline));
-        println!("outline-variant: {}", hex(c.outline_variant));
-
-        for variant in [
-            crate::palette::material::MaterialVariant::TonalSpot,
-            crate::palette::material::MaterialVariant::Vivid,
-            crate::palette::material::MaterialVariant::Expressive,
-            crate::palette::material::MaterialVariant::FruitSalad,
-            crate::palette::material::MaterialVariant::Rainbow,
-            crate::palette::material::MaterialVariant::Spritz,
-            crate::palette::material::MaterialVariant::Monochrome,
-            crate::palette::material::MaterialVariant::Content,
-        ] {
-            let settings = ThemeSettings::material(crate::palette::material::MaterialSettings {
-                seed: RgbColor::new(0x42, 0x85, 0xf4), // Google blue
-                variant,
-                is_dark: true,
-                contrast: 0.0,
-                ..Default::default()
-            });
-            let theme = resolve(&settings);
-            assert_eq!(theme.colors.primary.a, 255);
-            assert_eq!(theme.colors.on_primary.a, 255);
-            assert_eq!(theme.colors.primary_container.a, 255);
-            assert_eq!(theme.colors.secondary.a, 255);
-            assert_eq!(theme.colors.tertiary.a, 255);
-            assert_eq!(theme.colors.surface_container_lowest.a, 255);
-            assert_eq!(theme.colors.surface_container_high.a, 255);
-            assert_eq!(theme.colors.outline.a, 255);
+    fn system_mode_follows_the_reported_scheme() {
+        let mut env = Environment::default();
+        for scheme in [ColorScheme::Light, ColorScheme::Dark] {
+            env.system.color_scheme = scheme;
+            let theme = resolve(&ThemeSettings::default(), &env);
+            assert_eq!(theme.color_scheme, scheme);
+            let want = presets::origiri().variant_for(scheme, None).preset.base;
+            assert_eq!(theme.colors.background, Rgba::opaque(want));
         }
     }
 
     #[test]
-    fn every_token_is_opaque() {
-        for scheme in palette::presets::SCHEMES {
-            for v in scheme.variants {
-                let c = resolve(&ThemeSettings::preset(v.id, None)).colors;
-                for g in [c.on_background, c.on_surface, c.on_raised] {
-                    for t in [
-                        g.border,
-                        g.divider,
-                        g.hover,
-                        g.pressed,
-                        g.selected,
-                        g.text_secondary,
-                        g.text_disabled,
-                        g.accent_soft,
-                        g.accent_strong,
-                        g.border_hover,
-                        g.destructive_soft,
-                        g.destructive_border,
-                        g.success_soft,
-                        g.success_border,
-                    ] {
-                        assert_eq!(t.a, 255, "{}", v.id);
+    fn forced_mode_ignores_the_reported_scheme() {
+        let mut env = Environment::default();
+        env.system.color_scheme = ColorScheme::Light;
+        let theme = resolve(&dark(Look::scheme(presets::ORIGIRI)), &env);
+        assert_eq!(theme.color_scheme, ColorScheme::Dark);
+        assert_eq!(theme.colors.background, Rgba::opaque(palette::DARK_PRESET.base));
+    }
+
+    #[test]
+    fn a_scheme_resolves_its_default_variant_and_accent() {
+        let theme = resolve(&dark(Look::scheme("catppuccin")), &Environment::default());
+        let mocha = presets::scheme("catppuccin").unwrap().variant("mocha").unwrap();
+        assert_eq!(theme.colors.background, Rgba::opaque(mocha.preset.base));
+        assert_eq!(theme.colors.accent, Rgba::opaque(mocha.default_accent));
+    }
+
+    #[test]
+    fn an_unknown_scheme_resolves_as_origiri() {
+        let theme = resolve(&dark(Look::scheme("no-such-scheme")), &Environment::default());
+        assert_eq!(theme.colors.background, Rgba::opaque(palette::DARK_PRESET.base));
+    }
+
+    #[test]
+    fn the_accent_axis_picks_the_accent() {
+        let reported = RgbColor::new(0x11, 0x22, 0x33);
+        let custom = RgbColor::new(0x44, 0x55, 0x66);
+        let mut env = Environment::default();
+        env.system.accent = Some(reported);
+        let with = |accent| {
+            let settings = ThemeSettings { accent, ..dark(Look::scheme(presets::ORIGIRI)) };
+            resolve(&settings, &env).colors.accent
+        };
+        assert_eq!(with(Accent::Look), Rgba::opaque(palette::DEFAULT_ACCENT));
+        assert_eq!(with(Accent::System), Rgba::opaque(reported));
+        assert_eq!(with(Accent::Custom(custom)), Rgba::opaque(custom));
+
+        env.system.accent = None;
+        let settings = ThemeSettings { accent: Accent::System, ..dark(Look::scheme(presets::ORIGIRI)) };
+        assert_eq!(
+            resolve(&settings, &env).colors.accent,
+            Rgba::opaque(palette::DEFAULT_ACCENT),
+            "the look's own accent when the OS reports none"
+        );
+    }
+
+    #[test]
+    fn a_material_look_takes_the_accent_as_its_seed() {
+        let seed = RgbColor::new(0x42, 0x85, 0xf4);
+        let look = Look::Material(MaterialLook::default());
+        let custom = ThemeSettings { accent: Accent::Custom(seed), ..dark(look.clone()) };
+        let seeded = dark(Look::Material(MaterialLook { seed, ..MaterialLook::default() }));
+        let env = Environment::default();
+        assert_eq!(resolve(&custom, &env).colors, resolve(&seeded, &env).colors);
+    }
+
+    #[test]
+    fn every_material_variant_resolves_opaque_m3_roles() {
+        for variant in [
+            MaterialVariant::TonalSpot,
+            MaterialVariant::Vivid,
+            MaterialVariant::Expressive,
+            MaterialVariant::FruitSalad,
+            MaterialVariant::Rainbow,
+            MaterialVariant::Spritz,
+            MaterialVariant::Monochrome,
+            MaterialVariant::Content,
+        ] {
+            let look = Look::Material(MaterialLook {
+                seed: RgbColor::new(0x42, 0x85, 0xf4),
+                variant,
+                ..MaterialLook::default()
+            });
+            let c = resolve(&dark(look), &Environment::default()).colors;
+            for role in [
+                c.primary,
+                c.on_primary,
+                c.primary_container,
+                c.secondary,
+                c.tertiary,
+                c.surface_container_lowest,
+                c.surface_container_high,
+                c.outline,
+            ] {
+                assert_eq!(role.a, 255, "{variant:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn native_stands_for_the_platform_look() {
+        let scheme_base = |id: &str| {
+            let scheme = presets::scheme(id).unwrap();
+            Rgba::opaque(scheme.variant_for(ColorScheme::Dark, None).preset.base)
+        };
+        for (platform, id) in [
+            (Platform::Windows, presets::FLUENT),
+            (Platform::MacOS, presets::CUPERTINO),
+            (Platform::Linux, presets::ORIGIRI),
+            (Platform::Other, presets::ORIGIRI),
+        ] {
+            let theme = resolve(&dark(Look::Native), &on(platform));
+            assert_eq!(theme.colors.background, scheme_base(id), "{platform:?}");
+            let shape = presets::scheme(id).unwrap().shape;
+            assert_eq!(theme.shape.corner_radius_px, corner_radius_px(shape.corner_radius));
+        }
+    }
+
+    #[test]
+    fn native_on_linux_uses_the_desktop_palette_only_for_its_own_mode() {
+        let palette = palette::presets::SCHEMES[0].variants[0].preset; // any palette
+        let desktop_accent = RgbColor::new(0x3d, 0xae, 0xe9);
+        let mut env = on(Platform::Linux);
+        env.system.desktop_palette = Some(DesktopPalette {
+            color_scheme: ColorScheme::Light,
+            palette,
+            accent: Some(desktop_accent),
+        });
+        let light = ThemeSettings { look: Look::Native, mode: Mode::Light, ..ThemeSettings::default() };
+        let theme = resolve(&light, &env);
+        assert_eq!(theme.colors.background, Rgba::opaque(palette.base));
+        assert_eq!(theme.colors.accent, Rgba::opaque(desktop_accent));
+
+        let theme = resolve(&dark(Look::Native), &env);
+        assert_eq!(
+            theme.colors.background,
+            Rgba::opaque(palette::DARK_PRESET.base),
+            "no desktop palette for the other mode: Origiri's"
+        );
+    }
+
+    #[test]
+    fn a_window_material_is_shown_only_where_supported() {
+        let native = dark(Look::Native);
+        let unsupported = on(Platform::Windows);
+        assert_eq!(resolve(&native, &unsupported).window_material, None);
+
+        let supported = Environment {
+            materials: MaterialSupport::NONE.with(WindowMaterial::Mica),
+            ..on(Platform::Windows)
+        };
+        assert_eq!(resolve(&native, &supported).window_material, Some(WindowMaterial::Mica));
+
+        let none = ThemeSettings { window_material: MaterialChoice::None, ..native.clone() };
+        assert_eq!(resolve(&none, &supported).window_material, None);
+
+        let acrylic = ThemeSettings {
+            window_material: MaterialChoice::Use(WindowMaterial::Acrylic),
+            ..native
+        };
+        assert_eq!(resolve(&acrylic, &supported).window_material, None);
+        let all = Environment { materials: MaterialSupport::ALL, ..on(Platform::Windows) };
+        assert_eq!(resolve(&acrylic, &all).window_material, Some(WindowMaterial::Acrylic));
+    }
+
+    #[test]
+    fn shape_overrides_replace_the_look_shape() {
+        let settings = ThemeSettings {
+            corner_radius: Some(CornerRadius::Large),
+            border_width: Some(BorderWidth::Thick),
+            ..dark(Look::Native)
+        };
+        let theme = resolve(&settings, &on(Platform::MacOS));
+        assert_eq!(theme.shape.corner_radius_px, 14.0);
+        assert_eq!(theme.shape.border_width_px, 2.0);
+    }
+
+    #[test]
+    fn every_solid_token_is_opaque() {
+        for settings in every_look() {
+            let c = resolve(&settings, &Environment::default()).colors;
+            for (path, color) in slint_properties(&c) {
+                assert_eq!(color.a, 255, "{path} in {settings:?}");
+            }
+        }
+    }
+
+    fn over(top: Rgba, ground: Rgba) -> [u8; 3] {
+        let a = top.a as f32 / 255.0;
+        let mix = |f: u8, b: u8| (f as f32 * a + b as f32 * (1.0 - a)).round() as u8;
+        [mix(top.r, ground.r), mix(top.g, ground.g), mix(top.b, ground.b)]
+    }
+
+    fn presented_over_mica(settings: &ThemeSettings) -> (ColorTokens, ColorTokens) {
+        let env = Environment { materials: MaterialSupport::ALL, ..Environment::default() };
+        let settings = ThemeSettings {
+            window_material: MaterialChoice::Use(WindowMaterial::Mica),
+            ..settings.clone()
+        };
+        let theme = resolve(&settings, &env);
+        assert_eq!(theme.window_material, Some(WindowMaterial::Mica));
+        (theme.colors, theme.presented())
+    }
+
+    #[test]
+    fn presented_washes_blend_back_to_the_solid_tokens_over_their_ground() {
+        for settings in every_look() {
+            let (solid, shown) = presented_over_mica(&settings);
+            for (ground, s, b) in [
+                (solid.background, solid.on_background, shown.on_background),
+                (solid.surface, solid.on_surface, shown.on_surface),
+            ] {
+                for (name, s, b) in [
+                    ("border", s.border, b.border),
+                    ("divider", s.divider, b.divider),
+                    ("hover", s.hover, b.hover),
+                    ("pressed", s.pressed, b.pressed),
+                    ("selected", s.selected, b.selected),
+                    ("accent_soft", s.accent_soft, b.accent_soft),
+                    ("accent_strong", s.accent_strong, b.accent_strong),
+                    ("border_hover", s.border_hover, b.border_hover),
+                    ("destructive_soft", s.destructive_soft, b.destructive_soft),
+                    ("destructive_border", s.destructive_border, b.destructive_border),
+                    ("success_soft", s.success_soft, b.success_soft),
+                    ("success_border", s.success_border, b.success_border),
+                ] {
+                    let got = over(b, ground);
+                    for (g, w) in got.into_iter().zip([s.r, s.g, s.b]) {
+                        assert!(
+                            g.abs_diff(w) <= 1,
+                            "{name} in {settings:?}: {b:?} over ground = {got:?}, want {s:?}"
+                        );
                     }
                 }
             }
         }
     }
 
-    fn backdrop_variants() -> Vec<ThemeSettings> {
-        let mut all: Vec<ThemeSettings> = palette::presets::SCHEMES
-            .iter()
-            .flat_map(|s| s.variants.iter().map(|v| ThemeSettings::preset(v.id, None)))
-            .collect();
-        for is_dark in [false, true] {
-            all.push(ThemeSettings::material(crate::MaterialSettings {
-                is_dark,
-                ..Default::default()
-            }));
-        }
-        all
-    }
-
-    fn over(top: Rgba, ground: Rgba) -> [u8; 3] {
-        let a = top.a as f32 / 255.0;
-        let mix = |f: u8, b: u8| (f as f32 * a + b as f32 * (1.0 - a)).round() as u8;
-        [
-            mix(top.r, ground.r),
-            mix(top.g, ground.g),
-            mix(top.b, ground.b),
-        ]
-    }
-
     #[test]
-    fn backdrop_washes_blend_back_to_the_solid_tokens_over_their_ground() {
-        for solid_settings in backdrop_variants() {
-            let solid = resolve(&solid_settings).colors;
-            let backdrop = resolve(&ThemeSettings {
-                backdrop: true,
-                ..solid_settings.clone()
-            })
-            .colors;
-            for (ground, s, b) in [
-                (
-                    solid.background,
-                    solid.on_background,
-                    backdrop.on_background,
-                ),
-                (solid.surface, solid.on_surface, backdrop.on_surface),
-            ] {
-                assert_washes_blend_back(&solid_settings, ground, s, b);
-            }
-        }
-    }
-
-    fn assert_washes_blend_back(
-        solid_settings: &ThemeSettings,
-        ground: Rgba,
-        s: GroundTokens,
-        b: GroundTokens,
-    ) {
-        {
-            for (name, s, b) in [
-                ("border", s.border, b.border),
-                ("divider", s.divider, b.divider),
-                ("hover", s.hover, b.hover),
-                ("pressed", s.pressed, b.pressed),
-                ("selected", s.selected, b.selected),
-                ("accent_soft", s.accent_soft, b.accent_soft),
-                ("accent_strong", s.accent_strong, b.accent_strong),
-                ("border_hover", s.border_hover, b.border_hover),
-                ("destructive_soft", s.destructive_soft, b.destructive_soft),
-                (
-                    "destructive_border",
-                    s.destructive_border,
-                    b.destructive_border,
-                ),
-                ("success_soft", s.success_soft, b.success_soft),
-                ("success_border", s.success_border, b.success_border),
-            ] {
-                let got = over(b, ground);
-                for (g, w) in got.into_iter().zip([s.r, s.g, s.b]) {
-                    assert!(
-                        g.abs_diff(w) <= 1,
-                        "{name} in {solid_settings:?}: {b:?} over background = {got:?}, want {s:?}"
-                    );
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn backdrop_only_changes_the_window_ground_and_its_washes() {
-        for solid_settings in backdrop_variants() {
-            let solid = resolve(&solid_settings).colors;
-            let backdrop = resolve(&ThemeSettings {
-                backdrop: true,
-                ..solid_settings.clone()
-            })
-            .colors;
+    fn presented_changes_only_the_window_ground_and_its_washes() {
+        for settings in every_look() {
+            let (solid, shown) = presented_over_mica(&settings);
             assert_eq!(solid.window_background, solid.background);
-            assert_eq!(backdrop.window_background.a, 0);
-            assert_eq!(backdrop.background, solid.background);
-            assert_eq!(backdrop.background.a, 255);
-            assert_eq!(
-                backdrop.on_background.text_secondary,
-                solid.on_background.text_secondary
-            );
-            assert_eq!(
-                backdrop.on_background.text_disabled,
-                solid.on_background.text_disabled
-            );
-            assert_eq!(backdrop.text_primary, solid.text_primary);
-            assert_eq!(
-                backdrop.on_surface.text_secondary,
-                solid.on_surface.text_secondary
-            );
-            assert_eq!(
-                backdrop.on_surface.text_disabled,
-                solid.on_surface.text_disabled
-            );
-            assert_eq!(backdrop.surface, solid.surface);
-            assert_eq!(backdrop.surface_raised, solid.surface_raised);
-            assert_eq!(backdrop.on_raised, solid.on_raised);
+            assert_eq!(shown.window_background.a, 0);
+            assert_eq!(shown.background, solid.background);
+            assert_eq!(shown.on_background.text_secondary, solid.on_background.text_secondary);
+            assert_eq!(shown.on_background.text_disabled, solid.on_background.text_disabled);
+            assert_eq!(shown.text_primary, solid.text_primary);
+            assert_eq!(shown.on_surface.text_secondary, solid.on_surface.text_secondary);
+            assert_eq!(shown.on_surface.text_disabled, solid.on_surface.text_disabled);
+            assert_eq!(shown.surface, solid.surface);
+            assert_eq!(shown.surface_raised, solid.surface_raised);
+            assert_eq!(shown.on_raised, solid.on_raised);
             assert_eq!(solid.layer, solid.surface);
-            let layer = over(backdrop.layer, solid.background);
-            for (g, w) in layer
-                .into_iter()
-                .zip([solid.surface.r, solid.surface.g, solid.surface.b])
-            {
-                assert!(g.abs_diff(w) <= 1, "layer in {solid_settings:?}");
+            let layer = over(shown.layer, solid.background);
+            for (g, w) in layer.into_iter().zip([solid.surface.r, solid.surface.g, solid.surface.b]) {
+                assert!(g.abs_diff(w) <= 1, "layer in {settings:?}");
             }
         }
+    }
+
+    #[test]
+    fn presented_is_the_solid_colors_without_a_material() {
+        let theme = resolve(&ThemeSettings::default(), &Environment::default());
+        assert_eq!(theme.window_material, None);
+        assert_eq!(theme.presented(), theme.colors);
     }
 
     #[test]
@@ -938,55 +1117,54 @@ mod tests {
     #[test]
     fn quiet_text_stays_readable_on_every_ground_of_every_variant() {
         let rgb = |t: Rgba| RgbColor::new(t.r, t.g, t.b);
-        for scheme in palette::presets::SCHEMES {
-            for v in scheme.variants {
-                let c = resolve(&ThemeSettings::preset(v.id, None)).colors;
-                for (name, ground, g) in [
-                    ("background", c.background, c.on_background),
-                    ("surface", c.surface, c.on_surface),
-                    ("raised", c.surface_raised, c.on_raised),
+        for settings in every_variant() {
+            let c = resolve(&settings, &Environment::default()).colors;
+            for (name, ground, g) in [
+                ("background", c.background, c.on_background),
+                ("surface", c.surface, c.on_surface),
+                ("raised", c.surface_raised, c.on_raised),
+            ] {
+                // On the ground itself the floors are absolute; under the
+                // pointer or when selected they are as high as the body text
+                // itself reaches there (the accent wash can leave even that
+                // short of them).
+                for (over, backing, strict) in [
+                    ("", rgb(ground), true),
+                    (" hovered", rgb(g.hover), false),
+                    (" selected", rgb(g.selected), false),
                 ] {
-                    // On the ground itself the floors are absolute; under the
-                    // pointer or when selected they are as high as the body
-                    // text itself reaches there (the accent wash can leave
-                    // even that short of them).
-                    for (over, backing, strict) in [
-                        ("", rgb(ground), true),
-                        (" hovered", rgb(g.hover), false),
-                        (" selected", rgb(g.selected), false),
-                    ] {
-                        let cap = contrast_ratio(rgb(c.text_primary), backing);
-                        let floor = |min: f32| if strict { min } else { min.min(cap) - 0.05 };
-                        let s = contrast_ratio(rgb(g.text_secondary), backing);
-                        let d = contrast_ratio(rgb(g.text_disabled), backing);
-                        assert!(
-                            s >= floor(TEXT_SECONDARY_MIN_CONTRAST),
-                            "{} secondary on{over} {name}: {s}",
-                            v.id
-                        );
-                        assert!(
-                            d >= floor(TEXT_DISABLED_MIN_CONTRAST),
-                            "{} disabled on{over} {name}: {d}",
-                            v.id
-                        );
-                    }
+                    let cap = contrast_ratio(rgb(c.text_primary), backing);
+                    let floor = |min: f32| if strict { min } else { min.min(cap) - 0.05 };
+                    let s = contrast_ratio(rgb(g.text_secondary), backing);
+                    let d = contrast_ratio(rgb(g.text_disabled), backing);
+                    assert!(
+                        s >= floor(TEXT_SECONDARY_MIN_CONTRAST),
+                        "secondary on{over} {name}: {s} in {settings:?}"
+                    );
+                    assert!(
+                        d >= floor(TEXT_DISABLED_MIN_CONTRAST),
+                        "disabled on{over} {name}: {d} in {settings:?}"
+                    );
                 }
             }
         }
     }
 
-    /// `ui/tokens.slint`'s literal defaults are the default theme resolved;
-    /// this fails (and prints the lines to paste) when they drift apart.
+    /// The Origiri dark look, which `ui/tokens.slint`'s literal defaults are.
+    fn tokens_slint_theme() -> ColorTokens {
+        resolve(&dark(Look::scheme(presets::ORIGIRI)), &Environment::default()).colors
+    }
+
+    /// `ui/tokens.slint`'s literal defaults are the Origiri dark look
+    /// resolved; this fails (and prints the lines to paste) when they drift.
     #[test]
-    fn tokens_slint_defaults_match_the_resolved_default_theme() {
+    fn tokens_slint_defaults_match_the_origiri_dark_look() {
         let slint = include_str!("../../origiri/ui/tokens.slint");
         // `name` is a color property, `set.field` a field of a
         // `GroundColors` property (declared one field per line).
         let declared = |path: &str| -> Option<String> {
             let value = |l: &str, prefix: &str, end: char| {
-                l.trim()
-                    .strip_prefix(prefix)
-                    .map(|v| v.trim_end_matches(end).to_string())
+                l.trim().strip_prefix(prefix).map(|v| v.trim_end_matches(end).to_string())
             };
             match path.split_once('.') {
                 None => {
@@ -1006,36 +1184,29 @@ mod tests {
             }
         };
         let mut wrong = Vec::new();
-        for (path, c) in resolve(&ThemeSettings::default()).colors.slint_properties() {
+        for (path, c) in slint_properties(&tokens_slint_theme()) {
             let want = format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
             if declared(&path).as_deref() != Some(want.as_str()) {
                 wrong.push(format!("    {path}: {want}"));
             }
         }
-        assert!(
-            wrong.is_empty(),
-            "tokens.slint is out of date:\n{}",
-            wrong.join("\n")
-        );
+        assert!(wrong.is_empty(), "tokens.slint is out of date:\n{}", wrong.join("\n"));
     }
 
-    /// Same check as `tokens_slint_defaults_match_the_resolved_default_theme`,
-    /// for `origiri-mobile`'s `ThemeColors` global -- its roles are a named
-    /// subset of `ColorTokens`/`GroundTokens` (see
+    /// Same check for `origiri-mobile`'s `ThemeColors` global -- its roles
+    /// are a named subset of `ColorTokens` / `GroundTokens` (see
     /// `origiri_mobile::push_mobile_color_tokens!`'s field list, which this
-    /// mirrors), not `slint_properties()`'s full desktop vocabulary.
+    /// mirrors).
     #[test]
-    fn mobile_theme_colors_defaults_match_the_resolved_default_theme() {
+    fn mobile_theme_colors_defaults_match_the_origiri_dark_look() {
         let slint = include_str!("../../origiri-mobile/ui/tokens.slint");
         let declared = |name: &str| -> Option<String> {
             let prefix = format!("in-out property <color> {name}: ");
             slint.lines().find_map(|l| {
-                l.trim()
-                    .strip_prefix(&prefix)
-                    .map(|v| v.trim_end_matches(';').to_string())
+                l.trim().strip_prefix(&prefix).map(|v| v.trim_end_matches(';').to_string())
             })
         };
-        let c = resolve(&ThemeSettings::default()).colors;
+        let c = tokens_slint_theme();
         let mapping: [(&str, Rgba); 33] = [
             ("foreground", c.text_primary),
             ("danger", c.destructive),
@@ -1083,5 +1254,13 @@ mod tests {
             "origiri-mobile's ui/tokens.slint ThemeColors is out of date:\n{}",
             wrong.join("\n")
         );
+    }
+
+    #[test]
+    fn the_default_system_appearance_reports_nothing() {
+        let system = SystemAppearance::default();
+        assert_eq!(system.color_scheme, ColorScheme::Light);
+        assert_eq!(system.accent, None);
+        assert_eq!(system.desktop_palette, None);
     }
 }

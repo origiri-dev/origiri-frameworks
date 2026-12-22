@@ -1,14 +1,10 @@
-//! Reads the OS's own light/dark preference and accent color, so an app
-//! can offer a "follow the system" theme choice alongside its own named
-//! presets.
+//! Reads the user's appearance preferences from the OS (feature `system`):
+//! [`detect`] takes a one-shot [`SystemAppearance`] snapshot, [`watch`]
+//! follows the OS's changes while the app runs.
 //!
-//! [`detect`] is a one-shot snapshot taken when called (app startup, or
-//! whenever the user picks "System" in a theme picker). [`watch`] follows
-//! the OS's changes while the app runs, for an app whose theme follows the
-//! system: it is opt-in, and an app that doesn't call it keeps the theme it
-//! resolved at startup. An app that shows a system backdrop
-//! (`ThemeSettings::backdrop`) must watch: the backdrop's own tint follows
-//! the OS regardless, so tokens resolved once would drift away from it.
+//! Only readings: the color scheme, the accent and, where the desktop
+//! publishes one, its full palette. What a platform looks like is a look
+//! ([`Look::Native`](crate::Look::Native)), not something read here.
 
 #[cfg(target_os = "linux")]
 mod portal;
@@ -22,13 +18,9 @@ mod portal;
 )]
 mod accent;
 
-#[cfg_attr(target_os = "linux", path = "full_palette/linux.rs")]
-#[cfg_attr(target_os = "windows", path = "full_palette/windows.rs")]
-#[cfg_attr(
-    not(any(target_os = "linux", target_os = "windows")),
-    path = "full_palette/none.rs"
-)]
-mod full_palette;
+#[cfg_attr(target_os = "linux", path = "desktop_palette/linux.rs")]
+#[cfg_attr(not(target_os = "linux"), path = "desktop_palette/none.rs")]
+mod desktop_palette;
 
 #[cfg_attr(target_os = "windows", path = "watch/windows.rs")]
 #[cfg_attr(target_os = "macos", path = "watch/macos.rs")]
@@ -41,33 +33,12 @@ mod watch_impl;
 
 use std::fmt;
 
-use crate::palette::{PalettePreset, RgbColor};
+use crate::environment::{ColorScheme, SystemAppearance};
+use crate::palette::RgbColor;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ColorScheme {
-    Light,
-    Dark,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct OsTheme {
-    pub color_scheme: ColorScheme,
-    /// `None` when the OS has no single accent color set (e.g. macOS's
-    /// "Multicolor" option, or a Linux desktop that doesn't implement the
-    /// `org.freedesktop.appearance` portal setting).
-    pub accent: Option<RgbColor>,
-    /// A full base palette (window/base/button/tooltip colors, not just
-    /// the accent), when the desktop exposes one -- today, only Linux
-    /// via `~/.config/kdeglobals`. `None` everywhere else, and on Linux
-    /// when that file is missing or doesn't parse.
-    pub full_palette: Option<PalettePreset>,
-}
-
-/// Snapshots the OS's current light/dark preference, accent color, and
-/// (where available) full base palette. Never fails -- an OS/desktop that
-/// doesn't expose one of these just yields `ColorScheme::Light` (matching
-/// `dark-light`'s documented fallback for `Mode::Unspecified`) and/or `None`.
-pub fn detect() -> OsTheme {
+/// Snapshots what the OS reports now. Never fails: what cannot be read is
+/// reported as [`SystemAppearance::default`] reports it (`Light`, `None`).
+pub fn detect() -> SystemAppearance {
     #[cfg(target_os = "linux")]
     let (color_scheme, accent) = portal::detect();
 
@@ -82,10 +53,10 @@ pub fn detect() -> OsTheme {
         (color_scheme, accent::detect())
     };
 
-    OsTheme {
+    SystemAppearance {
         color_scheme,
         accent,
-        full_palette: full_palette::detect(color_scheme),
+        desktop_palette: desktop_palette::detect(),
     }
 }
 
@@ -96,19 +67,19 @@ pub fn detect() -> OsTheme {
 pub(super) enum Change {
     /// Re-snapshot every field via [`detect`].
     All,
-    /// The desktop reported a new light/dark preference directly.
+    /// The desktop reported a new color scheme directly.
     ColorScheme(ColorScheme),
     /// The desktop reported a new accent color (or cleared it) directly.
     Accent(Option<RgbColor>),
-    /// The full base palette file changed on disk; re-read only `full_palette`.
-    FullPalette,
+    /// The desktop palette changed on disk; re-read only `desktop_palette`.
+    DesktopPalette,
 }
 
 /// Callback invoked by a platform watcher on each [`Change`].
 type Changed = Box<dyn FnMut(Change) + Send>;
 
-/// Follows the OS theme while it lives; dropping it stops the watching, and
-/// `on_change` is not called afterwards.
+/// Follows the OS while it lives; dropping it stops the watching, and the
+/// callback is not called afterwards.
 pub struct Watch {
     _watcher: watch_impl::Watcher,
 }
@@ -125,17 +96,16 @@ impl fmt::Display for WatchError {
 
 impl std::error::Error for WatchError {}
 
-/// Calls `on_change` with a fresh [`OsTheme`] snapshot each time the OS's
-/// light/dark preference, accent color or full palette changes, until the
-/// returned [`Watch`] is dropped.
+/// Calls `on_change` with a fresh [`SystemAppearance`] snapshot each time
+/// what [`detect`] reads changes, until the returned [`Watch`] is dropped.
 ///
-/// `on_change` runs on a background thread (an app hands the snapshot to its
-/// UI thread itself, e.g. with `slint::invoke_from_event_loop`), and only
-/// when the snapshot differs from the previous one. What is watched is what
-/// [`detect`] reads: on Windows, registry change notifications; on Linux,
-/// the desktop portal's `SettingChanged` signal and `~/.config/kdeglobals`;
-/// on macOS, the system's distributed appearance/color notifications.
-pub fn watch(on_change: impl Fn(OsTheme) + Send + 'static) -> Result<Watch, WatchError> {
+/// `on_change` runs on a background thread (handing the snapshot to the UI
+/// thread is the caller's job), and only when the snapshot differs from the
+/// previous one. What is watched is what [`detect`] reads: on Windows,
+/// registry change notifications; on Linux, the desktop portal's
+/// `SettingChanged` signal and `~/.config/kdeglobals`; on macOS, the
+/// system's distributed appearance and color notifications.
+pub fn watch(on_change: impl Fn(SystemAppearance) + Send + 'static) -> Result<Watch, WatchError> {
     let mut last = detect();
     let changed: Changed = Box::new(move |change| {
         let now = apply_change(last, change);
@@ -147,7 +117,7 @@ pub fn watch(on_change: impl Fn(OsTheme) + Send + 'static) -> Result<Watch, Watc
     watch_impl::start(changed).map(|watcher| Watch { _watcher: watcher })
 }
 
-fn apply_change(mut current: OsTheme, change: Change) -> OsTheme {
+fn apply_change(mut current: SystemAppearance, change: Change) -> SystemAppearance {
     match change {
         Change::All => detect(),
         Change::ColorScheme(color_scheme) => {
@@ -158,8 +128,8 @@ fn apply_change(mut current: OsTheme, change: Change) -> OsTheme {
             current.accent = accent;
             current
         }
-        Change::FullPalette => {
-            current.full_palette = full_palette::detect(current.color_scheme);
+        Change::DesktopPalette => {
+            current.desktop_palette = desktop_palette::detect();
             current
         }
     }
@@ -171,16 +141,16 @@ mod tests {
 
     #[test]
     fn apply_change_updates_only_targeted_field() {
-        let initial = OsTheme {
+        let initial = SystemAppearance {
             color_scheme: ColorScheme::Light,
             accent: Some(RgbColor::new(10, 20, 30)),
-            full_palette: None,
+            desktop_palette: None,
         };
 
         let darkened = apply_change(initial, Change::ColorScheme(ColorScheme::Dark));
         assert_eq!(darkened.color_scheme, ColorScheme::Dark);
         assert_eq!(darkened.accent, initial.accent);
-        assert_eq!(darkened.full_palette, initial.full_palette);
+        assert_eq!(darkened.desktop_palette, initial.desktop_palette);
 
         let reaccented = apply_change(darkened, Change::Accent(Some(RgbColor::new(200, 100, 50))));
         assert_eq!(reaccented.color_scheme, ColorScheme::Dark);

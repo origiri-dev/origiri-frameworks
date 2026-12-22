@@ -9,7 +9,7 @@ import { PageHeader } from "../page_header.slint";
 export component PlatformPage inherits Rectangle {
     property <string> status: "Inspect OS-specific integration and platform capabilities.";
 
-    in-out property <string> current-backdrop: "none";
+    in-out property <string> current-backdrop: "look";
     in property <bool> backdrop-supported: false;
     in property <bool> system-scheme-available: false;
     in property <string> os-color-scheme: "Unknown";
@@ -71,7 +71,8 @@ export component PlatformPage inherits Rectangle {
 
                     if root.backdrop-supported: ToggleGroup {
                         items: [
-                            { id: "none", label: "なし (Solid)" },
+                            { id: "look", label: "From look" },
+                            { id: "none", label: "None (solid)" },
                             { id: "mica", label: "Mica" },
                             { id: "mica-alt", label: "Mica Alt" },
                             { id: "acrylic", label: "Acrylic" },
@@ -85,7 +86,7 @@ export component PlatformPage inherits Rectangle {
                 }
 
                 Section {
-                    title: "OS Theme Detection (origiri-theme::os)";
+                    title: "System appearance (origiri-theme::system)";
 
                     Rectangle {
                         background: Tokens.surface-raised;
@@ -104,8 +105,8 @@ export component PlatformPage inherits Rectangle {
 
                             Text {
                                 text: root.system-scheme-available
-                                    ? "システムフルパレット (System Scheme): 利用可能"
-                                    : "システムフルパレット (System Scheme): 非対応（アクセントカラー / 明暗のみ）";
+                                    ? "Desktop palette: available (used by the Native look)"
+                                    : "Desktop palette: none (only the color scheme and accent are read)";
                                 color: Tokens.on(Ground.raised).text-secondary;
                                 font-size: Tokens.font-size-small;
                                 wrap: word-wrap;

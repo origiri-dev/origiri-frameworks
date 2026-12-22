@@ -1,7 +1,7 @@
 //! What [`super::detect`] reads on Linux: the XDG desktop portal's
 //! `org.freedesktop.appearance` settings (`color-scheme` and `accent-color`) --
 //! watched through the portal's `SettingChanged` signal -- and
-//! `~/.config/kdeglobals` (KDE's full palette) -- watched as a file.
+//! `~/.config/kdeglobals` (KDE's desktop palette) -- watched as a file.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -99,7 +99,7 @@ fn watch_kdeglobals_in(
     let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
         let Ok(event) = event else { return };
         if is_kdeglobals_change(&event) {
-            notify_change(Change::FullPalette);
+            notify_change(Change::DesktopPalette);
         }
     })
     .map_err(|e| e.to_string())?;
@@ -234,12 +234,12 @@ mod tests {
             "reading kdeglobals or writing unrelated files must not trigger watcher"
         );
 
-        // 2. Direct overwrite triggers `Change::FullPalette` without self-looping.
+        // 2. Direct overwrite triggers `Change::DesktopPalette` without self-looping.
         std::fs::write(&kdeglobals, "[Colors:Window]\nBackgroundNormal=40,50,60\n")
             .expect("overwrite kdeglobals");
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(2)),
-            Ok(Change::FullPalette)
+            Ok(Change::DesktopPalette)
         );
         // Drain any paired event from the single write (bounded so a future
         // regression fails fast instead of hanging), then verify silence.
@@ -260,7 +260,7 @@ mod tests {
         std::fs::rename(&staged, &kdeglobals).expect("rename over kdeglobals");
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(2)),
-            Ok(Change::FullPalette)
+            Ok(Change::DesktopPalette)
         );
         let mut extra = 0;
         while extra < 8 && rx.recv_timeout(Duration::from_millis(150)).is_ok() {
@@ -272,11 +272,11 @@ mod tests {
             "watcher must remain quiet after rename re-read"
         );
 
-        // 4. Removal triggers `Change::FullPalette`.
+        // 4. Removal triggers `Change::DesktopPalette`.
         std::fs::remove_file(&kdeglobals).expect("remove kdeglobals");
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(2)),
-            Ok(Change::FullPalette)
+            Ok(Change::DesktopPalette)
         );
 
         let _ = std::fs::remove_dir_all(&dir);

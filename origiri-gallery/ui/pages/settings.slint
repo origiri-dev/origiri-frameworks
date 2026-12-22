@@ -23,7 +23,6 @@ export component SettingsPage inherits Rectangle {
     in-out property <string> current-border-width: "default";
     in-out property <string> current-ui-scale: "1.0";
     in-out property <string> current-anim-speed: "normal";
-    in-out property <bool> system-scheme-available: false;
 
     callback set-scheme(string);
     callback set-variant(string);
@@ -81,9 +80,7 @@ export component SettingsPage inherits Rectangle {
 
                 AdaptiveToggleGroup {
                     width: 100%;
-                    items: root.system-scheme-available
-                        ? [{ id: "system", label: "システム (System)" }, { id: "origiri", label: "Origiri" }, { id: "fluent", label: "Fluent" }, { id: "blender", label: "Blender" }, { id: "tokyonight", label: "TokyoNight" }, { id: "catppuccin", label: "Catppuccin" }, { id: "flexoki", label: "Flexoki" }]
-                        : [{ id: "origiri", label: "Origiri" }, { id: "fluent", label: "Fluent" }, { id: "blender", label: "Blender" }, { id: "tokyonight", label: "TokyoNight" }, { id: "catppuccin", label: "Catppuccin" }, { id: "flexoki", label: "Flexoki" }];
+                    items: [{ id: "native", label: "Native" }, { id: "origiri", label: "Origiri" }, { id: "fluent", label: "Fluent" }, { id: "cupertino", label: "Cupertino" }, { id: "blender", label: "Blender" }, { id: "tokyonight", label: "TokyoNight" }, { id: "catppuccin", label: "Catppuccin" }, { id: "flexoki", label: "Flexoki" }];
                     selected-id <=> root.current-scheme;
                     selected(id) => {
                         root.set-scheme(id);
@@ -138,16 +135,16 @@ export component SettingsPage inherits Rectangle {
                         }
                     }
                 }
-                SectionLabel { text: "バリエーション (Variant)"; }
+                SectionLabel { text: "Mode"; }
 
                 ToggleGroup {
                     items: root.current-scheme == "origiri"
-                        ? [{ id: "dark", label: "海苔むすび (ダーク)" }, { id: "origiri-rice-card", label: "海苔むすび (白米カード)" }, { id: "light", label: "塩むすび (ライト)" }]
-                        : [{ id: "dark", label: "ダーク (Dark)" }, { id: "light", label: "ライト (Light)" }];
+                        ? [{ id: "system", label: "System" }, { id: "dark", label: "Dark" }, { id: "rice-card", label: "Dark (rice card)" }, { id: "light", label: "Light" }]
+                        : [{ id: "system", label: "System" }, { id: "dark", label: "Dark" }, { id: "light", label: "Light" }];
                     selected-id <=> root.current-variant;
                     selected(id) => {
                         root.set-variant(id);
-                        root.status = "Variant: " + id;
+                        root.status = "Mode: " + id;
                     }
                 }
                 SectionLabel { text: "アクセントカラー (Accent Color)"; }

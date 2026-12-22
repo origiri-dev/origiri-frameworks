@@ -34,22 +34,22 @@ pub enum MaterialSpecVersion {
     Spec2025,
 }
 
+/// A Material look: everything that generates its palette except the mode,
+/// which resolution supplies.
 #[derive(Debug, Clone, PartialEq)]
-pub struct MaterialSettings {
+pub struct MaterialLook {
     pub seed: RgbColor,
     pub variant: MaterialVariant,
-    pub is_dark: bool,
     /// Contrast level: -1.0 (reduced), 0.0 (standard default), 0.5 (medium), 1.0 (high).
     pub contrast: f64,
     pub spec_version: MaterialSpecVersion,
 }
 
-impl Default for MaterialSettings {
+impl Default for MaterialLook {
     fn default() -> Self {
         Self {
             seed: RgbColor::new(0x67, 0x50, 0xa4), // M3 baseline purple
             variant: MaterialVariant::TonalSpot,
-            is_dark: true,
             contrast: 0.0,
             spec_version: MaterialSpecVersion::default(),
         }
@@ -97,7 +97,8 @@ pub fn rgba_to_rgb(rgba: Rgba) -> RgbColor {
 
 /// Resolves a full set of `ColorTokens` using Material Design 3 dynamic color algorithms.
 pub fn resolve_material_colors(
-    settings: &MaterialSettings,
+    settings: &MaterialLook,
+    is_dark: bool,
     ground_tokens_fn: impl Fn(RgbColor, RgbColor, RgbColor) -> GroundTokens,
 ) -> ColorTokens {
     static SPEC_2021: ColorSpecDelegateImpl2021 = ColorSpecDelegateImpl2021;
@@ -111,7 +112,7 @@ pub fn resolve_material_colors(
     let scheme = create_dynamic_scheme(
         hct,
         settings.variant,
-        settings.is_dark,
+        is_dark,
         settings.contrast,
         settings.spec_version,
     );
@@ -169,7 +170,7 @@ pub fn resolve_material_colors(
     //   `background` = M3 `surface` (Tone 4),
     //   `surface` = `surface_container` (Tone 9),
     //   `surface_raised` = `surface_container_highest` (tinted Tone 15 cards).
-    let (background, surface_role, surface_raised) = if settings.is_dark {
+    let (background, surface_role, surface_raised) = if is_dark {
         (m3_surface, surface_container, surface_container_highest)
     } else {
         (
@@ -277,8 +278,8 @@ mod tests {
 
     #[test]
     fn test_material_generation() {
-        let settings = MaterialSettings::default();
-        let tokens = resolve_material_colors(&settings, dummy_ground_tokens);
+        let look = MaterialLook::default();
+        let tokens = resolve_material_colors(&look, true, dummy_ground_tokens);
         assert_eq!(tokens.primary.a, 255);
         assert_eq!(tokens.tertiary.a, 255);
         assert_eq!(tokens.surface_container_lowest.a, 255);
@@ -290,13 +291,13 @@ mod tests {
         let seed = RgbColor::new(0x67, 0x50, 0xa4);
         let tokens_for = |variant: MaterialVariant| {
             resolve_material_colors(
-                &MaterialSettings {
+                &MaterialLook {
                     seed,
                     variant,
-                    is_dark: false,
                     contrast: 0.0,
                     spec_version: MaterialSpecVersion::Spec2025,
                 },
+                false,
                 dummy_ground_tokens,
             )
         };
@@ -319,13 +320,13 @@ mod tests {
         let seed = RgbColor::new(0x67, 0x50, 0xa4);
         let resolve_at = |is_dark: bool, contrast: f64| {
             resolve_material_colors(
-                &MaterialSettings {
+                &MaterialLook {
                     seed,
                     variant: MaterialVariant::TonalSpot,
-                    is_dark,
                     contrast,
                     spec_version: MaterialSpecVersion::Spec2025,
                 },
+                is_dark,
                 dummy_ground_tokens,
             )
         };

@@ -44,10 +44,10 @@ export global Tokens {
     // `window-background` is what the window's own ground paints (the root
     // `Window` and shell regions that are the background ground); everything
     // else that needs the background color (popups, dialogs, disabled fills)
-    // paints `background`. They are equal unless the app shows a system
-    // backdrop (`ThemeSettings::backdrop`, e.g. Windows 11 Mica): then
-    // `window-background` is transparent and the washes of `on-background`
-    // are translucent, while `background` stays opaque.
+    // paints `background`. They are equal unless the app shows a window
+    // material (`ResolvedTheme::window_material`, e.g. Windows 11 Mica):
+    // then `window-background` is transparent and the washes of
+    // `on-background` are translucent, while `background` stays opaque.
     //
     // `layer` is an in-window layer on the window's ground (a pane, a card,
     // a section); floating things (menus, popups, dialogs, toasts, tooltips)

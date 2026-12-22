@@ -8,7 +8,8 @@
 
 use zbus::zvariant::{OwnedValue, Value};
 
-use super::{Change, ColorScheme};
+use super::Change;
+use crate::environment::ColorScheme;
 use crate::palette::RgbColor;
 
 pub(super) const APPEARANCE_NAMESPACE: &str = "org.freedesktop.appearance";

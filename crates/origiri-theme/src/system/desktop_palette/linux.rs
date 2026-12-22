@@ -1,4 +1,5 @@
-use crate::palette::{PalettePreset, RgbColor};
+use crate::environment::{ColorScheme, DesktopPalette};
+use crate::palette::{PalettePreset, RgbColor, contrast_ratio};
 
 /// Parses `~/.config/kdeglobals` -- KDE/Qt's own INI-format color scheme
 /// file, read directly rather than through Qt/KDE libraries. It's the one
@@ -13,7 +14,7 @@ use crate::palette::{PalettePreset, RgbColor};
 /// GNOME/libadwaita has no equivalent: it hardcodes its own palette and
 /// exposes only the accent (already covered by `super::accent`) and
 /// light/dark, not a full set of named colors.
-pub(crate) fn detect(_color_scheme: crate::os::ColorScheme) -> Option<PalettePreset> {
+pub(crate) fn detect() -> Option<DesktopPalette> {
     let path = directories::BaseDirs::new()?
         .config_dir()
         .join("kdeglobals");
@@ -28,6 +29,7 @@ pub(crate) fn detect(_color_scheme: crate::os::ColorScheme) -> Option<PalettePre
     let mut button_text = None;
     let mut tooltip_base = None;
     let mut tooltip_text = None;
+    let mut selection = None;
 
     let mut section = String::new();
     for line in contents.lines() {
@@ -52,13 +54,14 @@ pub(crate) fn detect(_color_scheme: crate::os::ColorScheme) -> Option<PalettePre
             ("Colors:Button", "ForegroundNormal") => button_text = Some(color),
             ("Colors:Tooltip", "BackgroundNormal") => tooltip_base = Some(color),
             ("Colors:Tooltip", "ForegroundNormal") => tooltip_text = Some(color),
+            ("Colors:Selection", "BackgroundNormal") => selection = Some(color),
             _ => {}
         }
     }
 
-    // No partial presets -- either every role was found, or we report
-    // nothing and the caller falls back to a named preset.
-    Some(PalettePreset {
+    // No partial palettes -- either every role was found, or we report
+    // nothing and the look falls back to a named scheme.
+    let palette = PalettePreset {
         window: window?,
         window_text: window_text?,
         base: base?,
@@ -71,7 +74,24 @@ pub(crate) fn detect(_color_scheme: crate::os::ColorScheme) -> Option<PalettePre
         // `[Colors:View] BackgroundAlternate` doubles as the raised-surface
         // shade -- `kdeglobals` has no separate role for it.
         light: alternate_base?,
+    };
+    Some(DesktopPalette {
+        color_scheme: scheme_of(palette.base),
+        palette,
+        accent: selection,
     })
+}
+
+/// `kdeglobals` does not say which scheme it was written for; its content
+/// background tells: closer to black than to white is dark.
+fn scheme_of(base: RgbColor) -> ColorScheme {
+    let black = RgbColor::new(0, 0, 0);
+    let white = RgbColor::new(0xff, 0xff, 0xff);
+    if contrast_ratio(base, black) < contrast_ratio(base, white) {
+        ColorScheme::Dark
+    } else {
+        ColorScheme::Light
+    }
 }
 
 fn parse_rgb(value: &str) -> Option<RgbColor> {

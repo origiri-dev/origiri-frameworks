@@ -127,10 +127,9 @@ export component AppWindow inherits Window {
     in-out property <string> settings-border-width: "default";
     in-out property <string> settings-ui-scale: "1.0";
     in-out property <string> settings-anim-speed: "normal";
-    in-out property <bool> settings-system-scheme-available: false;
 
     // PlatformPage property forwardings
-    in-out property <string> platform-backdrop: "none";
+    in-out property <string> platform-backdrop: "look";
     in-out property <bool> platform-backdrop-supported: false;
     in-out property <bool> platform-system-scheme-available: false;
     in-out property <string> platform-os-color-scheme: "Unknown";
@@ -503,7 +502,6 @@ export component AppWindow inherits Window {
             current-border-width <=> root.settings-border-width;
             current-ui-scale <=> root.settings-ui-scale;
             current-anim-speed <=> root.settings-anim-speed;
-            system-scheme-available: root.settings-system-scheme-available;
             set-scheme(s) => { root.set-scheme(s); }
             set-variant(v) => { root.set-variant(v); }
             set-accent(a) => { root.set-accent(a); }
