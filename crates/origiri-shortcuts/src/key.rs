@@ -60,19 +60,223 @@ impl Modifiers {
     }
 }
 
-/// A single key press paired with its modifiers (e.g. `Ctrl+Shift+E` or `B`).
+/// How an input binding is triggered.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TriggerMode {
+    #[default]
+    Press,
+    Release,
+    DoubleClick,
+    Hold,
+}
+
+impl TriggerMode {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Press => "press",
+            Self::Release => "release",
+            Self::DoubleClick => "double_click",
+            Self::Hold => "hold",
+        }
+    }
+
+    pub fn from_str_id(s: &str) -> Self {
+        match s {
+            "release" => Self::Release,
+            "double_click" | "double" => Self::DoubleClick,
+            "hold" => Self::Hold,
+            _ => Self::Press,
+        }
+    }
+
+    pub fn badge_token(&self) -> Option<&'static str> {
+        match self {
+            Self::Press => None,
+            Self::Release => Some("Release"),
+            Self::DoubleClick => Some("2x"),
+            Self::Hold => Some("Hold"),
+        }
+    }
+}
+
+/// Mouse button identifier.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MouseButton {
+    Left,
+    Middle,
+    Right,
+    Back,
+    Forward,
+}
+
+impl MouseButton {
+    pub fn display_label(&self) -> &'static str {
+        match self {
+            Self::Left => "Left Click",
+            Self::Middle => "Middle Click",
+            Self::Right => "Right Click",
+            Self::Back => "Mouse Back",
+            Self::Forward => "Mouse Forward",
+        }
+    }
+
+    pub fn id_str(&self) -> &'static str {
+        match self {
+            Self::Left => "mouse:left",
+            Self::Middle => "mouse:middle",
+            Self::Right => "mouse:right",
+            Self::Back => "mouse:back",
+            Self::Forward => "mouse:forward",
+        }
+    }
+}
+
+/// Mouse wheel scroll direction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WheelDirection {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+impl WheelDirection {
+    pub fn display_label(&self) -> &'static str {
+        match self {
+            Self::Up => "Wheel Up",
+            Self::Down => "Wheel Down",
+            Self::Left => "Wheel Left",
+            Self::Right => "Wheel Right",
+        }
+    }
+
+    pub fn id_str(&self) -> &'static str {
+        match self {
+            Self::Up => "wheel:up",
+            Self::Down => "wheel:down",
+            Self::Left => "wheel:left",
+            Self::Right => "wheel:right",
+        }
+    }
+}
+
+/// Stylus / graphic tablet button identifier.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PenButton {
+    Primary,
+    Secondary,
+    Eraser,
+}
+
+impl PenButton {
+    pub fn display_label(&self) -> &'static str {
+        match self {
+            Self::Primary => "Pen Btn 1",
+            Self::Secondary => "Pen Btn 2",
+            Self::Eraser => "Pen Eraser",
+        }
+    }
+
+    pub fn id_str(&self) -> &'static str {
+        match self {
+            Self::Primary => "pen:primary",
+            Self::Secondary => "pen:secondary",
+            Self::Eraser => "pen:eraser",
+        }
+    }
+}
+
+/// Physical input source for a shortcut binding.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(tag = "kind", content = "value", rename_all = "snake_case")]
+pub enum InputSource {
+    Key(String),
+    Mouse(MouseButton),
+    Wheel(WheelDirection),
+    Pen(PenButton),
+}
+
+impl InputSource {
+    pub fn key(raw: impl AsRef<str>) -> Self {
+        Self::Key(normalize_key_name(raw.as_ref()))
+    }
+
+    pub fn from_token_id(raw: &str) -> Self {
+        match raw.trim() {
+            "mouse:left" => Self::Mouse(MouseButton::Left),
+            "mouse:middle" => Self::Mouse(MouseButton::Middle),
+            "mouse:right" => Self::Mouse(MouseButton::Right),
+            "mouse:back" => Self::Mouse(MouseButton::Back),
+            "mouse:forward" => Self::Mouse(MouseButton::Forward),
+            "wheel:up" => Self::Wheel(WheelDirection::Up),
+            "wheel:down" => Self::Wheel(WheelDirection::Down),
+            "wheel:left" => Self::Wheel(WheelDirection::Left),
+            "wheel:right" => Self::Wheel(WheelDirection::Right),
+            "pen:primary" => Self::Pen(PenButton::Primary),
+            "pen:secondary" => Self::Pen(PenButton::Secondary),
+            "pen:eraser" => Self::Pen(PenButton::Eraser),
+            other => Self::key(other),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        matches!(self, Self::Key(k) if k.is_empty())
+    }
+
+    pub fn key_id(&self) -> Option<&str> {
+        match self {
+            Self::Key(k) => Some(k.as_str()),
+            _ => None,
+        }
+    }
+
+    pub fn id_string(&self) -> String {
+        match self {
+            Self::Key(k) => k.clone(),
+            Self::Mouse(b) => b.id_str().to_string(),
+            Self::Wheel(d) => d.id_str().to_string(),
+            Self::Pen(p) => p.id_str().to_string(),
+        }
+    }
+
+    pub fn display_label(&self) -> String {
+        match self {
+            Self::Key(k) => display_key_label(k),
+            Self::Mouse(b) => b.display_label().to_string(),
+            Self::Wheel(d) => d.display_label().to_string(),
+            Self::Pen(p) => p.display_label().to_string(),
+        }
+    }
+}
+
+/// A single shortcut binding (modifiers + input source + trigger mode).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct KeyStroke {
     #[serde(default)]
     pub modifiers: Modifiers,
-    pub key: String,
+    pub source: InputSource,
+    #[serde(default)]
+    pub mode: TriggerMode,
 }
 
 impl KeyStroke {
     pub fn new(modifiers: Modifiers, key: impl AsRef<str>) -> Self {
         Self {
             modifiers,
-            key: normalize_key_name(key.as_ref()),
+            source: InputSource::key(key),
+            mode: TriggerMode::Press,
+        }
+    }
+
+    pub fn with_source(modifiers: Modifiers, source: InputSource, mode: TriggerMode) -> Self {
+        Self {
+            modifiers,
+            source,
+            mode,
         }
     }
 
@@ -88,10 +292,33 @@ impl KeyStroke {
         Self::new(Modifiers::SHIFT, key)
     }
 
-    /// Returns individual keycap labels for rendering `KeyCombo` badges
-    /// (e.g. `["Ctrl", "Shift", "E"]`).
+    pub fn hold_key(modifiers: Modifiers, key: impl AsRef<str>) -> Self {
+        Self::with_source(modifiers, InputSource::key(key), TriggerMode::Hold)
+    }
+
+    pub fn mouse(modifiers: Modifiers, button: MouseButton, mode: TriggerMode) -> Self {
+        Self::with_source(modifiers, InputSource::Mouse(button), mode)
+    }
+
+    pub fn wheel(modifiers: Modifiers, direction: WheelDirection) -> Self {
+        Self::with_source(modifiers, InputSource::Wheel(direction), TriggerMode::Press)
+    }
+
+    pub fn pen(modifiers: Modifiers, button: PenButton, mode: TriggerMode) -> Self {
+        Self::with_source(modifiers, InputSource::Pen(button), mode)
+    }
+
+    pub fn key_id(&self) -> Option<&str> {
+        self.source.key_id()
+    }
+
+    /// Returns individual keycap/badge labels for rendering `KeyCombo`
+    /// (e.g. `["Ctrl", "Shift", "E"]` or `["Hold", "Space"]` or `["Ctrl", "Wheel Up"]`).
     pub fn to_tokens(&self) -> Vec<String> {
-        let mut out = Vec::with_capacity(5);
+        let mut out = Vec::with_capacity(6);
+        if let Some(badge) = self.mode.badge_token() {
+            out.push(badge.to_string());
+        }
         if self.modifiers.ctrl {
             out.push("Ctrl".to_string());
         }
@@ -108,17 +335,18 @@ impl KeyStroke {
                 "Super".to_string()
             });
         }
-        out.push(display_key_label(&self.key));
+        out.push(self.source.display_label());
         out
     }
 
-    /// Parses a string like `"Ctrl+Shift+E"` or `"Space"`.
+    /// Parses a string like `"Ctrl+Shift+E"`, `"Hold+Space"`, or `"Ctrl+Wheel Up"`.
     pub fn parse(input: &str) -> Option<Self> {
         let trimmed = input.trim();
         if trimmed.is_empty() {
             return None;
         }
         let mut mods = Modifiers::NONE;
+        let mut mode = TriggerMode::Press;
         let parts: Vec<&str> = trimmed.split('+').map(str::trim).collect();
         if parts.is_empty() {
             return None;
@@ -129,16 +357,20 @@ impl KeyStroke {
                 "shift" => mods.shift = true,
                 "alt" | "option" => mods.alt = true,
                 "meta" | "cmd" | "super" | "win" => mods.meta = true,
+                "hold" => mode = TriggerMode::Hold,
+                "release" => mode = TriggerMode::Release,
+                "2x" | "double" | "double_click" => mode = TriggerMode::DoubleClick,
                 _ => return None,
             }
         }
-        let key = normalize_key_name(parts[parts.len() - 1]);
-        if key.is_empty() {
+        let source = InputSource::from_token_id(parts[parts.len() - 1]);
+        if source.is_empty() {
             return None;
         }
         Some(Self {
             modifiers: mods,
-            key,
+            source,
+            mode,
         })
     }
 }

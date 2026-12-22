@@ -12,6 +12,7 @@ import {
     Raised,
     SearchField,
     Separator,
+    TextField,
     ToggleButton,
     ToggleGroup,
 } from "@origiri/widgets.slint";
@@ -30,6 +31,7 @@ export struct ShortcutActionItem {
     category: string,
     description: string,
     context: string,
+    default-label: string,
     bindings: [ShortcutBindingItem],
     is-modified: bool,
     has-conflict: bool,
@@ -77,11 +79,19 @@ export component ShortcutsView inherits Rectangle {
     in property <ShortcutConflictInfo> pending-conflict;
     in property <string> capturing-action-id: "";
     in property <string> capturing-action-label: "";
+    in property <int> editing-binding-index: -1; // -1 = append new, >= 0 = edit existing
     in property <int> active-filter-count: 0;
+    in property <[string]> preset-names: [];
+    in property <string> active-preset-name: "";
+    in property <bool> active-preset-is-custom: false;
+    property <bool> creating-preset: false;
+    property <string> new-preset-name: "";
 
     in-out property <string> view-mode: "actions"; // "actions" | "shortcuts" | "keyboard"
     in-out property <string> search-text: "";
     in-out property <[string]> search-key-tokens: [];
+    in-out property <string> selected-action-id: "";
+    in-out property <ShortcutActionItem> selected-action;
     in-out property <bool> filter-modified: false;
     in-out property <bool> filter-conflicts: false;
     in-out property <bool> filter-unbound: false;
@@ -92,6 +102,7 @@ export component ShortcutsView inherits Rectangle {
     in-out property <bool> capture-mod-shift: false;
     in-out property <bool> capture-mod-alt: false;
     in-out property <bool> capture-mod-meta: false;
+    in-out property <string> capture-trigger-mode: "press"; // "press" | "release" | "double_click" | "hold"
     property <string> capture-live-hint: "";
 
     callback search-text-changed(string);
@@ -99,6 +110,9 @@ export component ShortcutsView inherits Rectangle {
     callback status-filters-changed(bool, bool, bool);
     callback clear-filters();
     callback toggle-category-section(string);
+    callback select-action(string);
+    callback edit-binding(string, int);
+    callback update-binding-trigger(string, int, string);
     callback search-key-recorded(string, bool, bool, bool, bool);
     callback search-key-cleared();
     callback keyboard-modifiers-changed(bool, bool, bool);
@@ -106,10 +120,13 @@ export component ShortcutsView inherits Rectangle {
     callback capture-modifiers-changed(bool, bool, bool, bool);
     callback start-capture(string);
     callback cancel-capture();
-    callback key-captured(string, string, bool, bool, bool, bool);
+    callback key-captured(string, int, string, bool, bool, bool, bool, string);
     callback remove-binding(string, int);
     callback reset-action(string);
     callback reset-all();
+    callback preset-selected(int);
+    callback create-preset(string);
+    callback delete-preset();
     callback resolve-conflict(string); // "overwrite" | "keep-both" | "cancel"
 
     property <[string]> special-keys: [
@@ -126,7 +143,88 @@ export component ShortcutsView inherits Rectangle {
         padding: Tokens.spacing-medium;
         spacing: Tokens.spacing-small;
 
-        // 1. Top Toolbar: Mode Switcher + Search + Reverse Key Lookup + Category + Filter
+        // 0. Preset Management Bar (Select, Save As, Delete Custom, Reset)
+        if root.preset-names.length > 0: HorizontalLayout {
+            spacing: Tokens.spacing-small;
+
+            Text {
+                text: "Preset:";
+                color: Tokens.on(Ground.surface).text-secondary;
+                font-size: Tokens.font-size-small;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            DropdownButton {
+                width: 180px;
+                text: root.active-preset-name;
+                options: root.preset-names;
+                picked(idx) => {
+                    root.creating-preset = false;
+                    root.preset-selected(idx);
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                Badge {
+                    text: root.active-preset-is-custom ? "Custom" : "Built-in";
+                    variant: root.active-preset-is-custom ? "accent" : "neutral";
+                }
+            }
+
+            Rectangle { horizontal-stretch: 1; }
+
+            if !root.creating-preset: ActionButton {
+                text: "Save As...";
+                clicked => {
+                    root.new-preset-name = "";
+                    root.creating-preset = true;
+                }
+            }
+
+            if !root.creating-preset && root.active-preset-is-custom: ActionButton {
+                text: "Delete";
+                emphasis: ButtonEmphasis.destructive;
+                clicked => { root.delete-preset(); }
+            }
+
+            if !root.creating-preset: ActionButton {
+                text: "Reset";
+                clicked => { root.reset-all(); }
+            }
+
+            if root.creating-preset: TextField {
+                width: 180px;
+                placeholder-text: "New preset name...";
+                text <=> root.new-preset-name;
+                accepted => {
+                    if (root.new-preset-name != "") {
+                        root.create-preset(root.new-preset-name);
+                        root.creating-preset = false;
+                    }
+                }
+            }
+
+            if root.creating-preset: ActionButton {
+                text: "Create";
+                emphasis: ButtonEmphasis.primary;
+                enabled: root.new-preset-name != "";
+                clicked => {
+                    root.create-preset(root.new-preset-name);
+                    root.creating-preset = false;
+                }
+            }
+
+            if root.creating-preset: ActionButton {
+                text: "Cancel";
+                clicked => { root.creating-preset = false; }
+            }
+        }
+
+        if root.preset-names.length > 0: Separator {}
+
+        // 1. Top Toolbar: Mode Switcher + Search + Reverse Key Lookup + Filter
         HorizontalLayout {
             spacing: Tokens.spacing-small;
 
@@ -234,38 +332,36 @@ export component ShortcutsView inherits Rectangle {
                     spacing: Tokens.spacing-medium;
 
                     VerticalLayout {
-                        horizontal-stretch: 1;
+                        width: 140px;
                         spacing: 0px;
                         alignment: start;
 
                         for cat[idx] in root.category-options: VerticalLayout {
                             if Math.mod(idx, 2) == 0: VerticalLayout {
                                 padding-bottom: 2px;
-                                HorizontalLayout {
-                                    CheckBox {
-                                        text: cat.label;
-                                        checked: cat.selected;
-                                        toggled(_) => { root.category-toggled(cat.label); }
-                                    }
+                                CheckBox {
+                                    width: 100%;
+                                    text: cat.label;
+                                    checked: cat.selected;
+                                    toggled(_) => { root.category-toggled(cat.label); }
                                 }
                             }
                         }
                     }
 
                     VerticalLayout {
-                        horizontal-stretch: 1;
+                        width: 140px;
                         spacing: 0px;
                         alignment: start;
 
                         for cat[idx] in root.category-options: VerticalLayout {
                             if Math.mod(idx, 2) == 1: VerticalLayout {
                                 padding-bottom: 2px;
-                                HorizontalLayout {
-                                    CheckBox {
-                                        text: cat.label;
-                                        checked: cat.selected;
-                                        toggled(_) => { root.category-toggled(cat.label); }
-                                    }
+                                CheckBox {
+                                    width: 100%;
+                                    text: cat.label;
+                                    checked: cat.selected;
+                                    toggled(_) => { root.category-toggled(cat.label); }
                                 }
                             }
                         }
@@ -278,11 +374,6 @@ export component ShortcutsView inherits Rectangle {
                     text: "Clear Filters";
                     clicked => { root.clear-filters(); }
                 }
-            }
-
-            ActionButton {
-                text: "Reset All";
-                clicked => { root.reset-all(); }
             }
         }
 
@@ -444,9 +535,14 @@ export component ShortcutsView inherits Rectangle {
                         for row in group.items: Rectangle {
                             height: max(Tokens.control-height + Tokens.spacing-small, row-layout.preferred-height);
                             border-radius: Tokens.corner-radius;
-                            background: row.id == root.capturing-action-id
+                            background: row.id == root.capturing-action-id || row.id == root.selected-action-id
                                 ? Tokens.on(Ground.surface).selected
-                                : (row.has-conflict ? Tokens.on(Ground.surface).destructive-soft : Tokens.surface);
+                                : (row.has-conflict ? Tokens.on(Ground.surface).destructive-soft
+                                    : (row-touch.has-hover ? Tokens.on(Ground.surface).hover : Tokens.surface));
+
+                            row-touch := TouchArea {
+                                clicked => { root.select-action(row.id); }
+                            }
 
                             row-layout := HorizontalLayout {
                                 padding-left: Tokens.spacing-medium;
@@ -496,7 +592,17 @@ export component ShortcutsView inherits Rectangle {
                                             border-radius: Tokens.corner-radius;
                                             border-width: Tokens.border-width;
                                             border-color: b.conflict ? Tokens.warning : Tokens.on(Ground.surface).border;
-                                            background: Tokens.layer;
+                                            background: (row.id == root.capturing-action-id && bi == root.editing-binding-index)
+                                                ? Tokens.on(Ground.surface).selected
+                                                : Tokens.layer;
+
+                                            chip-touch := TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => {
+                                                    root.capture-live-hint = "";
+                                                    root.edit-binding(row.id, bi);
+                                                }
+                                            }
 
                                             HorizontalLayout {
                                                 padding-left: Tokens.spacing-small;
@@ -623,7 +729,84 @@ export component ShortcutsView inherits Rectangle {
             }
         }
 
-        // 3. Interactive Key Assignment Panel (Direct key press OR click-to-bind via KeyboardView / Special Keys)
+        // 3A. Action Inspector Bar (when an action is selected and not capturing)
+        if root.capturing-action-id == "" && root.selected-action-id != "": Raised {
+            HorizontalLayout {
+                padding: Tokens.spacing-medium;
+                spacing: Tokens.spacing-medium;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-small;
+
+                        Text {
+                            text: root.selected-action.label;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-normal;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            Badge {
+                                text: root.selected-action.category;
+                                variant: "neutral";
+                            }
+                        }
+
+                        if root.selected-action.context != "" && root.selected-action.context != "global": VerticalLayout {
+                            alignment: center;
+                            Badge {
+                                text: root.selected-action.context;
+                                variant: "neutral";
+                            }
+                        }
+
+                        Text {
+                            text: "(" + root.selected-action.id + ")";
+                            color: Tokens.on(Ground.raised).text-secondary;
+                            font-size: Tokens.font-size-small;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if root.selected-action.description != "": Text {
+                        text: root.selected-action.description;
+                        color: Tokens.on(Ground.raised).text-secondary;
+                        font-size: Tokens.font-size-small;
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: "Default: " + (root.selected-action.default-label != "" ? root.selected-action.default-label : "None") + "  •  Click any shortcut badge above to edit its trigger/key.";
+                        color: Tokens.on(Ground.raised).text-secondary;
+                        font-size: 11px;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    ActionButton {
+                        text: "Add Binding";
+                        clicked => {
+                            root.capture-live-hint = "";
+                            root.capture-mod-ctrl = false;
+                            root.capture-mod-shift = false;
+                            root.capture-mod-alt = false;
+                            root.capture-mod-meta = false;
+                            root.capture-trigger-mode = "press";
+                            root.start-capture(root.selected-action-id);
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3B. Interactive Key Assignment / Binding Editor Panel
         if root.capturing-action-id != "": Raised {
             border-color: Tokens.accent;
 
@@ -657,11 +840,13 @@ export component ShortcutsView inherits Rectangle {
                         root.capture-live-hint = "";
                         root.key-captured(
                             root.capturing-action-id,
+                            root.editing-binding-index,
                             event.text,
                             event.modifiers.control,
                             event.modifiers.shift,
                             event.modifiers.alt,
                             event.modifiers.meta,
+                            root.capture-trigger-mode,
                         );
                         return accept;
                     }
@@ -679,7 +864,9 @@ export component ShortcutsView inherits Rectangle {
                             horizontal-stretch: 1;
                             text: root.capture-live-hint != ""
                                 ? "Assign to \"" + root.capturing-action-label + "\": " + root.capture-live-hint
-                                : "Assign to \"" + root.capturing-action-label + "\" — Press a key, or click modifiers + key below:";
+                                : (root.editing-binding-index >= 0
+                                    ? "Edit binding for \"" + root.capturing-action-label + "\" — Press a key, or click an input below:"
+                                    : "Add binding to \"" + root.capturing-action-label + "\" — Press a key, or click an input below:");
                             color: Tokens.accent;
                             font-size: Tokens.font-size-small;
                             font-weight: 600;
@@ -699,6 +886,22 @@ export component ShortcutsView inherits Rectangle {
 
                     HorizontalLayout {
                         spacing: Tokens.spacing-small;
+
+                        ToggleGroup {
+                            items: [
+                                { id: "press", label: "Press" },
+                                { id: "release", label: "Release" },
+                                { id: "double_click", label: "2x" },
+                                { id: "hold", label: "Hold" },
+                            ];
+                            selected-id <=> root.capture-trigger-mode;
+                            selected(mode) => {
+                                if (root.editing-binding-index >= 0) {
+                                    root.update-binding-trigger(root.capturing-action-id, root.editing-binding-index, mode);
+                                }
+                                capture-scope.focus();
+                            }
+                        }
 
                         ToggleButton {
                             text: "Ctrl";
@@ -736,24 +939,64 @@ export component ShortcutsView inherits Rectangle {
                         Rectangle { horizontal-stretch: 1; }
 
                         DropdownButton {
-                            width: 156px;
+                            width: 148px;
                             text: "Special Key...";
                             options: root.special-keys;
                             picked(idx) => {
                                 root.key-captured(
                                     root.capturing-action-id,
+                                    root.editing-binding-index,
                                     root.special-keys[idx],
                                     root.capture-mod-ctrl,
                                     root.capture-mod-shift,
                                     root.capture-mod-alt,
                                     root.capture-mod-meta,
+                                    root.capture-trigger-mode,
+                                );
+                            }
+                        }
+                    }
+
+                    // Mouse, Wheel & Pen Button Quick-Bind Row
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-small / 2;
+
+                        Text {
+                            text: "Mouse / Pen:";
+                            color: Tokens.on(Ground.raised).text-secondary;
+                            font-size: Tokens.font-size-small;
+                            vertical-alignment: center;
+                        }
+
+                        for mp in [
+                            { id: "mouse:left", label: "Left" },
+                            { id: "mouse:middle", label: "Middle" },
+                            { id: "mouse:right", label: "Right" },
+                            { id: "mouse:back", label: "Back" },
+                            { id: "mouse:forward", label: "Fwd" },
+                            { id: "wheel:up", label: "Wheel+" },
+                            { id: "wheel:down", label: "Wheel-" },
+                            { id: "pen:primary", label: "Pen 1" },
+                            { id: "pen:secondary", label: "Pen 2" },
+                        ]: ActionButton {
+                            text: mp.label;
+                            clicked => {
+                                root.key-captured(
+                                    root.capturing-action-id,
+                                    root.editing-binding-index,
+                                    mp.id,
+                                    root.capture-mod-ctrl,
+                                    root.capture-mod-shift,
+                                    root.capture-mod-alt,
+                                    root.capture-mod-meta,
+                                    root.capture-trigger-mode,
                                 );
                             }
                         }
                     }
 
                     KeyboardView {
-                        height: 168px;
+                        height: 156px;
                         keys: root.keyboard-keys;
                         width-u: root.keyboard-width-u;
                         height-u: root.keyboard-height-u;
@@ -777,11 +1020,13 @@ export component ShortcutsView inherits Rectangle {
                             } else if (id != "") {
                                 root.key-captured(
                                     root.capturing-action-id,
+                                    root.editing-binding-index,
                                     id,
                                     root.capture-mod-ctrl,
                                     root.capture-mod-shift,
                                     root.capture-mod-alt,
                                     root.capture-mod-meta,
+                                    root.capture-trigger-mode,
                                 );
                             }
                         }

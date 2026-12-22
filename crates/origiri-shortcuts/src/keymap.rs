@@ -51,16 +51,31 @@ pub struct ShortcutRow {
     pub has_conflict: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KeymapPreset {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub bindings: BTreeMap<String, Vec<KeyStroke>>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 struct PersistedKeymap {
+    #[serde(default)]
+    active_preset: Option<String>,
+    #[serde(default)]
+    custom_presets: Vec<KeymapPreset>,
     #[serde(default)]
     overrides: BTreeMap<String, Vec<KeyStroke>>,
 }
 
-/// Live shortcut map backed by an [`ActionRegistry`] and user overrides.
+/// Live shortcut map backed by an [`ActionRegistry`], built-in/custom presets, and user overrides.
 #[derive(Clone, Debug)]
 pub struct Keymap {
     registry: ActionRegistry,
+    builtin_presets: Vec<KeymapPreset>,
+    custom_presets: Vec<KeymapPreset>,
+    active_preset: Option<String>,
     overrides: BTreeMap<String, Vec<KeyStroke>>,
 }
 
@@ -68,6 +83,20 @@ impl Keymap {
     pub fn new(registry: ActionRegistry) -> Self {
         Self {
             registry,
+            builtin_presets: Vec::new(),
+            custom_presets: Vec::new(),
+            active_preset: None,
+            overrides: BTreeMap::new(),
+        }
+    }
+
+    pub fn with_presets(registry: ActionRegistry, presets: Vec<KeymapPreset>) -> Self {
+        let active_preset = presets.first().map(|p| p.id.clone());
+        Self {
+            registry,
+            builtin_presets: presets,
+            custom_presets: Vec::new(),
+            active_preset,
             overrides: BTreeMap::new(),
         }
     }
@@ -76,12 +105,114 @@ impl Keymap {
         &self.registry
     }
 
+    pub fn presets(&self) -> Vec<&KeymapPreset> {
+        self.builtin_presets
+            .iter()
+            .chain(self.custom_presets.iter())
+            .collect()
+    }
+
+    pub fn is_custom_preset(&self, id: &str) -> bool {
+        self.custom_presets.iter().any(|p| p.id == id)
+    }
+
+    pub fn active_preset_is_custom(&self) -> bool {
+        self.active_preset
+            .as_deref()
+            .is_some_and(|id| self.is_custom_preset(id))
+    }
+
+    pub fn active_preset_id(&self) -> Option<&str> {
+        self.active_preset.as_deref()
+    }
+
+    pub fn active_preset_name(&self) -> Option<&str> {
+        let id = self.active_preset.as_deref()?;
+        self.presets()
+            .into_iter()
+            .find(|p| p.id == id)
+            .map(|p| p.name.as_str())
+    }
+
+    pub fn select_preset(&mut self, preset_id: &str) -> bool {
+        if self.presets().into_iter().any(|p| p.id == preset_id) {
+            self.active_preset = Some(preset_id.to_string());
+            self.overrides.clear();
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Snapshots the current effective bindings as a new custom preset and activates it.
+    pub fn create_preset_from_current(&mut self, name: &str) -> Option<String> {
+        let trimmed = name.trim();
+        if trimmed.is_empty() {
+            return None;
+        }
+        let slug: String = trimmed
+            .to_ascii_lowercase()
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+            .collect();
+        let base_id = format!("custom:{slug}");
+        let mut id = base_id.clone();
+        let mut suffix = 2usize;
+        while self.presets().into_iter().any(|p| p.id == id) {
+            id = format!("{base_id}_{suffix}");
+            suffix += 1;
+        }
+        let mut bindings = BTreeMap::new();
+        for action in self.registry.actions() {
+            bindings.insert(action.id.clone(), self.bindings_for(&action.id).to_vec());
+        }
+        self.custom_presets.push(KeymapPreset {
+            id: id.clone(),
+            name: trimmed.to_string(),
+            bindings,
+        });
+        self.active_preset = Some(id.clone());
+        self.overrides.clear();
+        Some(id)
+    }
+
+    /// Deletes a custom preset by ID (built-in presets cannot be deleted).
+    pub fn delete_preset(&mut self, preset_id: &str) -> bool {
+        let Some(pos) = self.custom_presets.iter().position(|p| p.id == preset_id) else {
+            return false;
+        };
+        self.custom_presets.remove(pos);
+        if self.active_preset.as_deref() == Some(preset_id) {
+            self.active_preset = self
+                .builtin_presets
+                .first()
+                .or_else(|| self.custom_presets.first())
+                .map(|p| p.id.clone());
+            self.overrides.clear();
+        }
+        true
+    }
+
     pub fn load_from_file(registry: ActionRegistry, path: &Path) -> Self {
-        let mut map = Self::new(registry);
+        Self::load_from_file_with_presets(registry, Vec::new(), path)
+    }
+
+    pub fn load_from_file_with_presets(
+        registry: ActionRegistry,
+        presets: Vec<KeymapPreset>,
+        path: &Path,
+    ) -> Self {
+        let mut map = Self::with_presets(registry, presets);
         let Ok(raw) = std::fs::read_to_string(path) else {
             return map;
         };
         if let Ok(parsed) = serde_json::from_str::<PersistedKeymap>(&raw) {
+            map.custom_presets = parsed.custom_presets;
+            if let Some(ref pid) = parsed.active_preset
+                && map.presets().into_iter().any(|p| &p.id == pid)
+            {
+                map.active_preset = Some(pid.clone());
+            }
             for (id, bindings) in parsed.overrides {
                 if map.registry.get(&id).is_some() {
                     map.set_bindings(&id, bindings);
@@ -96,6 +227,8 @@ impl Keymap {
             std::fs::create_dir_all(parent)?;
         }
         let data = PersistedKeymap {
+            active_preset: self.active_preset.clone(),
+            custom_presets: self.custom_presets.clone(),
             overrides: self.overrides.clone(),
         };
         let json = serde_json::to_string_pretty(&data)
@@ -103,14 +236,24 @@ impl Keymap {
         std::fs::write(path, json)
     }
 
-    pub fn bindings_for(&self, action_id: &str) -> &[KeyStroke] {
-        if let Some(custom) = self.overrides.get(action_id) {
+    fn base_bindings_for(&self, action_id: &str) -> &[KeyStroke] {
+        if let Some(ref pid) = self.active_preset
+            && let Some(preset) = self.presets().into_iter().find(|p| &p.id == pid)
+            && let Some(custom) = preset.bindings.get(action_id)
+        {
             return custom;
         }
         self.registry
             .get(action_id)
             .map(|a| a.default_bindings.as_slice())
             .unwrap_or(&[])
+    }
+
+    pub fn bindings_for(&self, action_id: &str) -> &[KeyStroke] {
+        if let Some(custom) = self.overrides.get(action_id) {
+            return custom;
+        }
+        self.base_bindings_for(action_id)
     }
 
     pub fn is_modified(&self, action_id: &str) -> bool {
@@ -125,8 +268,8 @@ impl Keymap {
                 deduped.push(b);
             }
         }
-        if let Some(def) = self.registry.get(action_id) {
-            if deduped == def.default_bindings {
+        if self.registry.get(action_id).is_some() {
+            if deduped == self.base_bindings_for(action_id) {
                 self.overrides.remove(action_id);
             } else {
                 self.overrides.insert(action_id.to_string(), deduped);
@@ -317,8 +460,10 @@ impl Keymap {
         let mut map: BTreeMap<String, Vec<ActionDef>> = BTreeMap::new();
         for action in self.registry.actions() {
             for b in self.bindings_for(&action.id) {
-                if b.modifiers == mods {
-                    map.entry(b.key.clone()).or_default().push(action.clone());
+                if b.modifiers == mods
+                    && let Some(key) = b.key_id()
+                {
+                    map.entry(key.to_string()).or_default().push(action.clone());
                 }
             }
         }
