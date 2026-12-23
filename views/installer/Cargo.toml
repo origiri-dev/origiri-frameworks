@@ -15,6 +15,7 @@ unsafe_op_in_unsafe_fn = "forbid"
 
 [dev-dependencies]
 origiri             = { workspace = true }
+origiri-appearance  = { workspace = true }
 origiri-build       = { workspace = true }
 origiri-hyohon      = { workspace = true }
 origiri-hyohon-lint = { workspace = true }

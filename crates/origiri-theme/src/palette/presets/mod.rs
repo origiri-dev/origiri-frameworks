@@ -93,7 +93,11 @@ impl SchemeInfo {
     /// The variant this scheme shows for `color_scheme`: `pinned` when it
     /// names one of this scheme's variants made for that mode, else the
     /// scheme's own default for it.
-    pub fn variant_for(&self, color_scheme: ColorScheme, pinned: Option<&str>) -> &'static VariantInfo {
+    pub fn variant_for(
+        &self,
+        color_scheme: ColorScheme,
+        pinned: Option<&str>,
+    ) -> &'static VariantInfo {
         pinned
             .and_then(|id| self.variant(id))
             .filter(|variant| variant.color_scheme == color_scheme)
@@ -219,8 +223,12 @@ mod tests {
     #[test]
     fn every_scheme_has_a_default_variant_for_both_modes() {
         for scheme in SCHEMES {
-            let dark = scheme.variant(scheme.dark).unwrap_or_else(|| panic!("{}", scheme.id));
-            let light = scheme.variant(scheme.light).unwrap_or_else(|| panic!("{}", scheme.id));
+            let dark = scheme
+                .variant(scheme.dark)
+                .unwrap_or_else(|| panic!("{}", scheme.id));
+            let light = scheme
+                .variant(scheme.light)
+                .unwrap_or_else(|| panic!("{}", scheme.id));
             assert_eq!(dark.color_scheme, ColorScheme::Dark, "{}", scheme.id);
             assert_eq!(light.color_scheme, ColorScheme::Light, "{}", scheme.id);
         }
@@ -248,9 +256,20 @@ mod tests {
     #[test]
     fn a_pinned_variant_applies_only_to_its_own_mode() {
         let catppuccin = scheme("catppuccin").unwrap();
-        assert_eq!(catppuccin.variant_for(ColorScheme::Dark, Some("frappe")).id, "frappe");
-        assert_eq!(catppuccin.variant_for(ColorScheme::Dark, Some("latte")).id, "mocha");
-        assert_eq!(catppuccin.variant_for(ColorScheme::Light, Some("unknown")).id, "latte");
+        assert_eq!(
+            catppuccin.variant_for(ColorScheme::Dark, Some("frappe")).id,
+            "frappe"
+        );
+        assert_eq!(
+            catppuccin.variant_for(ColorScheme::Dark, Some("latte")).id,
+            "mocha"
+        );
+        assert_eq!(
+            catppuccin
+                .variant_for(ColorScheme::Light, Some("unknown"))
+                .id,
+            "latte"
+        );
         assert_eq!(catppuccin.variant_for(ColorScheme::Light, None).id, "latte");
     }
 }

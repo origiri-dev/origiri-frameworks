@@ -11,12 +11,12 @@ use crate::environment::ColorScheme;
 // every scheme here. Default accent is `controlAccentColor`'s system blue.
 
 pub const CUPERTINO_LIGHT: PalettePreset = PalettePreset {
-    window: RgbColor::new(0xec, 0xec, 0xec),         // windowBackgroundColor
-    window_text: RgbColor::new(0x26, 0x26, 0x26),    // labelColor over window
-    base: RgbColor::new(0xff, 0xff, 0xff),           // controlBackgroundColor
+    window: RgbColor::new(0xec, 0xec, 0xec), // windowBackgroundColor
+    window_text: RgbColor::new(0x26, 0x26, 0x26), // labelColor over window
+    base: RgbColor::new(0xff, 0xff, 0xff),   // controlBackgroundColor
     alternate_base: RgbColor::new(0xf4, 0xf5, 0xf5), // alternating row
-    text: RgbColor::new(0x26, 0x26, 0x26),           // labelColor over base
-    button: RgbColor::new(0xec, 0xec, 0xec),         // windowBackgroundColor
+    text: RgbColor::new(0x26, 0x26, 0x26),   // labelColor over base
+    button: RgbColor::new(0xec, 0xec, 0xec), // windowBackgroundColor
     button_text: RgbColor::new(0x26, 0x26, 0x26),
     tooltip_base: RgbColor::new(0xff, 0xff, 0xff),
     tooltip_text: RgbColor::new(0x26, 0x26, 0x26),
@@ -24,12 +24,12 @@ pub const CUPERTINO_LIGHT: PalettePreset = PalettePreset {
 };
 
 pub const CUPERTINO_DARK: PalettePreset = PalettePreset {
-    window: RgbColor::new(0x32, 0x32, 0x32),         // windowBackgroundColor
-    window_text: RgbColor::new(0xe0, 0xe0, 0xe0),    // labelColor over window
-    base: RgbColor::new(0x1e, 0x1e, 0x1e),           // controlBackgroundColor
+    window: RgbColor::new(0x32, 0x32, 0x32), // windowBackgroundColor
+    window_text: RgbColor::new(0xe0, 0xe0, 0xe0), // labelColor over window
+    base: RgbColor::new(0x1e, 0x1e, 0x1e),   // controlBackgroundColor
     alternate_base: RgbColor::new(0x2a, 0x2a, 0x2a), // alternating row (5% white)
-    text: RgbColor::new(0xdd, 0xdd, 0xdd),           // labelColor over base
-    button: RgbColor::new(0x32, 0x32, 0x32),         // windowBackgroundColor
+    text: RgbColor::new(0xdd, 0xdd, 0xdd),   // labelColor over base
+    button: RgbColor::new(0x32, 0x32, 0x32), // windowBackgroundColor
     button_text: RgbColor::new(0xe0, 0xe0, 0xe0),
     tooltip_base: RgbColor::new(0x32, 0x32, 0x32),
     tooltip_text: RgbColor::new(0xe0, 0xe0, 0xe0),

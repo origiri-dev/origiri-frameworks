@@ -12,15 +12,15 @@
 
 use std::path::PathBuf;
 
-use origiri::NamedColorToken;
-use origiri_gallery::theme;
+use origiri_appearance::NamedToken;
+
 use origiri_hyohon::{
     Condition, EdgeCases, Hyohon, Interaction, Keys, Matrix, Only, Scale, Size, Stage, Value,
     observe,
 };
 use origiri_theme::{Environment, Mode, ThemeSettings};
-use slint::Brush;
 use slint::platform::Key;
+use slint::{Brush, Color};
 
 mod compiled {
     pub mod action_button {
@@ -60,21 +60,8 @@ impl Condition for OrigiriTheme {
             ..ThemeSettings::default()
         };
         let resolved = origiri_theme::resolve(&settings, &Environment::default());
-        let brush = |rgba| Value::Brush(Brush::SolidColor(theme::color(rgba)));
-        for (name, token) in origiri::color_tokens_by_name!(resolved.colors) {
-            let value = match token {
-                NamedColorToken::Color(rgba) => brush(rgba),
-                NamedColorToken::Ground(colors) => Value::Struct(
-                    colors
-                        .into_iter()
-                        .map(|(field, rgba)| (field, brush(rgba)))
-                        .collect(),
-                ),
-            };
-            stage.set_global("Tokens", &name, value)?;
-        }
-        for (name, value) in theme::scalar_tokens(&resolved) {
-            stage.set_global("Tokens", name, Value::Number(f64::from(value)))?;
+        for (name, token) in origiri_appearance::named_tokens(&resolved) {
+            stage.set_global("Tokens", &name, token_value(token))?;
         }
         Ok(())
     }
@@ -119,7 +106,7 @@ impl Condition for MobileTheme {
             stage.set_global(
                 "ThemeColors",
                 &name,
-                Value::Brush(Brush::SolidColor(theme::color(rgba))),
+                Value::Brush(Brush::SolidColor(slint_color(rgba))),
             )?;
         }
         stage.set_global("Theme", "use-custom", Value::Bool(true))
@@ -694,5 +681,24 @@ fn mode_label(mode: Mode) -> &'static str {
         Mode::Dark => "dark",
         Mode::Light => "light",
         Mode::System => "system",
+    }
+}
+
+fn slint_color(rgba: origiri_theme::Rgba) -> Color {
+    Color::from_argb_u8(rgba.a, rgba.r, rgba.g, rgba.b)
+}
+
+/// A named token as the value a specimen stage takes.
+fn token_value(token: NamedToken) -> Value {
+    let brush = |rgba| Value::Brush(Brush::SolidColor(slint_color(rgba)));
+    match token {
+        NamedToken::Color(rgba) => brush(rgba),
+        NamedToken::Ground(colors) => Value::Struct(
+            colors
+                .into_iter()
+                .map(|(field, rgba)| (field, brush(rgba)))
+                .collect(),
+        ),
+        NamedToken::Number(value) => Value::Number(value),
     }
 }

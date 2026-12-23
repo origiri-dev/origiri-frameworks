@@ -126,6 +126,79 @@ macro_rules! __fill_ground_colors {
     };
 }
 
+/// The single list of resolved non-color tokens: each `Tokens` property's
+/// setter, its Slint name (as a Rust identifier), and where
+/// `origiri_theme::ResolvedTheme` holds its value. Keep it in step with
+/// `ui/tokens.slint`.
+///
+/// Invokes `$crate::$callback! { $($prefix)* ; <entries> }`; consumers use
+/// [`push_scalar_tokens!`] or [`scalar_tokens_by_name!`] instead.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! scalar_token_table {
+    ($callback:ident { $($prefix:tt)* }) => {
+        $crate::$callback! { $($prefix)* ;
+            set_corner_radius corner_radius => shape.corner_radius_px;
+            set_border_width border_width => shape.border_width_px;
+            set_spacing_small spacing_small => spacing.small_px;
+            set_spacing_medium spacing_medium => spacing.medium_px;
+            set_spacing_large spacing_large => spacing.large_px;
+            set_anim_very_short anim_very_short => animation.very_short_ms;
+            set_anim_short anim_short => animation.short_ms;
+            set_anim_long anim_long => animation.long_ms;
+            set_anim_very_long anim_very_long => animation.very_long_ms;
+        }
+    };
+}
+
+/// Pushes every resolved non-color token (shape, spacing, animation) of an
+/// `origiri_theme::ResolvedTheme` onto an app's generated `Tokens` global:
+///
+/// ```ignore
+/// origiri::push_scalar_tokens!(app.global::<Tokens>(), theme);
+/// ```
+#[macro_export]
+macro_rules! push_scalar_tokens {
+    ($tokens:expr, $theme:expr) => {
+        $crate::scalar_token_table!(__push_scalar_tokens { ($tokens) ($theme) })
+    };
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __push_scalar_tokens {
+    (
+        ($tokens:expr) ($theme:expr) ;
+        $($set:ident $name:ident => $group:ident . $field:ident;)*
+    ) => {{
+        let tokens = $tokens;
+        let theme = &$theme;
+        $( tokens.$set(theme.$group.$field); )*
+    }};
+}
+
+/// Every resolved non-color token of an `origiri_theme::ResolvedTheme` as
+/// `[(slint_property_name, f64); N]`, for name-based consumers such as
+/// `slint-interpreter`.
+#[macro_export]
+macro_rules! scalar_tokens_by_name {
+    ($theme:expr) => {
+        $crate::scalar_token_table!(__scalar_tokens_by_name { ($theme) })
+    };
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __scalar_tokens_by_name {
+    (
+        ($theme:expr) ;
+        $($set:ident $name:ident => $group:ident . $field:ident;)*
+    ) => {{
+        let theme = &$theme;
+        [ $( ($crate::slint_name(stringify!($name)), f64::from(theme.$group.$field)), )* ]
+    }};
+}
+
 /// A `Tokens` color property's value, for name-based consumers: a plain
 /// color, or a ground's `GroundColors` set as `(field name, color)` pairs.
 #[derive(Debug, Clone, PartialEq)]

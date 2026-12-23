@@ -3,6 +3,7 @@ resolver = "3"
 
 members = [
   "crates/origiri",
+  "crates/origiri-appearance",
   "crates/origiri-build",
   "crates/origiri-config",
   "crates/origiri-hyohon",
@@ -36,6 +37,7 @@ rust-version = "1.95"
 
 [workspace.dependencies]
 origiri               = { path = "crates/origiri" }
+origiri-appearance    = { path = "crates/origiri-appearance" }
 origiri-build         = { path = "crates/origiri-build" }
 origiri-calendar      = { path = "views/calendar" }
 origiri-config        = { path = "crates/origiri-config" }

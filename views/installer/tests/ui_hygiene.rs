@@ -3,14 +3,14 @@
 
 use std::path::PathBuf;
 
-use origiri::NamedColorToken;
+use origiri_appearance::NamedToken;
 use origiri_hyohon::{Condition, Hyohon, Interaction, Matrix, Scale, Stage, Value, observe};
 use origiri_hyohon_lint::{Lint, rules};
 use origiri_installer::{
     Component, DataLocation, DataRole, Destination, InstallerSpec, KnownFolder, Lang,
     PreviewBackend, PreviewScenario, Session, Text, UserData, slint_state,
 };
-use origiri_theme::{Environment, Mode, ResolvedTheme, ThemeSettings};
+use origiri_theme::{Environment, Mode, ThemeSettings};
 use slint::{Brush, Color, Model};
 
 const UI_CONTROL_GLYPHS: [char; 13] = [
@@ -44,24 +44,6 @@ impl OrigiriTheme {
     }
 }
 
-fn rgba_color(c: origiri_theme::Rgba) -> Color {
-    Color::from_argb_u8(c.a, c.r, c.g, c.b)
-}
-
-fn scalar_tokens(theme: &ResolvedTheme) -> [(&'static str, f32); 9] {
-    [
-        ("corner-radius", theme.shape.corner_radius_px),
-        ("border-width", theme.shape.border_width_px),
-        ("spacing-small", theme.spacing.small_px),
-        ("spacing-medium", theme.spacing.medium_px),
-        ("spacing-large", theme.spacing.large_px),
-        ("anim-very-short", theme.animation.very_short_ms as f32),
-        ("anim-short", theme.animation.short_ms as f32),
-        ("anim-long", theme.animation.long_ms as f32),
-        ("anim-very-long", theme.animation.very_long_ms as f32),
-    ]
-}
-
 impl Condition for OrigiriTheme {
     fn label(&self) -> String {
         mode_label(self.mode).to_string()
@@ -73,21 +55,8 @@ impl Condition for OrigiriTheme {
             ..ThemeSettings::default()
         };
         let resolved = origiri_theme::resolve(&settings, &Environment::default());
-        let brush = |rgba| Value::Brush(Brush::SolidColor(rgba_color(rgba)));
-        for (name, token) in origiri::color_tokens_by_name!(resolved.colors) {
-            let value = match token {
-                NamedColorToken::Color(rgba) => brush(rgba),
-                NamedColorToken::Ground(colors) => Value::Struct(
-                    colors
-                        .into_iter()
-                        .map(|(field, rgba)| (field, brush(rgba)))
-                        .collect(),
-                ),
-            };
-            stage.set_global("Tokens", &name, value)?;
-        }
-        for (name, value) in scalar_tokens(&resolved) {
-            stage.set_global("Tokens", name, Value::Number(f64::from(value)))?;
+        for (name, token) in origiri_appearance::named_tokens(&resolved) {
+            stage.set_global("Tokens", &name, token_value(token))?;
         }
         Ok(())
     }
@@ -358,5 +327,24 @@ fn mode_label(mode: Mode) -> &'static str {
         Mode::Dark => "dark",
         Mode::Light => "light",
         Mode::System => "system",
+    }
+}
+
+fn slint_color(rgba: origiri_theme::Rgba) -> Color {
+    Color::from_argb_u8(rgba.a, rgba.r, rgba.g, rgba.b)
+}
+
+/// A named token as the value a specimen stage takes.
+fn token_value(token: NamedToken) -> Value {
+    let brush = |rgba| Value::Brush(Brush::SolidColor(slint_color(rgba)));
+    match token {
+        NamedToken::Color(rgba) => brush(rgba),
+        NamedToken::Ground(colors) => Value::Struct(
+            colors
+                .into_iter()
+                .map(|(field, rgba)| (field, brush(rgba)))
+                .collect(),
+        ),
+        NamedToken::Number(value) => Value::Number(value),
     }
 }

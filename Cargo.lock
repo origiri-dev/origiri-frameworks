@@ -3294,6 +3294,16 @@ name = "origiri"
 version = "0.1.0"
 
 [[package]]
+name = "origiri-appearance"
+version = "0.1.0"
+dependencies = [
+ "origiri",
+ "origiri-theme",
+ "origiri-windows",
+ "slint",
+]
+
+[[package]]
 name = "origiri-build"
 version = "0.1.0"
 dependencies = [
@@ -3333,6 +3343,7 @@ name = "origiri-gallery"
 version = "0.1.0"
 dependencies = [
  "origiri",
+ "origiri-appearance",
  "origiri-build",
  "origiri-explorer",
  "origiri-hyohon",
@@ -3384,6 +3395,7 @@ name = "origiri-installer"
 version = "0.1.0"
 dependencies = [
  "origiri",
+ "origiri-appearance",
  "origiri-build",
  "origiri-hyohon",
  "origiri-hyohon-lint",

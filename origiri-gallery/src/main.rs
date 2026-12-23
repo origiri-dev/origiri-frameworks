@@ -7,7 +7,6 @@ use std::path::PathBuf;
 
 use origiri_gallery::{AppWindow, gallery, snapshot};
 use slint::ComponentHandle;
-use slint::winit_030::winit::window::WindowAttributes;
 
 enum CliMode {
     Interactive,
@@ -47,19 +46,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
-fn window_attributes(attributes: WindowAttributes) -> WindowAttributes {
-    if origiri_windows::backdrop::is_supported() {
-        attributes.with_transparent(true)
-    } else {
-        attributes
-    }
-}
-
 fn run_interactive() -> Result<(), Box<dyn std::error::Error>> {
     let settings = origiri_viewport::recommended_wgpu_settings();
     let _ = slint::BackendSelector::new()
         .require_wgpu_30(slint::wgpu_30::WGPUConfiguration::Automatic(settings))
-        .with_winit_window_attributes_hook(window_attributes)
+        .with_winit_window_attributes_hook(origiri_appearance::window_attributes)
         .select();
 
     let app = AppWindow::new()?;

@@ -21,15 +21,15 @@ Without this crate each app carries its own copy of the same glue, and copies dr
 `Tokens` is generated inside each app by its own Slint compile, so its Rust type exists only there. A macro bridges that:
 
 ```rust
-`` origiri_appearance::bind_tokens!(Tokens);
+`` origiri_appearance::bind_tokens!(pub Theme = Tokens);
 ```
 
-It implements `origiri_appearance::TokenSink` for every component `C` the app's `Tokens` is a global of, so one binding serves the main window, popups and floating windows alike. The property list comes from the token tables in `origiri`, which mirror `tokens.slint` completely (colors, ground colors, shape, spacing, animation) and change together with it.
+It declares `Theme`, a marker type local to the app, and implements `origiri_appearance::TokenBinding<C>` for it for every component `C` the app's `Tokens` is a global of, so one binding serves the main window, popups and floating windows alike. The marker is local because Rust's orphan rule forbids implementing a foreign trait over the app's component types directly; `Appearance<Theme>` carries it. The property list comes from the token tables in `origiri`, which mirror `tokens.slint` completely (colors, ground colors, shape, spacing, animation) and change together with it.
 
 ==[ `Appearance` ]
 
 ```rust
-`` let appearance = Appearance::new(settings);   // detects the system, resolves
+`` let appearance = Appearance::<Theme>::new(settings); // detects the system, resolves
 `` appearance.attach(&main_window);              // pushes tokens, shows the material
 `` appearance.attach(&floating_window);          // each window has its own Tokens instance
 `` appearance.set_settings(new_settings);        // the user changed the theme
@@ -55,6 +55,7 @@ Behind the `winit` feature:
 
 - `origiri_appearance::window_attributes` is the winit window-attributes hook: it creates windows transparent where a material is supported. `Environment::materials` reports a material as supported only for windows created this way.
 - After a window's native window exists, the resolved material is applied, retinted on scheme changes and cleared when none is resolved.
+- The app picks the Slint renderer, as Slint's winit backend requires; this crate never does.
 - The platform work goes to the OS integration crates by target: `origiri-windows` (feature `backdrop`) on Windows, `origiri-macos` on macOS. This crate maps `WindowMaterial` onto theirs.
 
 Without the feature, no material is ever supported and everything else works unchanged.
@@ -67,4 +68,4 @@ Without the feature, no material is ever supported and everything else works unc
 
 ==[ Specimens ]
 
-Specimen runs set tokens by property name on an interpreted stage, not through generated types. `origiri-appearance` gives the resolved tokens by name (`named_tokens(&ResolvedTheme)`), so every specimen suite uses the same list as the live app. A specimen condition is a `ThemeSettings` plus a hand-built `Environment`, so a suite can cover every look, mode and platform on one host.
+Specimen runs set tokens by property name on an interpreted stage, not through generated types. `origiri-appearance` gives the resolved tokens by name (`named_tokens(&ResolvedTheme)`) (colors as `presented()`, then the scalar tokens), so every specimen suite uses the same list as the live app. A specimen condition is a `ThemeSettings` plus a hand-built `Environment`, so a suite can cover every look, mode and platform on one host.

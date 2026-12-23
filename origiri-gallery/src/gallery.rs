@@ -7,12 +7,10 @@ use origiri_panes::outline::{OutlineKind, OutlineRow, outline};
 use origiri_panes::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
 use origiri_theme::palette::RgbColor;
 use origiri_theme::{
-    Accent, AnimationSpeed, BorderWidth, ColorScheme, CornerRadius, Environment, Look,
-    MaterialChoice, MaterialSupport, Mode, Platform, ThemeSettings, WindowMaterial,
+    Accent, AnimationSpeed, BorderWidth, ColorScheme, CornerRadius, Look, MaterialChoice, Mode,
+    ThemeSettings, WindowMaterial,
 };
-use origiri_windows::backdrop::{self, Backdrop};
 use serde_json::json;
-use slint::winit_030::WinitWindowAccessor;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
@@ -26,23 +24,26 @@ use crate::{
 /// wired `AppWindow` callbacks. Keep this alive for the lifetime of the window.
 pub struct GalleryContext {
     _redraw_timer: slint::Timer,
+    _appearance: theme::Appearance,
 }
 
 /// Wires all themes, models, and callbacks on `app` for both interactive and
 /// offscreen snapshot modes.
 pub fn setup_app(app: &AppWindow) -> GalleryContext {
-    theme::apply_default(app);
+    let appearance = theme::Appearance::new(theme::gallery_default());
+    appearance.attach(app);
     setup_pane_tree(app);
     setup_editable_list(app);
     let redraw_timer = setup_viewport_demo(app);
     let richtext_refresh = setup_richtext(app);
-    setup_settings(app, richtext_refresh);
+    setup_settings(app, &appearance, richtext_refresh);
     setup_keyboard(app);
     setup_overlay(app);
     setup_explorer(app);
 
     GalleryContext {
         _redraw_timer: redraw_timer,
+        _appearance: appearance,
     }
 }
 
@@ -513,41 +514,15 @@ fn parse_material(mode: &str) -> MaterialChoice {
     }
 }
 
-fn apply_window_backdrop(
-    app_weak: &slint::Weak<AppWindow>,
-    material: Option<WindowMaterial>,
-    is_dark: bool,
-) {
-    if !backdrop::is_supported() {
-        return;
-    }
-    let weak = app_weak.clone();
-    let _ = slint::spawn_local(async move {
-        let Some(app) = weak.upgrade() else {
-            return;
-        };
-        if let Ok(native) = app.window().winit_window().await {
-            let res = match material {
-                Some(WindowMaterial::Mica) => backdrop::apply(&*native, Backdrop::Mica, is_dark),
-                Some(WindowMaterial::MicaAlt) => {
-                    backdrop::apply(&*native, Backdrop::MicaAlt, is_dark)
-                }
-                Some(WindowMaterial::Acrylic) => {
-                    backdrop::apply(&*native, Backdrop::Acrylic, is_dark)
-                }
-                None => backdrop::clear(&*native),
-            };
-            if let Err(err) = res {
-                eprintln!("origiri-gallery: system backdrop: {err}");
-            }
-        }
-    });
-}
-
 /// The settings page's mode picker id for `settings`.
 fn mode_id(settings: &ThemeSettings) -> &'static str {
     match (&settings.look, settings.mode) {
-        (Look::Scheme { dark: Some(pin), .. }, Mode::Dark) if pin == RICE_CARD => RICE_CARD,
+        (
+            Look::Scheme {
+                dark: Some(pin), ..
+            },
+            Mode::Dark,
+        ) if pin == RICE_CARD => RICE_CARD,
         (_, Mode::Dark) => "dark",
         (_, Mode::Light) => "light",
         (_, Mode::System) => "system",
@@ -566,19 +541,16 @@ fn look_id(look: &Look) -> String {
 /// The Origiri scheme's bicolor dark variant, offered as its own mode entry.
 const RICE_CARD: &str = "rice-card";
 
-fn setup_settings(app: &AppWindow, on_theme_changed: Rc<dyn Fn()>) {
-    let settings = Rc::new(RefCell::new(theme::gallery_default()));
-    let system = origiri_theme::system::detect();
-    let env = Environment {
-        platform: Platform::current(),
-        system,
-        materials: if backdrop::is_supported() {
-            MaterialSupport::ALL
-        } else {
-            MaterialSupport::NONE
-        },
-    };
+/// Shows `appearance`'s settings on the settings page's pickers.
+fn show_settings(app: &AppWindow, appearance: &theme::Appearance) {
+    let settings = appearance.settings();
+    app.set_settings_scheme(look_id(&settings.look).into());
+    app.set_settings_variant(mode_id(&settings).into());
+    show_accent(app, settings.accent, appearance.system().accent);
+}
 
+fn setup_settings(app: &AppWindow, appearance: &theme::Appearance, on_theme_changed: Rc<dyn Fn()>) {
+    let system = appearance.system();
     app.set_platform_system_scheme_available(system.desktop_palette.is_some());
     app.set_platform_os_color_scheme(
         match system.color_scheme {
@@ -587,49 +559,37 @@ fn setup_settings(app: &AppWindow, on_theme_changed: Rc<dyn Fn()>) {
         }
         .into(),
     );
-    app.set_platform_backdrop_supported(backdrop::is_supported());
+    app.set_platform_backdrop_supported(origiri_windows::backdrop::is_supported());
+    show_settings(app, appearance);
 
-    // Every change runs one path: resolve, push, show the resolved material,
-    // and refresh the settings page's pickers from the settings.
-    let apply = {
-        let settings = settings.clone();
+    // Every picker edits the settings; the appearance shows the result and
+    // the page mirrors the settings back.
+    let edit = {
+        let appearance = appearance.clone();
         let app_weak = app.as_weak();
-        Rc::new(move || {
-            let Some(app) = app_weak.upgrade() else {
-                return;
-            };
-            let st = settings.borrow();
-            let resolved = origiri_theme::resolve(&st, &env);
-            theme::apply(&app, &resolved);
-            apply_window_backdrop(
-                &app_weak,
-                resolved.window_material,
-                resolved.color_scheme.is_dark(),
-            );
-            app.set_settings_scheme(look_id(&st.look).into());
-            app.set_settings_variant(mode_id(&st).into());
-            show_accent(&app, st.accent, env.system.accent);
+        Rc::new(move |change: &dyn Fn(&mut ThemeSettings)| {
+            let mut settings = appearance.settings();
+            change(&mut settings);
+            appearance.set_settings(settings);
+            if let Some(app) = app_weak.upgrade() {
+                show_settings(&app, &appearance);
+            }
             on_theme_changed();
         })
     };
-
-    let on_change = |change: fn(&mut ThemeSettings, &str)| {
-        let settings = settings.clone();
-        let apply = apply.clone();
-        move |value: SharedString| {
-            change(&mut settings.borrow_mut(), value.as_str());
-            apply();
-        }
+    let on_value = |change: fn(&mut ThemeSettings, &str)| {
+        let edit = edit.clone();
+        move |value: SharedString| edit(&|st: &mut ThemeSettings| change(st, value.as_str()))
     };
 
-    app.on_set_scheme(on_change(|st, id| {
+    app.on_set_scheme(on_value(|st, id| {
         st.look = match id {
             "native" => Look::Native,
             id => Look::scheme(id),
         };
     }));
 
-    app.on_set_variant(on_change(|st, id| {
+    app.on_set_variant(on_value(|st, id| {
         let pin = (id == RICE_CARD).then(|| RICE_CARD.to_string());
         if let Look::Scheme { dark, .. } = &mut st.look {
             *dark = pin;
@@ -641,20 +601,18 @@ fn setup_settings(app: &AppWindow, on_theme_changed: Rc<dyn Fn()>) {
         };
     }));
 
-    app.on_set_accent(on_change(|st, hex| {
+    app.on_set_accent(on_value(|st, hex| {
         st.accent = RgbColor::from_hex(hex).map_or(Accent::Look, Accent::Custom);
     }));
 
     {
-        let settings = settings.clone();
-        let apply = apply.clone();
+        let edit = edit.clone();
         app.on_set_accent_system(move || {
-            settings.borrow_mut().accent = Accent::System;
-            apply();
+            edit(&|st: &mut ThemeSettings| st.accent = Accent::System)
         });
     }
 
-    app.on_set_corner_radius(on_change(|st, radius| {
+    app.on_set_corner_radius(on_value(|st, radius| {
         st.corner_radius = Some(match radius {
             "none" => CornerRadius::Disabled,
             "medium" => CornerRadius::Medium,
@@ -664,7 +622,7 @@ fn setup_settings(app: &AppWindow, on_theme_changed: Rc<dyn Fn()>) {
         });
     }));
 
-    app.on_set_border_width(on_change(|st, width| {
+    app.on_set_border_width(on_value(|st, width| {
         st.border_width = Some(match width {
             "none" => BorderWidth::Disabled,
             "thin" => BorderWidth::Thin,
@@ -674,21 +632,18 @@ fn setup_settings(app: &AppWindow, on_theme_changed: Rc<dyn Fn()>) {
     }));
 
     {
-        let settings = settings.clone();
-        let apply = apply.clone();
+        let edit = edit.clone();
         let app_weak = app.as_weak();
         app.on_set_ui_scale(move |scale| {
-            settings.borrow_mut().ui_scale = scale.parse().unwrap_or(1.0);
             if let Some(app) = app_weak.upgrade() {
-                app.set_settings_ui_scale(scale);
+                app.set_settings_ui_scale(scale.clone());
             }
-            apply();
+            edit(&|st: &mut ThemeSettings| st.ui_scale = scale.parse().unwrap_or(1.0));
         });
     }
 
     {
-        let settings = settings.clone();
-        let apply = apply.clone();
+        let edit = edit.clone();
         let app_weak = app.as_weak();
         app.on_set_anim_speed(move |speed| {
             let (speed_enum, enabled) = match speed.as_str() {
@@ -697,37 +652,32 @@ fn setup_settings(app: &AppWindow, on_theme_changed: Rc<dyn Fn()>) {
                 "slow" => (AnimationSpeed::Slow, true),
                 _ => (AnimationSpeed::Normal, true),
             };
-            {
-                let mut st = settings.borrow_mut();
-                st.animation_speed = speed_enum;
-                st.animations_enabled = enabled;
-            }
             if let Some(app) = app_weak.upgrade() {
                 app.set_settings_anim_speed(speed);
             }
-            apply();
+            edit(&|st: &mut ThemeSettings| {
+                st.animation_speed = speed_enum;
+                st.animations_enabled = enabled;
+            });
         });
     }
 
     {
-        let settings = settings.clone();
-        let apply = apply.clone();
+        let edit = edit.clone();
         let app_weak = app.as_weak();
         app.on_set_backdrop(move |mode| {
-            settings.borrow_mut().window_material = parse_material(mode.as_str());
+            let material = parse_material(mode.as_str());
             if let Some(app) = app_weak.upgrade() {
                 app.set_platform_backdrop(mode);
             }
-            apply();
+            edit(&|st: &mut ThemeSettings| st.window_material = material);
         });
     }
 
     {
-        let settings = settings.clone();
-        let apply = apply.clone();
+        let edit = edit.clone();
         let app_weak = app.as_weak();
         app.on_reset_settings_defaults(move || {
-            *settings.borrow_mut() = theme::gallery_default();
             if let Some(app) = app_weak.upgrade() {
                 app.set_settings_corner_radius("small".into());
                 app.set_settings_border_width("default".into());
@@ -735,7 +685,7 @@ fn setup_settings(app: &AppWindow, on_theme_changed: Rc<dyn Fn()>) {
                 app.set_settings_anim_speed("normal".into());
                 app.set_platform_backdrop("look".into());
             }
-            apply();
+            edit(&|st: &mut ThemeSettings| *st = theme::gallery_default());
         });
     }
 }

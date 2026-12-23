@@ -9,6 +9,7 @@ path = "src/main.rs"
 
 [dependencies]
 origiri          = { workspace = true }
+origiri-appearance = { workspace = true, features = ["system", "winit"] }
 origiri-explorer = { workspace = true }
 origiri-keyboard = { workspace = true }
 origiri-overlay  = { workspace = true }

@@ -1,0 +1,19 @@
+[package]
+name              = "origiri-appearance"
+version.workspace = true
+edition.workspace = true
+readme            = "README.md"
+
+[features]
+# Detect and follow the user's appearance preferences from the OS.
+system = ["origiri-theme/system"]
+# Transparent winit windows and the window materials drawn behind them. The
+# app picks the Slint renderer, as Slint's winit backend requires.
+winit = ["dep:origiri-windows", "origiri-windows/backdrop", "slint/unstable-winit-030"]
+
+[dependencies]
+origiri         = { workspace = true }
+origiri-theme   = { workspace = true }
+origiri-windows = { workspace = true, optional = true }
+# --- Crates.io ---
+slint = { version = "1.19", default-features = false, features = ["compat-1-2", "std"] }
