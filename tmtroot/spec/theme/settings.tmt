@@ -99,7 +99,9 @@ The palette is generated from the `MaterialLook` (`seed`, `variant`, `contrast`,
 [ Linux   ][ the desktop palette, else the Origiri scheme ][ Origiri's   ][ none                      ]
 [ Other ][ the Origiri scheme ][ Origiri's ][ none ]]
 
-On Linux the desktop palette is used only when it was written for the resolved mode (`DesktopPalette::color_scheme`). Its own accent is the desktop's selection color (`DesktopPalette::accent`), else the Origiri variant's. Forcing the opposite mode falls back to the Origiri variant for that mode, since the desktop published no palette for it. Linux desktops do not share one platform design and those that publish no palette expose only mode and accent, so Linux has no fixed native scheme of its own.
+On Linux `Mode::System` means the mode the desktop palette was written for (`DesktopPalette::color_scheme`), not the portal's light/dark preference: the palette is what the desktop looks like, and the two are set by different programs and can disagree. Without a desktop palette it is the portal's preference. So a native look that follows the system always shows the desktop palette when there is one.
+
+`Mode::Light` and `Mode::Dark` use the desktop palette only when it was written for that mode. The palette's own accent is the desktop's selection color (`DesktopPalette::accent`), else the Origiri variant's. Forcing the opposite mode falls back to the Origiri variant for that mode, since the desktop published no palette for it. Linux desktops do not share one platform design and those that publish no palette expose only mode and accent, so Linux has no fixed native scheme of its own.
 
 The Cupertino scheme and the macOS window material are part of this design; they arrive with the Cupertino palette and the macOS integration crate (`origiri-macos`).
 

@@ -41,7 +41,7 @@ Both types are plain data with no I/O, so they exist in every build, with or wit
 
 Windows publishes no palette of its own, so `desktop_palette` is `None` there. Looking like Windows is a look (`Look::Native` on `Platform::Windows`), not a reading, and lives in the look catalogue. Keeping the two apart is what lets a look be resolved, tested and previewed on any host.
 
-A desktop palette is written for one color scheme (the desktop's current one), so it records that scheme. A look uses it only for the mode it was written for.
+A desktop palette is written for one color scheme (the desktop's current one), so it records that scheme. That scheme can differ from `SystemAppearance::color_scheme`, which the portal reports independently; both are kept as read, and resolving a look decides which one counts (see `spec/theme/settings.tmt`).
 
 ==[ The `system` feature ]
 

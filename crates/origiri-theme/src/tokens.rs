@@ -539,7 +539,7 @@ pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
     let color_scheme = match settings.mode {
         Mode::Light => ColorScheme::Light,
         Mode::Dark => ColorScheme::Dark,
-        Mode::System => env.system.color_scheme,
+        Mode::System => system_color_scheme(&settings.look, env),
     };
     let look = resolve_look(&settings.look, color_scheme, settings.accent, env);
 
@@ -577,6 +577,17 @@ pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
             long_ms: duration(300.0),
             very_long_ms: duration(500.0),
         },
+    }
+}
+
+/// The mode [`Mode::System`] stands for. On Linux the native look is the
+/// desktop's own palette, so it is in the mode that palette was written for,
+/// even when the portal's light/dark preference says otherwise: the two are
+/// set by different programs and can disagree.
+fn system_color_scheme(look: &Look, env: &Environment) -> ColorScheme {
+    match (look, env.platform, env.system.desktop_palette) {
+        (Look::Native, Platform::Linux, Some(desktop)) => desktop.color_scheme,
+        _ => env.system.color_scheme,
     }
 }
 
@@ -1031,6 +1042,39 @@ mod tests {
             Rgba::opaque(palette::DARK_PRESET.base),
             "no desktop palette for the other mode: Origiri's"
         );
+    }
+
+    #[test]
+    fn native_following_the_system_takes_the_desktop_palettes_mode() {
+        let palette = palette::DARK_PRESET;
+        let mut env = on(Platform::Linux);
+        env.system.color_scheme = ColorScheme::Light; // the portal disagrees
+        env.system.desktop_palette = Some(DesktopPalette {
+            color_scheme: ColorScheme::Dark,
+            palette: palette::PalettePreset {
+                base: RgbColor::new(12, 12, 12),
+                ..palette
+            },
+            accent: None,
+        });
+        let native = ThemeSettings {
+            look: Look::Native,
+            mode: Mode::System,
+            ..ThemeSettings::default()
+        };
+        let theme = resolve(&native, &env);
+        assert_eq!(
+            theme.colors.background,
+            Rgba::opaque(RgbColor::new(12, 12, 12))
+        );
+        assert_eq!(theme.color_scheme, ColorScheme::Dark);
+
+        // Every other look follows the reported preference.
+        let origiri = ThemeSettings {
+            look: Look::scheme(presets::ORIGIRI),
+            ..native
+        };
+        assert_eq!(resolve(&origiri, &env).color_scheme, ColorScheme::Light);
     }
 
     #[test]
