@@ -2,7 +2,7 @@ use std::cell::{Cell, RefCell};
 use std::fs::{self, File};
 use std::io::BufWriter;
 use std::path::Path;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use slint::platform::WindowAdapter;
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
@@ -34,20 +34,25 @@ const NARROW_TABS: &[(i32, &str)] = &[
 ];
 
 thread_local! {
-    static THREAD_WINDOW: RefCell<Option<Rc<MinimalSoftwareWindow>>> = const { RefCell::new(None) };
+    /// Every window this thread's [`SoftwarePlatform`] created, one per
+    /// top-level component, as on a real backend.
+    static THREAD_WINDOWS: RefCell<Vec<Weak<MinimalSoftwareWindow>>> = const { RefCell::new(Vec::new()) };
     static THREAD_CLOCK_MS: Cell<u64> = const { Cell::new(0) };
 }
 
+/// A headless platform that behaves like a windowing backend: every
+/// top-level component gets its own [`MinimalSoftwareWindow`]. A component
+/// created only to be measured therefore never takes over the window of
+/// the component being rendered.
 struct SoftwarePlatform;
 
 impl slint::platform::Platform for SoftwarePlatform {
     fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
-        let window = THREAD_WINDOW.with(|cell| {
-            cell.borrow().clone().unwrap_or_else(|| {
-                let w = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
-                *cell.borrow_mut() = Some(w.clone());
-                w
-            })
+        let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        THREAD_WINDOWS.with(|cell| {
+            let mut windows = cell.borrow_mut();
+            windows.retain(|w| w.strong_count() > 0);
+            windows.push(Rc::downgrade(&window));
         });
         Ok(window)
     }
@@ -57,20 +62,26 @@ impl slint::platform::Platform for SoftwarePlatform {
     }
 }
 
-/// Initializes Slint's thread-local platform with a headless [`MinimalSoftwareWindow`]
-/// and returns a fresh window for the calling thread.
-///
-/// Safe to call multiple times across parallel or sequential `#[test]` functions:
-/// if the calling thread already has `SoftwarePlatform` installed, `AlreadySet`
-/// is ignored and a fresh `MinimalSoftwareWindow` is bound for the next component.
-pub fn init_software_platform()
--> Result<Rc<MinimalSoftwareWindow>, slint::platform::SetPlatformError> {
+/// Installs the headless [`SoftwarePlatform`] as Slint's platform for the
+/// calling thread. Safe to call from every `#[test]`: a thread that already
+/// has it keeps it.
+pub fn init_software_platform() {
     let _ = slint::platform::set_platform(Box::new(SoftwarePlatform));
-    let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
-    THREAD_WINDOW.with(|cell| {
-        *cell.borrow_mut() = Some(window.clone());
-    });
-    Ok(window)
+}
+
+/// The software window `component` renders into.
+///
+/// Panics when `component` was not created on this thread's
+/// [`SoftwarePlatform`] (call [`init_software_platform`] first).
+fn software_window(component: &impl ComponentHandle) -> Rc<MinimalSoftwareWindow> {
+    let target: *const slint::Window = component.window();
+    THREAD_WINDOWS.with(|cell| {
+        cell.borrow()
+            .iter()
+            .filter_map(Weak::upgrade)
+            .find(|w| std::ptr::eq(w.window(), target))
+            .expect("component was not created on this thread's SoftwarePlatform")
+    })
 }
 
 /// One frame of the gallery snapshot set.
@@ -88,14 +99,14 @@ pub struct SnapshotFrame {
 pub fn render_all(
     mut each: impl FnMut(SnapshotFrame) -> Result<(), Box<dyn std::error::Error>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let window = init_software_platform()?;
+    init_software_platform();
 
     let app = AppWindow::new()?;
     let _ctx = gallery::setup_app(&app);
     app.show()?;
 
     let mut frame = |name: String, width: u32, height: u32| {
-        let pixels = render_settled_frame(&window, width, height);
+        let pixels = render_settled_frame(&app, width, height);
         each(SnapshotFrame {
             name,
             width,
@@ -146,13 +157,15 @@ pub fn run(out_dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     })
 }
 
-/// Resizes `window` to `width` x `height`, runs multiple settle passes so
-/// layout bindings and animations converge, and returns the rendered RGB buffer.
+/// Resizes `component`'s window to `width` x `height`, runs multiple settle
+/// passes so layout bindings and animations converge, and returns the
+/// rendered RGB buffer.
 pub fn render_settled_frame(
-    window: &MinimalSoftwareWindow,
+    component: &impl ComponentHandle,
     width: u32,
     height: u32,
 ) -> Vec<Rgb8Pixel> {
+    let window = software_window(component);
     window.set_size(PhysicalSize::new(width, height));
 
     let pixel_count = (width as usize) * (height as usize);

@@ -14,7 +14,7 @@ use slint::{ComponentHandle, LogicalPosition, Model};
 
 #[test]
 fn headless_render_and_layout_invariants() {
-    let window = snapshot::init_software_platform().expect("init software platform");
+    snapshot::init_software_platform();
     let app = AppWindow::new().expect("create AppWindow");
     let _ctx = gallery::setup_app(&app);
     app.show().expect("show AppWindow");
@@ -24,7 +24,7 @@ fn headless_render_and_layout_invariants() {
     for &(width, height, label) in sizes {
         for tab in 0..=7 {
             app.set_current_tab(tab);
-            let buffer = snapshot::render_settled_frame(&window, width, height);
+            let buffer = snapshot::render_settled_frame(&app, width, height);
 
             assert_eq!(
                 buffer.len(),
@@ -79,11 +79,7 @@ fn headless_render_and_layout_invariants() {
     }
 }
 
-fn dispatch_click(
-    window: &slint::platform::software_renderer::MinimalSoftwareWindow,
-    x: f32,
-    y: f32,
-) {
+fn dispatch_click(window: &slint::Window, x: f32, y: f32) {
     let pos = LogicalPosition::new(x, y);
     window.dispatch_event(WindowEvent::PointerMoved { position: pos });
     window.dispatch_event(WindowEvent::PointerPressed {
@@ -98,7 +94,7 @@ fn dispatch_click(
 
 #[test]
 fn headless_click_away_focus_dismissal() {
-    let window = snapshot::init_software_platform().expect("init software platform");
+    snapshot::init_software_platform();
     {
         let h = SliderFocusHarness::new().expect("SliderFocusHarness");
         h.set_container_width(480.0);
@@ -106,7 +102,7 @@ fn headless_click_away_focus_dismissal() {
 
         let win_w = 480 + 64;
         let win_h = 160 + 64;
-        let _ = snapshot::render_settled_frame(&window, win_w, win_h);
+        let _ = snapshot::render_settled_frame(&h, win_w, win_h);
         assert!(
             h.get_bg_has_focus(),
             "background FocusScope should start focused"
@@ -119,8 +115,8 @@ fn headless_click_away_focus_dismissal() {
         // Click ValueSlider to enter inline editing / focus.
         let vs_cx = h.get_value_slider_x() + h.get_value_slider_w() / 2.0;
         let vs_cy = h.get_value_slider_y() + h.get_value_slider_h() / 2.0;
-        dispatch_click(&window, vs_cx, vs_cy);
-        let _ = snapshot::render_settled_frame(&window, win_w, win_h);
+        dispatch_click(h.window(), vs_cx, vs_cy);
+        let _ = snapshot::render_settled_frame(&h, win_w, win_h);
         assert!(
             !h.get_bg_has_focus(),
             "clicking ValueSlider should move focus into ValueSlider's TextInput"
@@ -133,8 +129,8 @@ fn headless_click_away_focus_dismissal() {
         // Click Slider (another widget) -> ValueSlider must lose focus and exit editing.
         let os_cx = h.get_slider_x() + h.get_slider_w() / 2.0;
         let os_cy = h.get_slider_y() + h.get_slider_h() - 12.0;
-        dispatch_click(&window, os_cx, os_cy);
-        let _ = snapshot::render_settled_frame(&window, win_w, win_h);
+        dispatch_click(h.window(), os_cx, os_cy);
+        let _ = snapshot::render_settled_frame(&h, win_w, win_h);
         assert!(
             !h.get_vs_is_editing(),
             "clicking Slider should dismiss ValueSlider editing/focus"
@@ -145,8 +141,8 @@ fn headless_click_away_focus_dismissal() {
         );
 
         // Re-focus ValueSlider, then click empty background area to dismiss focus.
-        dispatch_click(&window, vs_cx, vs_cy);
-        let _ = snapshot::render_settled_frame(&window, win_w, win_h);
+        dispatch_click(h.window(), vs_cx, vs_cy);
+        let _ = snapshot::render_settled_frame(&h, win_w, win_h);
         assert!(
             h.get_vs_is_editing(),
             "clicking ValueSlider again should re-enter inline editing mode"
@@ -154,8 +150,8 @@ fn headless_click_away_focus_dismissal() {
 
         let bg_x = h.get_container_x() + 12.0;
         let bg_y = h.get_container_y() + h.get_container_h() - 12.0;
-        dispatch_click(&window, bg_x, bg_y);
-        let _ = snapshot::render_settled_frame(&window, win_w, win_h);
+        dispatch_click(h.window(), bg_x, bg_y);
+        let _ = snapshot::render_settled_frame(&h, win_w, win_h);
         assert!(
             h.get_bg_has_focus(),
             "clicking background should dismiss ValueSlider editing/focus"
@@ -171,28 +167,28 @@ fn headless_click_away_focus_dismissal() {
         let app = AppWindow::new().expect("create AppWindow");
         let _ctx = gallery::setup_app(&app);
         app.show().expect("show AppWindow");
-        let _ = snapshot::render_settled_frame(&window, 1040, 760);
+        let _ = snapshot::render_settled_frame(&app, 1040, 760);
         assert!(
             app.get_bg_has_focus(),
             "AppWindow root FocusScope should start focused"
         );
 
         // Tab moves focus into a child focusable control.
-        window.dispatch_event(WindowEvent::KeyPressed {
+        app.window().dispatch_event(WindowEvent::KeyPressed {
             text: slint::platform::Key::Tab.into(),
         });
-        window.dispatch_event(WindowEvent::KeyReleased {
+        app.window().dispatch_event(WindowEvent::KeyReleased {
             text: slint::platform::Key::Tab.into(),
         });
-        let _ = snapshot::render_settled_frame(&window, 1040, 760);
+        let _ = snapshot::render_settled_frame(&app, 1040, 760);
         assert!(
             !app.get_bg_has_focus(),
             "Tab should move focus away from AppWindow root FocusScope"
         );
 
         // Clicking empty space in AppWindow header/background restores root focus.
-        dispatch_click(&window, 240.0, 3.0);
-        let _ = snapshot::render_settled_frame(&window, 1040, 760);
+        dispatch_click(app.window(), 240.0, 3.0);
+        let _ = snapshot::render_settled_frame(&app, 1040, 760);
         assert!(
             app.get_bg_has_focus(),
             "clicking empty space in AppWindow should dismiss child focus back to root"
@@ -249,10 +245,10 @@ fn golden_snapshots_match() {
 
 #[test]
 fn headless_menu_bar_bottom_clearance() {
-    let window = snapshot::init_software_platform().expect("init software platform");
+    snapshot::init_software_platform();
     let h = MenuBarClearanceHarness::new().expect("MenuBarClearanceHarness");
     h.show().expect("show MenuBarClearanceHarness");
-    let _ = snapshot::render_settled_frame(&window, 640 + 64, 260 + 64);
+    let _ = snapshot::render_settled_frame(&h, 640 + 64, 260 + 64);
 
     // 1. HeaderMenuBar + ToolBar vertical clearance (>= 4px)
     let hmb_bottom = h.get_hmb_y() + h.get_hmb_h();
