@@ -329,15 +329,35 @@ export component AppWindow inherits Window {
     in-out property <length> richtext-content-width: 0px;
     in-out property <length> richtext-content-height: 0px;
     in-out property <[PlacedElement]> richtext-elements: [];
+    in-out property <bool> richtext-show-caret: true;
+    in-out property <length> richtext-caret-x: 0px;
+    in-out property <length> richtext-caret-y: 0px;
+    in-out property <length> richtext-caret-height: 22px;
     in-out property <string> richtext-preset: "mixed";
     in-out property <string> richtext-font-size-id: "18";
+    in-out property <string> richtext-block-kind: "paragraph";
+    in-out property <bool> richtext-style-bold: false;
+    in-out property <bool> richtext-style-italic: false;
+    in-out property <bool> richtext-style-mark: false;
+    in-out property <bool> richtext-style-strikeout: false;
+    in-out property <bool> richtext-can-undo: false;
+    in-out property <bool> richtext-can-redo: false;
     in-out property <int> richtext-line-count: 0;
     in-out property <int> richtext-block-count: 0;
-    in-out property <string> richtext-status-text: "Resize the window or click any embedded widget; widget state and order stay intact across resizes.";
+    in-out property <string> richtext-status-text: "Click inside the document to edit (English / Japanese IME, drag to select, Ctrl+B/I/M/Z/Y).";
 
     callback richtext-select-preset(string);
     callback richtext-set-wrap-width(float);
     callback richtext-select-font-size(string);
+    callback richtext-pointer-pressed(length, length);
+    callback richtext-pointer-moved(length, length);
+    callback richtext-text-committed(string);
+    callback richtext-key-command(string, bool, bool);
+    callback richtext-toggle-style(string);
+    callback richtext-set-block-kind(string);
+    callback richtext-insert-element(string);
+    callback richtext-undo();
+    callback richtext-redo();
 
     property <bool> compact-header: root.width < 980px;
     out property <bool> bg-has-focus: root-focus.has-focus;
@@ -716,8 +736,19 @@ export component AppWindow inherits Window {
             content-width: root.richtext-content-width;
             content-height: root.richtext-content-height;
             elements: root.richtext-elements;
+            show-caret: root.richtext-show-caret;
+            caret-x: root.richtext-caret-x;
+            caret-y: root.richtext-caret-y;
+            caret-height: root.richtext-caret-height;
             preset <=> root.richtext-preset;
             font-size-id <=> root.richtext-font-size-id;
+            block-kind <=> root.richtext-block-kind;
+            style-bold: root.richtext-style-bold;
+            style-italic: root.richtext-style-italic;
+            style-mark: root.richtext-style-mark;
+            style-strikeout: root.richtext-style-strikeout;
+            can-undo: root.richtext-can-undo;
+            can-redo: root.richtext-can-redo;
             line-count: root.richtext-line-count;
             block-count: root.richtext-block-count;
             status-text: root.richtext-status-text;
@@ -725,6 +756,15 @@ export component AppWindow inherits Window {
             select-preset(id) => { root.richtext-select-preset(id); }
             set-wrap-width(w) => { root.richtext-set-wrap-width(w); }
             select-font-size(id) => { root.richtext-select-font-size(id); }
+            pointer-pressed(x, y) => { root.richtext-pointer-pressed(x, y); }
+            pointer-moved(x, y) => { root.richtext-pointer-moved(x, y); }
+            text-committed(text) => { root.richtext-text-committed(text); }
+            key-command(cmd, shift, ctrl) => { root.richtext-key-command(cmd, shift, ctrl); }
+            toggle-style(s) => { root.richtext-toggle-style(s); }
+            set-block-kind(k) => { root.richtext-set-block-kind(k); }
+            insert-element(kind) => { root.richtext-insert-element(kind); }
+            undo => { root.richtext-undo(); }
+            redo => { root.richtext-redo(); }
         }
         if root.current-tab == 12: KeyframesPage {
             horizontal-stretch: 1;

@@ -1,10 +1,8 @@
-// Parley-backed rich-text view: renders styled text runs as a crisp
-// rasterized `text-layer` image and overlays real Slint widgets at the exact
-// `(x, y, width, height)` coordinates computed by `parley::InlineBox`.
-//
-// Because embedded elements sit in a flat overlay model whose order stays
-// fixed across resizes (only `x` and `y` update in place), widgets never
-// reorder or lose internal state when the container is resized.
+// Parley-backed rich-text view: renders styled text runs (plus selection
+// highlights) as a crisp rasterized `text-layer` image, overlays real Slint
+// widgets at the exact `(x, y, width, height)` coordinates computed by
+// `parley::InlineBox`, and when `editable` is true routes pointer, keyboard,
+// and OS IME input through a caret-tracking transparent `TextInput` proxy.
 
 export struct PlacedElement {
     x: length,
@@ -20,6 +18,25 @@ export component FlowView inherits Rectangle {
     in property <length> content-height: 0px;
     in property <[PlacedElement]> elements: [];
 
+    // Editing & caret state.
+    in property <bool> editable: false;
+    in property <bool> show-caret: false;
+    in property <length> caret-x: 0px;
+    in property <length> caret-y: 0px;
+    in property <length> caret-height: 20px;
+    in property <brush> caret-color: #ffffff;
+    out property <bool> has-focus: ime-input.has-focus;
+
+    callback pointer-pressed(length, length);
+    callback pointer-moved(length, length);
+    callback text-committed(string);
+    // (command, shift, ctrl)
+    callback key-command(string, bool, bool);
+
+    public function focus-editor() {
+        ime-input.focus();
+    }
+
     width: root.content-width;
     height: root.content-height;
 
@@ -30,6 +47,120 @@ export component FlowView inherits Rectangle {
         height: root.content-height;
         source: root.text-layer;
         image-fit: fill;
+    }
+
+    // Text hit-test & drag-selection surface. Placed below `elements` so
+    // embedded widgets receive their own pointer events first.
+    if root.editable: ta := TouchArea {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        mouse-cursor: text;
+
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                ime-input.focus();
+                root.pointer-pressed(self.mouse-x, self.mouse-y);
+            }
+        }
+
+        moved => {
+            if (self.pressed) {
+                root.pointer-moved(self.mouse-x, self.mouse-y);
+            }
+        }
+    }
+
+    // Caret-tracking transparent `TextInput` proxy so OS IME composition
+    // windows appear directly beneath the active caret and committed text
+    // (including Japanese IME) flows into `text-committed`.
+    ime-input := TextInput {
+        x: root.caret-x;
+        y: root.caret-y;
+        width: 2px;
+        height: root.caret-height;
+        enabled: root.editable;
+        color: transparent;
+        selection-background-color: transparent;
+        selection-foreground-color: transparent;
+        single-line: false;
+
+        edited => {
+            if (self.text != "") {
+                root.text-committed(self.text);
+                self.text = "";
+            }
+        }
+
+        key-pressed(event) => {
+            if (!root.editable) {
+                return reject;
+            }
+            if (event.text == Key.LeftArrow) {
+                root.key-command("left", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.RightArrow) {
+                root.key-command("right", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                root.key-command("up", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.DownArrow) {
+                root.key-command("down", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.Home) {
+                root.key-command("home", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.End) {
+                root.key-command("end", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.Backspace) {
+                root.key-command("backspace", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.Delete) {
+                root.key-command("delete", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.text == Key.Return) {
+                root.key-command("enter", event.modifiers.shift, event.modifiers.control);
+                return accept;
+            }
+            if (event.modifiers.control) {
+                if (event.text == "z" || event.text == "Z") {
+                    root.key-command(event.modifiers.shift ? "redo" : "undo", event.modifiers.shift, true);
+                    return accept;
+                }
+                if (event.text == "y" || event.text == "Y") {
+                    root.key-command("redo", event.modifiers.shift, true);
+                    return accept;
+                }
+                if (event.text == "a" || event.text == "A") {
+                    root.key-command("select-all", event.modifiers.shift, true);
+                    return accept;
+                }
+                if (event.text == "b" || event.text == "B") {
+                    root.key-command("bold", event.modifiers.shift, true);
+                    return accept;
+                }
+                if (event.text == "i" || event.text == "I") {
+                    root.key-command("italic", event.modifiers.shift, true);
+                    return accept;
+                }
+                if (event.text == "m" || event.text == "M") {
+                    root.key-command("mark", event.modifiers.shift, true);
+                    return accept;
+                }
+            }
+            reject
+        }
     }
 
     for elem in root.elements: Rectangle {
@@ -43,5 +174,13 @@ export component FlowView inherits Rectangle {
             height: 100%;
             component-factory: elem.factory;
         }
+    }
+
+    if root.editable && ime-input.has-focus && root.show-caret: Rectangle {
+        x: root.caret-x;
+        y: root.caret-y;
+        width: 2px;
+        height: root.caret-height;
+        background: root.caret-color;
     }
 }

@@ -23,5 +23,5 @@
 
 pub mod engine;
 
-pub use engine::{PlacedBox, RenderOptions, RenderedDocument, RichTextEngine};
+pub use engine::{CaretRect, PlacedBox, RenderOptions, RenderedDocument, RichTextEngine};
 pub use origiri_richtext_flow as flow;

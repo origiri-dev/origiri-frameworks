@@ -8,8 +8,13 @@
 //!
 //! No UI-toolkit dependency, same split as `origiri-theme`/`origiri-panes`.
 
+pub mod edit;
 pub mod layout;
 pub mod model;
 
+pub use edit::{
+    DocCursor, DocSelection, ELEMENT_PLACEHOLDER, ELEMENT_PLACEHOLDER_LEN, EditorDocument,
+    StyleToggle, block_byte_len, flatten_block,
+};
 pub use layout::{Fragment, Line, Measure, layout_block};
 pub use model::{Block, BlockKind, ElementId, Inline, Position, StyleId, TextStyle};

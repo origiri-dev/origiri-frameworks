@@ -1,21 +1,24 @@
-//! Parley + swash backed rich-text layout and rasterizer.
+//! Parley + swash backed rich-text layout, hit-testing, selection/caret
+//! geometry, and rasterizer.
 //!
-//! Replaces the word-split `HorizontalLayout` approach with a real text layout
-//! engine:
 //! - Proper Unicode line breaking (including CJK without spaces) and system
 //!   font fallback via `parley` / `fontique`.
 //! - First-class `InlineBox` reservation with `VerticalAlign::MIDDLE`, so tall
 //!   embedded widgets expand their line height and stay vertically aligned with
 //!   surrounding text instead of overflowing below the line.
-//! - Exact `(x, y, width, height)` coordinates for every embedded element,
-//!   allowing the Slint view to overlay real widgets in a stable order without
-//!   recreating or reordering them on resize.
+//! - Each [`Inline::Element`] occupies one [`ELEMENT_PLACEHOLDER`] (`\u{200B}`)
+//!   in Parley's backing string so byte offsets match [`DocCursor`] 1:1.
+//! - Retains the most recent per-block Parley layouts for hit-testing clicks,
+//!   drag selection, vertical arrow navigation, and caret positioning.
 
-use origiri_richtext_flow::{Block, ElementId, Inline, TextStyle};
+use origiri_richtext_flow::{
+    Block, DocCursor, DocSelection, ELEMENT_PLACEHOLDER, ElementId, Inline, TextStyle,
+    block_byte_len,
+};
 use parley::{
-    Alignment, AlignmentOptions, FontContext, FontFamily, FontStyle, FontWeight, GenericFamily,
-    InlineBox, InlineBoxKind, Layout, LayoutContext, LineHeight, PositionedLayoutItem,
-    StyleProperty, VerticalAlign,
+    Affinity, Alignment, AlignmentOptions, Cursor, FontContext, FontFamily, FontStyle, FontWeight,
+    GenericFamily, InlineBox, InlineBoxKind, Layout, LayoutContext, LineHeight,
+    PositionedLayoutItem, Selection, StyleProperty, VerticalAlign,
 };
 use swash::FontRef;
 use swash::scale::image::Content;
@@ -43,6 +46,14 @@ pub struct PlacedBox {
     pub height: f32,
 }
 
+/// Logical-pixel caret rectangle for the active cursor.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct CaretRect {
+    pub x: f32,
+    pub y: f32,
+    pub height: f32,
+}
+
 /// Visual options for rendering a document.
 #[derive(Debug, Clone, Copy)]
 pub struct RenderOptions {
@@ -56,6 +67,8 @@ pub struct RenderOptions {
     pub text_color: [u8; 4],
     /// Highlight background color for `TextStyle::mark` (straight RGBA8).
     pub mark_color: [u8; 4],
+    /// Selection highlight color (straight RGBA8).
+    pub selection_color: [u8; 4],
 }
 
 /// Result of laying out and rasterizing a sequence of [`Block`]s.
@@ -73,18 +86,30 @@ pub struct RenderedDocument {
     pub rgba: Vec<u8>,
     /// Embedded elements in their deterministic document order.
     pub placed_elements: Vec<PlacedBox>,
+    /// Caret rectangle in logical pixels when a selection/cursor is supplied.
+    pub caret: Option<CaretRect>,
     /// Total visual line count across all blocks.
     pub line_count: usize,
     /// Number of rendered blocks.
     pub block_count: usize,
 }
 
-/// Reusable Parley + swash engine. Keep one instance alive across resizes to
-/// avoid re-scanning system fonts on every frame.
+struct CachedBlock {
+    layout: Layout<SpanBrush>,
+    y_offset_px: f32,
+    height_px: f32,
+    text_len: usize,
+}
+
+/// Reusable Parley + swash engine. Keep one instance alive across resizes and
+/// edits to avoid re-scanning system fonts and to answer hit-tests against the
+/// last rendered layout.
 pub struct RichTextEngine {
     font_cx: FontContext,
     layout_cx: LayoutContext<SpanBrush>,
     scale_cx: ScaleContext,
+    cached_blocks: Vec<CachedBlock>,
+    last_scale: f32,
 }
 
 impl Default for RichTextEngine {
@@ -99,15 +124,29 @@ impl RichTextEngine {
             font_cx: FontContext::new(),
             layout_cx: LayoutContext::new(),
             scale_cx: ScaleContext::new(),
+            cached_blocks: Vec::new(),
+            last_scale: 1.0,
         }
     }
 
-    /// Lays out `blocks` within `options.max_width`, rasterizes all styled
-    /// text runs into an RGBA8 buffer, and returns exact logical coordinates
-    /// for every [`Inline::Element`].
+    /// Lays out and rasterizes `blocks` without a cursor or selection.
     pub fn render(
         &mut self,
         blocks: &[Block],
+        options: RenderOptions,
+        element_size: impl Fn(ElementId) -> (f32, f32),
+    ) -> RenderedDocument {
+        self.render_with_selection(blocks, None, options, element_size)
+    }
+
+    /// Lays out `blocks` within `options.max_width`, draws optional selection
+    /// highlights and all styled text runs into an RGBA8 buffer, caches the
+    /// Parley layouts for hit-testing, and returns exact logical coordinates
+    /// for every [`Inline::Element`] and the active [`CaretRect`].
+    pub fn render_with_selection(
+        &mut self,
+        blocks: &[Block],
+        selection: Option<DocSelection>,
         options: RenderOptions,
         element_size: impl Fn(ElementId) -> (f32, f32),
     ) -> RenderedDocument {
@@ -115,7 +154,8 @@ impl RichTextEngine {
         let max_width = options.max_width.max(64.0);
         let max_advance_px = max_width * scale;
 
-        let mut block_layouts: Vec<(Layout<SpanBrush>, f32)> = Vec::with_capacity(blocks.len());
+        let mut block_layouts: Vec<(Layout<SpanBrush>, f32, usize)> =
+            Vec::with_capacity(blocks.len());
         let mut element_order: Vec<ElementId> = Vec::new();
 
         for block in blocks {
@@ -150,10 +190,12 @@ impl RichTextEngine {
                     Inline::Element { id } => {
                         let (w, h) = element_size(*id);
                         element_order.push(*id);
+                        let idx = text.len();
+                        text.push(ELEMENT_PLACEHOLDER);
                         inline_boxes.push(InlineBox {
                             id: *id,
                             kind: InlineBoxKind::InFlow,
-                            index: text.len(),
+                            index: idx,
                             width: (w + INLINE_BOX_MARGIN_X * 2.0) * scale,
                             height: h * scale,
                             baseline: None,
@@ -203,14 +245,15 @@ impl RichTextEngine {
             layout.break_all_lines(Some(max_advance_px));
             layout.align(Alignment::Start, AlignmentOptions::default());
 
-            block_layouts.push((layout, gap_after * scale));
+            block_layouts.push((layout, gap_after * scale, text.len()));
         }
 
         let mut total_height_px = 0.0f32;
         let mut line_count = 0usize;
-        for (idx, (layout, gap_after)) in block_layouts.iter().enumerate() {
-            total_height_px += layout.height();
-            line_count += layout.len();
+        for (idx, (layout, gap_after, _)) in block_layouts.iter().enumerate() {
+            let h = layout.height().max(options.font_size * 1.45 * scale);
+            total_height_px += h;
+            line_count += layout.len().max(1);
             if idx + 1 < block_layouts.len() {
                 total_height_px += *gap_after;
             }
@@ -224,12 +267,82 @@ impl RichTextEngine {
         let mut rgba = vec![0u8; (pixel_width as usize) * (pixel_height as usize) * 4];
         let mut placed_map: Vec<(usize, PlacedBox)> = Vec::new();
         let mut next_order_idx = 0usize;
+        let mut caret: Option<CaretRect> = None;
 
         let mut y_offset_px = 0.0f32;
-        for (idx, (layout, gap_after)) in block_layouts.iter().enumerate() {
-            for line in layout.lines() {
-                let line_metrics = line.metrics();
+        self.cached_blocks.clear();
+        self.last_scale = scale;
 
+        let block_count = block_layouts.len();
+        for (idx, (layout, gap_after, text_len)) in block_layouts.into_iter().enumerate() {
+            let block_height_px = layout.height().max(options.font_size * 1.45 * scale);
+
+            // Draw selection highlight rectangles behind glyphs for this block.
+            if let Some(sel) = selection {
+                if !sel.is_collapsed() {
+                    let (start, end) = sel.ordered();
+                    if idx >= start.block && idx <= end.block {
+                        let b_len = block_byte_len(&blocks[idx]);
+                        let s_off = if idx == start.block { start.offset } else { 0 };
+                        let e_off = if idx == end.block { end.offset } else { b_len };
+                        if e_off > s_off {
+                            let c0 = Cursor::from_byte_index(&layout, s_off, Affinity::Downstream);
+                            let c1 = Cursor::from_byte_index(&layout, e_off, Affinity::Upstream);
+                            let p_sel = Selection::new(c0, c1);
+                            for (rect, _) in p_sel.geometry(&layout) {
+                                fill_rect(
+                                    &mut rgba,
+                                    pixel_width,
+                                    pixel_height,
+                                    rect.x0.floor() as i32,
+                                    (y_offset_px + rect.y0 as f32).floor() as i32,
+                                    rect.x1.ceil() as i32,
+                                    (y_offset_px + rect.y1 as f32).ceil() as i32,
+                                    options.selection_color,
+                                );
+                            }
+                        } else if idx < end.block {
+                            // Highlight empty line inside a multi-block selection.
+                            fill_rect(
+                                &mut rgba,
+                                pixel_width,
+                                pixel_height,
+                                0,
+                                y_offset_px.floor() as i32,
+                                (options.font_size * 0.5 * scale).ceil() as i32,
+                                (y_offset_px + block_height_px).ceil() as i32,
+                                options.selection_color,
+                            );
+                        }
+                    }
+                }
+
+                // Compute caret rectangle for the focus block.
+                if sel.focus.block == idx {
+                    if text_len == 0 {
+                        caret = Some(CaretRect {
+                            x: 0.0,
+                            y: y_offset_px / scale,
+                            height: block_height_px / scale,
+                        });
+                    } else {
+                        let c = Cursor::from_byte_index(
+                            &layout,
+                            sel.focus.offset.min(text_len),
+                            Affinity::Downstream,
+                        );
+                        let g = c.geometry(&layout, 2.0 * scale);
+                        let ch = ((g.y1 - g.y0) as f32).max(options.font_size * scale);
+                        caret = Some(CaretRect {
+                            x: (g.x0 as f32) / scale,
+                            y: (y_offset_px + g.y0 as f32) / scale,
+                            height: ch / scale,
+                        });
+                    }
+                }
+            }
+
+            for line in layout.lines() {
                 for item in line.items() {
                     match item {
                         PositionedLayoutItem::GlyphRun(glyph_run) => {
@@ -357,8 +470,6 @@ impl RichTextEngine {
                                     options.text_color,
                                 );
                             }
-
-                            let _ = line_metrics;
                         }
                         PositionedLayoutItem::InlineBox(ibox) => {
                             let (el_w, el_h) = element_size(ibox.id);
@@ -369,8 +480,6 @@ impl RichTextEngine {
                                 width: el_w,
                                 height: el_h,
                             };
-                            // Match against original document order so element
-                            // indices remain stable across resizes.
                             let order_pos = element_order[next_order_idx..]
                                 .iter()
                                 .position(|&eid| eid == ibox.id)
@@ -383,9 +492,16 @@ impl RichTextEngine {
                 }
             }
 
-            y_offset_px += layout.height();
-            if idx + 1 < block_layouts.len() {
-                y_offset_px += *gap_after;
+            self.cached_blocks.push(CachedBlock {
+                layout,
+                y_offset_px,
+                height_px: block_height_px,
+                text_len,
+            });
+
+            y_offset_px += block_height_px;
+            if idx + 1 < block_count {
+                y_offset_px += gap_after;
             }
         }
 
@@ -399,9 +515,114 @@ impl RichTextEngine {
             logical_height,
             rgba,
             placed_elements,
+            caret,
             line_count,
-            block_count: blocks.len(),
+            block_count,
         }
+    }
+
+    /// Maps a logical-pixel point `(x, y)` inside the rendered document to the
+    /// closest [`DocCursor`].
+    pub fn hit_test(&self, logical_x: f32, logical_y: f32) -> DocCursor {
+        if self.cached_blocks.is_empty() {
+            return DocCursor::default();
+        }
+        let x_px = (logical_x * self.last_scale).max(0.0);
+        let y_px = (logical_y * self.last_scale).max(0.0);
+
+        let mut target_idx = self.cached_blocks.len() - 1;
+        for (idx, b) in self.cached_blocks.iter().enumerate() {
+            let block_bottom = b.y_offset_px + b.height_px;
+            let next_top = self
+                .cached_blocks
+                .get(idx + 1)
+                .map(|nb| nb.y_offset_px)
+                .unwrap_or(f32::INFINITY);
+            let split_y = (block_bottom + next_top) * 0.5;
+            if y_px < split_y {
+                target_idx = idx;
+                break;
+            }
+        }
+
+        let b = &self.cached_blocks[target_idx];
+        if b.text_len == 0 {
+            return DocCursor {
+                block: target_idx,
+                offset: 0,
+            };
+        }
+        let local_y = (y_px - b.y_offset_px).clamp(0.0, b.height_px);
+        let cursor = Cursor::from_point(&b.layout, x_px, local_y);
+        DocCursor {
+            block: target_idx,
+            offset: cursor.index().min(b.text_len),
+        }
+    }
+
+    /// Moves `cursor` up (`delta_lines < 0`) or down (`delta_lines > 0`) by
+    /// visual lines, crossing block boundaries naturally while preserving the
+    /// horizontal x coordinate.
+    pub fn move_vertical(&self, cursor: DocCursor, delta_lines: isize) -> DocCursor {
+        let Some(b) = self.cached_blocks.get(cursor.block) else {
+            return cursor;
+        };
+
+        let cur_x = if b.text_len == 0 {
+            0.0
+        } else {
+            let c = Cursor::from_byte_index(
+                &b.layout,
+                cursor.offset.min(b.text_len),
+                Affinity::Downstream,
+            );
+            let g = c.geometry(&b.layout, 2.0 * self.last_scale);
+            let p_sel = Selection::new(c, c);
+            let moved = p_sel.move_lines(&b.layout, delta_lines, false);
+            let moved_cursor = moved.focus();
+            let moved_g = moved_cursor.geometry(&b.layout, 2.0 * self.last_scale);
+            if (moved_g.y0 - g.y0).abs() > 1.0 {
+                return DocCursor {
+                    block: cursor.block,
+                    offset: moved_cursor.index().min(b.text_len),
+                };
+            }
+            g.x0 as f32
+        };
+
+        if delta_lines < 0 && cursor.block > 0 {
+            let prev_idx = cursor.block - 1;
+            let pb = &self.cached_blocks[prev_idx];
+            if pb.text_len == 0 {
+                return DocCursor {
+                    block: prev_idx,
+                    offset: 0,
+                };
+            }
+            let c = Cursor::from_point(&pb.layout, cur_x, (pb.height_px - 1.0).max(0.0));
+            return DocCursor {
+                block: prev_idx,
+                offset: c.index().min(pb.text_len),
+            };
+        }
+
+        if delta_lines > 0 && cursor.block + 1 < self.cached_blocks.len() {
+            let next_idx = cursor.block + 1;
+            let nb = &self.cached_blocks[next_idx];
+            if nb.text_len == 0 {
+                return DocCursor {
+                    block: next_idx,
+                    offset: 0,
+                };
+            }
+            let c = Cursor::from_point(&nb.layout, cur_x, 1.0);
+            return DocCursor {
+                block: next_idx,
+                offset: c.index().min(nb.text_len),
+            };
+        }
+
+        cursor
     }
 }
 
@@ -454,7 +675,13 @@ fn blit_mask(
                 continue;
             }
             let a = ((color[3] as u16 * cov as u16 + 127) / 255) as u8;
-            blend_pixel(buf, bw, dx as u32, dy as u32, [color[0], color[1], color[2], a]);
+            blend_pixel(
+                buf,
+                bw,
+                dx as u32,
+                dy as u32,
+                [color[0], color[1], color[2], a],
+            );
         }
     }
 }
@@ -521,6 +748,17 @@ mod tests {
         }
     }
 
+    fn opts(max_width: f32) -> RenderOptions {
+        RenderOptions {
+            max_width,
+            font_size: 18.0,
+            scale: 2.0,
+            text_color: [240, 240, 240, 255],
+            mark_color: [200, 100, 100, 100],
+            selection_color: [100, 150, 255, 110],
+        }
+    }
+
     #[test]
     fn wraps_japanese_text_without_spaces() {
         let mut engine = RichTextEngine::new();
@@ -530,17 +768,7 @@ mod tests {
                 "日本語の長文テキストはスペースを含まないため、単語分割だけでは折り返せません。Parleyを使えば自然な位置で複数行に折り返されます。",
             )],
         }];
-        let doc = engine.render(
-            &blocks,
-            RenderOptions {
-                max_width: 240.0,
-                font_size: 18.0,
-                scale: 1.0,
-                text_color: [255, 255, 255, 255],
-                mark_color: [255, 220, 100, 120],
-            },
-            |_| (0.0, 0.0),
-        );
+        let doc = engine.render(&blocks, opts(240.0), |_| (0.0, 0.0));
         assert!(
             doc.line_count >= 3,
             "expected Japanese paragraph to wrap into >=3 lines, got {}",
@@ -554,13 +782,13 @@ mod tests {
         let blocks = vec![Block {
             kind: "paragraph",
             content: vec![
-                text("前方の文章 "),
+                text("前方の文章"),
                 Inline::Element { id: 10 },
-                text(" 中間の文章 "),
+                text("中間の文章"),
                 Inline::Element { id: 20 },
-                text(" さらに長い文章が続いて折り返しが発生します "),
+                text("さらに長い文章が続いて折り返しが発生します"),
                 Inline::Element { id: 30 },
-                text(" 末尾の文章。"),
+                text("末尾の文章。"),
             ],
         }];
 
@@ -572,21 +800,16 @@ mod tests {
         };
 
         for width in [600.0, 340.0, 220.0, 480.0, 180.0, 520.0] {
-            let doc = engine.render(
-                &blocks,
-                RenderOptions {
-                    max_width: width,
-                    font_size: 18.0,
-                    scale: 2.0,
-                    text_color: [240, 240, 240, 255],
-                    mark_color: [200, 100, 100, 100],
-                },
-                sizes,
-            );
+            let doc = engine.render(&blocks, opts(width), sizes);
             let ids: Vec<ElementId> = doc.placed_elements.iter().map(|p| p.id).collect();
             assert_eq!(ids, vec![10, 20, 30], "element order changed at width={width}");
             for p in &doc.placed_elements {
-                assert!(p.y >= -0.5, "element {} above top at width={width}: y={}", p.id, p.y);
+                assert!(
+                    p.y >= -0.5,
+                    "element {} above top at width={width}: y={}",
+                    p.id,
+                    p.y
+                );
                 assert!(
                     p.y + p.height <= doc.logical_height + 1.0,
                     "element {} overflowed bottom at width={width}: y+h={} > {}",
@@ -596,5 +819,34 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn hit_test_and_caret_geometry_work_across_blocks() {
+        let mut engine = RichTextEngine::new();
+        let blocks = vec![
+            Block {
+                kind: "heading",
+                content: vec![text("First block")],
+            },
+            Block {
+                kind: "paragraph",
+                content: vec![text("Second block with日本語テキスト")],
+            },
+        ];
+        let sel = DocSelection::collapsed(DocCursor {
+            block: 1,
+            offset: 6,
+        });
+        let doc = engine.render_with_selection(&blocks, Some(sel), opts(400.0), |_| (0.0, 0.0));
+        let caret = doc.caret.expect("caret should be calculated");
+        assert!(caret.y > 0.0);
+        assert!(caret.height >= 16.0);
+
+        let hit = engine.hit_test(caret.x + 1.0, caret.y + caret.height * 0.5);
+        assert_eq!(hit.block, 1);
+
+        let moved_up = engine.move_vertical(hit, -1);
+        assert_eq!(moved_up.block, 0);
     }
 }

@@ -1,10 +1,14 @@
+import { TablerIcons } from "@origiri-icons/icons.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import {
+    ActionButton,
     Badge,
     PropertyRow,
     Section,
+    Separator,
     StatusBar,
     ToggleGroup,
+    ToggleIconButton,
 } from "@origiri/widgets.slint";
 import { FlowView, PlacedElement } from "@origiri-richtext/flow_view.slint";
 import { PageHeader } from "../page_header.slint";
@@ -125,21 +129,42 @@ export component RichTextTallCard inherits Window {
     }
 }
 
-// Interactive showcase of Parley-backed `origiri-richtext` (`FlowView`).
+// Interactive editable showcase of Parley-backed `origiri-richtext` (`FlowView`).
 export component RichTextPage inherits Rectangle {
     in property <image> text-layer;
     in property <length> content-width: 0px;
     in property <length> content-height: 0px;
     in property <[PlacedElement]> elements: [];
+    in property <bool> show-caret: true;
+    in property <length> caret-x: 0px;
+    in property <length> caret-y: 0px;
+    in property <length> caret-height: 22px;
+
     in-out property <string> preset: "mixed";
     in-out property <string> font-size-id: "18";
+    in-out property <string> block-kind: "paragraph";
+    in property <bool> style-bold: false;
+    in property <bool> style-italic: false;
+    in property <bool> style-mark: false;
+    in property <bool> style-strikeout: false;
+    in property <bool> can-undo: false;
+    in property <bool> can-redo: false;
     in property <int> line-count: 0;
     in property <int> block-count: 0;
-    in property <string> status-text: "Resize the window or click any embedded widget; widget state and order stay intact across resizes.";
+    in property <string> status-text: "Click inside the document to edit (English / Japanese IME, drag to select, Ctrl+B/I/M/Z/Y).";
 
     callback select-preset(string);
     callback set-wrap-width(float);
     callback select-font-size(string);
+    callback pointer-pressed(length, length);
+    callback pointer-moved(length, length);
+    callback text-committed(string);
+    callback key-command(string, bool, bool);
+    callback toggle-style(string);
+    callback set-block-kind(string);
+    callback insert-element(string);
+    callback undo();
+    callback redo();
 
     VerticalLayout {
         x: 0px;
@@ -161,8 +186,8 @@ export component RichTextPage inherits Rectangle {
                 spacing: Tokens.spacing-medium;
 
                 PageHeader {
-                    title: "Rich Text Flow (Parley + InlineBox)";
-                    description: "Parley Unicode/CJK line breaking with VerticalAlign::MIDDLE InlineBox layout and stable-order Slint widget overlays.";
+                    title: "Rich Text Editor (Parley + InlineBox)";
+                    description: "Editable rich-text flow with Parley Unicode/CJK layout, atomic Slint widget embeds, selection, IME input, and undo/redo.";
 
                     VerticalLayout {
                         alignment: center;
@@ -182,7 +207,7 @@ export component RichTextPage inherits Rectangle {
                 }
 
                 Section {
-                    title: "Controls";
+                    title: "Document & Display";
 
                     PropertyRow {
                         label: "Preset";
@@ -215,14 +240,133 @@ export component RichTextPage inherits Rectangle {
                 }
 
                 Section {
-                    title: "FlowView Preview";
+                    title: "Editor";
+
+                    HorizontalLayout {
+                        alignment: start;
+                        height: Tokens.control-height;
+                        spacing: Tokens.spacing-small;
+
+                        ToggleIconButton {
+                            ground: Ground.surface;
+                            icon: TablerIcons.bold;
+                            text: "Bold";
+                            checked: root.style-bold;
+                            toggled(_) => {
+                                root.toggle-style("bold");
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ToggleIconButton {
+                            ground: Ground.surface;
+                            icon: TablerIcons.italic;
+                            text: "Italic";
+                            checked: root.style-italic;
+                            toggled(_) => {
+                                root.toggle-style("italic");
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ToggleIconButton {
+                            ground: Ground.surface;
+                            icon: TablerIcons.highlight;
+                            text: "Mark";
+                            checked: root.style-mark;
+                            toggled(_) => {
+                                root.toggle-style("mark");
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ToggleIconButton {
+                            ground: Ground.surface;
+                            icon: TablerIcons.strikethrough;
+                            text: "Strike";
+                            checked: root.style-strikeout;
+                            toggled(_) => {
+                                root.toggle-style("strikeout");
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ToggleGroup {
+                            height: 100%;
+                            items: [
+                                { id: "paragraph", label: "Body" },
+                                { id: "subheading", label: "H2" },
+                                { id: "heading", label: "H1" },
+                            ];
+                            selected-id <=> root.block-kind;
+                            selected(id) => {
+                                root.set-block-kind(id);
+                                editor.focus-editor();
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        height: Tokens.control-height;
+                        spacing: Tokens.spacing-small;
+
+                        ActionButton {
+                            height: 100%;
+                            text: "+ Tag";
+                            clicked => {
+                                root.insert-element("tag");
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ActionButton {
+                            height: 100%;
+                            text: "+ Action";
+                            clicked => {
+                                root.insert-element("action");
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ActionButton {
+                            height: 100%;
+                            text: "+ Card";
+                            clicked => {
+                                root.insert-element("card");
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ActionButton {
+                            height: 100%;
+                            text: "Undo";
+                            enabled: root.can-undo;
+                            clicked => {
+                                root.undo();
+                                editor.focus-editor();
+                            }
+                        }
+
+                        ActionButton {
+                            height: 100%;
+                            text: "Redo";
+                            enabled: root.can-redo;
+                            clicked => {
+                                root.redo();
+                                editor.focus-editor();
+                            }
+                        }
+                    }
+
+                    Separator { }
 
                     preview-frame := Rectangle {
                         width: 100%;
                         background: Tokens.surface;
                         border-radius: Tokens.corner-radius-large;
                         border-width: Tokens.border-width;
-                        border-color: Tokens.on(Ground.surface).border;
+                        border-color: editor.has-focus ? Tokens.accent : Tokens.on(Ground.surface).border;
 
                         changed width => {
                             if (self.width > 0px) {
@@ -239,11 +383,22 @@ export component RichTextPage inherits Rectangle {
                         VerticalLayout {
                             padding: Tokens.spacing-large;
 
-                            FlowView {
+                            editor := FlowView {
                                 text-layer: root.text-layer;
                                 content-width: root.content-width;
                                 content-height: root.content-height;
                                 elements: root.elements;
+                                editable: true;
+                                show-caret: root.show-caret;
+                                caret-x: root.caret-x;
+                                caret-y: root.caret-y;
+                                caret-height: root.caret-height;
+                                caret-color: Tokens.accent;
+
+                                pointer-pressed(x, y) => { root.pointer-pressed(x, y); }
+                                pointer-moved(x, y) => { root.pointer-moved(x, y); }
+                                text-committed(text) => { root.text-committed(text); }
+                                key-command(cmd, shift, ctrl) => { root.key-command(cmd, shift, ctrl); }
                             }
                         }
                     }
