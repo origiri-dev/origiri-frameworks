@@ -23,6 +23,27 @@ export global PaneIcons {
     }
 }
 
+component Toolbar inherits HorizontalLayout {
+    in property <bool> column;
+
+    alignment: root.column ? center : start;
+
+    VerticalLayout {
+        alignment: root.column ? start : center;
+
+        ToggleGroup {
+            orientation: root.column ? Orientation.vertical : Orientation.horizontal;
+            icon-only: true;
+            selected-id: "select";
+            items: [
+                { id: "select", label: "Select", icon: TablerIcons.pointer, has-icon: true },
+                { id: "draw", label: "Draw", icon: TablerIcons.pencil, has-icon: true },
+                { id: "erase", label: "Erase", icon: TablerIcons.eraser, has-icon: true },
+            ];
+        }
+    }
+}
+
 // The panes: their grounds, contents and chrome. All there is in a window a
 // pane was moved to.
 export component PaneArea inherits Rectangle {
@@ -47,7 +68,11 @@ export component PaneArea inherits Rectangle {
         height: cell.height;
         z: cell.overlay ? 30 : 20;
 
-        if cell.kind == "content": Rectangle {
+        if cell.kind == "content" && cell.view-type == "tools": Toolbar {
+            column: cell.extra > 0;
+        }
+
+        if cell.kind == "content" && cell.view-type != "tools": Rectangle {
             background: cell.view-type == "board" ? #1e3a2f :
                 cell.view-type == "calendar" ? #1e2f3a :
                 cell.view-type == "notes" ? #3a2e1e : #252830;

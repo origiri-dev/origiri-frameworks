@@ -24,7 +24,7 @@ import {
 export { PaneCell, PaneDrop, PaneEvent, PaneEventKind, PaneStatus }
 
 // The ground of every framed pane, painted once per pane: a `group-frame` cell (the body inside the
-// pane's frame, holding its header and its content). `PaneHost` draws its chrome above the app's own
+// pane's frame, holding its header and its content), or a `toolbar`. `PaneHost` draws its chrome above the app's own
 // content cells, so the ground cannot come from it; the app puts this under its content cells, and
 // neither the header nor the content paints a ground of its own -- a second translucent layer would
 // show over a system backdrop. A pane is an in-window layer (`Tokens.layer`); over a background
@@ -42,6 +42,10 @@ export component PaneGrounds inherits Rectangle {
 
         if cell.kind == "group-frame": Rectangle {
             border-radius: Tokens.corner-radius;
+            background: root.over-picture ? Tokens.surface.with-alpha(root.background-pane-opacity) : Tokens.layer;
+        }
+
+        if cell.kind == "toolbar": Rectangle {
             background: root.over-picture ? Tokens.surface.with-alpha(root.background-pane-opacity) : Tokens.layer;
         }
     }
@@ -71,18 +75,22 @@ export component PaneHost inherits Rectangle {
     callback event(PaneEvent);
     // An entry of a pane's own menus (`PaneCell.menus`) was chosen.
     callback header-menu-action(string, string, int); // (view_type, action, pane_id)
+    // A menu of a pane's header or of a strip was closed: where the app gives
+    // the keyboard back to its own content.
+    callback menu-closed();
 
-    // Where the panes are in the window, and how large (one value, so one
-    // handler watches it).
-    property <{x: length, y: length, width: length, height: length}> place: {
+    // Where the panes are in the window, how large, and how thick a toolbar is
+    // (one value, so one handler watches it).
+    property <{x: length, y: length, width: length, height: length, toolbar: length}> place: {
         x: self.absolute-position.x,
         y: self.absolute-position.y,
         width: self.width,
         height: self.height,
+        toolbar: Tokens.bar-height,
     };
 
     function report-place() {
-        root.event({ kind: PaneEventKind.resized, x: root.place.x, y: root.place.y, width: root.place.width, height: root.place.height });
+        root.event({ kind: PaneEventKind.resized, x: root.place.x, y: root.place.y, width: root.place.width, height: root.place.height, toolbar: root.place.toolbar });
     }
 
     init => { root.report-place(); }
@@ -133,12 +141,15 @@ export component PaneHost inherits Rectangle {
         // three dots (a "you can drag here" hint that does not draw a line
         // between the frames); hovering or dragging replaces them with a
         // colored line. One that does not move has neither.
-        if cell.kind == "divider": TouchArea {
+        if cell.kind == "divider": divider := TouchArea {
             property <bool> vertical: cell.width < cell.height;
             property <bool> movable: cell.active && !root.status.size-locked;
             property <bool> active: self.movable && (self.has-hover || self.pressed);
 
-            enabled: self.movable;
+            // The right button puts a toolbar in.
+            property <bool> open: !root.status.layout-locked && root.status.toolbars.length > 0;
+
+            enabled: self.movable || self.open;
 
             z: 500;
             width: 100%;
@@ -146,12 +157,15 @@ export component PaneHost inherits Rectangle {
             mouse-cursor: !self.movable ? MouseCursor.default : self.vertical ? MouseCursor.col-resize : MouseCursor.row-resize;
 
             pointer-event(event) => {
-                if (event.kind == PointerEventKind.down && self.movable) {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right && self.open) {
+                    menu.open({ kind: PaneMenuKind.divider, id: cell.id, index: cell.index, column: self.vertical }, cell.x + self.mouse-x, cell.y + self.mouse-y);
+                }
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left && self.movable) {
                     root.divider-press-x = cell.x + self.mouse-x;
                     root.divider-press-y = cell.y + self.mouse-y;
                     root.event({ kind: PaneEventKind.divider-start, id: cell.id, index: cell.index });
                 }
-                if (event.kind == PointerEventKind.move && self.pressed) {
+                if (event.kind == PointerEventKind.move && self.pressed && self.movable) {
                     root.event({
                         kind: PaneEventKind.divider-move,
                         id: cell.id,
@@ -159,7 +173,7 @@ export component PaneHost inherits Rectangle {
                         delta: self.vertical ? cell.x + self.mouse-x - root.divider-press-x : cell.y + self.mouse-y - root.divider-press-y,
                     });
                 }
-                if (event.kind == PointerEventKind.up && self.movable) {
+                if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left && self.movable) {
                     root.event({ kind: PaneEventKind.divider-end });
                 }
             }
@@ -228,6 +242,7 @@ export component PaneHost inherits Rectangle {
             container-right: root.absolute-position.x + root.width;
             event(e) => { root.event(e); }
             header-menu-action(view, action, pane) => { root.header-menu-action(view, action, pane); }
+            menu-closed => { root.menu-closed(); }
             dragged(node, group, label, x, y) => { root.drag(node, group, label, x, y); }
             drag-ended(kind) => { root.end-drag(kind); }
             context-menu(target, x, y) => { menu.open(target, x, y); }
@@ -290,6 +305,7 @@ export component PaneHost inherits Rectangle {
                     items: root.picker-items
                 }
             ];
+            closed => { root.menu-closed(); }
             triggered(menu-id, item-id) => { root.event({ kind: PaneEventKind.add-tab, id: cell.id, view: item-id }); }
         }
 
@@ -303,6 +319,21 @@ export component PaneHost inherits Rectangle {
 
             Grip {
                 color: Tokens.on(Ground.background).text-secondary;
+                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            }
+        }
+
+        if cell.kind == "toolbar-grip": toolbar-grip := PaneDragArea {
+            mouse-cursor: self.dragging ? MouseCursor.grabbing : MouseCursor.grab;
+            origin: root.absolute-position;
+            context-menu(x, y) => { menu.open({ kind: PaneMenuKind.toolbar, id: cell.id, group: -1 }, x, y); }
+            dragged(x, y) => { root.drag(cell.id, -1, cell.title, x, y); }
+            dropped => { root.end-drag(PaneEventKind.drag-end); }
+            cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
+
+            Grip {
+                color: Tokens.on(Ground.surface).text-secondary;
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
             }
@@ -406,6 +437,9 @@ export component PaneOverlay inherits Rectangle {
 
     callback event(PaneEvent);
     callback header-menu-action(string, string, int); // (view_type, action, pane_id)
+    // A menu of a pane's header or of a strip was closed: where the app gives
+    // the keyboard back to its own content.
+    callback menu-closed();
 
     property <bool> dragging: false;
     property <string> drag-label;
@@ -480,6 +514,7 @@ export component PaneOverlay inherits Rectangle {
             container-right: root.absolute-position.x + root.width;
             event(e) => { root.event(e); }
             header-menu-action(view, action, pane) => { root.header-menu-action(view, action, pane); }
+            menu-closed => { root.menu-closed(); }
             dragged(node, group, label, x, y) => {
                 root.dragging = true;
                 root.drag-label = label;

@@ -16,12 +16,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::drop::{
     DragSource, DropZone, apply_drop, apply_index_drop, compute_zone, find_tab_strip_target,
-    find_target_leaf, highlight_rect, tab_insertion_line_rect,
+    find_target_leaf, highlight_rect, tab_insertion_line_rect, toolbar_zone,
 };
 use crate::edit::DividerDragBaseline;
 use crate::layout::{CellKind, LayoutMetrics, LayoutView, PaneRect, Rect, layout_tree};
 use crate::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
-use crate::registry::ViewRegistry;
+use crate::registry::{ViewDef, ViewRegistry, ViewRole};
+use crate::toolbar::{ToolbarDirection, fair_share, is_column, pair, settle};
 
 /// A window: [`MAIN`], or one a pane was moved to.
 pub type WindowId = i32;
@@ -36,8 +37,9 @@ const NEW_WINDOW: (f32, f32) = (480.0, 640.0);
 /// [`cells`](Panes::cells); a `group` is the tabs or drawer a pane is in.
 #[derive(Debug, Clone, PartialEq)]
 pub enum PaneEvent {
-    /// The part of the window the panes fill, in the window's coordinates.
-    Resized(Rect),
+    /// The part of the window the panes fill, in the window's coordinates, and
+    /// how thick a toolbar is there.
+    Resized { area: Rect, toolbar: f32 },
     /// In a folded drawer it shows the pane over the others, and puts it away
     /// when it is the one shown.
     SelectTab { group: i32, index: usize },
@@ -62,6 +64,8 @@ pub enum PaneEvent {
     /// Shows another view in a pane.
     SwitchView { pane: i32, view: String },
     AddTab { group: i32, view: String },
+    /// Puts a toolbar at a divider: the one after child `index` of a split.
+    InsertToolbar { split: i32, index: usize, view: String },
     DividerStart { split: i32, index: usize },
     /// How far the pointer is from where the drag started. `pair` is the
     /// extent of the two panes beside the divider.
@@ -119,6 +123,7 @@ impl PaneEvent {
                 | Self::CloseGroup { .. }
                 | Self::MoveToWindow { .. }
                 | Self::AddTab { .. }
+                | Self::InsertToolbar { .. }
                 | Self::DragMove { .. }
                 | Self::DragEnd
         )
@@ -222,11 +227,19 @@ impl WindowPanes {
     /// empty: those not among `empty`, the ones that were so before.
     fn tidy(&mut self, empty: &[i32]) {
         self.tree.prune_empty_groups(empty);
+        self.settle();
         self.maximized = self.maximized.filter(|id| self.find(*id).is_some());
         self.active = self.active.filter(|id| self.find(*id).is_some());
         self.overlay = self.overlay.filter(|id| {
             matches!(self.find(*id), Some(PaneNode::Drawer { expanded: false, children, .. }) if !children.is_empty())
         });
+    }
+
+    fn settle(&mut self) {
+        if let Some(root) = &mut self.tree.root {
+            settle(root);
+        }
+        self.tree.assign_missing_ids();
     }
 
     fn empty_groups(&self) -> Vec<i32> {
@@ -251,18 +264,55 @@ impl WindowPanes {
         self.tree.set_current_tab(group, index)
     }
 
-    /// Applies a drop to a copy: what the layout would become, if it changes.
-    fn dropped(&self, source: DragSource, target: DropTarget) -> Option<PaneTree> {
+    /// Applies a drop to a copy: what the layout would become, if it changes
+    /// and every toolbar may lie as it does then.
+    fn dropped(&self, registry: &ViewRegistry, source: DragSource, target: DropTarget) -> Option<PaneTree> {
         let mut tree = PaneTree::new(self.tree.root.clone());
         let applied = match target {
             DropTarget::Tab { group, index } => apply_index_drop(&mut tree, source, group, index),
             DropTarget::Zone { leaf, zone, is_root } => apply_drop(&mut tree, source, leaf, zone, is_root),
         };
         tree.prune_empty_groups(&self.empty_groups());
-        (applied && tree.root != self.tree.root).then_some(tree)
+        let root = tree.root.as_mut()?;
+        settle(root);
+        let fits = root.toolbars_fit(&|view, column| registry.toolbar_fits(view, column));
+        tree.assign_missing_ids();
+        (applied && fits && tree.root != self.tree.root).then_some(tree)
     }
 
-    fn drag_to(&mut self, metrics: &LayoutMetrics, node: i32, group: Option<i32>, x: f32, y: f32) {
+    /// Where on a leaf a dragged node goes. Beside a toolbar there is only the
+    /// one way it lies across; a toolbar itself goes along an edge, into none.
+    fn zone(&self, registry: &ViewRegistry, node: i32, leaf: i32, rect: Rect, x: f32, y: f32) -> (DropZone, bool) {
+        let (w, h) = (self.area.w, self.area.h);
+        let (zone, is_root) = compute_zone(rect, w, h, x, y);
+        let direction = match self.find(node) {
+            Some(PaneNode::Toolbar { view_type, .. }) => match registry.get(view_type).map(|v| v.role) {
+                Some(ViewRole::Toolbar(direction)) => Some(direction),
+                _ => None,
+            },
+            _ => None,
+        };
+        let goes = |column| direction.is_none_or(|d| d.allows(column));
+        if is_root && goes(matches!(zone, DropZone::Left | DropZone::Right)) {
+            return (zone, true);
+        }
+        match (self.tree.root.as_ref().and_then(|root| root.toolbar_column(leaf)), direction) {
+            (Some(true), _) => (toolbar_zone(rect, ToolbarDirection::Column, x, y), false),
+            (Some(false), _) => (toolbar_zone(rect, ToolbarDirection::Row, x, y), false),
+            (None, Some(direction)) => (toolbar_zone(rect, direction, x, y), false),
+            (None, None) => (zone, is_root),
+        }
+    }
+
+    fn drag_to(
+        &mut self,
+        metrics: &LayoutMetrics,
+        registry: &ViewRegistry,
+        node: i32,
+        group: Option<i32>,
+        x: f32,
+        y: f32,
+    ) {
         let source = match group {
             Some(group_id) => {
                 let Some(index) = self.tree.root.as_ref().and_then(|r| r.tab_index(group_id, node)) else {
@@ -274,13 +324,15 @@ impl WindowPanes {
             None => DragSource::Standalone { node_id: node },
         };
         let rects = self.rects(metrics, true);
-        let target = if let Some((group, index)) = find_tab_strip_target(&rects, x, y) {
+        let strip = find_tab_strip_target(&rects, x, y)
+            .filter(|_| !self.find(node).is_some_and(PaneNode::is_toolbar));
+        let target = if let Some((group, index)) = strip {
             tab_insertion_line_rect(&rects, group, index)
                 .map(|rect| (DropTarget::Tab { group, index }, DropMark { rect, joins: false }))
         } else {
             find_target_leaf(&rects, x, y).map(|(leaf, rect)| {
                 let (w, h) = (self.area.w, self.area.h);
-                let (zone, is_root) = compute_zone(rect, w, h, x, y);
+                let (zone, is_root) = self.zone(registry, node, leaf, rect, x, y);
                 let mark = DropMark {
                     rect: highlight_rect(zone, is_root, rect, w, h),
                     joins: zone == DropZone::Center,
@@ -290,7 +342,7 @@ impl WindowPanes {
         };
         self.drag = Some(Drag {
             source,
-            target: target.filter(|(target, _)| self.dropped(source, *target).is_some()),
+            target: target.filter(|(target, _)| self.dropped(registry, source, *target).is_some()),
         });
     }
 
@@ -304,7 +356,8 @@ impl WindowPanes {
         };
         let empty = self.empty_groups();
         let taken = match group {
-            Some(group) if root.id() == Some(group) && root.group_len() == Some(1) => false,
+            Some(group) if root.is_all(group) && root.find(group)?.group_len() == Some(1) => false,
+            None if root.is_all(pane) => false,
             Some(group) => self.tree.close_tab(group, pane),
             None => self.tree.remove_standalone(pane),
         };
@@ -351,20 +404,16 @@ impl WindowPanes {
             *current_index = index;
             return;
         }
-        let place = home.beside.clone().filter(|b| root.find(b.neighbor).is_some());
-        let place = place.or_else(|| {
-            Some(Beside {
-                neighbor: root.id()?,
-                orientation: "horizontal".into(),
-                first: false,
-                share: 0.25,
-                part: None,
-            })
-        });
+        // Beside a toolbar only as long as that lies as it did.
+        let stands = |b: &Beside| match root.toolbar_column(b.neighbor) {
+            Some(column) => column == is_column(&b.orientation),
+            None => root.find(b.neighbor).is_some(),
+        };
+        let place = home.beside.clone().filter(stands).or_else(|| at_the_right(root));
         if let Some(place) = place {
             insert_beside(root, &place, &mut Some(node));
         }
-        self.tree.assign_missing_ids();
+        self.settle();
     }
 }
 
@@ -503,6 +552,12 @@ impl Panes {
         Some(Rect::new(area.x + cell.rect.x, area.y + cell.rect.y, cell.rect.w, cell.rect.h))
     }
 
+    /// The toolbars no window has.
+    pub fn absent_toolbars(&self) -> impl Iterator<Item = &ViewDef> {
+        let is_toolbar = |v: &&ViewDef| matches!(v.role, ViewRole::Toolbar(_));
+        self.registry.views().iter().filter(is_toolbar).filter(|v| !self.has_view(&v.id))
+    }
+
     /// Whether some window's layout has `view`.
     pub fn has_view(&self, view: &str) -> bool {
         let mut roots = self.windows.iter().filter_map(|w| w.tree.root.as_ref());
@@ -516,13 +571,21 @@ impl Panes {
         {
             return false;
         }
+        if let PaneEvent::InsertToolbar { split, index, view } = event {
+            return self.insert_toolbar(window, split, index, &view);
+        }
+        if let PaneEvent::Resized { toolbar, .. } = event {
+            self.metrics.toolbar = toolbar;
+        }
         let metrics = self.metrics;
         let Some(at) = self.windows.iter().position(|w| w.id == window) else {
             return false;
         };
         let w = &mut self.windows[at];
         match event {
-            PaneEvent::Resized(area) => {
+            // Above.
+            PaneEvent::InsertToolbar { .. } => false,
+            PaneEvent::Resized { area, .. } => {
                 w.area = area;
                 false
             }
@@ -562,7 +625,7 @@ impl Panes {
             }
             PaneEvent::MoveToWindow { pane, group } => return self.move_to_window(at, pane, group),
             PaneEvent::SwitchView { pane, view } => self.registry.switch_pane_view(&mut w.tree, pane, &view),
-            PaneEvent::AddTab { group, view } => match self.registry.get(&view).filter(|v| v.switchable) {
+            PaneEvent::AddTab { group, view } => match self.registry.get(&view).filter(|v| v.is_switchable()) {
                 Some(view) => w.tree.add_tab(group, &view.id, &view.title).is_some(),
                 None => false,
             },
@@ -578,13 +641,13 @@ impl Panes {
             }
             PaneEvent::DividerEnd => w.divider.take().is_some(),
             PaneEvent::DragMove { node, group, x, y } => {
-                w.drag_to(&metrics, node, group, x, y);
+                w.drag_to(&metrics, &self.registry, node, group, x, y);
                 false
             }
             PaneEvent::DragEnd => {
                 let drag = w.drag.take();
                 let empty = w.empty_groups();
-                let dropped = drag.and_then(|d| w.dropped(d.source, d.target?.0));
+                let dropped = drag.and_then(|d| w.dropped(&self.registry, d.source, d.target?.0));
                 let moved = dropped.is_some();
                 if let Some(tree) = dropped {
                     w.tree = tree;
@@ -602,16 +665,43 @@ impl Panes {
 
     fn is_pinned(&self, at: usize, pane: i32) -> bool {
         match self.windows[at].find(pane) {
-            Some(PaneNode::Pane { view_type, .. }) => self.registry.is_locked(view_type),
+            Some(PaneNode::Pane { view_type, .. } | PaneNode::Toolbar { view_type, .. }) => {
+                self.registry.is_locked(view_type)
+            }
             _ => true,
         }
+    }
+
+    fn insert_toolbar(&mut self, window: WindowId, split: i32, index: usize, view: &str) -> bool {
+        let Some(title) = self.absent_toolbars().find(|v| v.id == view).map(|v| v.title.clone()) else {
+            return false;
+        };
+        let registry = &self.registry;
+        let Some(w) = self.windows.iter_mut().find(|w| w.id == window) else {
+            return false;
+        };
+        let id = w.tree.gen_id();
+        let Some(PaneNode::Split { orientation, children, .. }) =
+            w.tree.root.as_mut().and_then(|root| root.find_node_mut(split))
+        else {
+            return false;
+        };
+        if index >= children.len() || !registry.toolbar_fits(view, is_column(orientation)) {
+            return false;
+        }
+        let node = PaneNode::Toolbar { id, title, view_type: view.into() };
+        children.insert(index + 1, SplitChild { size: 0.0, node });
+        true
     }
 
     fn close(&mut self, at: usize, pane: i32, group: Option<i32>) -> bool {
         if self.is_pinned(at, pane) {
             return false;
         }
-        if at > 0 && self.windows[at].tree.root.as_ref().is_some_and(|r| r.pane_count() == 1) {
+        let last = |w: &WindowPanes| {
+            w.tree.root.as_ref().is_some_and(|r| r.pane_count() == 1) && !w.find(pane).is_some_and(PaneNode::is_toolbar)
+        };
+        if at > 0 && last(&self.windows[at]) {
             self.windows.remove(at);
             return true;
         }
@@ -631,7 +721,8 @@ impl Panes {
             return false;
         }
         let empty = w.empty_groups();
-        let closed = w.tree.remove_standalone(group);
+        let all = w.tree.root.as_ref().is_some_and(|root| root.is_all(group));
+        let closed = !all && w.tree.remove_standalone(group);
         w.tidy(&empty);
         if !closed && at > 0 {
             // All the window had.
@@ -642,7 +733,7 @@ impl Panes {
     }
 
     fn move_to_window(&mut self, at: usize, pane: i32, group: Option<i32>) -> bool {
-        if self.is_pinned(at, pane) {
+        if self.is_pinned(at, pane) || self.windows[at].find(pane).is_some_and(PaneNode::is_toolbar) {
             return false;
         }
         if at > 0 {
@@ -710,7 +801,16 @@ impl Panes {
             return w.id;
         }
         let title = self.registry.get(view).map_or(view, |v| &v.title).to_string();
-        let id = self.main().tree.split_root("horizontal", false, view, &title);
+        let main = self.main();
+        let id = main.tree.gen_id();
+        let node = PaneNode::Pane { id, title, view_type: view.into(), props: serde_json::json!({}) };
+        if let Some(root) = &mut main.tree.root
+            && let Some(place) = at_the_right(root)
+        {
+            insert_beside(root, &place, &mut Some(node));
+            main.tree.assign_missing_ids();
+        }
+        let id = Some(id);
         self.main().maximized = id;
         self.visit = id;
         MAIN
@@ -734,7 +834,7 @@ impl Panes {
                 known(&saved.main)
                     && saved.windows.iter().all(|w| known(&w.panes))
                     && (self.registry.views().iter())
-                        .filter(|v| !v.switchable)
+                        .filter(|v| v.is_pinned())
                         .all(|v| find_view(&saved.main, &v.id, None).is_some())
             });
         if let Some(saved) = saved {
@@ -785,20 +885,20 @@ fn empty_groups(node: &PaneNode, empty: &mut Vec<i32>) {
             }
             children.iter().for_each(|c| empty_groups(&c.node, empty));
         }
-        PaneNode::Pane { .. } => {}
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => {}
     }
 }
 
 fn holds_pinned(registry: &ViewRegistry, node: &PaneNode) -> bool {
-    let mut pinned = registry.views().iter().filter(|v| !v.switchable);
+    let mut pinned = registry.views().iter().filter(|v| v.is_pinned());
     pinned.any(|v| find_view(node, &v.id, None).is_some())
 }
 
-/// The first pane that shows `view`: its id, and the group it is in with its
+/// The first pane or toolbar that shows `view`: its id, and the group it is in with its
 /// place there.
 fn find_view(node: &PaneNode, view: &str, group: Option<(i32, usize)>) -> Option<(i32, Option<(i32, usize)>)> {
     match node {
-        PaneNode::Pane { id, view_type, .. } => (view_type == view).then_some((*id, group)),
+        PaneNode::Pane { id, view_type, .. } | PaneNode::Toolbar { id, view_type, .. } => (view_type == view).then_some((*id, group)),
         PaneNode::Split { children, .. } => children.iter().find_map(|c| find_view(&c.node, view, None)),
         PaneNode::Tabs { id, children, .. } | PaneNode::Drawer { id, children, .. } => children
             .iter()
@@ -815,14 +915,37 @@ fn beside(node: &PaneNode, id: i32) -> Option<Beside> {
     let Some(at) = children.iter().position(|c| c.node.id() == Some(id)) else {
         return children.iter().find_map(|c| beside(&c.node, id));
     };
-    let neighbor = if at + 1 < children.len() { at + 1 } else { at.checked_sub(1)? };
+    let after = at + 1..children.len();
+    let mut around = after.chain((0..at).rev());
+    // A toolbar gives no room: only where there is nothing else.
+    let neighbor = around.clone().find(|i| !children[*i].node.is_toolbar()).or_else(|| around.next())?;
     let (own, other) = (children[at].size, children[neighbor].size);
     Some(Beside {
         neighbor: children[neighbor].node.id()?,
         orientation: orientation.clone(),
         first: at < neighbor,
         share: if own + other > 0.0 { own / (own + other) } else { 0.5 },
-        part: (children.len() > 2).then(|| own / children.iter().map(|c| c.size).sum::<f64>()),
+        part: (children.iter().filter(|c| !c.node.is_toolbar()).count() > 2).then(|| own / children.iter().map(|c| c.size).sum::<f64>()),
+    })
+}
+
+/// At the right of all panes, inside of the toolbars around them.
+fn at_the_right(root: &PaneNode) -> Option<Beside> {
+    let area = root.work_area();
+    let (neighbor, part) = match area {
+        PaneNode::Split { orientation, children, .. } if is_column(orientation) => {
+            let mut panes = children.iter().filter(|c| !c.node.is_toolbar());
+            let count = panes.clone().count();
+            (&panes.next_back()?.node, Some(1.0 / (count as f64 + 1.0)))
+        }
+        _ => (area, None),
+    };
+    Some(Beside {
+        neighbor: neighbor.id()?,
+        orientation: "horizontal".into(),
+        first: false,
+        share: 0.25,
+        part,
     })
 }
 
@@ -838,6 +961,8 @@ fn insert_beside(node: &mut PaneNode, place: &Beside, new: &mut Option<PaneNode>
             let size = if let Some(part) = place.part {
                 children.iter_mut().for_each(|c| c.size *= 1.0 - part);
                 part
+            } else if children[at].node.is_toolbar() {
+                fair_share(children)
             } else {
                 let size = children[at].size * place.share;
                 children[at].size -= size;
@@ -863,8 +988,7 @@ fn insert_beside(node: &mut PaneNode, place: &Beside, new: &mut Option<PaneNode>
     };
     let old = std::mem::replace(node, split);
     if let PaneNode::Split { children, .. } = node {
-        children.push(SplitChild { size: 1.0 - place.share, node: old });
-        children.insert(usize::from(!place.first), SplitChild { size: place.share, node: new });
+        *children = if place.first { pair(new, old, place.share) } else { pair(old, new, 1.0 - place.share) };
     }
     true
 }
@@ -880,7 +1004,7 @@ fn renumber(node: &mut PaneNode, tree: &mut PaneTree) {
             *id = tree.gen_id();
             children.iter_mut().for_each(|c| renumber(&mut c.node, tree));
         }
-        PaneNode::Pane { id, .. } => *id = tree.gen_id(),
+        PaneNode::Pane { id, .. } | PaneNode::Toolbar { id, .. } => *id = tree.gen_id(),
     }
 }
 
@@ -916,7 +1040,7 @@ mod tests {
         };
         let column = split(1, "vertical", (0.4, tabs), (0.6, pane(5, "layers")));
         let mut panes = Panes::new(registry.unwrap(), split(0, "horizontal", (0.7, pane(2, "canvas")), (0.3, column)));
-        panes.apply(MAIN, PaneEvent::Resized(Rect::new(0.0, 0.0, 1000.0, 800.0)));
+        panes.apply(MAIN, PaneEvent::Resized { toolbar: 36.0, area: Rect::new(0.0, 0.0, 1000.0, 800.0) });
         panes
     }
 
@@ -1064,7 +1188,7 @@ mod tests {
         let mut panes = panes();
         panes.apply(MAIN, PaneEvent::MoveToWindow { pane: 5, group: None });
         let window = panes.detached().next().unwrap();
-        panes.apply(window, PaneEvent::Resized(Rect::new(0.0, 0.0, 300.0, 500.0)));
+        panes.apply(window, PaneEvent::Resized { toolbar: 36.0, area: Rect::new(0.0, 0.0, 300.0, 500.0) });
         panes.save(&path).unwrap();
 
         let mut loaded = self::panes().load(&path);
@@ -1165,5 +1289,155 @@ mod tests {
         panes.reset();
         assert_eq!(panes.detached().count(), 0);
         assert_eq!(panes.cells(MAIN), before);
+    }
+
+    /// Under the options (20): the tools (21) beside the canvas (2), and that
+    /// beside the colors (3) over the layers (5).
+    fn with_toolbars() -> Panes {
+        let registry = ViewRegistry::new(vec![
+            ViewDef::fixed("canvas", "Canvas"),
+            ViewDef::new("colors", "Colors"),
+            ViewDef::new("layers", "Layers"),
+            ViewDef::new("settings", "Settings"),
+            ViewDef::toolbar("options", "Options", ToolbarDirection::Row),
+            ViewDef::toolbar("tools", "Tools", ToolbarDirection::Both),
+        ]);
+        let bar = |id, view: &str| (0.0, PaneNode::Toolbar { id, title: view.into(), view_type: view.into() });
+        let split = |id, orientation: &str, children: Vec<(f64, PaneNode)>| PaneNode::Split {
+            id: Some(id),
+            orientation: orientation.into(),
+            children: children.into_iter().map(|(size, node)| SplitChild { size, node }).collect(),
+        };
+        let column = split(1, "vertical", vec![(0.5, pane(3, "colors")), (0.5, pane(5, "layers"))]);
+        let row = split(0, "horizontal", vec![bar(21, "tools"), (0.7, pane(2, "canvas")), (0.3, column)]);
+        let root = split(9, "vertical", vec![bar(20, "options"), (1.0, row)]);
+        let registry = registry.unwrap();
+        registry.validate_tree(&root).unwrap();
+        let mut panes = Panes::new(registry, root);
+        panes.apply(MAIN, PaneEvent::Resized { toolbar: 40.0, area: Rect::new(0.0, 0.0, 1000.0, 800.0) });
+        panes
+    }
+
+    fn bar(panes: &Panes, view: &str) -> (Rect, bool) {
+        let cell = cell(panes, CellKind::Toolbar, view);
+        (cell.rect, cell.extra > 0.0)
+    }
+
+    #[test]
+    fn toolbars_lie_across_their_split_and_take_no_share_of_it() {
+        let mut panes = with_toolbars();
+        assert_eq!(bar(&panes, "options"), (Rect::new(0.0, 0.0, 1000.0, 38.0), false));
+        let (tools, column) = bar(&panes, "tools");
+        assert!(column && tools.w == 38.0 && tools.y == 42.0, "{tools:?}");
+        let sizes = |panes: &Panes| ["canvas", "colors"].map(|v| cell(panes, CellKind::Content, v).rect.w);
+        let [canvas, colors] = sizes(&panes);
+        assert!((canvas / colors - 7.0 / 3.0).abs() < 0.1, "{canvas} {colors}");
+
+        assert!(panes.apply(MAIN, PaneEvent::ClosePane { pane: 21, group: None }));
+        let [wider, colors] = sizes(&panes);
+        assert!(wider > canvas && (wider / colors - 7.0 / 3.0).abs() < 0.1, "{wider} {colors}");
+        assert_eq!(panes.absent_toolbars().map(|v| v.id.as_str()).collect::<Vec<_>>(), ["tools"]);
+
+        // Back in, between the canvas and the column: it does not keep the two
+        // from being resized.
+        assert!(panes.apply(MAIN, PaneEvent::InsertToolbar { split: 0, index: 0, view: "tools".into() }));
+        assert!(!panes.apply(MAIN, PaneEvent::InsertToolbar { split: 0, index: 0, view: "tools".into() }));
+        assert!(bar(&panes, "tools").0.x > 500.0);
+        let dividers: Vec<_> = panes.cells(MAIN).into_iter().filter(|c| c.kind == CellKind::Divider && c.id == 0).collect();
+        assert_eq!(dividers.len(), 2);
+        for divider in dividers {
+            assert!(divider.active);
+            let [before, _] = sizes(&panes);
+            panes.apply(MAIN, PaneEvent::DividerStart { split: 0, index: divider.index as usize });
+            panes.apply(MAIN, PaneEvent::DividerMove { split: 0, pair: divider.extra, delta: -50.0 });
+            panes.apply(MAIN, PaneEvent::DividerEnd);
+            assert!((before - sizes(&panes)[0] - 50.0).abs() < 2.0);
+        }
+    }
+
+    #[test]
+    fn a_toolbar_goes_only_where_it_may_lie() {
+        let mut panes = with_toolbars();
+        // A row's options do not go beside a column.
+        assert!(!panes.apply(MAIN, PaneEvent::InsertToolbar { split: 0, index: 0, view: "options".into() }));
+        // Anywhere on a pane it goes to the nearer of the edges it may lie along.
+        let layers = cell(&panes, CellKind::Content, "layers").rect;
+        assert!(drag(&mut panes, 20, None, layers.x + 40.0, layers.y + layers.h * 0.9));
+        let (options, column) = bar(&panes, "options");
+        assert!(!column && options.y > layers.y + layers.h / 2.0, "{options:?}");
+        assert_eq!(options.w, cell(&panes, CellKind::GroupFrame, "").rect.w.min(options.w));
+        // The tools turn to lie across the split they come to.
+        assert!(drag(&mut panes, 21, None, layers.x + layers.w / 2.0, 30.0));
+        assert!(!bar(&panes, "tools").1);
+        // A pane beside them goes along them, wherever it is dropped.
+        let (tools, _) = bar(&panes, "tools");
+        assert!(drag(&mut panes, 5, None, tools.x + 100.0, tools.y + tools.h - 1.0));
+        assert!(!bar(&panes, "tools").1);
+        // It is never a tab, nor in a window of its own.
+        assert!(!panes.apply(MAIN, PaneEvent::MoveToWindow { pane: 21, group: None }));
+    }
+
+    #[test]
+    fn toolbars_stay_while_a_pane_is_maximized() {
+        let mut panes = with_toolbars();
+        panes.apply(MAIN, PaneEvent::ToggleMaximize { leaf: 5 });
+        assert_eq!(views(&panes, MAIN), ["options", "tools", "layers"]);
+        assert!(panes.cells(MAIN).iter().all(|c| c.kind != CellKind::Divider));
+        let layers = cell(&panes, CellKind::Content, "layers").rect;
+        assert!(layers.w > 940.0 && layers.h > 700.0, "{layers:?}");
+        panes.apply(MAIN, PaneEvent::ToggleMaximize { leaf: 5 });
+
+        panes.open_view("settings");
+        assert_eq!(views(&panes, MAIN), ["options", "tools", "settings"]);
+    }
+
+    #[test]
+    fn toolbars_without_panes_go_to_the_ones_next_to_them() {
+        let mut panes = with_toolbars();
+        // A column beside the layers, which then close.
+        let layers = cell(&panes, CellKind::Content, "layers").rect;
+        assert!(drag(&mut panes, 21, None, layers.x + 2.0, layers.y + layers.h / 2.0));
+        assert!(panes.apply(MAIN, PaneEvent::ClosePane { pane: 5, group: None }));
+        let (tools, column) = bar(&panes, "tools");
+        let colors = cell(&panes, CellKind::Content, "colors").rect;
+        assert!(column && tools.x < colors.x && tools.x > 500.0, "{tools:?} {colors:?}");
+    }
+
+    #[test]
+    fn a_pane_moved_out_comes_back_beside_a_toolbar() {
+        let mut panes = with_toolbars();
+        let before = panes.cells(MAIN);
+        panes.apply(MAIN, PaneEvent::MoveToWindow { pane: 5, group: None });
+        let window = panes.detached().next().unwrap();
+        panes.dock(window);
+        let rects = |cells: Vec<Cell>| cells.into_iter().map(|c| c.rect).collect::<Vec<_>>();
+        assert_eq!(rects(panes.cells(MAIN)), rects(before));
+    }
+
+    #[test]
+    fn a_locked_layout_keeps_its_toolbars() {
+        let mut panes = with_toolbars();
+        panes.set_lock(PaneLock::Layout);
+        assert!(!panes.apply(MAIN, PaneEvent::ClosePane { pane: 21, group: None }));
+        assert!(!drag(&mut panes, 21, None, 500.0, 780.0));
+        let grips = panes.cells(MAIN).into_iter().filter(|c| c.kind == CellKind::ToolbarGrip).count();
+        assert_eq!(grips, 0);
+        assert_eq!(cell(&panes, CellKind::Content, "tools").rect, bar(&panes, "tools").0);
+    }
+
+    #[test]
+    fn a_layout_with_a_view_in_the_wrong_place_is_not_valid() {
+        let panes = with_toolbars();
+        let bar = PaneNode::Toolbar { id: 1, title: String::new(), view_type: "options".into() };
+        let split = |orientation: &str, node| PaneNode::Split {
+            id: None,
+            orientation: orientation.into(),
+            children: vec![SplitChild { size: 0.0, node }, SplitChild { size: 1.0, node: pane(2, "canvas") }],
+        };
+        let valid = |node: &PaneNode| panes.registry().validate_tree(node).is_ok();
+        assert!(valid(&split("vertical", bar.clone())));
+        assert!(!valid(&split("horizontal", bar.clone())));
+        assert!(!valid(&bar));
+        assert!(!valid(&pane(1, "options")));
     }
 }

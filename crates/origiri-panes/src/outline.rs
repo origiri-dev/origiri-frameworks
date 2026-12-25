@@ -20,6 +20,7 @@ pub enum OutlineKind {
     Tabs,
     Drawer,
     Split,
+    Toolbar,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,9 +73,14 @@ fn push_rows(
             title,
             view_type,
             ..
+        }
+        | PaneNode::Toolbar {
+            id,
+            title,
+            view_type,
         } => rows.push(OutlineRow {
             depth,
-            kind: OutlineKind::Pane,
+            kind: if node.is_toolbar() { OutlineKind::Toolbar } else { OutlineKind::Pane },
             node_id: Some(*id),
             enclosing_leaf_id: Some(group_id.unwrap_or(*id)),
             title: title.clone(),

@@ -245,3 +245,43 @@ fn a_pane_moves_to_a_window_that_shares_the_state_and_back() {
     assert!(page.context.workspace.windows().is_empty());
     assert!(cell(&page.app, "content", "Notes").is_some());
 }
+
+#[test]
+fn a_toolbar_is_moved_closed_and_put_in_at_a_divider() {
+    let page = page();
+    let app = &page.app;
+    picture(app, "toolbar-column");
+    let tools = part(app, "toolbar").unwrap();
+    assert!(tools.extra > 0.0 && tools.height > 400.0, "{tools:?}");
+
+    // Dropped on the lower half of a pane it is a row under it.
+    let grip = page.at(&part(app, "toolbar-grip").unwrap(), 18.0, 12.0);
+    let notes = cell(app, "content", "Notes").unwrap();
+    let to = page.at(&notes, notes.width / 2.0, notes.height - 30.0);
+    button(app, grip, true);
+    move_to(app, ((grip.0 + to.0) / 2.0, to.1));
+    move_to(app, to);
+    settle(app);
+    picture(app, "toolbar-drag");
+    assert!(app.get_pane_status().drop.shown);
+    button(app, to, false);
+    settle(app);
+    picture(app, "toolbar-row");
+    let row = part(app, "toolbar").unwrap();
+    assert!(row.extra == 0.0 && row.width < 400.0 && row.y > 400.0, "{row:?}");
+
+    // Its menu has one entry.
+    choose(app, page.at(&part(app, "toolbar-grip").unwrap(), 12.0, 10.0), 0);
+    assert!(part(app, "toolbar").is_none());
+
+    // At the divider before the notes.
+    let divider = app.get_pane_cells().iter().filter(|c| c.kind == "divider").last().unwrap();
+    let at = page.at(&divider, 2.0, 100.0);
+    press(app, at, PointerEventButton::Right, true);
+    press(app, at, PointerEventButton::Right, false);
+    picture(app, "divider-menu");
+    click(app, (at.0 + 60.0, at.1 + 18.0));
+    settle(app);
+    let tools = part(app, "toolbar").unwrap();
+    assert!(tools.extra > 0.0 && tools.x > 500.0, "{tools:?}");
+}

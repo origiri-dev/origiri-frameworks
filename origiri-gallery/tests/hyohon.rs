@@ -126,6 +126,8 @@ const POINTER_ONLY: &[&str] = &[
     // Splitter / column-resize grips.
     "PaneHeader::grip",
     "PaneHost::group-grip",
+    "PaneHost::divider",
+    "PaneHost::toolbar-grip",
     // The edge of a pane shown over the others.
     "PaneOverlay::edge",
     // Clicking a pane header activates the pane; the keyboard activates
@@ -148,8 +150,9 @@ const POINTER_ONLY: &[&str] = &[
 const THIN_BY_DESIGN: &[&str] = &[
     // Window edge / corner resize handles (6px).
     "ResizeEdges",
-    // The edge of a pane shown over the others.
+    // The edge of a pane shown over the others, and the gap between two.
     "PaneOverlay::edge",
+    "PaneHost::divider",
     // Column-resize handle on a header cell's right border.
     "TableView::grip",
     // Slint's own std-widgets ScrollBar: not an origiri part.

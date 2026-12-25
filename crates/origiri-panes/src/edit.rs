@@ -20,11 +20,26 @@ pub const MIN_CHILD_PX_VERTICAL: f64 = 60.0;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DividerDragBaseline {
     pub split_id: i32,
-    /// Index of the child left of (or above) the divider.
+    /// The children it resizes: the nearest on either side whose size is not
+    /// fixed.
     pub left_index: usize,
-    /// Size fractions of the two children the divider sits between.
+    pub right_index: usize,
+    /// Their size fractions.
     pub orig_a: f64,
     pub orig_b: f64,
+}
+
+/// Its size in a split is not a share of it: a toolbar, a folded drawer.
+pub fn is_fixed(node: &PaneNode) -> bool {
+    matches!(node, PaneNode::Toolbar { .. } | PaneNode::Drawer { expanded: false, .. })
+}
+
+/// The children a drag of the divider after child `index` resizes.
+pub fn resized_by(children: &[SplitChild], index: usize) -> Option<(usize, usize)> {
+    let flexible = |i: &usize| !is_fixed(&children[*i].node);
+    let left = (0..children.len().min(index + 1)).rev().find(flexible)?;
+    let right = (index + 1..children.len()).find(flexible)?;
+    Some((left, right))
 }
 
 impl PaneTree {
@@ -180,12 +195,12 @@ impl PaneTree {
                 PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children
                     .iter()
                     .find_map(|c: &GroupChild| find_empty(&c.node, keep)),
-                PaneNode::Pane { .. } => None,
+                PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
             }
         }
 
         let mut pruned = false;
-        while let Some(empty_id) = self.root.as_ref().and_then(|r| find_empty(r, keep)) {
+        while let Some(empty_id) = self.root.as_ref().and_then(|r| find_empty(r, keep).filter(|id| !r.is_all(*id))) {
             // `remove_standalone` refuses to remove the root; an empty root
             // group has nothing to be pruned out of, so stop.
             if !self.remove_standalone(empty_id) {
@@ -204,12 +219,14 @@ impl PaneTree {
         left_index: usize,
     ) -> Option<DividerDragBaseline> {
         match self.root.as_ref()?.find(split_id)? {
-            PaneNode::Split { children, .. } if left_index + 1 < children.len() => {
+            PaneNode::Split { children, .. } => {
+                let (left_index, right_index) = resized_by(children, left_index)?;
                 Some(DividerDragBaseline {
                     split_id,
                     left_index,
+                    right_index,
                     orig_a: children[left_index].size,
-                    orig_b: children[left_index + 1].size,
+                    orig_b: children[right_index].size,
                 })
             }
             _ => None,
@@ -234,6 +251,7 @@ impl PaneTree {
         let DividerDragBaseline {
             split_id,
             left_index,
+            right_index,
             orig_a,
             orig_b,
         } = baseline;
@@ -245,7 +263,7 @@ impl PaneTree {
         else {
             return;
         };
-        if left_index + 1 >= children.len() {
+        if left_index.max(right_index) >= children.len() {
             return;
         }
         let min_child_px = if orientation == "horizontal" {
@@ -268,7 +286,7 @@ impl PaneTree {
             b = min;
         }
         children[left_index].size = a.max(0.0);
-        children[left_index + 1].size = b.max(0.0);
+        children[right_index].size = b.max(0.0);
     }
 }
 

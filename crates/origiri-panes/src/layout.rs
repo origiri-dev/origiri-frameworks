@@ -28,22 +28,26 @@
 //   - Divider:    id = owning split id (-1 if the split has no id, which
 //                 disables drag-resize for it -- see `layout_split`),
 //                 index = the left/top neighbor's index in the split,
-//                 extra = the combined effective px size of that
-//                 neighbor pair at this layout pass (needed to convert a
+//                 extra = the combined effective px size of the two
+//                 children it resizes at this layout pass (needed to convert a
 //                 drag's pixel delta back into a `size` ratio delta).
 
+use crate::edit::resized_by;
 use crate::pane_tree::{GroupChild, PaneNode, SplitChild};
+use crate::toolbar::is_column;
 
 pub const DEFAULT_GRID_UNIT: f32 = 20.0;
 
 #[derive(Debug, Clone, Copy)]
 pub struct LayoutMetrics {
     pub grid_unit: f32,
+    /// How thick a toolbar is.
+    pub toolbar: f32,
 }
 
 impl LayoutMetrics {
     pub fn new(grid_unit: f32) -> Self {
-        Self { grid_unit }
+        Self { grid_unit, toolbar: (grid_unit * 1.8).round() }
     }
 
     pub fn small_spacing(&self) -> f32 {
@@ -151,7 +155,14 @@ pub enum CellKind {
     OverlayFrame,
     /// Around that pane and its drawer's rail: a press there closes it.
     OverlayDismiss,
+    /// The boundary between two children of a split. `id` = the split, `index` =
+    /// the child before it.
     Divider,
+    /// The ground of a toolbar; its view is a `Content` over the rest of it.
+    /// `extra` = 1 for a column, 0 for a row, in both.
+    Toolbar,
+    /// What a toolbar is dragged by. `extra` as for `Toolbar`.
+    ToolbarGrip,
     GroupFrame,
     // Not rendered by a plain flat cell loop (no "leaf" kind branch, so it
     // paints as an invisible positioned rect if a consumer iterates blindly)
@@ -233,13 +244,6 @@ impl Default for LayoutView {
     }
 }
 
-// origiri's `PaneView._displayNode = maximizedArea || tree`: swaps what
-// gets rendered to point directly at one leaf's own node, hiding every
-// sibling/the split structure it actually lives in -- the tree itself is
-// never mutated, so un-maximizing (clearing `maximized_leaf_id`) needs no
-// undo logic. Falls back to `root` if the id no longer resolves (the
-// maximized leaf's own pane having been closed out from under it, say) --
-// callers should also proactively clear their own stored id in that case.
 fn find_node(node: &PaneNode, target_id: i32) -> Option<&PaneNode> {
     if node.id() == Some(target_id) {
         return Some(node);
@@ -251,7 +255,7 @@ fn find_node(node: &PaneNode, target_id: i32) -> Option<&PaneNode> {
         PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
             children.iter().find_map(|c| find_node(&c.node, target_id))
         }
-        PaneNode::Pane { .. } => None,
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
     }
 }
 
@@ -262,11 +266,14 @@ pub fn layout_tree(
     view: LayoutView,
 ) -> Vec<PaneRect> {
     let mut out = Vec::new();
-    let display_root = view
-        .maximized_leaf
-        .and_then(|id| find_node(root, id))
-        .unwrap_or(root);
-    layout_node(display_root, viewport, metrics, None, view, false, &mut out);
+    // The layout itself stays as it is, so there is nothing to undo; all of it
+    // shows when what was maximized is gone.
+    let maximized = view.maximized_leaf.and_then(|id| root.maximized(id));
+    layout_node(maximized.as_ref().unwrap_or(root), viewport, metrics, None, view, false, &mut out);
+    if maximized.is_some() {
+        // Not the boundaries they are in the layout.
+        out.retain(|r| r.kind != CellKind::Divider);
+    }
     if let Some(drawer) = view.overlay {
         layout_overlay(root, drawer, viewport, metrics, view, &mut out);
     }
@@ -475,17 +482,38 @@ fn layout_node(
             r.active = true;
             out.push(r);
         }
+        PaneNode::Toolbar { id, title, view_type } => {
+            let column = parent_split_orientation.is_some_and(is_column);
+            let grip = if view.editable { GROUP_GRIP } else { 0.0 };
+            let (grip, content) = if column {
+                (Rect::new(rect.x, rect.y, rect.w, grip.min(rect.h)), rect.inset(0.0, grip, 0.0, 0.0))
+            } else {
+                (Rect::new(rect.x, rect.y, grip.min(rect.w), rect.h), rect.inset(grip, 0.0, 0.0, 0.0))
+            };
+            let mut place = |kind, rect, z| {
+                let mut cell = PaneRect::new(*id, rect, z, kind);
+                cell.extra = f32::from(column);
+                cell.title = title.clone();
+                cell.view_type = view_type.clone();
+                out.push(cell);
+            };
+            place(CellKind::Leaf, rect, 0);
+            place(CellKind::Toolbar, rect, 0);
+            if view.editable {
+                place(CellKind::ToolbarGrip, grip, 2);
+            }
+            place(CellKind::Content, content, 0);
+        }
     }
 }
 
-// PaneDrawer.qml: `fixedSizePx: expanded ? 0 : railSize` -- the only
-// producer of a nonzero fixedSizePx here (PaneToolbar's fixed thickness is
-// out of scope: no toolbar node kind is ported here).
+/// What a child of a split that takes no share of it has instead, else 0.
 fn fixed_size_px(node: &PaneNode, metrics: &LayoutMetrics) -> f32 {
     match node {
         PaneNode::Drawer {
             expanded: false, ..
         } => metrics.collapsed_drawer_size(),
+        PaneNode::Toolbar { .. } => metrics.toolbar,
         _ => 0.0,
     }
 }
@@ -586,7 +614,7 @@ fn layout_split(
     let mut offset = 0.0f32;
     for i in 0..sizes.len().saturating_sub(1) {
         offset += sizes[i];
-        let pair_px = sizes[i] + sizes[i + 1];
+        let resized = resized_by(children, i);
         let d = if horizontal {
             Rect::new(rect.x + offset - gap / 2.0, rect.y, gap, rect.h)
         } else {
@@ -594,16 +622,15 @@ fn layout_split(
         };
         let mut r = PaneRect::new(split_id.unwrap_or(-1), d, 1, CellKind::Divider);
         r.index = i as i32;
-        r.extra = pair_px;
-        // A folded drawer has the size of its rail.
-        r.active = fixed[i] == 0.0 && fixed[i + 1] == 0.0;
+        r.extra = resized.map_or(0.0, |(a, b)| sizes[a] + sizes[b]);
+        r.active = resized.is_some();
         out.push(r);
     }
 }
 
 fn pane_title(node: &PaneNode) -> String {
     match node {
-        PaneNode::Pane { title, .. } => title.clone(),
+        PaneNode::Pane { title, .. } | PaneNode::Toolbar { title, .. } => title.clone(),
         PaneNode::Tabs { .. } => "Tabs".into(),
         PaneNode::Drawer { .. } => "Drawer".into(),
         PaneNode::Split { .. } => "Split".into(),

@@ -11,7 +11,7 @@
 //! ```
 //!
 //! passes them to its `PaneHost` and `PaneOverlay`, and exports `PaneCell`, `PaneStatus`,
-//! `PaneDrop`, `PaneEvent` and `PaneEventKind`. While `pane-status.detached` is
+//! `PaneDrop`, `PaneEvent`, `PaneEventKind` and `MenuItemEntry`. While `pane-status.detached` is
 //! set it shows nothing but its panes: a window a pane is moved to is another
 //! instance of the same component, kept equal to the main one by a [`Mirror`].
 //!
@@ -35,6 +35,7 @@ use std::path::PathBuf;
 use std::rc::{Rc, Weak as RcWeak};
 use std::time::Duration;
 
+use origiri_panes::registry::{ViewDef, ViewRole};
 use origiri_panes::workspace::{Cell, DropMark, MAIN, PaneEvent, PaneLock, Panes, WindowId};
 use slint::{CloseRequestResponse, ComponentHandle, LogicalSize, Weak};
 
@@ -57,6 +58,19 @@ pub struct Status {
     /// A drawer's pane is over the others.
     pub overlay: bool,
     pub lock: PaneLock,
+    /// The toolbars no window has, to put in at a divider.
+    pub toolbars: Vec<ViewDef>,
+}
+
+impl Status {
+    /// What a divider's menu says of [`Self::toolbars`], each with whether it may lie as a
+    /// column, or as a row.
+    pub fn toolbar_entries(&self, column: bool) -> impl Iterator<Item = (String, bool)> {
+        self.toolbars.iter().map(move |v| {
+            let fits = matches!(v.role, ViewRole::Toolbar(direction) if direction.allows(column));
+            (format!("Insert {}", v.title), fits)
+        })
+    }
 }
 
 /// A component that shows panes. Implemented by [`pane_window!`].
@@ -98,6 +112,8 @@ macro_rules! pane_window {
                     CellKind::Header => "header",
                     CellKind::GroupGrip => "group-grip",
                     CellKind::GroupMenu => "group-menu",
+                    CellKind::Toolbar => "toolbar",
+                    CellKind::ToolbarGrip => "toolbar-grip",
                     CellKind::Empty => "empty",
                     CellKind::RailToggle => "rail-toggle",
                     CellKind::RailTab => "rail-tab",
@@ -150,7 +166,23 @@ macro_rules! pane_window {
                     width: mark.rect.w,
                     height: mark.rect.h,
                 });
+                let toolbars = |column: bool| {
+                    let entries: ::std::vec::Vec<MenuItemEntry> = status
+                        .toolbar_entries(column)
+                        .map(|(title, fits)| MenuItemEntry {
+                            label: title.into(),
+                            enabled: fits,
+                            ..::core::default::Default::default()
+                        })
+                        .collect();
+                    ModelRc::new(VecModel::from(entries))
+                };
+                let toolbar_ids: ::std::vec::Vec<$crate::__private::slint::SharedString> =
+                    status.toolbars.iter().map(|v| v.id.as_str().into()).collect();
                 self.set_pane_status(PaneStatus {
+                    toolbars: ModelRc::new(VecModel::from(toolbar_ids)),
+                    toolbar_rows: toolbars(false),
+                    toolbar_columns: toolbars(true),
                     maximized: status.maximized.unwrap_or(-1),
                     detached: status.detached,
                     overlay: status.overlay,
@@ -172,7 +204,10 @@ macro_rules! pane_window {
                     let index = e.index.max(0) as usize;
                     let view = e.view.to_string();
                     event(match e.kind {
-                        PaneEventKind::Resized => Event::Resized(Rect::new(e.x, e.y, e.width, e.height)),
+                        PaneEventKind::Resized => Event::Resized {
+                            area: Rect::new(e.x, e.y, e.width, e.height),
+                            toolbar: e.toolbar,
+                        },
                         PaneEventKind::SelectTab => Event::SelectTab { group: id, index },
                         PaneEventKind::ClosePane => Event::ClosePane { pane: id, group },
                         PaneEventKind::ToggleDrawer => Event::ToggleDrawer { drawer: id },
@@ -182,6 +217,7 @@ macro_rules! pane_window {
                         PaneEventKind::MoveToWindow => Event::MoveToWindow { pane: id, group },
                         PaneEventKind::SwitchView => Event::SwitchView { pane: id, view },
                         PaneEventKind::AddTab => Event::AddTab { group: id, view },
+                        PaneEventKind::InsertToolbar => Event::InsertToolbar { split: id, index, view },
                         PaneEventKind::DividerStart => Event::DividerStart { split: id, index },
                         PaneEventKind::DividerMove => Event::DividerMove { split: id, pair: e.pair, delta: e.delta },
                         PaneEventKind::DividerEnd => Event::DividerEnd,
@@ -364,6 +400,7 @@ impl<C: PaneWindow> Inner<C> {
                 drop: panes.drop_mark(id),
                 overlay: cells.iter().any(|c| c.overlay),
                 lock: panes.lock(),
+                toolbars: panes.absent_toolbars().cloned().collect(),
             };
             (cells, status)
         };

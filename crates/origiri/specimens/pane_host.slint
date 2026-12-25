@@ -84,3 +84,37 @@ export component PaneOverlaySpecimen inherits Window {
 export component PaneGroupsSpecimen inherits PaneOverlaySpecimen {
     overlaid: false;
 }
+
+// A row of a toolbar over a column of one, with a pane beside it.
+export component PaneToolbarsSpecimen inherits Window {
+    property <[PaneCell]> cells: [
+        { id: 1, kind: "toolbar", title: "Options", view-type: "options", x: 0px, y: 0px, width: 400px, height: 36px },
+        { id: 1, kind: "toolbar-grip", title: "Options", view-type: "options", x: 0px, y: 0px, width: 24px, height: 36px },
+        { id: 9, kind: "divider", x: 0px, y: 36px, width: 400px, height: 4px },
+        { id: 2, kind: "toolbar", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 36px, height: 160px },
+        { id: 2, kind: "toolbar-grip", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 36px, height: 24px },
+        { id: 8, kind: "divider", x: 36px, y: 40px, width: 4px, height: 160px },
+        { id: 3, child-id: -1, kind: "group-frame", title: "Canvas", view-type: "canvas", x: 40px, y: 40px, width: 360px, height: 160px },
+        { id: 3, child-id: -1, kind: "header", title: "Canvas", view-type: "canvas", locked: true, x: 42px, y: 42px, width: 356px, height: 32px },
+    ];
+
+    preferred-width: 432px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        Rectangle {
+            height: 200px;
+
+            PaneGrounds {
+                cells: root.cells;
+            }
+
+            PaneHost {
+                cells: root.cells;
+            }
+        }
+    }
+}

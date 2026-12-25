@@ -1,0 +1,89 @@
+VerticalLayout#1 VerticalLayout (0, 0) 432x232 layout=VerticalLayout
+Rectangle#1 Rectangle (16, 16) 400x200
+PaneGrounds#1 PaneGrounds (16, 16) 400x200
+Rectangle#2 Rectangle (16, 16) 400x36
+Rectangle#3 Rectangle (16, 16) 400x36
+Rectangle#4 Rectangle (16, 16) 24x36
+Rectangle#5 Rectangle (16, 52) 400x4
+Rectangle#6 Rectangle (16, 56) 36x160
+Rectangle#7 Rectangle (16, 56) 36x160
+Rectangle#8 Rectangle (16, 56) 36x24
+Rectangle#9 Rectangle (52, 56) 4x160
+Rectangle#10 Rectangle (56, 56) 360x160
+Rectangle#11 Rectangle (56, 56) 360x160
+Rectangle#12 Rectangle (58, 58) 356x32
+PaneHost#1 PaneHost (16, 16) 400x200
+PaneHost::menu PaneMenu (16, 16) 0x0
+#1  (16, 16) 0x0
+Rectangle#13 Rectangle (16, 16) 400x36
+#2  (16, 16) 0x0
+Rectangle#14 Rectangle (16, 16) 24x36
+PaneHost::toolbar-grip PaneDragArea (16, 16) 24x36
+Grip#1 Grip (25, 29) 6x10
+Rectangle#15 Rectangle (25, 29) 2x2
+Rectangle#16 Rectangle (29, 29) 2x2
+Rectangle#17 Rectangle (25, 33) 2x2
+Rectangle#18 Rectangle (29, 33) 2x2
+Rectangle#19 Rectangle (25, 37) 2x2
+Rectangle#20 Rectangle (29, 37) 2x2
+#3  (16, 52) 0x0
+Rectangle#21 Rectangle (16, 52) 400x4
+PaneHost::divider TouchArea (16, 52) 400x4
+#4  (16, 52) 0x0
+#5  (211, 53) 0x0
+#6  (215, 53) 0x0
+#7  (219, 53) 0x0
+#8  (16, 56) 0x0
+Rectangle#22 Rectangle (16, 56) 36x160
+#9  (16, 56) 0x0
+Rectangle#23 Rectangle (16, 56) 36x24
+PaneHost::toolbar-grip PaneDragArea (16, 56) 36x24
+Grip#2 Grip (31, 63) 6x10
+Rectangle#24 Rectangle (31, 63) 2x2
+Rectangle#25 Rectangle (35, 63) 2x2
+Rectangle#26 Rectangle (31, 67) 2x2
+Rectangle#27 Rectangle (35, 67) 2x2
+Rectangle#28 Rectangle (31, 71) 2x2
+Rectangle#29 Rectangle (35, 71) 2x2
+#10  (52, 56) 0x0
+Rectangle#30 Rectangle (52, 56) 4x160
+PaneHost::divider TouchArea (52, 56) 4x160
+#11  (52, 56) 0x0
+#12  (53, 131) 0x0
+#13  (53, 135) 0x0
+#14  (53, 139) 0x0
+#15  (56, 56) 0x0
+Rectangle#31 Rectangle (56, 56) 360x160
+Rectangle#32 Rectangle (56, 56) 360x160
+#16  (58, 58) 0x0
+Rectangle#33 Rectangle (58, 58) 356x32
+PaneHeader#1 PaneHeader (58, 58) 356x32
+Separator#1 Separator (58, 89) 356x1
+PaneHeader::header-click TouchArea (58, 58) 356x32
+Bar#1 Bar (58, 62) 356x24
+BarStart#1 BarStart (58, 62) 356x24
+HorizontalLayout#1 HorizontalLayout (58, 62) 356x24 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (62, 62) 118x24 layout=VerticalLayout
+MenuBar#1 MenuBar (62, 62) 118x24 role=TabList
+MenuBar::strip Rectangle (62, 62) 118x24
+#17  (62, 62) 118x24
+#18  (62, 62) 0x0
+MenuBar::row HorizontalLayout (62, 62) 118x24 layout=HorizontalLayout
+#19  (62, 62) 0x0
+MenuBar::btn Wash (62, 62) 75x24 role=Button label="Canvas"
+MenuButtonFace#1 MenuButtonFace (62, 62) 75x24
+Rectangle#34 Rectangle (68, 62) 13x24
+Icon#1 Icon (68, 68) 13x13 role=Image
+Text#1 Text (85, 62) 46x24 role=Text label="Canvas"
+MenuBar::touch PressArea (62, 62) 75x24
+#20  (139, 62) 0x0
+MenuBar::btn Wash (139, 62) 41x24 role=Button label="View"
+MenuButtonFace#2 MenuButtonFace (139, 62) 41x24
+Text#2 Text (145, 62) 29x24 role=Text label="View"
+MenuBar::touch PressArea (139, 62) 41x24
+MenuBar::fs KeyFocusScope (62, 62) 118x24 focused
+#21  (62, 62) 0x0
+FocusRing#1 FocusRing (62, 62) 118x24
+Rectangle#35 Rectangle (60, 60) 122x28
+BarEnd#1 BarEnd (58, 62) 356x24
+HorizontalLayout#2 HorizontalLayout (58, 62) 356x24 layout=HorizontalLayout

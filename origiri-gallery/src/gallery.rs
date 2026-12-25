@@ -4,6 +4,7 @@ use std::rc::Rc;
 use origiri_panes::outline::{OutlineKind, OutlineRow, outline};
 use origiri_panes::pane_tree::{GroupChild, PaneNode, SplitChild};
 use origiri_panes::registry::{ViewDef, ViewRegistry};
+use origiri_panes::toolbar::ToolbarDirection;
 use origiri_panes::workspace::{MAIN, PaneEvent, PaneLock, Panes};
 use origiri_theme::palette::RgbColor;
 use origiri_theme::palette::presets::SchemeVariant;
@@ -57,6 +58,14 @@ fn create_demo_tree() -> PaneNode {
         id: Some(0),
         orientation: "horizontal".into(),
         children: vec![
+            SplitChild {
+                size: 0.0,
+                node: PaneNode::Toolbar {
+                    id: 7,
+                    title: "Tools".into(),
+                    view_type: "tools".into(),
+                },
+            },
             SplitChild {
                 size: 0.25,
                 node: PaneNode::Drawer {
@@ -121,6 +130,7 @@ fn to_outline_row(r: &OutlineRow) -> PaneOutlineRow {
             OutlineKind::Tabs => "tabs",
             OutlineKind::Drawer => "drawer",
             OutlineKind::Split => "split",
+            OutlineKind::Toolbar => "toolbar",
         }),
         node_id: r.node_id.unwrap_or(-1),
         leaf_id: r.enclosing_leaf_id.unwrap_or(-1),
@@ -141,6 +151,7 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
         ViewDef::new("board", "Kanban Board"),
         ViewDef::new("calendar", "Schedule"),
         ViewDef::new("notes", "Notes"),
+        ViewDef::toolbar("tools", "Tools", ToolbarDirection::Both),
     ])
     .expect("the gallery's views");
     let appearance = appearance.clone();

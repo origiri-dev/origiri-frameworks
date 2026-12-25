@@ -11,7 +11,7 @@ import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 // OutlineRow` (plus `active`, which is view state the app fills in).
 export struct PaneOutlineRow {
     depth: int,
-    kind: string, // "pane" | "tabs" | "drawer" | "split"
+    kind: string, // "pane" | "tabs" | "drawer" | "split" | "toolbar"
     node-id: int,
     leaf-id: int, // target of activate/drop operations, -1 for a split
     title: string,
@@ -124,7 +124,7 @@ export component PaneManager inherits NavigableFrame {
                     VerticalLayout {
                         alignment: center;
                         Icon {
-                            source: row.kind == "pane" ? TablerIcons.file : (row.kind == "split" ? TablerIcons.switch-horizontal : TablerIcons.folder);
+                            source: row.kind == "pane" ? TablerIcons.file : (row.kind == "split" ? TablerIcons.switch-horizontal : row.kind == "toolbar" ? TablerIcons.tools : TablerIcons.folder);
                             colorize: row.active ? Tokens.accent : Tokens.on(Ground.background).text-secondary;
                             width: 14px;
                             height: 14px;
@@ -137,7 +137,7 @@ export component PaneManager inherits NavigableFrame {
                         overflow: elide;
                         font-size: Tokens.font-size-normal;
                         color: row.active ? Tokens.accent : Tokens.text-primary;
-                        text: row.kind == "pane" ? row.title
+                        text: row.kind == "pane" || row.kind == "toolbar" ? row.title
                             : row.kind == "tabs" ? "Tabs (" + row.child-count + ")"
                             : row.kind == "drawer" ? "Drawer (" + row.child-count + ", " + (row.expanded ? "open" : "closed") + ")"
                             : "Split (" + (row.horizontal ? "horizontal" : "vertical") + ")";
@@ -161,6 +161,8 @@ export component PaneManager inherits NavigableFrame {
                             { label: row.expanded ? "Collapse" : "Expand", enabled: true },
                             { label: "Convert to tabs", enabled: true },
                             { label: "Close group", enabled: true },
+                        ] : row.kind == "toolbar" ? [
+                            { label: "Close", enabled: true },
                         ] : [
                             { label: "Close group", enabled: true },
                         ];
@@ -171,6 +173,8 @@ export component PaneManager inherits NavigableFrame {
                                 root.action(row.node-id, row.leaf-id, i == 0 ? "close-all-tabs" : (i == 1 ? "convert-to-drawer" : "close-group"));
                             } else if row.kind == "drawer" {
                                 root.action(row.node-id, row.leaf-id, i == 0 ? "toggle-expanded" : (i == 1 ? "convert-to-tabs" : "close-group"));
+                            } else if row.kind == "toolbar" {
+                                root.action(row.node-id, row.leaf-id, "close");
                             } else {
                                 root.action(row.node-id, row.leaf-id, "close-group");
                             }

@@ -58,6 +58,14 @@ pub enum PaneNode {
         #[serde(default = "default_props")]
         props: Value,
     },
+    /// A bar of a fixed thickness, across the split it is in
+    /// ([`crate::toolbar`]).
+    Toolbar {
+        id: i32,
+        title: String,
+        #[serde(rename = "viewType")]
+        view_type: String,
+    },
 }
 
 fn default_props() -> Value {
@@ -70,7 +78,7 @@ impl PaneNode {
             PaneNode::Split { id, .. } => *id,
             PaneNode::Tabs { id, .. } => Some(*id),
             PaneNode::Drawer { id, .. } => Some(*id),
-            PaneNode::Pane { id, .. } => Some(*id),
+            PaneNode::Pane { id, .. } | PaneNode::Toolbar { id, .. } => Some(*id),
         }
     }
 
@@ -94,6 +102,7 @@ impl PaneNode {
                 children.iter().map(|c| c.node.pane_count()).sum()
             }
             PaneNode::Pane { .. } => 1,
+            PaneNode::Toolbar { .. } => 0,
         }
     }
 
@@ -107,7 +116,7 @@ impl PaneNode {
             PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
                 children.iter().map(|c| c.node.max_id()).max().unwrap_or(0)
             }
-            PaneNode::Pane { .. } => 0,
+            PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => 0,
         };
         current.max(child_max)
     }
@@ -124,7 +133,7 @@ impl PaneNode {
             PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
                 children.iter().find_map(|c| c.node.find(target_id))
             }
-            PaneNode::Pane { .. } => None,
+            PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
         }
     }
 
@@ -161,7 +170,7 @@ impl PaneNode {
                     }
                 }
             }
-            PaneNode::Pane { .. } => {}
+            PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => {}
         }
         None
     }
@@ -206,7 +215,7 @@ impl PaneTree {
                         walk(&mut child.node, next_id);
                     }
                 }
-                PaneNode::Pane { .. } => {}
+                PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => {}
             }
         }
         if let Some(root) = self.root.as_mut() {
@@ -682,7 +691,9 @@ pub fn remove_standalone_node(node: &mut PaneNode, target_id: i32) -> bool {
         match node {
             PaneNode::Split { children, .. } => {
                 children.remove(idx);
-                if children.len() == 1 {
+                // A toolbar does not take the place of the split it lies
+                // across: `toolbar::settle` finds it another.
+                if children.len() == 1 && !children[0].node.is_toolbar() {
                     let remaining = children.remove(0).node;
                     collapse_into(node, remaining);
                 } else {
@@ -729,7 +740,7 @@ pub fn remove_standalone_node(node: &mut PaneNode, target_id: i32) -> bool {
             }
             false
         }
-        PaneNode::Pane { .. } => false,
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => false,
     }
 }
 
@@ -799,7 +810,7 @@ fn split_node_rec(
                 }
             }
         }
-        PaneNode::Pane { .. } => {}
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => {}
     }
 
     false

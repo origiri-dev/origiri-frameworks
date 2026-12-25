@@ -20,7 +20,8 @@ export struct PaneCell {
     z: int,
     // The name of a `origiri_panes::layout::CellKind`, which says what the
     // fields below mean for each: "content", "header", "group-frame",
-    // "divider", "tab-label", "rail-tab"...
+    // "divider", "tab-label", "rail-tab"... The content of a toolbar has
+    // `extra` 1 when it is a column, 0 when it is a row.
     kind: string,
     id: int,
     child-id: int,
@@ -67,6 +68,11 @@ export struct PaneStatus {
     // What it shows, for the title of such a window.
     title: string,
     drop: PaneDrop,
+    // The toolbars that are nowhere: their views, and what the menu of a
+    // divider says of them where they would be rows, and columns.
+    toolbars: [string],
+    toolbar-rows: [MenuItemEntry],
+    toolbar-columns: [MenuItemEntry],
 }
 
 // What the user does to the panes. Mirrors `origiri_panes::workspace::PaneEvent`,
@@ -93,6 +99,7 @@ export enum PaneEventKind {
     close-group,
     close-overlay,
     resize-overlay,
+    insert-toolbar,
 }
 
 // `id` is the pane, group, drawer or split it is about; the other fields are
@@ -108,7 +115,9 @@ export struct PaneEvent {
     y: length,
     width: length,
     height: length,
-    // The extent of the two panes beside a divider, and how far it was dragged.
+    // How thick a toolbar is.
+    toolbar: length,
+    // The extent of the two panes a divider resizes, and how far it was dragged.
     pair: length,
     delta: length,
     // The user let go.
@@ -165,7 +174,7 @@ export component PaneDragArea inherits TouchArea {
 }
 
 // Which menu a right press, or a group's menu button, opens.
-export enum PaneMenuKind { pane, tab, tabs, drawer }
+export enum PaneMenuKind { pane, tab, tabs, drawer, toolbar, divider }
 
 // What it is opened for.
 export struct PaneMenuTarget {
@@ -179,6 +188,9 @@ export struct PaneMenuTarget {
     // The group: it has children, and its rail can be turned.
     filled: bool,
     turns: bool,
+    // The divider: what comes in there is a column, after child `index`.
+    column: bool,
+    index: int,
 }
 
 global PaneCommands {
@@ -190,7 +202,7 @@ global PaneCommands {
     }
 }
 
-// The menu of a pane, a tab or a group.
+// The menu of a pane, a tab, a group, a toolbar or a divider.
 export component PaneMenu inherits Rectangle {
     in property <PaneStatus> status;
     in property <bool> has-windows;
@@ -218,7 +230,11 @@ export component PaneMenu inherits Rectangle {
         entry("Convert to Drawer", TablerIcons.layout-sidebar, true),
         entry("Close All Tabs", TablerIcons.clear-all, root.target.filled),
         entry("Close Tab Group", TablerIcons.x, true),
-    ] : [
+    ] : root.target.kind == PaneMenuKind.toolbar ? [
+        entry("Close Toolbar", TablerIcons.x, true),
+    ] : root.target.kind == PaneMenuKind.divider ? (
+        root.target.column ? root.status.toolbar-columns : root.status.toolbar-rows
+    ) : [
         entry("Convert to Tabs", TablerIcons.layout-navbar, true),
         entry("Turn Rail", TablerIcons.rotate-rectangle, root.target.turns),
         entry("Close All Tabs", TablerIcons.clear-all, root.target.filled),
@@ -234,7 +250,9 @@ export component PaneMenu inherits Rectangle {
             } else {
                 root.event({ kind: i == 1 ? PaneEventKind.move-to-window : PaneEventKind.close-pane, id: id, group: group });
             }
-        } else if (root.target.kind == PaneMenuKind.tab) {
+        } else if (root.target.kind == PaneMenuKind.divider) {
+            root.event({ kind: PaneEventKind.insert-toolbar, id: id, index: root.target.index, view: root.status.toolbars[i] });
+        } else if (root.target.kind == PaneMenuKind.tab || root.target.kind == PaneMenuKind.toolbar) {
             root.event({ kind: PaneEventKind.close-pane, id: id, group: group });
         } else if (i == 0) {
             root.event({ kind: PaneEventKind.convert-group, id: id });
@@ -295,6 +313,8 @@ export component PaneHeader inherits Rectangle {
 
     callback event(PaneEvent);
     callback header-menu-action(string, string, int);
+    // None of its menus is open any more.
+    callback menu-closed();
     // node, group, label, x, y
     callback dragged(int, int, string, length, length);
     callback drag-ended(PaneEventKind);
@@ -411,6 +431,7 @@ export component PaneHeader inherits Rectangle {
                     owner: "pane-" + root.cell.id;
                     container-right: root.container-right;
                     menus: root.header-menus(root.cell.menus);
+                    closed => { root.menu-closed(); }
                     triggered(menu-id, item-id) => {
                         if menu-id == "type" {
                             root.event({ kind: PaneEventKind.switch-view, id: root.cell.id, view: item-id });

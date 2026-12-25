@@ -8,15 +8,13 @@
 // to also handle a bare-Pane target), or wrapping the target in a new
 // split/drawer.
 //
-// Not ported from origiri: root-drawer-* zones (only reachable when
-// dragging a toolbar/drawer as a unit, which no consumer of this crate
-// supports dragging yet), and the divider right-click "insert bar/pane at
-// this boundary" menu (a separate, non-drag interaction).
+// Not ported from origiri: root-drawer-* zones.
 
 use serde_json::json;
 
 use crate::layout::{CellKind, PaneRect, Rect};
 use crate::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
+use crate::toolbar::{ToolbarDirection, fair_share, pair};
 
 // PaneDropOverlay.qml: `rootEdge = 24`, `drawerEdge = 16`; leaf-local
 // left/right/top/bottom band width is `min(w,h)*0.28`, capped at 90.
@@ -82,6 +80,21 @@ pub fn compute_zone(
         return (DropZone::Bottom, false);
     }
     (DropZone::Center, false)
+}
+
+/// The zone of a leaf a dragged toolbar goes to: the nearest edge it may lie
+/// along. The whole leaf counts, for a toolbar goes into none.
+pub fn toolbar_zone(leaf: Rect, direction: ToolbarDirection, x: f32, y: f32) -> DropZone {
+    let edges = [
+        (DropZone::Left, true, x - leaf.x),
+        (DropZone::Right, true, leaf.x + leaf.w - x),
+        (DropZone::Top, false, y - leaf.y),
+        (DropZone::Bottom, false, leaf.y + leaf.h - y),
+    ];
+    let nearest = (edges.into_iter())
+        .filter(|(_, column, _)| direction.allows(*column))
+        .min_by(|a, b| a.2.total_cmp(&b.2));
+    nearest.map_or(DropZone::Center, |(zone, ..)| zone)
 }
 
 // PaneDropOverlay.qml's own visual: a 6px accent line along the relevant
@@ -317,7 +330,7 @@ fn find_node(node: &PaneNode, target_id: i32) -> Option<&PaneNode> {
         PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
             children.iter().find_map(|c| find_node(&c.node, target_id))
         }
-        PaneNode::Pane { .. } => None,
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
     }
 }
 
@@ -420,7 +433,8 @@ fn apply_center(
             };
             Ok(())
         }
-        PaneNode::Split { .. } => Err(dragged), // unreachable: target is always a leaf id
+        // Unreachable: the target is always a leaf that takes tabs.
+        PaneNode::Split { .. } | PaneNode::Toolbar { .. } => Err(dragged),
     }
 }
 
@@ -440,29 +454,7 @@ fn insert_at_split(
             return false;
         };
         let old = std::mem::replace(node, placeholder());
-        let children = if before {
-            vec![
-                SplitChild {
-                    size: 0.5,
-                    node: new_node,
-                },
-                SplitChild {
-                    size: 0.5,
-                    node: old,
-                },
-            ]
-        } else {
-            vec![
-                SplitChild {
-                    size: 0.5,
-                    node: old,
-                },
-                SplitChild {
-                    size: 0.5,
-                    node: new_node,
-                },
-            ]
-        };
+        let children = if before { pair(new_node, old, 0.5) } else { pair(old, new_node, 0.5) };
         *node = PaneNode::Split {
             id: None,
             orientation: orientation.to_string(),
@@ -482,16 +474,23 @@ fn insert_at_split(
                     let Some(new_node) = slot.take() else {
                         return false;
                     };
-                    let half = children[idx].size / 2.0;
-                    children[idx].size = half;
+                    let size = if new_node.is_toolbar() {
+                        0.0
+                    } else if children[idx].node.is_toolbar() {
+                        fair_share(children)
+                    } else {
+                        children[idx].size /= 2.0;
+                        children[idx].size
+                    };
                     let insert_idx = if before { idx } else { idx + 1 };
                     children.insert(
                         insert_idx,
                         SplitChild {
-                            size: half,
+                            size,
                             node: new_node,
                         },
                     );
+                    renormalize(children);
                     return true;
                 }
             }
@@ -502,7 +501,7 @@ fn insert_at_split(
         PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children
             .iter_mut()
             .any(|c| insert_at_split(&mut c.node, target_id, orientation, before, slot)),
-        PaneNode::Pane { .. } => false,
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => false,
     }
 }
 
@@ -525,7 +524,8 @@ fn apply_split_root(
             mut children,
         } if root_orientation == orientation => {
             let insert_idx = if before { 0 } else { children.len() };
-            let new_share = 1.0 / (children.len() as f64 + 1.0);
+            let panes = children.iter().filter(|c| !c.node.is_toolbar()).count();
+            let new_share = if dragged.is_toolbar() { 0.0 } else { 1.0 / (panes as f64 + 1.0) };
             children.insert(
                 insert_idx,
                 SplitChild {
@@ -542,29 +542,7 @@ fn apply_split_root(
             Ok(())
         }
         other => {
-            let children = if before {
-                vec![
-                    SplitChild {
-                        size: 0.5,
-                        node: dragged,
-                    },
-                    SplitChild {
-                        size: 0.5,
-                        node: other,
-                    },
-                ]
-            } else {
-                vec![
-                    SplitChild {
-                        size: 0.5,
-                        node: other,
-                    },
-                    SplitChild {
-                        size: 0.5,
-                        node: dragged,
-                    },
-                ]
-            };
+            let children = if before { pair(dragged, other, 0.5) } else { pair(other, dragged, 0.5) };
             *root = PaneNode::Split {
                 id: None,
                 orientation: orientation.to_string(),
@@ -628,7 +606,7 @@ fn insert_in_drawer(
         PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children
             .iter_mut()
             .any(|c| insert_in_drawer(&mut c.node, target_id, before, new_drawer_id, slot)),
-        PaneNode::Pane { .. } => false,
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => false,
     }
 }
 
@@ -694,7 +672,7 @@ fn extract_standalone(node: &mut PaneNode, target_id: i32) -> Option<PaneNode> {
         return match node {
             PaneNode::Split { children, .. } => {
                 let removed = children.remove(idx).node;
-                if children.len() == 1 {
+                if children.len() == 1 && !children[0].node.is_toolbar() {
                     *node = children.remove(0).node;
                 } else {
                     renormalize(children);
@@ -726,7 +704,7 @@ fn extract_standalone(node: &mut PaneNode, target_id: i32) -> Option<PaneNode> {
         PaneNode::Drawer { children, .. } => children
             .iter_mut()
             .find_map(|c| extract_standalone(&mut c.node, target_id)),
-        PaneNode::Pane { .. } => None,
+        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
     }
 }
 
@@ -989,7 +967,7 @@ mod tests {
             PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
                 children.iter().for_each(|c| split_ids(&c.node, out));
             }
-            PaneNode::Pane { .. } => {}
+            PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => {}
         }
     }
 
