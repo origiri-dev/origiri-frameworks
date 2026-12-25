@@ -52,7 +52,7 @@ export component ThemedMenu inherits PopupWindow {
     // window.
     in property <length> column-max-height: 420px;
     // Fired with the top-level item's own index for a row that
-    // is no submenu.
+    // is no submenu. A toggle leaves the menu open.
     callback triggered(int);
     // Fired with (top-level submenu index, sub-item index) for a row
     // inside that submenu's own flat list.
@@ -97,8 +97,11 @@ export component ThemedMenu inherits PopupWindow {
             if (root.items[index].kind == MenuItemKind.submenu) {
                 root.open-submenu(index, true);
             } else if (root.items[index].kind != MenuItemKind.separator) {
+                let closes = MenuLook.closes(root.items[index].kind);
                 root.triggered(index);
-                root.close();
+                if (closes) {
+                    root.close();
+                }
             }
         }
     }
@@ -108,8 +111,11 @@ export component ThemedMenu inherits PopupWindow {
             && sub-index >= 0
             && sub-index < root.open-submenu-items.length
             && root.open-submenu-items[sub-index].enabled) {
+            let closes = MenuLook.closes(root.open-submenu-items[sub-index].kind);
             root.submenu-triggered(root.open-submenu-index, sub-index);
-            root.close();
+            if (closes) {
+                root.close();
+            }
         }
     }
 
@@ -254,8 +260,7 @@ export component ThemedMenu inherits PopupWindow {
                                 if (row.kind == MenuItemKind.submenu) {
                                     root.open-submenu(i, false);
                                 } else {
-                                    root.triggered(i);
-                                    root.close();
+                                    root.choose(i);
                                 }
                             }
                         }
@@ -384,8 +389,7 @@ export component ThemedMenu inherits PopupWindow {
                     enabled: sub.enabled;
                     mouse-cursor: sub.enabled ? pointer : default;
                     clicked => {
-                        root.submenu-triggered(root.open-submenu-index, j);
-                        root.close();
+                        root.choose-sub(j);
                     }
                 }
             }

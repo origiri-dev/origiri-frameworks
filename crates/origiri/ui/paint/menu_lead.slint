@@ -19,11 +19,17 @@ export enum MenuItemKind {
     separator,
 }
 
-// How a menu shows the current one of several choices that have icons.
+// How the entries of a menu look and act, by their kind.
 export global MenuLook {
     // The row of such an entry is filled like anything that is on.
     public pure function fills(kind: MenuItemKind, checked: bool, has-icon: bool) -> bool {
         kind == MenuItemKind.radio && checked && has-icon
+    }
+
+    // Whether choosing an entry closes its menu: a check box stays open, for
+    // several are often set in a row.
+    public pure function closes(kind: MenuItemKind) -> bool {
+        kind != MenuItemKind.toggle
     }
 
     // The color of a row's icon and label.

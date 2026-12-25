@@ -117,6 +117,12 @@ const CASES: &[Case] = &[
     ("options-off", &[(268.0, 164.0), (220.0, 202.0)], &[" "], "option-on option-off"),
     ("options-disabled", &[(368.0, 164.0), (320.0, 202.0)], &[" "], ""),
     ("tools", &[(16.0, 442.0)], &["Down"], "brush eraser"),
+    // A check box leaves its menu open, by the pointer and by the keyboard.
+    ("menu", &[(214.0, 264.0), (260.0, 300.0), (260.0, 300.0), (260.0, 328.0), (260.0, 328.0)], &[], "grid-on grid-off run"),
+    ("menu-keys", &[(214.0, 264.0)], &["Down", " ", " ", "Down", " ", " "], "grid-on grid-off run"),
+    ("bar", &[(215.0, 464.0), (260.0, 497.0), (260.0, 497.0), (260.0, 523.0)], &[], "grid-on grid-off closed run"),
+    ("bar-keys", &[(215.0, 464.0)], &["Down", " ", " ", "Down", " "], "grid-on grid-off closed run"),
+    ("bar-away", &[(215.0, 464.0), (260.0, 497.0), (150.0, 580.0)], &[], "grid-on closed"),
 ];
 
 /// What a press leaves in the log before it is released: what changes a state

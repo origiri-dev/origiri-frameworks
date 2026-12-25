@@ -376,8 +376,12 @@ export component MenuBar inherits Rectangle {
     // Absolute x (window coordinates) the popover must not extend past;
     // it is pulled back to the left when it would.
     in property <length> container-right: 100000px;
-    // (menu id, entry id)
+    // (menu id, entry id). A toggle leaves its menu open; any other entry
+    // closes it first.
     callback triggered(string, string);
+    // The menu that was open is gone, by a choice or without one: where the
+    // app gives the keyboard back to its own content.
+    callback closed();
 
     accessible-role: tab-list;
     // Fits as many buttons as there is room for; the rest go to "...".
@@ -590,13 +594,24 @@ export component MenuBar inherits Rectangle {
         root.pick = -1;
         root.kov = -1;
         root.set-cursor(0, -1);
+        fs.focus();
+        root.closed();
+    }
+
+    // Opens the menu at bar `slot` for the pointer, in place of an open one.
+    function show(slot: int) {
+        root.pick = -1;
+        root.kov = -1;
+        root.set-cursor(0, -1);
+        MenuState.open(root.owner, slot);
     }
 
     function choose(entry: int) {
         let menu = root.menus[root.shown-menu].id;
         let item = root.shown-items[entry].id;
-        root.close();
-        fs.focus();
+        if (MenuLook.closes(root.shown-items[entry].kind)) {
+            root.close();
+        }
         root.triggered(menu, item);
     }
 
@@ -627,7 +642,6 @@ export component MenuBar inherits Rectangle {
                 root.unpick();
             } else {
                 root.close();
-                fs.focus();
             }
             return accept;
         }
@@ -816,14 +830,12 @@ export component MenuBar inherits Rectangle {
                         if btn.open {
                             root.close();
                         } else {
-                            root.close();
-                            MenuState.open(root.owner, i);
+                            root.show(i);
                         }
                     }
                     changed has-hover => {
                         if btn.interactive && self.has-hover && root.any-open && MenuState.index != i {
-                            root.close();
-                            MenuState.open(root.owner, i);
+                            root.show(i);
                         }
                     }
                 }
@@ -868,14 +880,12 @@ export component MenuBar inherits Rectangle {
                     if root.overflow-open {
                         root.close();
                     } else {
-                        root.close();
-                        MenuState.open(root.owner, root.overflow-index);
+                        root.show(root.overflow-index);
                     }
                 }
                 changed has-hover => {
                     if self.has-hover && root.any-open && !root.overflow-open {
-                        root.close();
-                        MenuState.open(root.owner, root.overflow-index);
+                        root.show(root.overflow-index);
                     }
                 }
             }

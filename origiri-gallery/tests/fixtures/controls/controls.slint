@@ -4,8 +4,8 @@
 import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    ActionIconButton, AdaptiveActionGroup, AdaptiveTextField, CheckBox, LabeledCheckBox, OptionToggleButton, SearchField, TextField,
-    ToggleGroup, ToggleIconButton,
+    ActionIconButton, AdaptiveActionGroup, AdaptiveTextField, CheckBox, LabeledCheckBox, MenuBar, MenuButton, MenuItemKind, OptionToggleButton,
+    SearchField, TextField, ToggleGroup, ToggleIconButton,
 } from "@origiri/widgets.slint";
 
 export { Tokens }
@@ -14,6 +14,7 @@ export component Controls inherits Window {
     property <string> log;
     // The owner of the toggle: it accepts being turned on, not off.
     property <bool> locked: false;
+    property <bool> grid: false;
 
     width: 400px;
     height: 600px;
@@ -68,6 +69,46 @@ export component Controls inherits Window {
         popover-width: 90px;
 
         CheckBox { toggled(on) => { root.log += on ? " option-on" : " option-off"; } }
+    }
+
+    // Menus with check boxes and an action.
+    MenuButton {
+        x: 200px;
+        y: 250px;
+        icon: TablerIcons.menu-2;
+        text: "Menu";
+        items: [
+            { kind: MenuItemKind.toggle, label: "Grid", enabled: true, checked: root.grid },
+            { kind: MenuItemKind.action, label: "Run", enabled: true },
+        ];
+        triggered(i) => {
+            if (i == 0) {
+                root.grid = !root.grid;
+            }
+            root.log += i == 1 ? " run" : root.grid ? " grid-on" : " grid-off";
+        }
+    }
+    MenuBar {
+        x: 200px;
+        y: 450px;
+        width: 100px;
+        height: 28px;
+        owner: "controls";
+        menus: [{
+            id: "view",
+            label: "View",
+            items: [
+                { kind: MenuItemKind.toggle, id: "grid", label: "Grid", enabled: true, checked: root.grid },
+                { kind: MenuItemKind.action, id: "run", label: "Run", enabled: true },
+            ],
+        }];
+        triggered(_menu, id) => {
+            if (id == "grid") {
+                root.grid = !root.grid;
+            }
+            root.log += id == "run" ? " run" : root.grid ? " grid-on" : " grid-off";
+        }
+        closed => { root.log += " closed"; }
     }
 
     Rectangle {
