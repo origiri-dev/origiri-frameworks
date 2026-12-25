@@ -293,6 +293,7 @@ export component PaneHost inherits Rectangle {
             y: 1px;
             height: parent.height - 2px;
             owner: "tabs-" + cell.id;
+            ground: Ground.background;
             container-right: root.absolute-position.x + root.width;
             menus: [
                 {

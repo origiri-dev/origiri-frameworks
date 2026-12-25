@@ -302,6 +302,7 @@ component OverflowColumn inherits Raised {
 // buttons and its measuring row, so both have the same natural width.
 component MenuButtonFace inherits HorizontalLayout {
     in property <MenuBarMenu> menu;
+    in property <Ground> ground;
 
     padding-left: Tokens.spacing-small * 1.5;
     padding-right: Tokens.spacing-small * 1.5;
@@ -313,7 +314,7 @@ component MenuButtonFace inherits HorizontalLayout {
 
         Icon {
             source: menu.icon;
-            colorize: menu.label == "" ? Tokens.text-primary : Tokens.on(Ground.background).text-secondary;
+            colorize: menu.label == "" && root.ground != Ground.background ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
             width: 13px;
             height: 13px;
             x: round(((parent.width - self.width) / 2) / 1px) * 1px;
@@ -328,7 +329,7 @@ component MenuButtonFace inherits HorizontalLayout {
         overflow: elide;
         min-width: 0px;
         horizontal-stretch: 1;
-        color: menu.bold ? Tokens.text-primary : Tokens.on(Ground.background).text-secondary;
+        color: menu.bold ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
         font-size: Tokens.font-size-small;
         font-weight: menu.bold ? 600 : 400;
         vertical-alignment: center;
@@ -339,7 +340,7 @@ component MenuButtonFace inherits HorizontalLayout {
 
         Icon {
             source: TablerIcons.chevron-down;
-            colorize: Tokens.on(Ground.background).text-secondary;
+            colorize: Tokens.on(root.ground).text-secondary;
             width: Tokens.mark-size;
             height: Tokens.mark-size;
             x: round(((parent.width - self.width) / 2) / 1px) * 1px;
@@ -373,6 +374,8 @@ component MenuButtonFace inherits HorizontalLayout {
 export component MenuBar inherits Rectangle {
     in property <string> owner;
     in property <[MenuBarMenu]> menus: [];
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     // Absolute x (window coordinates) the popover must not extend past;
     // it is pulled back to the left when it would.
     in property <length> container-right: 100000px;
@@ -750,6 +753,7 @@ export component MenuBar inherits Rectangle {
 
             for menu in root.menus: MenuButtonFace { // lint-allow: never drawn, only measured
                 menu: menu;
+                ground: root.ground;
                 // As the buttons: the minimum pointer target.
                 min-height: Tokens.target-min;
             }
@@ -765,7 +769,7 @@ export component MenuBar inherits Rectangle {
             alignment: start;
 
             for menu[i] in root.menus: btn := Wash {
-                ground: Ground.background;
+                ground: root.ground;
                 property <bool> interactive: menu.items.length > 0;
                 open: root.any-open && MenuState.index == i;
                 highlighted: btn.interactive && (touch.has-hover || (fs.focus-visible && i == root.cursor));
@@ -816,6 +820,7 @@ export component MenuBar inherits Rectangle {
 
                 MenuButtonFace {
                     menu: menu;
+                    ground: root.ground;
                 }
 
                 touch := PressArea {
@@ -844,7 +849,7 @@ export component MenuBar inherits Rectangle {
 
         // "...": the menus that did not fit.
         if root.overflowing: more := Wash {
-            ground: Ground.background;
+            ground: root.ground;
             open: root.overflow-open;
             highlighted: more-touch.has-hover || (fs.focus-visible && root.cursor == root.overflow-index);
             x: root.more-x;
@@ -865,7 +870,7 @@ export component MenuBar inherits Rectangle {
 
             Icon {
                 source: TablerIcons.dots;
-                colorize: Tokens.on(Ground.background).text-secondary;
+                colorize: Tokens.on(root.ground).text-secondary;
                 width: 13px;
                 height: 13px;
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;
