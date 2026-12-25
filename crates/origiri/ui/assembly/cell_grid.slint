@@ -1,0 +1,64 @@
+// Where the cells of a grid are that shares the width it gets: so many side by
+// side (`columns`), or as many as fit when each is at least `cell-size` wide.
+// Fewer cells than that leave the rest of the width empty, rather than growing.
+// The cells are square unless `cell-height` says otherwise.
+//
+// It draws nothing, for only its owner knows what a cell shows, and does not
+// move through them (that is `Navigable`, with `per-row` as its `columns`):
+//
+//   grid := CellGrid {
+//       count: root.items.length;
+//       cell-size: 32px;
+//       for item[i] in root.items: Rectangle {
+//           x: grid.x-of(i); y: grid.y-of(i); width: grid.width-of(i); height: grid.height-of(i);
+//       }
+//   }
+export component CellGrid inherits Rectangle {
+    in property <int> count;
+    // 0: as many as fit, up to `max-columns`.
+    in property <int> columns: 0;
+    in property <int> max-columns: 10000;
+    // The least a cell is wide, where `columns` does not say how many there are.
+    in property <length> cell-size;
+    // 0: as high as wide.
+    in property <length> cell-height;
+    in property <length> gap: 0px;
+
+    // How many are side by side, and how many rows there are.
+    out property <int> per-row: root.columns > 0 ? root.columns
+        // Until the width is known, as if it had its natural one.
+        : root.width <= 0px ? max(1, min(root.count, root.max-columns))
+        : max(1, min(root.max-columns, floor((root.width + root.gap) / (max(1px, root.cell-size) + root.gap))));
+    out property <int> rows: ceil(root.count / root.per-row);
+
+    // From one cell to the next, before rounding.
+    property <length> column-pitch: root.width <= 0px ? max(1px, root.cell-size) + root.gap : (root.width + root.gap) / root.per-row;
+    property <length> row-pitch: root.cell-height > 0px ? root.cell-height + root.gap : root.column-pitch;
+
+    // The edges are on whole physical pixels, so that neighbours meet.
+    pure function edge(index: int, pitch: length) -> length {
+        round(index * pitch / 1phx) * 1phx
+    }
+
+    public pure function x-of(index: int) -> length {
+        root.edge(Math.mod(index, root.per-row), root.column-pitch)
+    }
+
+    public pure function y-of(index: int) -> length {
+        root.edge(floor(index / root.per-row), root.row-pitch)
+    }
+
+    public pure function width-of(index: int) -> length {
+        root.edge(Math.mod(index, root.per-row) + 1, root.column-pitch) - root.gap - root.x-of(index)
+    }
+
+    public pure function height-of(index: int) -> length {
+        root.edge(floor(index / root.per-row) + 1, root.row-pitch) - root.gap - root.y-of(index)
+    }
+
+    // How far to the right the cells of a full row, or of the only one, go.
+    out property <length> used-width: root.edge(min(root.per-row, root.count), root.column-pitch) - root.gap;
+
+    min-width: max(1px, root.cell-size);
+    height: max(0px, root.edge(root.rows, root.row-pitch) - root.gap);
+}

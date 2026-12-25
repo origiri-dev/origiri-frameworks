@@ -2,6 +2,7 @@ import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
+import { CellGrid } from "@origiri/assembly/cell_grid.slint";
 import {
     ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, TabItem, VerticalTabBar,
 } from "@origiri/widgets.slint";
@@ -365,9 +366,6 @@ export component LookPicker inherits NavigableFrame {
     in property <string> dark-id;
     callback selected(string);
 
-    property <length> gap: Tokens.spacing-large;
-    property <int> per-row: clamp(floor((root.width + root.gap) / (128px + root.gap)), 1, 4);
-    property <length> card-width: floor(((min(root.width, 800px) + root.gap) / root.per-row - root.gap) / 1px) * 1px;
     property <length> picture-height: 76px;
     // The chosen look, and its family.
     property <int> selected-index: -1;
@@ -434,17 +432,22 @@ export component LookPicker inherits NavigableFrame {
                 vertical-alignment: center;
             }
 
-            Rectangle {
-                property <length> row-height: root.picture-height + Tokens.target-min + Tokens.spacing-small;
-                height: ceil(family.looks.length / root.per-row) * self.row-height;
+            grid := CellGrid {
+                x: 0px;
+                width: min(root.width, 800px);
+                count: family.looks.length;
+                cell-size: 128px;
+                max-columns: 4;
+                cell-height: root.picture-height + Tokens.target-min;
+                gap: Tokens.spacing-large;
 
                 for look[i] in family.looks: card := Rectangle {
                     property <bool> chosen: look.id == root.selected-id;
                     property <int> index: family.first + i;
-                    x: Math.mod(i, root.per-row) * (root.card-width + root.gap);
-                    y: floor(i / root.per-row) * parent.row-height;
-                    width: root.card-width;
-                    height: root.picture-height + Tokens.target-min;
+                    x: grid.x-of(i);
+                    y: grid.y-of(i);
+                    width: grid.width-of(i);
+                    height: grid.height-of(i);
                     accessible-role: radio-button;
                     accessible-label: family.name + " " + look.name;
                     accessible-checkable: true;

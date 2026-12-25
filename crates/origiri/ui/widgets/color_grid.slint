@@ -2,6 +2,7 @@ import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens } from "@origiri/tokens.slint";
 import { Navigable } from "@origiri/behavior/navigable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { CellGrid } from "@origiri/assembly/cell_grid.slint";
 
 // Many colors to pick from, side by side in a grid without gaps, so that
 // neighbours can be compared (a painting palette). A few to choose one from
@@ -26,6 +27,8 @@ export component ColorGrid {
     in property <int> columns: 0;
     // The least a cell is, where `columns` does not say how many there are.
     in property <length> cell-size: Tokens.target-min;
+    // It fills its pane to the edges: its corners are the pane's.
+    in property <bool> flush: false;
     callback picked(int);
 
     accessible-role: radio-group;
@@ -36,98 +39,96 @@ export component ColorGrid {
         root.picked(index);
     }
 
-    // The least a cell is.
-    property <length> own-size: root.columns > 0 ? 1px : max(1px, root.cell-size);
-    // As laid out. Until the width is known, as if it had its natural one.
-    property <int> shown-columns: root.columns > 0 ? root.columns
-        : root.width <= 0px ? max(1, root.colors.length)
-        : max(1, floor(root.width / root.own-size));
-    property <length> shown-size: root.width <= 0px ? Tokens.target-min : root.width / root.shown-columns;
-    property <int> rows: ceil(root.colors.length / root.shown-columns);
     // Where the arrows start: the cell chosen when the grid was built, then
     // the last one picked here (see `ColorSwatchRow`).
     property <int> chosen: -1;
 
-    // The edge before a column or row, on a whole physical pixel.
-    pure function edge(index: int) -> length {
-        round(index * root.shown-size / 1phx) * 1phx
-    }
-
-    min-width: root.own-size * max(1, root.columns);
+    min-width: root.columns > 0 ? 1px * root.columns : max(1px, root.cell-size);
     preferred-width: Tokens.target-min * (root.columns > 0 ? root.columns : max(1, root.colors.length));
-    height: root.edge(root.rows);
+    height: cells.height;
 
     nav := Navigable {
         count: root.colors.length;
         current: root.chosen;
-        columns: root.shown-columns;
+        columns: cells.per-row;
         moved(index) => { root.pick(index); }
 
         // Only the grid's own corners are rounded.
-        cells := Rectangle {
+        Rectangle {
             x: 0px;
             y: 0px;
-            width: root.edge(min(root.shown-columns, root.colors.length));
-            height: parent.height;
-            border-radius: Tokens.corner-radius;
+            width: cells.used-width;
+            height: cells.height;
+            border-radius: root.flush ? 0px : Tokens.corner-radius;
             clip: true;
 
-            for c[i] in root.colors: Rectangle {
-                property <int> at-column: Math.mod(i, root.shown-columns);
-                property <int> at-row: floor(i / root.shown-columns);
-                property <bool> is-chosen: c == root.selected-color;
-                init => {
-                    if (self.is-chosen) {
-                        root.chosen = i;
+            cells := CellGrid {
+                x: 0px;
+                y: 0px;
+                width: root.width;
+                count: root.colors.length;
+                columns: root.columns;
+                cell-size: root.cell-size;
+
+                for c[i] in root.colors: Rectangle {
+                    property <bool> is-chosen: c == root.selected-color;
+                    init => {
+                        if (self.is-chosen) {
+                            root.chosen = i;
+                        }
                     }
-                }
 
-                x: root.edge(self.at-column);
-                y: root.edge(self.at-row);
-                width: root.edge(self.at-column + 1) - self.x;
-                height: root.edge(self.at-row + 1) - self.y;
-                background: c;
+                    x: cells.x-of(i);
+                    y: cells.y-of(i);
+                    width: cells.width-of(i);
+                    height: cells.height-of(i);
+                    background: c;
 
-                accessible-role: radio-button;
-                accessible-label: "Color " + (i + 1);
-                accessible-checkable: true;
-                accessible-checked: self.is-chosen;
-                accessible-action-default => { root.pick(i); }
+                    accessible-role: radio-button;
+                    accessible-label: "Color " + (i + 1);
+                    accessible-checkable: true;
+                    accessible-checked: self.is-chosen;
+                    accessible-action-default => { root.pick(i); }
 
-                // Black and white, so that it shows on any color; thinner
-                // under the pointer.
-                if self.is-chosen || cell-touch.has-hover: Rectangle {
-                    property <length> line: parent.is-chosen ? 2px : 1px; // lint-allow: the same fixed 2px as the focus ring
-                    border-width: self.line;
-                    border-color: #000000; // lint-allow: a mark on arbitrary colors
+                    // Black and white, so that it shows on any color; thinner
+                    // under the pointer.
+                    if self.is-chosen || cell-touch.has-hover: Rectangle {
+                        property <length> line: parent.is-chosen ? 2px : 1px; // lint-allow: the same fixed 2px as the focus ring
+                        border-width: self.line;
+                        border-color: #000000; // lint-allow: a mark on arbitrary colors
 
-                    Rectangle {
-                        x: parent.line;
-                        y: parent.line;
-                        width: parent.width - parent.line * 2;
-                        height: parent.height - parent.line * 2;
-                        border-width: parent.line;
-                        border-color: #ffffff; // lint-allow: a mark on arbitrary colors
+                        Rectangle {
+                            x: parent.line;
+                            y: parent.line;
+                            width: parent.width - parent.line * 2;
+                            height: parent.height - parent.line * 2;
+                            border-width: parent.line;
+                            border-color: #ffffff; // lint-allow: a mark on arbitrary colors
+                        }
                     }
-                }
 
-                cell-touch := PressArea {
-                    mouse-cursor: pointer;
-                    chosen => {
-                        nav.focus-by-pointer();
-                        root.pick(i);
+                    cell-touch := PressArea {
+                        mouse-cursor: pointer;
+                        chosen => {
+                            nav.focus-by-pointer();
+                            root.pick(i);
+                        }
                     }
                 }
             }
         }
 
-        FocusRing {
-            x: cells.x;
-            y: cells.y;
-            width: cells.width;
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            width: cells.used-width;
             height: cells.height;
-            shown: nav.focus-visible;
-            border-radius: Tokens.corner-radius;
+
+            FocusRing {
+                shown: nav.focus-visible;
+                inset: root.flush;
+                border-radius: root.flush ? 0px : Tokens.corner-radius;
+            }
         }
     }
 }

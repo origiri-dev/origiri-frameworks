@@ -1,40 +1,42 @@
 VerticalLayout#1 VerticalLayout (0, 0) 224x512 layout=VerticalLayout
 ColorGrid#1 ColorGrid (16, 16) 192x96 role=RadioGroup
 ColorGrid::nav Navigable (16, 16) 192x96 focused
-ColorGrid::cells Rectangle (16, 16) 192x96
+Rectangle#1 Rectangle (16, 16) 192x96
 #1  (16, 16) 192x96
-Rectangle#1 Rectangle (16, 16) 32x32 role=RadioButton label="Color 1"
-Rectangle#2 Rectangle (16, 16) 32x32
-Rectangle#3 Rectangle (17, 17) 30x30
+ColorGrid::cells CellGrid (16, 16) 192x96
+Rectangle#2 Rectangle (16, 16) 32x32 role=RadioButton label="Color 1"
+Rectangle#3 Rectangle (16, 16) 32x32
+Rectangle#4 Rectangle (17, 17) 30x30
 ColorGrid::cell-touch PressArea (16, 16) 32x32 pressed
-Rectangle#4 Rectangle (48, 16) 32x32 role=RadioButton label="Color 2"
+Rectangle#5 Rectangle (48, 16) 32x32 role=RadioButton label="Color 2"
 ColorGrid::cell-touch PressArea (48, 16) 32x32
-Rectangle#5 Rectangle (80, 16) 32x32 role=RadioButton label="Color 3"
+Rectangle#6 Rectangle (80, 16) 32x32 role=RadioButton label="Color 3"
 ColorGrid::cell-touch PressArea (80, 16) 32x32
-Rectangle#6 Rectangle (112, 16) 32x32 role=RadioButton label="Color 4"
+Rectangle#7 Rectangle (112, 16) 32x32 role=RadioButton label="Color 4"
 ColorGrid::cell-touch PressArea (112, 16) 32x32
-Rectangle#7 Rectangle (144, 16) 32x32 role=RadioButton label="Color 5"
+Rectangle#8 Rectangle (144, 16) 32x32 role=RadioButton label="Color 5"
 ColorGrid::cell-touch PressArea (144, 16) 32x32
-Rectangle#8 Rectangle (176, 16) 32x32 role=RadioButton label="Color 6"
-Rectangle#9 Rectangle (176, 16) 32x32
-Rectangle#10 Rectangle (178, 18) 28x28
+Rectangle#9 Rectangle (176, 16) 32x32 role=RadioButton label="Color 6"
+Rectangle#10 Rectangle (176, 16) 32x32
+Rectangle#11 Rectangle (178, 18) 28x28
 ColorGrid::cell-touch PressArea (176, 16) 32x32
-Rectangle#11 Rectangle (16, 48) 32x32 role=RadioButton label="Color 7"
+Rectangle#12 Rectangle (16, 48) 32x32 role=RadioButton label="Color 7"
 ColorGrid::cell-touch PressArea (16, 48) 32x32
-Rectangle#12 Rectangle (48, 48) 32x32 role=RadioButton label="Color 8"
+Rectangle#13 Rectangle (48, 48) 32x32 role=RadioButton label="Color 8"
 ColorGrid::cell-touch PressArea (48, 48) 32x32
-Rectangle#13 Rectangle (80, 48) 32x32 role=RadioButton label="Color 9"
+Rectangle#14 Rectangle (80, 48) 32x32 role=RadioButton label="Color 9"
 ColorGrid::cell-touch PressArea (80, 48) 32x32
-Rectangle#14 Rectangle (112, 48) 32x32 role=RadioButton label="Color 10"
+Rectangle#15 Rectangle (112, 48) 32x32 role=RadioButton label="Color 10"
 ColorGrid::cell-touch PressArea (112, 48) 32x32
-Rectangle#15 Rectangle (144, 48) 32x32 role=RadioButton label="Color 11"
+Rectangle#16 Rectangle (144, 48) 32x32 role=RadioButton label="Color 11"
 ColorGrid::cell-touch PressArea (144, 48) 32x32
-Rectangle#16 Rectangle (176, 48) 32x32 role=RadioButton label="Color 12"
+Rectangle#17 Rectangle (176, 48) 32x32 role=RadioButton label="Color 12"
 ColorGrid::cell-touch PressArea (176, 48) 32x32
-Rectangle#17 Rectangle (16, 80) 32x32 role=RadioButton label="Color 13"
+Rectangle#18 Rectangle (16, 80) 32x32 role=RadioButton label="Color 13"
 ColorGrid::cell-touch PressArea (16, 80) 32x32
-Rectangle#18 Rectangle (48, 80) 32x32 role=RadioButton label="Color 14"
+Rectangle#19 Rectangle (48, 80) 32x32 role=RadioButton label="Color 14"
 ColorGrid::cell-touch PressArea (48, 80) 32x32
-Rectangle#19 Rectangle (80, 80) 32x32 role=RadioButton label="Color 15"
+Rectangle#20 Rectangle (80, 80) 32x32 role=RadioButton label="Color 15"
 ColorGrid::cell-touch PressArea (80, 80) 32x32
+Rectangle#21 Rectangle (16, 16) 192x96
 #2  (16, 16) 0x0
