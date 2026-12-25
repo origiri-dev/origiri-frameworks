@@ -82,7 +82,7 @@ export component TabBar inherits NavigableFrame {
             accessible-action-default => { root.select(i); }
 
             // Its place while current (one value, so one handler watches it).
-            property <{x: length, width: length}> place: i == root.current-index ? { x: self.x, width: self.width } : { x: -1px, width: 0px };
+            property <{ x: length, width: length }> place: i == root.current-index ? { x: self.x, width: self.width } : { x: -1px, width: 0px };
 
             function report() {
                 if (i == root.current-index) {

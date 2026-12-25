@@ -133,29 +133,31 @@ macro_rules! pane_window {
                     .into_iter()
                     .map(|c| {
                         // Only a rail shows its panes as icons.
-                        let icon = (c.kind == CellKind::RailTab).then(|| icon(&c.view_type)).unwrap_or_default();
+                        let icon = (c.kind == CellKind::RailTab)
+                            .then(|| icon(&c.view_type))
+                            .unwrap_or_default();
                         PaneCell {
-                        x: c.rect.x,
-                        y: c.rect.y,
-                        width: c.rect.w,
-                        height: c.rect.h,
-                        z: c.z,
-                        kind: kind(c.kind).into(),
-                        id: c.id,
-                        child_id: c.child_id,
-                        index: c.index,
-                        extra: c.extra,
-                        view_type: c.view_type.into(),
-                        title: c.title.into(),
-                        active: c.active,
-                        locked: c.locked,
-                        menus: ModelRc::default(),
-                        overlay: c.overlay,
-                        size: c.size as i32,
-                        lines: i32::from(c.lines),
-                        max_lines: i32::from(c.max_lines),
-                        has_icon: icon.size().width > 0,
-                        icon,
+                            x: c.rect.x,
+                            y: c.rect.y,
+                            width: c.rect.w,
+                            height: c.rect.h,
+                            z: c.z,
+                            kind: kind(c.kind).into(),
+                            id: c.id,
+                            child_id: c.child_id,
+                            index: c.index,
+                            extra: c.extra,
+                            view_type: c.view_type.into(),
+                            title: c.title.into(),
+                            active: c.active,
+                            locked: c.locked,
+                            menus: ModelRc::default(),
+                            overlay: c.overlay,
+                            size: c.size as i32,
+                            lines: i32::from(c.lines),
+                            max_lines: i32::from(c.max_lines),
+                            has_icon: icon.size().width > 0,
+                            icon,
                         }
                     })
                     .collect();
@@ -185,8 +187,11 @@ macro_rules! pane_window {
                         .collect();
                     ModelRc::new(VecModel::from(entries))
                 };
-                let toolbar_ids: ::std::vec::Vec<$crate::__private::slint::SharedString> =
-                    status.toolbars.iter().map(|v| v.id.as_str().into()).collect();
+                let toolbar_ids: ::std::vec::Vec<$crate::__private::slint::SharedString> = status
+                    .toolbars
+                    .iter()
+                    .map(|v| v.id.as_str().into())
+                    .collect();
                 self.set_pane_status(PaneStatus {
                     toolbars: ModelRc::new(VecModel::from(toolbar_ids)),
                     toolbar_rows: toolbars(false),
@@ -195,8 +200,10 @@ macro_rules! pane_window {
                     detached: status.detached,
                     transient: status.transient,
                     overlay: status.overlay,
-                    layout_locked: status.lock != $crate::__private::origiri_panes::workspace::PaneLock::None,
-                    size_locked: status.lock == $crate::__private::origiri_panes::workspace::PaneLock::LayoutAndSize,
+                    layout_locked: status.lock
+                        != $crate::__private::origiri_panes::workspace::PaneLock::None,
+                    size_locked: status.lock
+                        == $crate::__private::origiri_panes::workspace::PaneLock::LayoutAndSize,
                     title: status.title.into(),
                     drop,
                 });
@@ -207,7 +214,9 @@ macro_rules! pane_window {
                 event: impl Fn($crate::__private::origiri_panes::workspace::PaneEvent) + 'static,
             ) {
                 use $crate::__private::origiri_panes::toolbar::{ToolbarMetrics, ToolbarSize};
-                use $crate::__private::origiri_panes::{layout::Rect, workspace::PaneEvent as Event};
+                use $crate::__private::origiri_panes::{
+                    layout::Rect, workspace::PaneEvent as Event,
+                };
                 self.on_pane_event(move |e| {
                     let id = e.id;
                     let group = (e.group >= 0).then_some(e.group);
@@ -216,7 +225,10 @@ macro_rules! pane_window {
                     event(match e.kind {
                         PaneEventKind::Resized => Event::Resized {
                             area: Rect::new(e.x, e.y, e.width, e.height),
-                            toolbars: ToolbarMetrics { medium: e.toolbar, step: e.toolbar_step },
+                            toolbars: ToolbarMetrics {
+                                medium: e.toolbar,
+                                step: e.toolbar_step,
+                            },
                         },
                         PaneEventKind::SelectTab => Event::SelectTab { group: id, index },
                         PaneEventKind::ClosePane => Event::ClosePane { pane: id, group },
@@ -232,23 +244,43 @@ macro_rules! pane_window {
                                 _ => ToolbarSize::Medium,
                             },
                         },
-                        PaneEventKind::SetToolbarLines => Event::SetToolbarLines { toolbar: id, lines: e.lines.clamp(1, 9) as u8 },
+                        PaneEventKind::SetToolbarLines => Event::SetToolbarLines {
+                            toolbar: id,
+                            lines: e.lines.clamp(1, 9) as u8,
+                        },
                         PaneEventKind::Activate => Event::Activate { leaf: id },
                         PaneEventKind::MoveToWindow => Event::MoveToWindow { pane: id, group },
                         PaneEventKind::SwitchView => Event::SwitchView { pane: id, view },
                         PaneEventKind::AddTab => Event::AddTab { group: id, view },
-                        PaneEventKind::InsertToolbar => Event::InsertToolbar { split: id, index, view },
+                        PaneEventKind::InsertToolbar => Event::InsertToolbar {
+                            split: id,
+                            index,
+                            view,
+                        },
                         PaneEventKind::DividerStart => Event::DividerStart { split: id, index },
-                        PaneEventKind::DividerMove => Event::DividerMove { split: id, pair: e.pair, delta: e.delta },
+                        PaneEventKind::DividerMove => Event::DividerMove {
+                            split: id,
+                            pair: e.pair,
+                            delta: e.delta,
+                        },
                         PaneEventKind::DividerEnd => Event::DividerEnd,
-                        PaneEventKind::DragMove => Event::DragMove { node: id, group, x: e.x, y: e.y },
+                        PaneEventKind::DragMove => Event::DragMove {
+                            node: id,
+                            group,
+                            x: e.x,
+                            y: e.y,
+                        },
                         PaneEventKind::DragEnd => Event::DragEnd,
                         PaneEventKind::DragCancel => Event::DragCancel,
                         PaneEventKind::TurnRail => Event::TurnRail { drawer: id },
                         PaneEventKind::CloseTabs => Event::CloseTabs { group: id },
                         PaneEventKind::CloseGroup => Event::CloseGroup { group: id },
                         PaneEventKind::CloseOverlay => Event::CloseOverlay,
-                        PaneEventKind::ResizeOverlay => Event::ResizeOverlay { drawer: id, size: e.delta, done: e.done },
+                        PaneEventKind::ResizeOverlay => Event::ResizeOverlay {
+                            drawer: id,
+                            size: e.delta,
+                            done: e.done,
+                        },
                     });
                 });
             }
@@ -296,7 +328,12 @@ impl<C: PaneWindow> Workspace<C> {
     /// Shows `panes` in `main`, and in windows of their own those that were
     /// moved there. The layout is saved to `path` when it changes. `created`
     /// sets up each new window (its theme).
-    pub fn new(main: &C, panes: Panes, path: Option<PathBuf>, created: impl Fn(&C) + 'static) -> Self {
+    pub fn new(
+        main: &C,
+        panes: Panes,
+        path: Option<PathBuf>,
+        created: impl Fn(&C) + 'static,
+    ) -> Self {
         let inner = Rc::new(Inner {
             main: main.as_weak(),
             panes: RefCell::new(panes),
@@ -334,7 +371,9 @@ impl<C: PaneWindow> Workspace<C> {
         #[cfg(feature = "winit")]
         if let Some(open) = self.inner.windows.borrow().iter().find(|w| w.id == id) {
             use slint::winit_030::WinitWindowAccessor;
-            open.window.window().with_winit_window(|window| window.focus_window());
+            open.window
+                .window()
+                .with_winit_window(|window| window.focus_window());
         }
         #[cfg(not(feature = "winit"))]
         let _ = id;
@@ -355,7 +394,12 @@ impl<C: PaneWindow> Workspace<C> {
 
     /// The windows panes were moved to.
     pub fn windows(&self) -> Vec<C> {
-        self.inner.windows.borrow().iter().map(|w| w.window.clone_strong()).collect()
+        self.inner
+            .windows
+            .borrow()
+            .iter()
+            .map(|w| w.window.clone_strong())
+            .collect()
     }
 
     /// Closes the windows panes were moved to, for the app is about to end.
@@ -424,7 +468,14 @@ impl<C: PaneWindow> Inner<C> {
         let (cells, status) = {
             let panes = self.panes.borrow();
             let cells = panes.cells(id);
-            let title = if id == MAIN { None } else { cells.iter().find(|c| c.view_type != "").map(|c| c.title.clone()) };
+            let title = if id == MAIN {
+                None
+            } else {
+                cells
+                    .iter()
+                    .find(|c| c.view_type != "")
+                    .map(|c| c.title.clone())
+            };
             let status = Status {
                 maximized: panes.maximized(id),
                 detached: id != MAIN,
@@ -444,7 +495,10 @@ impl<C: PaneWindow> Inner<C> {
     fn open_and_close(self: &Rc<Self>) {
         let wanted: Vec<_> = {
             let panes = self.panes.borrow();
-            panes.detached().filter_map(|id| Some((id, panes.area(id)?))).collect()
+            panes
+                .detached()
+                .filter_map(|id| Some((id, panes.area(id)?)))
+                .collect()
         };
         let gone: Vec<_> = {
             let mut windows = self.windows.borrow_mut();
@@ -474,7 +528,11 @@ impl<C: PaneWindow> Inner<C> {
         }
     }
 
-    fn open(self: &Rc<Self>, id: WindowId, size: LogicalSize) -> Result<Option<Detached<C>>, slint::PlatformError> {
+    fn open(
+        self: &Rc<Self>,
+        id: WindowId,
+        size: LogicalSize,
+    ) -> Result<Option<Detached<C>>, slint::PlatformError> {
         let Some(main) = self.main.upgrade() else {
             return Ok(None);
         };
@@ -495,6 +553,10 @@ impl<C: PaneWindow> Inner<C> {
         });
         window.window().set_size(size);
         window.show()?;
-        Ok(Some(Detached { id, window, _mirror: mirror }))
+        Ok(Some(Detached {
+            id,
+            window,
+            _mirror: mirror,
+        }))
     }
 }

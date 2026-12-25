@@ -126,951 +126,951 @@ export component OrigiriPage inherits Rectangle {
                 padding: Tokens.spacing-large;
                 spacing: Tokens.spacing-large;
 
-            PageHeader {
-                title: "Origiri Widgets";
-                description: "Interactive showcase of desktop widgets, inputs, dialogues, menus, file tiles, and pickers grouped into collapsible sections.";
-            }
+                PageHeader {
+                    title: "Origiri Widgets";
+                    description: "Interactive showcase of desktop widgets, inputs, dialogues, menus, file tiles, and pickers grouped into collapsible sections.";
+                }
 
-            // ==========================================
+                // ==========================================
             // Category 1: Buttons & Selection Controls
             // ==========================================
             Section {
-                title: "Buttons & Selection Controls";
-                collapsible: true;
+                    title: "Buttons & Selection Controls";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
-
-                    // ActionButton
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ActionButton";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Save File";
-                                    emphasis: primary;
-                                    clicked => { root.status = "ActionButton: Save File clicked"; }
-                                }
+                        // ActionButton
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ActionButton";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
                             }
 
-                            VerticalLayout {
-                                alignment: center;
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Save File";
+                                        emphasis: primary;
+                                        clicked => { root.status = "ActionButton: Save File clicked"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
                                 // A badge is pinned to a button's corner, not part of it.
                                 Rectangle {
-                                    width: notifications-btn.preferred-width;
-                                    height: notifications-btn.preferred-height;
+                                        width: notifications-btn.preferred-width;
+                                        height: notifications-btn.preferred-height;
 
-                                    notifications-btn := ActionButton {
-                                        text: "Notifications";
-                                        clicked => { root.status = "ActionButton: Notifications clicked"; }
-                                    }
+                                        notifications-btn := ActionButton {
+                                            text: "Notifications";
+                                            clicked => { root.status = "ActionButton: Notifications clicked"; }
+                                        }
 
-                                    CornerBadge {
-                                        text: "3";
-                                        anchor-width: parent.width;
+                                        CornerBadge {
+                                            text: "3";
+                                            anchor-width: parent.width;
+                                        }
                                     }
                                 }
-                            }
 
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Delete Pane";
-                                    emphasis: destructive;
-                                    clicked => { root.status = "ActionButton: Delete Pane clicked"; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Delete Pane";
+                                        emphasis: destructive;
+                                        clicked => { root.status = "ActionButton: Delete Pane clicked"; }
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    // Icon buttons, checks & CheckCard
+                        // Icon buttons, checks & CheckCard
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ActionIconButton, ToggleIconButton, LabeledCheckBox & CheckCard";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ActionIconButton, ToggleIconButton, LabeledCheckBox & CheckCard";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionIconButton {
+                                        icon: TablerIcons.plus;
+                                        text: "Add";
+                                        clicked => { root.status = "ActionIconButton: Add clicked"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ToggleIconButton {
+                                        icon: self.checked ? TablerIcons.lock : TablerIcons.lock-open;
+                                        text: "Lock";
+                                        checked: root.demo-toggle;
+                                        toggled(on) => {
+                                            root.demo-toggle = on;
+                                            root.status = "ToggleIconButton: Lock = " + (on ? "true" : "false");
+                                        }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    LabeledCheckBox {
+                                        text: "Pin Header";
+                                        checked <=> root.demo-toggle;
+                                        toggled(c) => {
+                                            root.status = "LabeledCheckBox: Pin Header = " + (c ? "true" : "false");
+                                        }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    CheckCard {
+                                        title: "Vulkan Hardware Acceleration";
+                                        detail: "Use GPU pipeline for layout & rendering";
+                                        checked <=> root.demo-detail-toggle;
+                                        toggled(c) => {
+                                            root.status = "CheckCard: Vulkan HW = " + (c ? "true" : "false");
+                                        }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    CheckCard {
+                                        title: "Real-time File Watcher";
+                                        detail: "Auto-sync directory changes from disk";
+                                        checked: true;
+                                        toggled(c) => {
+                                            root.status = "CheckCard: Watcher = " + (c ? "true" : "false");
+                                        }
+                                    }
+                                }
+                            }
                         }
 
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                ActionIconButton {
-                                    icon: TablerIcons.plus;
-                                    text: "Add";
-                                    clicked => { root.status = "ActionIconButton: Add clicked"; }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleIconButton {
-                                    icon: self.checked ? TablerIcons.lock : TablerIcons.lock-open;
-                                    text: "Lock";
-                                    checked: root.demo-toggle;
-                                    toggled(on) => {
-                                        root.demo-toggle = on;
-                                        root.status = "ToggleIconButton: Lock = " + (on ? "true" : "false");
-                                    }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                LabeledCheckBox {
-                                    text: "Pin Header";
-                                    checked <=> root.demo-toggle;
-                                    toggled(c) => {
-                                        root.status = "LabeledCheckBox: Pin Header = " + (c ? "true" : "false");
-                                    }
-                                }
-                            }
-                        }
-
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-
-                            VerticalLayout {
-                                alignment: center;
-                                horizontal-stretch: 1;
-                                CheckCard {
-                                    title: "Vulkan Hardware Acceleration";
-                                    detail: "Use GPU pipeline for layout & rendering";
-                                    checked <=> root.demo-detail-toggle;
-                                    toggled(c) => {
-                                        root.status = "CheckCard: Vulkan HW = " + (c ? "true" : "false");
-                                    }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                horizontal-stretch: 1;
-                                CheckCard {
-                                    title: "Real-time File Watcher";
-                                    detail: "Auto-sync directory changes from disk";
-                                    checked: true;
-                                    toggled(c) => {
-                                        root.status = "CheckCard: Watcher = " + (c ? "true" : "false");
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // ToggleGroup
+                        // ToggleGroup
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ToggleGroup";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        ToggleGroup {
-                            items: [
-                                { id: "grid", label: "Grid View", icon: TablerIcons.folder, has-icon: false },
-                                { id: "list", label: "List View", icon: TablerIcons.file, has-icon: false },
-                                { id: "tree", label: "Tree View", icon: TablerIcons.grip-vertical, has-icon: false },
-                            ];
-                            selected-id <=> root.view-type;
-                            selected(id) => {
-                                root.status = "ToggleGroup: selected " + id;
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ToggleGroup";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
                             }
-                        }
-                    }
 
-                    // AdaptiveToggleGroup
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "AdaptiveToggleGroup (wide vs narrow -> DropdownButton)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                AdaptiveToggleGroup {
-                                    width: 320px;
-                                    items: [
-                                        { id: "grid", label: "Grid View" },
-                                        { id: "list", label: "List View" },
-                                        { id: "tree", label: "Tree View" },
-                                    ];
-                                    selected-id <=> root.view-type;
-                                    selected(id) => {
-                                        root.status = "AdaptiveToggleGroup (wide): " + id;
-                                    }
+                            ToggleGroup {
+                                items: [
+                                    { id: "grid", label: "Grid View", icon: TablerIcons.folder, has-icon: false },
+                                    { id: "list", label: "List View", icon: TablerIcons.file, has-icon: false },
+                                    { id: "tree", label: "Tree View", icon: TablerIcons.grip-vertical, has-icon: false },
+                                ];
+                                selected-id <=> root.view-type;
+                                selected(id) => {
+                                    root.status = "ToggleGroup: selected " + id;
                                 }
                             }
+                        }
 
-                            VerticalLayout {
-                                alignment: center;
-                                AdaptiveToggleGroup {
-                                    width: 160px;
-                                    items: [
-                                        { id: "grid", label: "Grid View" },
-                                        { id: "list", label: "List View" },
-                                        { id: "tree", label: "Tree View" },
-                                    ];
-                                    selected-id <=> root.view-type;
-                                    selected(id) => {
-                                        root.status = "AdaptiveToggleGroup (narrow): " + id;
+                        // AdaptiveToggleGroup
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "AdaptiveToggleGroup (wide vs narrow -> DropdownButton)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    AdaptiveToggleGroup {
+                                        width: 320px;
+                                        items: [
+                                            { id: "grid", label: "Grid View" },
+                                            { id: "list", label: "List View" },
+                                            { id: "tree", label: "Tree View" },
+                                        ];
+                                        selected-id <=> root.view-type;
+                                        selected(id) => {
+                                            root.status = "AdaptiveToggleGroup (wide): " + id;
+                                        }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    AdaptiveToggleGroup {
+                                        width: 160px;
+                                        items: [
+                                            { id: "grid", label: "Grid View" },
+                                            { id: "list", label: "List View" },
+                                            { id: "tree", label: "Tree View" },
+                                        ];
+                                        selected-id <=> root.view-type;
+                                        selected(id) => {
+                                            root.status = "AdaptiveToggleGroup (narrow): " + id;
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            // ==========================================
+                // ==========================================
             // Category 2: Inputs & Numeric Controls
             // ==========================================
             Section {
-                title: "Inputs & Numeric Controls";
-                collapsible: true;
+                    title: "Inputs & Numeric Controls";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
-
-                    // ValueSlider (Blender Style)
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ValueSlider (Blender Style: Drag to scrub / Click to type)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                ValueSlider {
-                                    label: "Strength";
-                                    width: 200px;
-                                    value: 0.5;
-                                    value-changed(v) => { root.status = "ValueSlider: strength = " + v; }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ValueSlider {
-                                    label: "Size";
-                                    width: 200px;
-                                    value: 24;
-                                    minimum: 1;
-                                    maximum: 100;
-                                    step: 1;
-                                    decimals: 0;
-                                    value-changed(v) => { root.status = "ValueSlider: size = " + v; }
-                                }
-                            }
-                        }
-                    }
-
-                    // SearchField
+                        // ValueSlider (Blender Style)
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "SearchField (Search input with clear button)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                SearchField {
-                                    width: 260px;
-                                    placeholder-text: "Search components...";
-                                    accepted(q) => { root.status = "SearchField: accepted(" + q + ")"; }
-                                    edited(q) => { root.status = "SearchField: edited(" + q + ")"; }
-                                    cleared => { root.status = "SearchField: cleared"; }
-                                }
-                            }
-                        }
-                    }
-
-                    // RubberBandArea
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "RubberBandArea (hold Shift and drag over the grid)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        Rectangle {
-                            height: 3 * 44px + 8px;
-                            width: 6 * 44px + 8px;
-                            background: Tokens.surface;
-                            border-radius: Tokens.corner-radius;
-
-                            property <length> sel-x: 0px;
-                            property <length> sel-y: 0px;
-                            property <length> sel-w: 0px;
-                            property <length> sel-h: 0px;
-
-                            // Behind the cells, as the component requires.
-                            band := RubberBandArea {
-                                marquee-started => { root.status = "RubberBandArea: marquee started"; }
-                                selection-rect-changed(x, y, w, h) => {
-                                    parent.sel-x = x;
-                                    parent.sel-y = y;
-                                    parent.sel-w = w;
-                                    parent.sel-h = h;
-                                }
-                                click-fallback(x, y) => { root.status = "RubberBandArea: click fallback at " + x / 1px + ", " + y / 1px; }
-                                selection-finished => { root.status = "RubberBandArea: finished"; }
-                            }
-
-                            for i in 18: Rectangle {
-                                x: 4px + mod(i, 6) * 44px;
-                                y: 4px + floor(i / 6) * 44px;
-                                width: 40px;
-                                height: 40px;
-                                border-radius: Tokens.corner-radius;
-                                property <bool> hit: band.dragging && self.x < parent.sel-x + parent.sel-w && self.x + self.width > parent.sel-x && self.y < parent.sel-y + parent.sel-h && self.y + self.height > parent.sel-y;
-                                background: self.hit ? Tokens.accent : Tokens.surface-raised;
-                                animate background { duration: Tokens.anim-very-short * 1ms; }
-                            }
-                        }
-                    }
-
-                    // NumberInput (Blender Style)
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "NumberInput (Blender Style: Drag to scrub / Click to edit)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                NumberInput {
-                                    label: "Size";
-                                    value: root.demo-number;
-                                    minimum: 8;
-                                    maximum: 72;
-                                    step: 2;
-                                    suffix: "px";
-                                    value-changed(v) => {
-                                        root.demo-number = v;
-                                        root.status = "NumberInput: value = " + v + "px";
-                                    }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                NumberInput {
-                                    label: "Ratio";
-                                    value: 1.5;
-                                    minimum: 0.1;
-                                    maximum: 5.0;
-                                    step: 0.1;
-                                    decimals: 1;
-                                    value-changed(v) => {
-                                        root.status = "NumberInput: ratio = " + v;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // AdaptiveTextField
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "AdaptiveTextField";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        AdaptiveTextField {
-                            width: 240px;
-                            icon: TablerIcons.search;
-                            placeholder-text: "Search components...";
-                            accepted(text) => { root.status = "AdaptiveTextField: accepted (" + text + ")"; }
-                        }
-                    }
-
-                    // ColorPickerPopup
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ColorPickerPopup";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                open-color-btn := ActionButton {
-                                    text: "Open color picker";
-                                    clicked => { picker2.show(); }
-                                }
-
-                                picker2 := ColorPickerPopup {
-                                    x: 0px;
-                                    y: open-color-btn.height;
-                                    selected-color <=> root.demo-color;
-                                    color-accepted(c) => { root.status = "ColorPickerPopup: accepted"; }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                Rectangle {
-                                    width: 30px;
-                                    height: 30px;
-                                    border-radius: Tokens.corner-radius;
-                                    background: root.demo-color;
-                                    border-width: Tokens.border-width;
-                                    border-color: Tokens.on(Ground.background).border;
-                                }
-                            }
-                        }
-                    }
-
-                    // Color parts: each on its own state.
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "Color parts (HueRing, SaturationValueSquare, SaturationValueTriangle, ColorChannelSlider)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        // The parts fill the row's height.
-                        HorizontalLayout {
-                            height: 160px;
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            HueRing {
-                                width: 160px;
-                                hue: 210deg;
-                                edited => { root.status = "HueRing: " + Math.round(self.hue / 1deg) + "°"; }
-                            }
-
-                            SaturationValueSquare {
-                                width: 160px;
-                                hue: 210deg;
-                                saturation: 0.7;
-                                value: 0.8;
-                                edited => { root.status = "SaturationValueSquare: edited"; }
-                            }
-
-                            SaturationValueTriangle {
-                                width: 139px;
-                                hue: 210deg;
-                                saturation: 0.7;
-                                value: 0.8;
-                                edited => { root.status = "SaturationValueTriangle: edited"; }
-                            }
-                        }
-
-                        VerticalLayout {
-                            width: 240px;
                             spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ValueSlider (Blender Style: Drag to scrub / Click to type)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                            for channel in [ColorChannel.hue, ColorChannel.saturation, ColorChannel.value]: ColorChannelSlider {
-                                channel: channel;
-                                hue: 210deg;
-                                saturation: 0.7;
-                                value: 0.8;
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ValueSlider {
+                                        label: "Strength";
+                                        width: 200px;
+                                        value: 0.5;
+                                        value-changed(v) => { root.status = "ValueSlider: strength = " + v; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ValueSlider {
+                                        label: "Size";
+                                        width: 200px;
+                                        value: 24;
+                                        minimum: 1;
+                                        maximum: 100;
+                                        step: 1;
+                                        decimals: 0;
+                                        value-changed(v) => { root.status = "ValueSlider: size = " + v; }
+                                    }
+                                }
                             }
                         }
-                    }
 
-                    // Color pickers: all on the demo color, with the popup.
+                        // SearchField
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "Color pickers (ColorWheel, ColorTriangle, ColorSquare, ColorSliders)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        // The pickers fill the rows' height.
-                        HorizontalLayout {
-                            height: 180px;
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            wheel-picker := ColorWheel {
-                                width: 180px;
-                                height: 100%;
-                                color <=> root.demo-color;
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "SearchField (Search input with clear button)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
                             }
 
-                            tri-picker := ColorTriangle {
-                                width: 180px;
-                                height: 100%;
-                                color <=> root.demo-color;
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    SearchField {
+                                        width: 260px;
+                                        placeholder-text: "Search components...";
+                                        accepted(q) => { root.status = "SearchField: accepted(" + q + ")"; }
+                                        edited(q) => { root.status = "SearchField: edited(" + q + ")"; }
+                                        cleared => { root.status = "SearchField: cleared"; }
+                                    }
+                                }
                             }
                         }
 
-                        HorizontalLayout {
-                            height: 220px;
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            sq-picker := ColorSquare {
-                                width: 180px;
-                                height: 100%;
-                                color <=> root.demo-color;
+                        // RubberBandArea
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "RubberBandArea (hold Shift and drag over the grid)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
                             }
 
-                            sliders-picker := ColorSliders {
-                                width: 180px;
-                                height: 100%;
-                                color <=> root.demo-color;
+                            Rectangle {
+                                height: 3 * 44px + 8px;
+                                width: 6 * 44px + 8px;
+                                background: Tokens.surface;
+                                border-radius: Tokens.corner-radius;
+
+                                property <length> sel-x: 0px;
+                                property <length> sel-y: 0px;
+                                property <length> sel-w: 0px;
+                                property <length> sel-h: 0px;
+
+                                // Behind the cells, as the component requires.
+                            band := RubberBandArea {
+                                    marquee-started => { root.status = "RubberBandArea: marquee started"; }
+                                    selection-rect-changed(x, y, w, h) => {
+                                        parent.sel-x = x;
+                                        parent.sel-y = y;
+                                        parent.sel-w = w;
+                                        parent.sel-h = h;
+                                    }
+                                    click-fallback(x, y) => { root.status = "RubberBandArea: click fallback at " + x / 1px + ", " + y / 1px; }
+                                    selection-finished => { root.status = "RubberBandArea: finished"; }
+                                }
+
+                                for i in 18: Rectangle {
+                                    x: 4px + mod(i, 6) * 44px;
+                                    y: 4px + floor(i / 6) * 44px;
+                                    width: 40px;
+                                    height: 40px;
+                                    border-radius: Tokens.corner-radius;
+                                    property <bool> hit: band.dragging && self.x < parent.sel-x + parent.sel-w && self.x + self.width > parent.sel-x && self.y < parent.sel-y + parent.sel-h && self.y + self.height > parent.sel-y;
+                                    background: self.hit ? Tokens.accent : Tokens.surface-raised;
+                                    animate background { duration: Tokens.anim-very-short * 1ms; }
+                                }
+                            }
+                        }
+
+                        // NumberInput (Blender Style)
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "NumberInput (Blender Style: Drag to scrub / Click to edit)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    NumberInput {
+                                        label: "Size";
+                                        value: root.demo-number;
+                                        minimum: 8;
+                                        maximum: 72;
+                                        step: 2;
+                                        suffix: "px";
+                                        value-changed(v) => {
+                                            root.demo-number = v;
+                                            root.status = "NumberInput: value = " + v + "px";
+                                        }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    NumberInput {
+                                        label: "Ratio";
+                                        value: 1.5;
+                                        minimum: 0.1;
+                                        maximum: 5.0;
+                                        step: 0.1;
+                                        decimals: 1;
+                                        value-changed(v) => {
+                                            root.status = "NumberInput: ratio = " + v;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // AdaptiveTextField
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "AdaptiveTextField";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            AdaptiveTextField {
+                                width: 240px;
+                                icon: TablerIcons.search;
+                                placeholder-text: "Search components...";
+                                accepted(text) => { root.status = "AdaptiveTextField: accepted (" + text + ")"; }
+                            }
+                        }
+
+                        // ColorPickerPopup
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ColorPickerPopup";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    open-color-btn := ActionButton {
+                                        text: "Open color picker";
+                                        clicked => { picker2.show(); }
+                                    }
+
+                                    picker2 := ColorPickerPopup {
+                                        x: 0px;
+                                        y: open-color-btn.height;
+                                        selected-color <=> root.demo-color;
+                                        color-accepted(c) => { root.status = "ColorPickerPopup: accepted"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 30px;
+                                        height: 30px;
+                                        border-radius: Tokens.corner-radius;
+                                        background: root.demo-color;
+                                        border-width: Tokens.border-width;
+                                        border-color: Tokens.on(Ground.background).border;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Color parts: each on its own state.
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "Color parts (HueRing, SaturationValueSquare, SaturationValueTriangle, ColorChannelSlider)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            // The parts fill the row's height.
+                        HorizontalLayout {
+                                height: 160px;
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                HueRing {
+                                    width: 160px;
+                                    hue: 210deg;
+                                    edited => { root.status = "HueRing: " + Math.round(self.hue / 1deg) + "°"; }
+                                }
+
+                                SaturationValueSquare {
+                                    width: 160px;
+                                    hue: 210deg;
+                                    saturation: 0.7;
+                                    value: 0.8;
+                                    edited => { root.status = "SaturationValueSquare: edited"; }
+                                }
+
+                                SaturationValueTriangle {
+                                    width: 139px;
+                                    hue: 210deg;
+                                    saturation: 0.7;
+                                    value: 0.8;
+                                    edited => { root.status = "SaturationValueTriangle: edited"; }
+                                }
+                            }
+
+                            VerticalLayout {
+                                width: 240px;
+                                spacing: Tokens.spacing-small;
+
+                                for channel in [ColorChannel.hue, ColorChannel.saturation, ColorChannel.value]: ColorChannelSlider {
+                                    channel: channel;
+                                    hue: 210deg;
+                                    saturation: 0.7;
+                                    value: 0.8;
+                                }
+                            }
+                        }
+
+                        // Color pickers: all on the demo color, with the popup.
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "Color pickers (ColorWheel, ColorTriangle, ColorSquare, ColorSliders)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            // The pickers fill the rows' height.
+                        HorizontalLayout {
+                                height: 180px;
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                wheel-picker := ColorWheel {
+                                    width: 180px;
+                                    height: 100%;
+                                    color <=> root.demo-color;
+                                }
+
+                                tri-picker := ColorTriangle {
+                                    width: 180px;
+                                    height: 100%;
+                                    color <=> root.demo-color;
+                                }
+                            }
+
+                            HorizontalLayout {
+                                height: 220px;
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                sq-picker := ColorSquare {
+                                    width: 180px;
+                                    height: 100%;
+                                    color <=> root.demo-color;
+                                }
+
+                                sliders-picker := ColorSliders {
+                                    width: 180px;
+                                    height: 100%;
+                                    color <=> root.demo-color;
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            // ==========================================
+                // ==========================================
             // Category 3: Data Views & Lists
             // ==========================================
             Section {
-                title: "Data Views & Lists";
-                collapsible: true;
+                    title: "Data Views & Lists";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
-
-                    // EditableListView
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "EditableListView (Interactive List Manager)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                        EditableListView {
-                            items: root.editable-items;
-                            current-index <=> root.demo-editable-idx;
-                            add-requested => { root.list-add-requested(); }
-                            remove-requested(i) => { root.list-remove-requested(i); }
-                            move-up-requested(i) => { root.list-move-up-requested(i); }
-                            move-down-requested(i) => { root.list-move-down-requested(i); }
-                        }
-                    }
-
-                    // FileGrid
+                        // EditableListView
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "FileGrid (FileTile Grid)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "EditableListView (Interactive List Manager)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        FileGrid {
-                            height: 180px;
-                            cells: root.demo-files;
-                            activated(idx) => {
-                                root.status = "FileGrid: activated index " + idx + " (" + root.demo-files[idx].name + ")";
+                            EditableListView {
+                                items: root.editable-items;
+                                current-index <=> root.demo-editable-idx;
+                                add-requested => { root.list-add-requested(); }
+                                remove-requested(i) => { root.list-remove-requested(i); }
+                                move-up-requested(i) => { root.list-move-up-requested(i); }
+                                move-down-requested(i) => { root.list-move-down-requested(i); }
                             }
                         }
-                    }
 
-                    // Breadcrumb
+                        // FileGrid
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "Breadcrumb";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "FileGrid (FileTile Grid)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            FileGrid {
+                                height: 180px;
+                                cells: root.demo-files;
+                                activated(idx) => {
+                                    root.status = "FileGrid: activated index " + idx + " (" + root.demo-files[idx].name + ")";
+                                }
+                            }
                         }
 
-                        Breadcrumb {
-                            height: 34px;
-                            segments: [
-                                { label: "vault", path: "/vault" },
-                                { label: "Projects", path: "/vault/Projects" },
-                                { label: "cettila", path: "/vault/Projects/cettila" },
-                            ];
-                            navigated(p) => { root.status = "Breadcrumb: navigated(" + p + ")"; }
+                        // Breadcrumb
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "Breadcrumb";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            Breadcrumb {
+                                height: 34px;
+                                segments: [
+                                    { label: "vault", path: "/vault" },
+                                    { label: "Projects", path: "/vault/Projects" },
+                                    { label: "cettila", path: "/vault/Projects/cettila" },
+                                ];
+                                navigated(p) => { root.status = "Breadcrumb: navigated(" + p + ")"; }
+                            }
                         }
                     }
                 }
-            }
 
-            // ==========================================
+                // ==========================================
             // Category 4: Dialogs, Menus & Feedback
             // ==========================================
             Section {
-                title: "Dialogs, Menus & Feedback";
-                collapsible: true;
+                    title: "Dialogs, Menus & Feedback";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
-
-                    // Dialogs & Menus
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ThemedMenu & Dialogs";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            alignment: start;
+                        // Dialogs & Menus
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ThemedMenu & Dialogs";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                            VerticalLayout {
-                                alignment: center;
-                                open-menu-btn := ActionButton {
-                                    text: "Open ThemedMenu";
-                                    clicked => { menu.show(); }
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    open-menu-btn := ActionButton {
+                                        text: "Open ThemedMenu";
+                                        clicked => { menu.show(); }
+                                    }
+
+                                    menu := ThemedMenu {
+                                        x: 0px;
+                                        y: open-menu-btn.height;
+                                        items: [
+                                            {
+                                                label: "Rename",
+                                                enabled: true,
+                                            },
+                                            {
+                                                label: "Duplicate",
+                                                enabled: true,
+                                            },
+                                            {
+                                                kind: MenuItemKind.separator,
+                                                enabled: true,
+                                            },
+                                            {
+                                                label: "Delete",
+                                                enabled: false,
+                                            },
+                                            {
+                                                kind: MenuItemKind.submenu,
+                                                label: "Convert to",
+                                                enabled: true,
+                                                submenu: [
+                                                    { kind: MenuItemKind.radio, label: "Board", enabled: true, checked: true },
+                                                    { kind: MenuItemKind.radio, label: "Calendar", enabled: true, checked: false },
+                                                ]
+                                            },
+                                        ];
+                                        triggered(i) => { root.status = "ThemedMenu: triggered(" + i + ")"; }
+                                        submenu-triggered(i, j) => { root.status = "ThemedMenu: submenu-triggered(" + i + ", " + j + ")"; }
+                                    }
                                 }
 
-                                menu := ThemedMenu {
-                                    x: 0px;
-                                    y: open-menu-btn.height;
-                                items: [
-                                    {
-                                        label: "Rename",
-                                        enabled: true,
-                                    },
-                                    {
-                                        label: "Duplicate",
-                                        enabled: true,
-                                    },
-                                    {
-                                        kind: MenuItemKind.separator,
-                                        enabled: true,
-                                    },
-                                    {
-                                        label: "Delete",
-                                        enabled: false,
-                                    },
-                                    {
-                                        kind: MenuItemKind.submenu,
-                                        label: "Convert to",
-                                        enabled: true,
-                                        submenu: [
-                                            { kind: MenuItemKind.radio, label: "Board", enabled: true, checked: true },
-                                            { kind: MenuItemKind.radio, label: "Calendar", enabled: true, checked: false },
-                                        ]
-                                    },
-                                ];
-                                triggered(i) => { root.status = "ThemedMenu: triggered(" + i + ")"; }
-                                submenu-triggered(i, j) => { root.status = "ThemedMenu: submenu-triggered(" + i + ", " + j + ")"; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    open-modal-btn := ActionButton {
+                                        text: "Open ModalDialog";
+                                        clicked => { modal.show(); }
+                                    }
+
+                                    modal := ModalDialog {
+                                        x: 0px;
+                                        y: open-modal-btn.height;
+                                        title: "Base ModalDialog";
+                                        Text {
+                                            text: "Arbitrary @children content goes here.";
+                                            color: Tokens.on(Ground.background).text-secondary;
+                                        }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    open-confirm-btn := ActionButton {
+                                        text: "Open ConfirmDialog";
+                                        clicked => { confirm.show(); }
+                                    }
+
+                                    confirm := ConfirmDialog {
+                                        x: 0px;
+                                        y: open-confirm-btn.height;
+                                        title: "Delete this pane?";
+                                        message: "This cannot be undone.";
+                                        is-destructive: true;
+                                        confirmed => { root.status = "ConfirmDialog: confirmed"; }
+                                        cancelled => { root.status = "ConfirmDialog: cancelled"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    open-prompt-btn := ActionButton {
+                                        text: "Open PromptDialog";
+                                        clicked => { prompt.show(); }
+                                    }
+
+                                    prompt := PromptDialog {
+                                        x: 0px;
+                                        y: open-prompt-btn.height;
+                                        title: "Rename Item";
+                                        message: "Enter a new name for the item:";
+                                        placeholder-text: "New name...";
+                                        value: "My Item";
+                                        confirmed(v) => { root.status = "PromptDialog: confirmed(" + v + ")"; }
+                                        cancelled => { root.status = "PromptDialog: cancelled"; }
+                                    }
+                                }
+                            }
+                        }
+
+                        // IoErrorBanner
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "IoErrorBanner";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            ActionButton {
+                                text: banner.message == "" ? "Trigger error" : "Clear error";
+                                clicked => {
+                                    banner.message = banner.message == "" ? "Failed to save board.json: permission denied" : "";
                                 }
                             }
 
-                            VerticalLayout {
-                                alignment: center;
-                                open-modal-btn := ActionButton {
-                                    text: "Open ModalDialog";
-                                    clicked => { modal.show(); }
+                            banner := IoErrorBanner {
+                                dismissed => { banner.message = ""; }
+                            }
+                        }
+
+                        // ToastNotification
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ToastNotification";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            // Driven through the app-wide `Notifications` global
+                        // (ErrorBus/ToastBus equivalent), not the widget directly.
+                        HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Info";
+                                        clicked => { Notifications.info("Something happened"); }
+                                    }
                                 }
 
-                                modal := ModalDialog {
-                                    x: 0px;
-                                    y: open-modal-btn.height;
-                                    title: "Base ModalDialog";
-                                    Text {
-                                        text: "Arbitrary @children content goes here.";
-                                        color: Tokens.on(Ground.background).text-secondary;
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Success";
+                                        clicked => { Notifications.success("Saved successfully"); }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Warning";
+                                        clicked => { Notifications.warning("Disk almost full"); }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Failure";
+                                        clicked => { Notifications.failure("Something went wrong"); }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Report error";
+                                        clicked => { Notifications.report-error("Could not read the vault"); }
                                     }
                                 }
                             }
 
-                            VerticalLayout {
-                                alignment: center;
-                                open-confirm-btn := ActionButton {
-                                    text: "Open ConfirmDialog";
-                                    clicked => { confirm.show(); }
-                                }
-
-                                confirm := ConfirmDialog {
-                                    x: 0px;
-                                    y: open-confirm-btn.height;
-                                    title: "Delete this pane?";
-                                    message: "This cannot be undone.";
-                                    is-destructive: true;
-                                    confirmed => { root.status = "ConfirmDialog: confirmed"; }
-                                    cancelled => { root.status = "ConfirmDialog: cancelled"; }
-                                }
+                            IoErrorBanner {
+                                message: Notifications.error-message;
+                                dismissed => { Notifications.error-message = ""; }
                             }
 
-                            VerticalLayout {
-                                alignment: center;
-                                open-prompt-btn := ActionButton {
-                                    text: "Open PromptDialog";
-                                    clicked => { prompt.show(); }
-                                }
-
-                                prompt := PromptDialog {
-                                    x: 0px;
-                                    y: open-prompt-btn.height;
-                                    title: "Rename Item";
-                                    message: "Enter a new name for the item:";
-                                    placeholder-text: "New name...";
-                                    value: "My Item";
-                                    confirmed(v) => { root.status = "PromptDialog: confirmed(" + v + ")"; }
-                                    cancelled => { root.status = "PromptDialog: cancelled"; }
-                                }
-                            }
+                            ToastHost { }
                         }
-                    }
-
-                    // IoErrorBanner
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "IoErrorBanner";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        ActionButton {
-                            text: banner.message == "" ? "Trigger error" : "Clear error";
-                            clicked => {
-                                banner.message = banner.message == "" ? "Failed to save board.json: permission denied" : "";
-                            }
-                        }
-
-                        banner := IoErrorBanner {
-                            dismissed => { banner.message = ""; }
-                        }
-                    }
-
-                    // ToastNotification
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ToastNotification";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        // Driven through the app-wide `Notifications` global
-                        // (ErrorBus/ToastBus equivalent), not the widget directly.
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Info";
-                                    clicked => { Notifications.info("Something happened"); }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Success";
-                                    clicked => { Notifications.success("Saved successfully"); }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Warning";
-                                    clicked => { Notifications.warning("Disk almost full"); }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Failure";
-                                    clicked => { Notifications.failure("Something went wrong"); }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Report error";
-                                    clicked => { Notifications.report-error("Could not read the vault"); }
-                                }
-                            }
-                        }
-
-                        IoErrorBanner {
-                            message: Notifications.error-message;
-                            dismissed => { Notifications.error-message = ""; }
-                        }
-
-                        ToastHost { }
                     }
                 }
-            }
 
-            // ==========================================
+                // ==========================================
             // Category 5: Panel Containers
             // ==========================================
             Section {
-                title: "Section (Titled Group)";
-                badges: [{ text: "Badge", variant: "accent" }];
-                has-switch: true;
-                collapsible: true;
-                switch-toggled(checked) => { root.status = "Section: switch-toggled(" + (checked ? "true" : "false") + ")"; }
+                    title: "Section (Titled Group)";
+                    badges: [{ text: "Badge", variant: "accent" }];
+                    has-switch: true;
+                    collapsible: true;
+                    switch-toggled(checked) => { root.status = "Section: switch-toggled(" + (checked ? "true" : "false") + ")"; }
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-small;
-                    Text {
-                        text: "Section is a framed, titled group. The header sits inside the frame and shares the body's inset, so the title lines up with the content whether or not the section collapses. Optional header badges, an enable switch and an expand chevron sit on the trailing edge.";
-                        color: Tokens.on(Ground.background).text-secondary;
-                        font-size: Tokens.font-size-normal;
-                        wrap: word-wrap;
-                    }
-                }
-            }
-
-            Section {
-                title: "PropertySection & PropertyRow (Inspector Layout)";
-                collapsible: true;
-
-                PropertySection {
-                    title: "Node Transform";
-                    description: "Standard key-value inspector layout for properties and settings views.";
-
-                    PropertyRow {
-                        label: "Position X";
-                        description: "Horizontal coordinate in world units";
-                        NumberInput {
-                            accessible-label: "Position X";
-                            value: 12.5;
-                            value-changed(v) => { root.status = "PropertyRow: X = " + v; }
-                        }
-                    }
-
-                    PropertyRow {
-                        label: "Visible";
-                        description: "Render this object in the scene";
-                        LabeledCheckBox {
-                            text: "Show";
-                            checked: true;
-                            toggled(c) => { root.status = "PropertyRow: Visible toggled(" + (c ? "true" : "false") + ")"; }
+                    VerticalLayout {
+                        spacing: Tokens.spacing-small;
+                        Text {
+                            text: "Section is a framed, titled group. The header sits inside the frame and shares the body's inset, so the title lines up with the content whether or not the section collapses. Optional header badges, an enable switch and an expand chevron sit on the trailing edge.";
+                            color: Tokens.on(Ground.background).text-secondary;
+                            font-size: Tokens.font-size-normal;
+                            wrap: word-wrap;
                         }
                     }
                 }
-            }
 
-            Section {
-                title: "TableView (Virtualized Data Table)";
-                collapsible: true;
+                Section {
+                    title: "PropertySection & PropertyRow (Inspector Layout)";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-small;
+                    PropertySection {
+                        title: "Node Transform";
+                        description: "Standard key-value inspector layout for properties and settings views.";
 
-                    Text {
-                        text: "TableView provides virtualized rows, resizable columns, sortable headers, and zebra striping.";
-                        color: Tokens.on(Ground.background).text-secondary;
-                        font-size: Tokens.font-size-small;
-                    }
-
-                    Rectangle {
-                        height: 140px;
-                        border-width: Tokens.border-width;
-                        border-color: Tokens.on(Ground.surface).border;
-                        border-radius: Tokens.corner-radius;
-                        clip: true;
-
-                        TableView {
-                            columns: ["Name", "Kind", "Size", "Status"];
-                            widths: [root.table-col0, root.table-col1, root.table-col2, root.table-col3];
-                            total-width: root.table-col0 + root.table-col1 + root.table-col2 + root.table-col3;
-                            sort-column: 0;
-                            sort-descending: false;
-                            rows: [
-                                { cells: ["document.rs", "Rust Source", "14.2 KB", "Synced"] },
-                                { cells: ["styles.slint", "Slint UI", "8.6 KB", "Modified"] },
-                                { cells: ["config.json", "JSON Config", "2.1 KB", "Synced"] },
-                                { cells: ["banner.png", "PNG Image", "128.4 KB", "Ignored"] },
-                            ];
-                            sort-requested(col) => {
-                                root.status = "TableView: sort column " + col;
+                        PropertyRow {
+                            label: "Position X";
+                            description: "Horizontal coordinate in world units";
+                            NumberInput {
+                                accessible-label: "Position X";
+                                value: 12.5;
+                                value-changed(v) => { root.status = "PropertyRow: X = " + v; }
                             }
-                            column-resized(col, delta) => {
-                                if (col == 0) {
-                                    root.table-col0 = max(48px, root.table-col0 + delta);
-                                } else if (col == 1) {
-                                    root.table-col1 = max(48px, root.table-col1 + delta);
-                                } else if (col == 2) {
-                                    root.table-col2 = max(48px, root.table-col2 + delta);
-                                } else if (col == 3) {
-                                    root.table-col3 = max(48px, root.table-col3 + delta);
+                        }
+
+                        PropertyRow {
+                            label: "Visible";
+                            description: "Render this object in the scene";
+                            LabeledCheckBox {
+                                text: "Show";
+                                checked: true;
+                                toggled(c) => { root.status = "PropertyRow: Visible toggled(" + (c ? "true" : "false") + ")"; }
+                            }
+                        }
+                    }
+                }
+
+                Section {
+                    title: "TableView (Virtualized Data Table)";
+                    collapsible: true;
+
+                    VerticalLayout {
+                        spacing: Tokens.spacing-small;
+
+                        Text {
+                            text: "TableView provides virtualized rows, resizable columns, sortable headers, and zebra striping.";
+                            color: Tokens.on(Ground.background).text-secondary;
+                            font-size: Tokens.font-size-small;
+                        }
+
+                        Rectangle {
+                            height: 140px;
+                            border-width: Tokens.border-width;
+                            border-color: Tokens.on(Ground.surface).border;
+                            border-radius: Tokens.corner-radius;
+                            clip: true;
+
+                            TableView {
+                                columns: ["Name", "Kind", "Size", "Status"];
+                                widths: [root.table-col0, root.table-col1, root.table-col2, root.table-col3];
+                                total-width: root.table-col0 + root.table-col1 + root.table-col2 + root.table-col3;
+                                sort-column: 0;
+                                sort-descending: false;
+                                rows: [
+                                    { cells: ["document.rs", "Rust Source", "14.2 KB", "Synced"] },
+                                    { cells: ["styles.slint", "Slint UI", "8.6 KB", "Modified"] },
+                                    { cells: ["config.json", "JSON Config", "2.1 KB", "Synced"] },
+                                    { cells: ["banner.png", "PNG Image", "128.4 KB", "Ignored"] },
+                                ];
+                                sort-requested(col) => {
+                                    root.status = "TableView: sort column " + col;
+                                }
+                                column-resized(col, delta) => {
+                                    if (col == 0) {
+                                        root.table-col0 = max(48px, root.table-col0 + delta);
+                                    } else if (col == 1) {
+                                        root.table-col1 = max(48px, root.table-col1 + delta);
+                                    } else if (col == 2) {
+                                        root.table-col2 = max(48px, root.table-col2 + delta);
+                                    } else if (col == 3) {
+                                        root.table-col3 = max(48px, root.table-col3 + delta);
+                                    }
+                                }
+                                row-clicked(row-idx) => {
+                                    root.status = "TableView: row " + row-idx + " clicked";
                                 }
                             }
-                            row-clicked(row-idx) => {
-                                root.status = "TableView: row " + row-idx + " clicked";
-                            }
                         }
                     }
                 }
             }
-        }
         }
 
         StatusBar {

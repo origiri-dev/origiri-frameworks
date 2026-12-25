@@ -18,7 +18,11 @@ pub struct Segment {
 
 impl Navigator {
     pub fn new(start: impl Into<PathBuf>) -> Self {
-        Self { current: start.into(), back: Vec::new(), forward: Vec::new() }
+        Self {
+            current: start.into(),
+            back: Vec::new(),
+            forward: Vec::new(),
+        }
     }
 
     pub fn current(&self) -> &Path {
@@ -48,13 +52,18 @@ impl Navigator {
     }
 
     pub fn back(&mut self) -> bool {
-        let Some(prev) = self.back.pop() else { return false };
-        self.forward.push(std::mem::replace(&mut self.current, prev));
+        let Some(prev) = self.back.pop() else {
+            return false;
+        };
+        self.forward
+            .push(std::mem::replace(&mut self.current, prev));
         true
     }
 
     pub fn forward(&mut self) -> bool {
-        let Some(next) = self.forward.pop() else { return false };
+        let Some(next) = self.forward.pop() else {
+            return false;
+        };
         self.back.push(std::mem::replace(&mut self.current, next));
         true
     }
@@ -75,9 +84,10 @@ impl Navigator {
             .current
             .ancestors()
             .map(|p| Segment {
-                label: p
-                    .file_name()
-                    .map_or_else(|| p.to_string_lossy().into_owned(), |n| n.to_string_lossy().into_owned()),
+                label: p.file_name().map_or_else(
+                    || p.to_string_lossy().into_owned(),
+                    |n| n.to_string_lossy().into_owned(),
+                ),
                 path: p.to_path_buf(),
             })
             .collect();

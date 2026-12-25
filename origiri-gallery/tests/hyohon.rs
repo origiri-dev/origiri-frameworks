@@ -44,8 +44,12 @@ struct OrigiriTheme {
 impl OrigiriTheme {
     fn light_and_dark() -> [OrigiriTheme; 2] {
         [
-            OrigiriTheme { color_scheme: ColorScheme::Dark },
-            OrigiriTheme { color_scheme: ColorScheme::Light },
+            OrigiriTheme {
+                color_scheme: ColorScheme::Dark,
+            },
+            OrigiriTheme {
+                color_scheme: ColorScheme::Light,
+            },
         ]
     }
 }
@@ -238,7 +242,12 @@ fn containment() -> observe::Contained {
             "ToolBar",
             8.0,
             4.0,
-            ["ActionButton", "ActionIconButton", "ToolBarSeparator", "Text"],
+            [
+                "ActionButton",
+                "ActionIconButton",
+                "ToolBarSeparator",
+                "Text",
+            ],
         )
 }
 
@@ -375,11 +384,7 @@ fn centering() -> observe::Centered {
         .within("SearchField", ["TextEntry::input"])
         .within_inset("SearchField", 1.0, ["SearchField::search-icon"])
         .within("CheckCard", ["CheckCard::text-col"])
-        .within_inset(
-            "CheckCard",
-            2.0,
-            ["CheckCard::check-circle"],
-        )
+        .within_inset("CheckCard", 2.0, ["CheckCard::check-circle"])
 }
 
 /// Containers whose list items must have equal top and bottom padding
@@ -608,7 +613,10 @@ fn explorer_keys() -> Vec<Only<Keys>> {
     vec![
         Only::specimens(
             ["ExplorerTreeViewSpecimen"],
-            Keys::new("keys-tree-nav", [Tab, UpArrow, DownArrow, LeftArrow, RightArrow, Return]),
+            Keys::new(
+                "keys-tree-nav",
+                [Tab, UpArrow, DownArrow, LeftArrow, RightArrow, Return],
+            ),
         ),
         Only::specimens(
             ["FilePickerViewSpecimen"],

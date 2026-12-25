@@ -9,7 +9,13 @@ fn enable_component_container() {
     // `component-factory`, which Slint 1.19 gates behind the
     // `component-container` experimental feature.
     let updated = match std::env::var("SLINT_ENABLE_EXPERIMENTAL_FEATURES") {
-        Ok(existing) if existing.split(',').any(|f| f.trim() == "component-container") => return,
+        Ok(existing)
+            if existing
+                .split(',')
+                .any(|f| f.trim() == "component-container") =>
+        {
+            return;
+        }
         Ok(existing) if !existing.trim().is_empty() => format!("{existing},component-container"),
         _ => "component-container".to_string(),
     };

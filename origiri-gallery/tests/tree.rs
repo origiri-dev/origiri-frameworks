@@ -223,5 +223,9 @@ fn tree() {
             (got != Some(want)).then(|| format!("{key}: want {want:?}, got {got:?}"))
         })
         .collect();
-    assert!(mismatches.is_empty(), "{}\nall frames: {seen:#?}", mismatches.join("\n"));
+    assert!(
+        mismatches.is_empty(),
+        "{}\nall frames: {seen:#?}",
+        mismatches.join("\n")
+    );
 }

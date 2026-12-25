@@ -351,10 +351,22 @@ mod tests {
         };
         let half_w = geom.item_width * 0.5;
         let half_h = geom.item_height * 0.5;
-        approx(geom.item_center(0, 4), (cx, cy - geom.orbit_radius - half_h));
-        approx(geom.item_center(1, 4), (cx + geom.orbit_radius + half_w, cy));
-        approx(geom.item_center(2, 4), (cx, cy + geom.orbit_radius + half_h));
-        approx(geom.item_center(3, 4), (cx - geom.orbit_radius - half_w, cy));
+        approx(
+            geom.item_center(0, 4),
+            (cx, cy - geom.orbit_radius - half_h),
+        );
+        approx(
+            geom.item_center(1, 4),
+            (cx + geom.orbit_radius + half_w, cy),
+        );
+        approx(
+            geom.item_center(2, 4),
+            (cx, cy + geom.orbit_radius + half_h),
+        );
+        approx(
+            geom.item_center(3, 4),
+            (cx - geom.orbit_radius - half_w, cy),
+        );
 
         // Diagonal right-side item (45 deg) anchors its left edge on the orbit circle.
         let (cw8, _) = geom.canvas_size_for(8);

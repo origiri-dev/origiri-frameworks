@@ -20,7 +20,7 @@ system = [
 
 [dependencies]
 mcu-dynamiccolor = { workspace = true }
-mcu-hct = { workspace = true }
+mcu-hct          = { workspace = true }
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 dark-light = { workspace = true, optional = true }
@@ -37,7 +37,9 @@ windows-sys = { workspace = true, optional = true, features = [
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = { workspace = true, optional = true }
 objc2 = { workspace = true, optional = true }
-objc2-core-foundation = { workspace = true, optional = true, features = ["CFRunLoop"] }
+objc2-core-foundation = { workspace = true, optional = true, features = [
+  "CFRunLoop",
+] }
 objc2-foundation = { workspace = true, optional = true, features = [
   "NSDistributedNotificationCenter",
   "NSNotification",

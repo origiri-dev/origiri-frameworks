@@ -5,7 +5,9 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 /// Modifier keys held during a keystroke.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
 pub struct Modifiers {
     #[serde(default)]
     pub ctrl: bool,
@@ -61,7 +63,9 @@ impl Modifiers {
 }
 
 /// How an input binding is triggered.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum TriggerMode {
     #[default]
@@ -461,7 +465,19 @@ pub fn display_key_label(normalized: &str) -> String {
 pub fn is_modifier_only(normalized: &str) -> bool {
     matches!(
         normalized,
-        "ctrl" | "control" | "shift" | "alt" | "meta" | "super" | "lctrl" | "rctrl" | "lshift"
-            | "rshift" | "lalt" | "ralt" | "lgui" | "rgui"
+        "ctrl"
+            | "control"
+            | "shift"
+            | "alt"
+            | "meta"
+            | "super"
+            | "lctrl"
+            | "rctrl"
+            | "lshift"
+            | "rshift"
+            | "lalt"
+            | "ralt"
+            | "lgui"
+            | "rgui"
     )
 }

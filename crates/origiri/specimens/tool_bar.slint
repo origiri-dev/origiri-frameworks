@@ -8,7 +8,6 @@ import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { ActionButton } from "@origiri/widgets/action_button.slint";
 
 export { Tokens }
-
 export component ToolBarSpecimen inherits Window {
     preferred-width: 320px;
     background: Tokens.background;
@@ -18,10 +17,22 @@ export component ToolBarSpecimen inherits Window {
         alignment: start;
 
         ToolBar {
-            ActionIconButton { icon: TablerIcons.file; text: "New file"; }
-            ActionIconButton { icon: TablerIcons.folder; text: "Open folder"; }
+            ActionIconButton {
+                icon: TablerIcons.file;
+                text: "New file";
+            }
+
+            ActionIconButton {
+                icon: TablerIcons.folder;
+                text: "Open folder";
+            }
+
             ToolBarSeparator { }
-            ActionIconButton { icon: TablerIcons.search; text: "Search"; }
+
+            ActionIconButton {
+                icon: TablerIcons.search;
+                text: "Search";
+            }
         }
     }
 }
@@ -39,7 +50,10 @@ export component ToolBarMixedSpecimen inherits Window {
         ToolBar {
             VerticalLayout {
                 alignment: center;
-                ActionButton { text: "New Window"; emphasis: primary; }
+                ActionButton {
+                    text: "New Window";
+                    emphasis: primary;
+                }
             }
 
             VerticalLayout {
@@ -49,7 +63,9 @@ export component ToolBarMixedSpecimen inherits Window {
 
             VerticalLayout {
                 alignment: center;
-                ActionButton { text: "Normal Status"; }
+                ActionButton {
+                    text: "Normal Status";
+                }
             }
 
             Text {

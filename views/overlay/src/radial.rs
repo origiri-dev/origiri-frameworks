@@ -266,7 +266,10 @@ mod tests {
         assert_eq!(geom.item_center(0, 0), (half, half));
 
         let approx = |a: (f32, f32), b: (f32, f32)| {
-            assert!((a.0 - b.0).abs() < 1e-3 && (a.1 - b.1).abs() < 1e-3, "{a:?} != {b:?}");
+            assert!(
+                (a.0 - b.0).abs() < 1e-3 && (a.1 - b.1).abs() < 1e-3,
+                "{a:?} != {b:?}"
+            );
         };
         approx(geom.item_center(0, 4), (half, half - geom.item_ring_radius));
         approx(geom.item_center(1, 4), (half + geom.item_ring_radius, half));

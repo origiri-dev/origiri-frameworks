@@ -23,7 +23,8 @@ pub fn shared_wgpu() -> WGPUConfiguration {
 fn create() -> Result<WGPUConfiguration> {
     let settings = ViewportBridge::recommended_wgpu_settings();
     // Those Slint's own renderers draw with.
-    let backends = settings.backends & (wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::DX12);
+    let backends =
+        settings.backends & (wgpu::Backends::VULKAN | wgpu::Backends::METAL | wgpu::Backends::DX12);
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
         backends,
         flags: settings.instance_flags,
@@ -41,18 +42,27 @@ fn create() -> Result<WGPUConfiguration> {
         }))?
         .context("no GPU")?,
     };
-    let (device, queue) = ready(adapter.request_device(&wgpu::DeviceDescriptor {
-        label: settings.device_label.as_deref(),
-        required_features: settings.device_required_features
-            | (adapter.features() - wgpu::Features::all_experimental_mask()),
-        // Images as large as a window.
-        required_limits: settings.device_required_limits.using_resolution(adapter.limits()),
-        experimental_features: settings.device_experimental_features,
-        memory_hints: settings.device_memory_hints,
-        trace: wgpu::Trace::default(),
-    }))?
+    let (device, queue) = ready(
+        adapter.request_device(&wgpu::DeviceDescriptor {
+            label: settings.device_label.as_deref(),
+            required_features: settings.device_required_features
+                | (adapter.features() - wgpu::Features::all_experimental_mask()),
+            // Images as large as a window.
+            required_limits: settings
+                .device_required_limits
+                .using_resolution(adapter.limits()),
+            experimental_features: settings.device_experimental_features,
+            memory_hints: settings.device_memory_hints,
+            trace: wgpu::Trace::default(),
+        }),
+    )?
     .context("the GPU gives no device")?;
-    Ok(WGPUConfiguration::Manual { instance, adapter, device, queue })
+    Ok(WGPUConfiguration::Manual {
+        instance,
+        adapter,
+        device,
+        queue,
+    })
 }
 
 /// The result of a wgpu future, which is ready at once on native platforms.

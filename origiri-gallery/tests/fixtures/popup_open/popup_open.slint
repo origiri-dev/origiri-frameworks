@@ -28,22 +28,145 @@ component Slot inherits Rectangle {
 }
 
 export { Tokens }
-
 export component PopupOpen inherits Window {
     width: 800px;
     height: 800px;
     background: Tokens.background;
 
-    Slot { place: 0; DropdownButton { x: 0px; y: 0px; text: "Dropdown"; options: ["a", "b"]; } }
-    Slot { place: 1; PopoverButton { x: 0px; y: 0px; width: 120px; text: "Popover"; Rectangle { height: 20px; } } }
-    Slot { place: 2; MenuButton { x: 0px; y: 0px; icon: TablerIcons.menu-2; text: "Menu"; items: [{ label: "a", enabled: true }]; } }
-    Slot { place: 3; AdaptiveToggleGroup { x: 0px; y: 0px; width: 100px; items: [{ id: "a", label: "A long first label" }, { id: "b", label: "A long second label" }]; selected-id: "a"; } }
-    Slot { place: 4; OptionToggleButton { x: 0px; y: 0px; width: 120px; text: "Toggle"; Rectangle { height: 20px; } } }
-    Slot { place: 5; OptionToggleGroup { x: 0px; y: 0px; width: self.preferred-width; items: [{ id: "a", label: "A" }]; selected-id: "a"; Rectangle { height: 20px; } } }
-    Slot { place: 6; OverflowTabBar { x: 0px; y: 0px; width: 160px; tabs: [{ id: "a", title: "First tab" }, { id: "b", title: "Second tab" }, { id: "c", title: "Third tab" }]; } }
-    Slot { place: 7; HeaderMenuBar { x: 0px; y: 0px; width: 120px; items: [{ id: "a", label: "File", enabled: true }, { id: "b", label: "Edit", enabled: true }, { id: "c", label: "View", enabled: true }]; } }
-    Slot { place: 8; AdaptiveTextField { x: 0px; y: 0px; width: 32px; icon: TablerIcons.search; placeholder-text: "Search"; } }
-    Slot { place: 9; TimePicker { x: 0px; y: 0px; } }
-    Slot { place: 10; DatePicker { x: 0px; y: 0px; } }
-    Slot { place: 11; SideTitleBar { x: 0px; y: 0px; height: 50px; menus: [{ text: "File", icon: TablerIcons.menu-2, items: [{ label: "a", enabled: true }] }]; } }
+    Slot {
+        place: 0;
+        DropdownButton {
+            x: 0px;
+            y: 0px;
+            text: "Dropdown";
+            options: ["a", "b"];
+        }
+    }
+
+    Slot {
+        place: 1;
+        PopoverButton {
+            x: 0px;
+            y: 0px;
+            width: 120px;
+            text: "Popover";
+            Rectangle {
+                height: 20px;
+            }
+        }
+    }
+
+    Slot {
+        place: 2;
+        MenuButton {
+            x: 0px;
+            y: 0px;
+            icon: TablerIcons.menu-2;
+            text: "Menu";
+            items: [{ label: "a", enabled: true }];
+        }
+    }
+
+    Slot {
+        place: 3;
+        AdaptiveToggleGroup {
+            x: 0px;
+            y: 0px;
+            width: 100px;
+            items: [{ id: "a", label: "A long first label" }, { id: "b", label: "A long second label" }];
+            selected-id: "a";
+        }
+    }
+
+    Slot {
+        place: 4;
+        OptionToggleButton {
+            x: 0px;
+            y: 0px;
+            width: 120px;
+            text: "Toggle";
+            Rectangle {
+                height: 20px;
+            }
+        }
+    }
+
+    Slot {
+        place: 5;
+        OptionToggleGroup {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            items: [{ id: "a", label: "A" }];
+            selected-id: "a";
+            Rectangle {
+                height: 20px;
+            }
+        }
+    }
+
+    Slot {
+        place: 6;
+        OverflowTabBar {
+            x: 0px;
+            y: 0px;
+            width: 160px;
+            tabs: [
+                { id: "a", title: "First tab" },
+                { id: "b", title: "Second tab" },
+                { id: "c", title: "Third tab" }
+            ];
+        }
+    }
+
+    Slot {
+        place: 7;
+        HeaderMenuBar {
+            x: 0px;
+            y: 0px;
+            width: 120px;
+            items: [
+                { id: "a", label: "File", enabled: true },
+                { id: "b", label: "Edit", enabled: true },
+                { id: "c", label: "View", enabled: true }
+            ];
+        }
+    }
+
+    Slot {
+        place: 8;
+        AdaptiveTextField {
+            x: 0px;
+            y: 0px;
+            width: 32px;
+            icon: TablerIcons.search;
+            placeholder-text: "Search";
+        }
+    }
+
+    Slot {
+        place: 9;
+        TimePicker {
+            x: 0px;
+            y: 0px;
+        }
+    }
+
+    Slot {
+        place: 10;
+        DatePicker {
+            x: 0px;
+            y: 0px;
+        }
+    }
+
+    Slot {
+        place: 11;
+        SideTitleBar {
+            x: 0px;
+            y: 0px;
+            height: 50px;
+            menus: [{ text: "File", icon: TablerIcons.menu-2, items: [{ label: "a", enabled: true }] }];
+        }
+    }
 }

@@ -26,7 +26,15 @@ import {
     ToolbarSizes,
 } from "pane_parts.slint";
 
-export { PaneCell, PaneDrop, PaneEvent, PaneEventKind, PaneOptions, PaneStatus, ToolbarSizes }
+export {
+    PaneCell,
+    PaneDrop,
+    PaneEvent,
+    PaneEventKind,
+    PaneOptions,
+    PaneStatus,
+    ToolbarSizes,
+}
 
 // The ground of every framed pane, painted once per pane: a `group-frame` cell (the body inside the
 // pane's frame, holding its header and its content), or a `toolbar`. `PaneHost` draws its chrome above the app's own
@@ -92,7 +100,7 @@ export component PaneHost inherits Rectangle {
 
     // Where the panes are in the window, how large, and how thick a toolbar is
     // (one value, so one handler watches it).
-    property <{x: length, y: length, width: length, height: length, toolbar: length, step: length}> place: {
+    property <{ x: length, y: length, width: length, height: length, toolbar: length, step: length }> place: {
         x: self.absolute-position.x,
         y: self.absolute-position.y,
         width: self.width,
@@ -102,7 +110,15 @@ export component PaneHost inherits Rectangle {
     };
 
     function report-place() {
-        root.event({ kind: PaneEventKind.resized, x: root.place.x, y: root.place.y, width: root.place.width, height: root.place.height, toolbar: root.place.toolbar, toolbar-step: root.place.step });
+        root.event({
+            kind: PaneEventKind.resized,
+            x: root.place.x,
+            y: root.place.y,
+            width: root.place.width,
+            height: root.place.height,
+            toolbar: root.place.toolbar,
+            toolbar-step: root.place.step
+        });
     }
 
     init => { root.report-place(); }
@@ -129,7 +145,15 @@ export component PaneHost inherits Rectangle {
 
     function open-toolbar-menu(cell: PaneCell, x: length, y: length) {
         menu.open(
-            { kind: PaneMenuKind.toolbar, id: cell.id, group: -1, size: cell.size, lines: cell.lines, max-lines: cell.max-lines, column: cell.extra > 0 },
+            {
+            kind: PaneMenuKind.toolbar,
+            id: cell.id,
+            group: -1,
+            size: cell.size,
+            lines: cell.lines,
+            max-lines: cell.max-lines,
+            column: cell.extra > 0
+        },
             x,
             y,
         );
@@ -388,7 +412,13 @@ export component PaneHost inherits Rectangle {
             on-press: true;
             clicked => {
                 menu.open(
-                    { kind: cell.index == 1 ? PaneMenuKind.drawer : PaneMenuKind.tabs, id: cell.id, group: -1, filled: cell.active, turns: cell.extra > 0 },
+                    {
+                    kind: cell.index == 1 ? PaneMenuKind.drawer : PaneMenuKind.tabs,
+                    id: cell.id,
+                    group: -1,
+                    filled: cell.active,
+                    turns: cell.extra > 0
+                },
                     cell.x,
                     cell.y + cell.height,
                 );
@@ -442,7 +472,9 @@ export component PaneHost inherits Rectangle {
             }
 
             Tooltip {
-                ToolTip { text: cell.title; }
+                ToolTip {
+                    text: cell.title;
+                }
             }
         }
     }
@@ -524,7 +556,15 @@ export component PaneOverlay inherits Rectangle {
                 if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right) {
                     let leaf = cell.child-id >= 0 ? cell.child-id : cell.id;
                     menu.open(
-                        { kind: PaneMenuKind.pane, id: cell.id, group: cell.child-id, locked: cell.locked, maximized: root.status.maximized == leaf, header-hidden: true, view: cell.view-type },
+                        {
+                        kind: PaneMenuKind.pane,
+                        id: cell.id,
+                        group: cell.child-id,
+                        locked: cell.locked,
+                        maximized: root.status.maximized == leaf,
+                        header-hidden: true,
+                        view: cell.view-type
+                    },
                         cell.x + self.mouse-x,
                         cell.y + self.mouse-y,
                     );
@@ -569,7 +609,9 @@ export component PaneOverlay inherits Rectangle {
             }
 
             Tooltip {
-                ToolTip { text: "Show header"; }
+                ToolTip {
+                    text: "Show header";
+                }
             }
         }
 
@@ -587,7 +629,12 @@ export component PaneOverlay inherits Rectangle {
 
                 function resize(done: bool) {
                     let delta = self.near ? self.press - self.pointer : self.pointer - self.press;
-                    root.event({ kind: PaneEventKind.resize-overlay, id: cell.id, delta: self.size-at-press + delta, done: done });
+                    root.event({
+                        kind: PaneEventKind.resize-overlay,
+                        id: cell.id,
+                        delta: self.size-at-press + delta,
+                        done: done
+                    });
                 }
 
                 enabled: !root.status.size-locked;

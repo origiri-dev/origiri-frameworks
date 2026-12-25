@@ -1,12 +1,18 @@
 // Specimens for Breadcrumb (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
-import { Breadcrumb, BreadcrumbSegment } from "@origiri/widgets/breadcrumb.slint";
+import {
+    Breadcrumb,
+    BreadcrumbSegment,
+} from "@origiri/widgets/breadcrumb.slint";
 
 export { Tokens }
-
 export component BreadcrumbSpecimen inherits Window {
-    in property <[BreadcrumbSegment]> segments: [{ label: "vault", path: "/vault" }, { label: "Projects", path: "/vault/Projects" }, { label: "cettila", path: "/vault/Projects/cettila" }];
+    in property <[BreadcrumbSegment]> segments: [
+        { label: "vault", path: "/vault" },
+        { label: "Projects", path: "/vault/Projects" },
+        { label: "cettila", path: "/vault/Projects/cettila" }
+    ];
 
     preferred-width: 360px;
     background: Tokens.background;

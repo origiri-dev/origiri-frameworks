@@ -75,6 +75,7 @@ export component ExplorerTreeView inherits NavigableFrame {
         text: "1023.9 MB";
         font-size: Tokens.font-size-small;
     }
+
     modified-probe := Text {
         visible: false;
         text: "0000-00-00 00:00";
@@ -97,9 +98,11 @@ export component ExplorerTreeView inherits NavigableFrame {
                     vertical-alignment: center;
                     horizontal-stretch: 1;
                 }
+
                 Rectangle {
                     width: root.flag-width;
                 }
+
                 Rectangle {
                     width: root.size-width;
 
@@ -132,13 +135,13 @@ export component ExplorerTreeView inherits NavigableFrame {
                                     root.size-width = clamp(
                                         round((root.size-width - (self.mouse-x - self.pressed-x)) / 1px) * 1px,
                                         Tokens.control-height,
-                                        max(Tokens.control-height, root.width - root.modified-width - Tokens.control-height * 3)
-                                    );
+                                        max(Tokens.control-height, root.width - root.modified-width - Tokens.control-height * 3));
                                 }
                             }
                         }
                     }
                 }
+
                 Rectangle {
                     width: root.modified-width;
 
@@ -170,8 +173,7 @@ export component ExplorerTreeView inherits NavigableFrame {
                                     root.modified-width = clamp(
                                         round((root.modified-width - (self.mouse-x - self.pressed-x)) / 1px) * 1px,
                                         Tokens.control-height * 2,
-                                        max(Tokens.control-height * 2, root.width - root.size-width - Tokens.control-height * 3)
-                                    );
+                                        max(Tokens.control-height * 2, root.width - root.size-width - Tokens.control-height * 3));
                                 }
                             }
                         }

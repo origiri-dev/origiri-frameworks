@@ -2,10 +2,11 @@
 
 import { Tokens } from "@origiri/tokens.slint";
 import { ToggleItem } from "@origiri/widgets/toggle_group.slint";
-import { AdaptiveToggleGroup } from "@origiri/templates/adaptive_toggle_group.slint";
+import {
+    AdaptiveToggleGroup,
+} from "@origiri/templates/adaptive_toggle_group.slint";
 
 export { Tokens }
-
 export component AdaptiveToggleGroupSpecimen inherits Window {
     in property <[ToggleItem]> items: [
         { id: "a", label: "Alpha", has-icon: false },

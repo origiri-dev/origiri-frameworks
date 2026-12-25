@@ -4,11 +4,14 @@ import { Tokens } from "@origiri/tokens.slint";
 import { TableView, TableRow } from "@origiri/widgets/table_view.slint";
 
 export { Tokens }
-
 export component TableViewSpecimen inherits Window {
     in property <[string]> columns: ["Name", "Size", "Modified"];
     in property <[length]> widths: [160px, 80px, 120px];
-    in property <[TableRow]> rows: [{ cells: ["notes.md", "4 KB", "Today"] }, { cells: ["photo.png", "1.2 MB", "Yesterday"] }, { cells: ["todo.txt", "1 KB", "Mon"] }];
+    in property <[TableRow]> rows: [
+        { cells: ["notes.md", "4 KB", "Today"] },
+        { cells: ["photo.png", "1.2 MB", "Yesterday"] },
+        { cells: ["todo.txt", "1 KB", "Mon"] }
+    ];
     in property <int> selected-row: 1;
     in property <int> sort-column: 0;
 

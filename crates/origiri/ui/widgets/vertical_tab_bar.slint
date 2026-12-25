@@ -99,7 +99,9 @@ export component VerticalTabBar inherits NavigableFrame {
             }
 
             if root.icon-only: Tooltip {
-                ToolTip { text: tab.title; }
+                ToolTip {
+                    text: tab.title;
+                }
             }
         }
     }

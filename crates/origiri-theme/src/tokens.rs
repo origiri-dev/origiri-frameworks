@@ -275,7 +275,11 @@ fn toward(
 /// a light one, so one rule serves both.
 fn control_fills(ground: RgbColor, text: RgbColor) -> ControlFills {
     let light_text = palette::relative_luminance(text) > palette::relative_luminance(ground);
-    let (aims, far) = if light_text { (ON_DARK, BLACK) } else { (ON_LIGHT, WHITE) };
+    let (aims, far) = if light_text {
+        (ON_DARK, BLACK)
+    } else {
+        (ON_LIGHT, WHITE)
+    };
     // Text is drawn on the fill: it keeps the contrast body text needs, or
     // most of what the palette gives it where that is less.
     let floor = (contrast_ratio(text, ground) * 0.85).min(TEXT_SECONDARY_MIN_CONTRAST);
@@ -1026,7 +1030,10 @@ mod tests {
             env.system.color_scheme = reported;
             let theme = resolve(&look, &env);
             assert_eq!(theme.color_scheme, reported);
-            assert_eq!(theme.colors, resolve(&with_look(Look::Fixed(variant(id))), &env).colors);
+            assert_eq!(
+                theme.colors,
+                resolve(&with_look(Look::Fixed(variant(id))), &env).colors
+            );
         }
     }
 
@@ -1038,8 +1045,14 @@ mod tests {
             env.system.color_scheme = reported;
             let theme = resolve(&fixed(mocha), &env);
             assert_eq!(theme.color_scheme, ColorScheme::Dark);
-            assert_eq!(theme.colors.background, Rgba::opaque(mocha.info().preset.base));
-            assert_eq!(theme.colors.accent, Rgba::opaque(mocha.info().default_accent));
+            assert_eq!(
+                theme.colors.background,
+                Rgba::opaque(mocha.info().preset.base)
+            );
+            assert_eq!(
+                theme.colors.accent,
+                Rgba::opaque(mocha.info().default_accent)
+            );
         }
     }
 
@@ -1231,9 +1244,8 @@ mod tests {
     #[test]
     fn the_focus_ring_is_in_the_color_the_look_names() {
         for color_scheme in [ColorScheme::Light, ColorScheme::Dark] {
-            let of = |variant: SchemeVariant| {
-                resolve(&fixed(variant), &Environment::default()).colors
-            };
+            let of =
+                |variant: SchemeVariant| resolve(&fixed(variant), &Environment::default()).colors;
             let origiri = of(presets::origiri(color_scheme));
             assert_eq!(origiri.focus_ring, origiri.text_primary);
             let cupertino = of(presets::cupertino(color_scheme));
@@ -1425,10 +1437,16 @@ mod tests {
                 assert_eq!(lum(value) > lum(ground), to_text, "value on {what}");
                 let away = lum(action) == lum(ground) || (lum(action) < lum(ground)) == to_text;
                 assert!(away, "action on {what}");
-                assert!(contrast_ratio(value, action) >= 1.15, "{what}: {value:?} {action:?}");
+                assert!(
+                    contrast_ratio(value, action) >= 1.15,
+                    "{what}: {value:?} {action:?}"
+                );
                 // What is typed into is the furthest from the text.
                 let (entry, text) = (rgb(g.entry), rgb(c.text_primary));
-                assert!(contrast_ratio(entry, text) >= contrast_ratio(action, text) - 0.01, "entry on {what}");
+                assert!(
+                    contrast_ratio(entry, text) >= contrast_ratio(action, text) - 0.01,
+                    "entry on {what}"
+                );
             }
         }
     }
@@ -1445,7 +1463,10 @@ mod tests {
                 let readable = text >= TEXT_SECONDARY_MIN_CONTRAST;
                 // The accent itself is as far as it goes.
                 let whole = g.value_on == c.accent;
-                assert!((apart && readable) || whole, "{on:?} ({text}) in {settings:?}");
+                assert!(
+                    (apart && readable) || whole,
+                    "{on:?} ({text}) in {settings:?}"
+                );
             }
         }
     }
@@ -1464,11 +1485,7 @@ mod tests {
 
     /// The Origiri dark look, which `ui/tokens.slint`'s literal defaults are.
     fn tokens_slint_theme() -> ColorTokens {
-        resolve(
-            &origiri_dark(),
-            &Environment::default(),
-        )
-        .colors
+        resolve(&origiri_dark(), &Environment::default()).colors
     }
 
     /// `ui/tokens.slint`'s literal defaults are the Origiri dark look

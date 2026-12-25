@@ -97,7 +97,12 @@ impl Condition for Hold {
     }
 }
 
-type Case = (&'static str, &'static [(f32, f32)], &'static [&'static str], &'static str);
+type Case = (
+    &'static str,
+    &'static [(f32, f32)],
+    &'static [&'static str],
+    &'static str,
+);
 
 /// What to do, and the log it leaves.
 const CASES: &[Case] = &[
@@ -106,23 +111,79 @@ const CASES: &[Case] = &[
     ("text-end", &[(190.0, 16.0)], &["X"], "HelloX"),
     ("search-start", &[(30.0, 66.0)], &["X"], "XHello"),
     ("adaptive-start", &[(27.0, 116.0)], &["X"], "XHello"),
-    ("check", &[(12.0, 162.0), (12.0, 162.0)], &[" "], "on off on"),
+    (
+        "check",
+        &[(12.0, 162.0), (12.0, 162.0)],
+        &[" "],
+        "on off on",
+    ),
     ("labeled-check-label", &[(50.0, 212.0)], &[], "on"),
     // Its owner does not let it be turned off.
-    ("toggle", &[(16.0, 266.0), (16.0, 266.0), (16.0, 266.0)], &[], "on off off"),
+    (
+        "toggle",
+        &[(16.0, 266.0), (16.0, 266.0), (16.0, 266.0)],
+        &[],
+        "on off off",
+    ),
     ("action", &[(16.0, 316.0)], &[" "], "close close"),
     ("group", &[(25.0, 366.0), (75.0, 366.0)], &[], "cut copy"),
     // The options open and are set while what they are of is off; while it is
     // disabled they open, but stay as they are.
-    ("options-off", &[(268.0, 164.0), (220.0, 202.0)], &[" "], "option-on option-off"),
-    ("options-disabled", &[(368.0, 164.0), (320.0, 202.0)], &[" "], ""),
+    (
+        "options-off",
+        &[(268.0, 164.0), (220.0, 202.0)],
+        &[" "],
+        "option-on option-off",
+    ),
+    (
+        "options-disabled",
+        &[(368.0, 164.0), (320.0, 202.0)],
+        &[" "],
+        "",
+    ),
     ("tools", &[(16.0, 442.0)], &["Down"], "brush eraser"),
     // A check box leaves its menu open, by the pointer and by the keyboard.
-    ("menu", &[(214.0, 264.0), (260.0, 300.0), (260.0, 300.0), (260.0, 328.0), (260.0, 328.0)], &[], "grid-on grid-off run"),
-    ("menu-keys", &[(214.0, 264.0)], &["Down", " ", " ", "Down", " ", " "], "grid-on grid-off run"),
-    ("bar", &[(215.0, 464.0), (260.0, 497.0), (260.0, 497.0), (260.0, 523.0)], &[], "grid-on grid-off closed run"),
-    ("bar-keys", &[(215.0, 464.0)], &["Down", " ", " ", "Down", " "], "grid-on grid-off closed run"),
-    ("bar-away", &[(215.0, 464.0), (260.0, 497.0), (150.0, 580.0)], &[], "grid-on closed"),
+    (
+        "menu",
+        &[
+            (214.0, 264.0),
+            (260.0, 300.0),
+            (260.0, 300.0),
+            (260.0, 328.0),
+            (260.0, 328.0),
+        ],
+        &[],
+        "grid-on grid-off run",
+    ),
+    (
+        "menu-keys",
+        &[(214.0, 264.0)],
+        &["Down", " ", " ", "Down", " ", " "],
+        "grid-on grid-off run",
+    ),
+    (
+        "bar",
+        &[
+            (215.0, 464.0),
+            (260.0, 497.0),
+            (260.0, 497.0),
+            (260.0, 523.0),
+        ],
+        &[],
+        "grid-on grid-off closed run",
+    ),
+    (
+        "bar-keys",
+        &[(215.0, 464.0)],
+        &["Down", " ", " ", "Down", " "],
+        "grid-on grid-off closed run",
+    ),
+    (
+        "bar-away",
+        &[(215.0, 464.0), (260.0, 497.0), (150.0, 580.0)],
+        &[],
+        "grid-on closed",
+    ),
 ];
 
 /// What a press leaves in the log before it is released: what changes a state
@@ -142,7 +203,11 @@ fn controls() {
     Hyohon::new(workspace_root)
         .library_paths(origiri_build::library_paths())
         .specimens("origiri-gallery/tests/fixtures/controls")
-        .probes(CASES.iter().map(|&(label, clicks, keys, _)| Act { label, clicks, keys }))
+        .probes(CASES.iter().map(|&(label, clicks, keys, _)| Act {
+            label,
+            clicks,
+            keys,
+        }))
         .probes(HELD.iter().map(|&(label, point, _)| Hold(label, point)))
         .observe(record.clone())
         .run()
@@ -158,5 +223,9 @@ fn controls() {
             (got != Some(want)).then(|| format!("{label}: want {want:?}, got {got:?}"))
         })
         .collect();
-    assert!(mismatches.is_empty(), "{}\nall frames: {seen:#?}", mismatches.join("\n"));
+    assert!(
+        mismatches.is_empty(),
+        "{}\nall frames: {seen:#?}",
+        mismatches.join("\n")
+    );
 }

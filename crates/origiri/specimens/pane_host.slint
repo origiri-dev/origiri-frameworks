@@ -1,14 +1,57 @@
 // Specimens for PaneHost and PaneOverlay (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
-import { PaneCell, PaneGrounds, PaneHost, PaneOptions, PaneOverlay, PaneStatus } from "@origiri/widgets/pane_host.slint";
+import {
+    PaneCell,
+    PaneGrounds,
+    PaneHost,
+    PaneOptions,
+    PaneOverlay,
+    PaneStatus,
+} from "@origiri/widgets/pane_host.slint";
 import { ToggleGroup } from "@origiri/widgets.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
 export { Tokens }
-
 export component PaneHostSpecimen inherits Window {
-    in property <[PaneCell]> cells: [{ id: 1, child-id: -1, kind: "group-frame", x: 0px, y: 0px, width: 400px, height: 160px, title: "Board", view-type: "board", active: true }, { id: 1, child-id: -1, kind: "header", x: 0px, y: 0px, width: 400px, height: 32px, title: "Board", view-type: "board", active: true }, { id: 1, child-id: -1, kind: "content", x: 0px, y: 32px, width: 400px, height: 128px, title: "Board", view-type: "board", active: true }];
+    in property <[PaneCell]> cells: [
+        {
+            id: 1,
+            child-id: -1,
+            kind: "group-frame",
+            x: 0px,
+            y: 0px,
+            width: 400px,
+            height: 160px,
+            title: "Board",
+            view-type: "board",
+            active: true
+        },
+        {
+            id: 1,
+            child-id: -1,
+            kind: "header",
+            x: 0px,
+            y: 0px,
+            width: 400px,
+            height: 32px,
+            title: "Board",
+            view-type: "board",
+            active: true
+        },
+        {
+            id: 1,
+            child-id: -1,
+            kind: "content",
+            x: 0px,
+            y: 32px,
+            width: 400px,
+            height: 128px,
+            title: "Board",
+            view-type: "board",
+            active: true
+        }
+    ];
 
     preferred-width: 432px;
     background: Tokens.background;
@@ -41,17 +84,82 @@ export component PaneOverlaySpecimen inherits Window {
         { id: 1, kind: "group-grip", index: 1, x: 0px, y: 0px, width: 36px, height: 24px },
         { id: 1, kind: "rail-toggle", extra: 1, x: 0px, y: 24px, width: 36px, height: 32px },
         { id: 1, kind: "group-menu", index: 1, active: true, x: 0px, y: 56px, width: 36px, height: 32px },
-        { id: 1, child-id: 2, kind: "rail-tab", extra: 1, title: "Layers", active: true, icon: TablerIcons.stack-2, has-icon: true, x: 0px, y: 88px, width: 36px, height: 32px },
-        { id: 1, child-id: 3, kind: "rail-tab", extra: 1, title: "Color", icon: TablerIcons.palette, has-icon: true, x: 0px, y: 120px, width: 36px, height: 32px },
+        {
+            id: 1,
+            child-id: 2,
+            kind: "rail-tab",
+            extra: 1,
+            title: "Layers",
+            active: true,
+            icon: TablerIcons.stack-2,
+            has-icon: true,
+            x: 0px,
+            y: 88px,
+            width: 36px,
+            height: 32px
+        },
+        {
+            id: 1,
+            child-id: 3,
+            kind: "rail-tab",
+            extra: 1,
+            title: "Color",
+            icon: TablerIcons.palette,
+            has-icon: true,
+            x: 0px,
+            y: 120px,
+            width: 36px,
+            height: 32px
+        },
         { id: 4, kind: "group-frame", x: 40px, y: 32px, width: 360px, height: 168px },
         { id: 4, kind: "group-grip", x: 40px, y: 0px, width: 24px, height: 32px },
         { id: 4, kind: "tab-add", x: 336px, y: 0px, width: 32px, height: 32px },
         { id: 4, kind: "group-menu", active: true, x: 368px, y: 0px, width: 32px, height: 32px },
-        { id: 4, child-id: 5, kind: "tab-label", title: "Board", active: true, x: 64px, y: 0px, width: 134px, height: 32px },
-        { id: 4, child-id: 6, kind: "tab-label", title: "Calendar", x: 198px, y: 0px, width: 138px, height: 32px },
+        {
+            id: 4,
+            child-id: 5,
+            kind: "tab-label",
+            title: "Board",
+            active: true,
+            x: 64px,
+            y: 0px,
+            width: 134px,
+            height: 32px
+        },
+        {
+            id: 4,
+            child-id: 6,
+            kind: "tab-label",
+            title: "Calendar",
+            x: 198px,
+            y: 0px,
+            width: 138px,
+            height: 32px
+        },
         { id: 1, kind: "overlay-dismiss", overlay: true, x: 36px, y: 0px, width: 364px, height: 200px },
-        { id: 1, kind: "overlay-frame", overlay: true, extra: 1, x: 46px, y: 40px, width: 200px, height: 150px },
-        { id: 2, child-id: 1, kind: "header", title: "Layers", view-type: "layers", overlay: true, active: true, x: 48px, y: 42px, width: 196px, height: 32px },
+        {
+            id: 1,
+            kind: "overlay-frame",
+            overlay: true,
+            extra: 1,
+            x: 46px,
+            y: 40px,
+            width: 200px,
+            height: 150px
+        },
+        {
+            id: 2,
+            child-id: 1,
+            kind: "header",
+            title: "Layers",
+            view-type: "layers",
+            overlay: true,
+            active: true,
+            x: 48px,
+            y: 42px,
+            width: 196px,
+            height: 32px
+        },
     ];
 
     preferred-width: 432px;
@@ -90,18 +198,116 @@ export component PaneGroupsSpecimen inherits PaneOverlaySpecimen {
 // its header hidden, one with options in it.
 export component PaneToolbarsSpecimen inherits Window {
     property <[PaneCell]> cells: [
-        { id: 1, kind: "toolbar", title: "Options", view-type: "options", x: 0px, y: 0px, width: 400px, height: 36px },
-        { id: 1, kind: "toolbar-grip", title: "Options", view-type: "options", x: 0px, y: 0px, width: 24px, height: 36px },
-        { id: 1, kind: "toolbar-menu", title: "Options", view-type: "options", x: 24px, y: 0px, width: 24px, height: 36px },
+        {
+            id: 1,
+            kind: "toolbar",
+            title: "Options",
+            view-type: "options",
+            x: 0px,
+            y: 0px,
+            width: 400px,
+            height: 36px
+        },
+        {
+            id: 1,
+            kind: "toolbar-grip",
+            title: "Options",
+            view-type: "options",
+            x: 0px,
+            y: 0px,
+            width: 24px,
+            height: 36px
+        },
+        {
+            id: 1,
+            kind: "toolbar-menu",
+            title: "Options",
+            view-type: "options",
+            x: 24px,
+            y: 0px,
+            width: 24px,
+            height: 36px
+        },
         { id: 9, kind: "divider", x: 0px, y: 36px, width: 400px, height: 4px },
-        { id: 2, kind: "toolbar", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 36px, height: 160px },
-        { id: 2, kind: "toolbar-grip", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 36px, height: 24px },
-        { id: 2, kind: "toolbar-menu", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 64px, width: 36px, height: 24px },
+        {
+            id: 2,
+            kind: "toolbar",
+            extra: 1,
+            title: "Tools",
+            view-type: "tools",
+            x: 0px,
+            y: 40px,
+            width: 36px,
+            height: 160px
+        },
+        {
+            id: 2,
+            kind: "toolbar-grip",
+            extra: 1,
+            title: "Tools",
+            view-type: "tools",
+            x: 0px,
+            y: 40px,
+            width: 36px,
+            height: 24px
+        },
+        {
+            id: 2,
+            kind: "toolbar-menu",
+            extra: 1,
+            title: "Tools",
+            view-type: "tools",
+            x: 0px,
+            y: 64px,
+            width: 36px,
+            height: 24px
+        },
         { id: 8, kind: "divider", x: 36px, y: 40px, width: 4px, height: 160px },
-        { id: 3, child-id: -1, kind: "group-frame", title: "Canvas", view-type: "canvas", x: 40px, y: 40px, width: 178px, height: 160px },
-        { id: 3, child-id: -1, kind: "header-mark", title: "Canvas", view-type: "canvas", locked: true, x: 192px, y: 42px, width: 24px, height: 24px },
-        { id: 4, child-id: -1, kind: "group-frame", title: "Color", view-type: "color", x: 222px, y: 40px, width: 178px, height: 160px },
-        { id: 4, child-id: -1, kind: "header", title: "Color", view-type: "color", x: 224px, y: 42px, width: 174px, height: 32px },
+        {
+            id: 3,
+            child-id: -1,
+            kind: "group-frame",
+            title: "Canvas",
+            view-type: "canvas",
+            x: 40px,
+            y: 40px,
+            width: 178px,
+            height: 160px
+        },
+        {
+            id: 3,
+            child-id: -1,
+            kind: "header-mark",
+            title: "Canvas",
+            view-type: "canvas",
+            locked: true,
+            x: 192px,
+            y: 42px,
+            width: 24px,
+            height: 24px
+        },
+        {
+            id: 4,
+            child-id: -1,
+            kind: "group-frame",
+            title: "Color",
+            view-type: "color",
+            x: 222px,
+            y: 40px,
+            width: 178px,
+            height: 160px
+        },
+        {
+            id: 4,
+            child-id: -1,
+            kind: "header",
+            title: "Color",
+            view-type: "color",
+            x: 224px,
+            y: 42px,
+            width: 174px,
+            height: 32px
+        },
     ];
 
     preferred-width: 432px;

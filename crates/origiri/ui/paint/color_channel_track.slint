@@ -14,6 +14,6 @@ export component ColorChannelTrack inherits Rectangle {
     background: root.channel == ColorChannel.hue
         ? @linear-gradient(90deg, #ff0000 0%, #ffff00 16.667%, #00ff00 33.333%, #00ffff 50%, #0000ff 66.667%, #ff00ff 83.333%, #ff0000 100%)
         : root.channel == ColorChannel.saturation
-            ? @linear-gradient(90deg, hsv(root.hue, 0, root.value) 0%, hsv(root.hue, 1, root.value) 100%)
-            : @linear-gradient(90deg, black 0%, hsv(root.hue, root.saturation, 1) 100%);
+        ? @linear-gradient(90deg, hsv(root.hue, 0, root.value) 0%, hsv(root.hue, 1, root.value) 100%)
+        : @linear-gradient(90deg, black 0%, hsv(root.hue, root.saturation, 1) 100%);
 }

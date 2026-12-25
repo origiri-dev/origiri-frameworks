@@ -98,7 +98,11 @@ mod tests {
                 "tool.eyedropper_hold",
                 "Temporary Eyedropper",
                 "Tools",
-                vec![KeyStroke::pen(Modifiers::NONE, PenButton::Secondary, TriggerMode::Hold)],
+                vec![KeyStroke::pen(
+                    Modifiers::NONE,
+                    PenButton::Secondary,
+                    TriggerMode::Hold,
+                )],
             ),
             ActionDef::new(
                 "edit.fit",

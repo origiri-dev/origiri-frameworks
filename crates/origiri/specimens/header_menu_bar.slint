@@ -1,12 +1,18 @@
 // Specimens for HeaderMenuBar (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
-import { HeaderMenuBar, HeaderMenuItem } from "@origiri/widgets/header_menu_bar.slint";
+import {
+    HeaderMenuBar,
+    HeaderMenuItem,
+} from "@origiri/widgets/header_menu_bar.slint";
 
 export { Tokens }
-
 export component HeaderMenuBarSpecimen inherits Window {
-    in property <[HeaderMenuItem]> items: [{ id: "file", label: "File", enabled: true }, { id: "edit", label: "Edit", enabled: true }, { id: "view", label: "View", enabled: false }];
+    in property <[HeaderMenuItem]> items: [
+        { id: "file", label: "File", enabled: true },
+        { id: "edit", label: "Edit", enabled: true },
+        { id: "view", label: "View", enabled: false }
+    ];
     in property <int> active-index: -1;
 
     preferred-width: 360px;
@@ -25,7 +31,13 @@ export component HeaderMenuBarSpecimen inherits Window {
 
 // More titles than room: the last ones move into "...".
 export component HeaderMenuBarOverflow inherits Window {
-    in property <[HeaderMenuItem]> items: [{ id: "file", label: "File", enabled: true }, { id: "edit", label: "Edit", enabled: true }, { id: "view", label: "View", enabled: true }, { id: "window", label: "Window", enabled: true }, { id: "help", label: "Help", enabled: true }];
+    in property <[HeaderMenuItem]> items: [
+        { id: "file", label: "File", enabled: true },
+        { id: "edit", label: "Edit", enabled: true },
+        { id: "view", label: "View", enabled: true },
+        { id: "window", label: "Window", enabled: true },
+        { id: "help", label: "Help", enabled: true }
+    ];
 
     preferred-width: 420px;
     preferred-height: 180px;

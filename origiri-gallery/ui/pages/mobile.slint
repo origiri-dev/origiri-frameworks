@@ -78,140 +78,140 @@ export component MobilePage inherits Rectangle {
                     VerticalLayout {
                         alignment: center;
                         phone := Rectangle {
-                        width: min(380px, root.width - 2 * Tokens.spacing-large);
-                        height: 680px;
-                        clip: true;
-                        border-radius: 24px;
-                        border-width: Tokens.border-width;
-                        border-color: MobileColors.card-border;
-                        background: MobileColors.page-background;
-                        drop-shadow-blur: 16px;
-                        drop-shadow-color: #00000055;
-
-            VerticalLayout {
-                TopBar {
-                    IconButton {
-                        icon: TablerIcons.chevron-left;
-                        clicked => { root.status = "IconButton: back"; }
-                    }
-
-                    Rectangle {
-                        horizontal-stretch: 1;
-                    }
-
-                    UndoRedoBubble {
-                        can-undo: root.can-undo;
-                        can-redo: root.can-redo;
-                        undo => { root.status = "UndoRedoBubble: undo"; }
-                        redo => { root.status = "UndoRedoBubble: redo"; }
-                    }
-
-                    BubbleButton {
-                        icon: TablerIcons.settings;
-                        clicked => { root.status = "BubbleButton: settings"; }
-                    }
-                }
-
-                Rectangle {
-                    vertical-stretch: 1;
-
-                    ScrollView {
-                        width: 100%;
-                        height: 100%;
-
-                        VerticalLayout {
-                            padding: Metrics.gutter;
-                            spacing: Metrics.spacing-lg;
-
-                            HorizontalLayout {
-                                vertical-stretch: 0;
-                                spacing: Metrics.spacing-sm;
-                                VerticalLayout {
-                                    alignment: center;
-                                    BubbleChip {
-                                        text: "Vault";
-                                        icon: TablerIcons.files;
-                                        clicked => { root.status = "BubbleChip: Vault"; }
-                                    }
-                                }
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    BubbleChip {
-                                        text: "Sync";
-                                        icon: TablerIcons.refresh;
-                                        clicked => { root.status = "BubbleChip: Sync"; }
-                                    }
-                                }
-                            }
-
-                            HorizontalLayout {
-                                vertical-stretch: 0;
-                                spacing: Metrics.spacing-sm;
-                                VerticalLayout {
-                                    alignment: center;
-                                    PillButton {
-                                        text: "Keep Mine";
-                                        fill: MobileColors.warning.with-alpha(0.18);
-                                        text-color: MobileColors.warning;
-                                        bold: true;
-                                        clicked => { root.status = "PillButton: Keep Mine"; }
-                                    }
-                                }
-
-                                VerticalLayout {
-                                    alignment: center;
-                                    PillButton {
-                                        text: "Next";
-                                        clicked => { root.status = "PillButton: Next"; }
-                                    }
-                                }
-                            }
-
-                            SegmentedControl {
-                                vertical-stretch: 0;
-                                options: ["Light", "Dark", "System"];
-                                selected: root.segment-selected;
-                                changed(i) => {
-                                    root.segment-selected = i;
-                                    root.status = "SegmentedControl: selected(" + i + ")";
-                                }
-                            }
+                            width: min(380px, root.width - 2 * Tokens.spacing-large);
+                            height: 680px;
+                            clip: true;
+                            border-radius: 24px;
+                            border-width: Tokens.border-width;
+                            border-color: MobileColors.card-border;
+                            background: MobileColors.page-background;
+                            drop-shadow-blur: 16px;
+                            drop-shadow-color: #00000055;
 
                             VerticalLayout {
-                                vertical-stretch: 0;
-                                ActionRow {
-                                    text: "Settings";
-                                    clicked => { root.status = "ActionRow: Settings"; }
+                                TopBar {
+                                    IconButton {
+                                        icon: TablerIcons.chevron-left;
+                                        clicked => { root.status = "IconButton: back"; }
+                                    }
+
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                    }
+
+                                    UndoRedoBubble {
+                                        can-undo: root.can-undo;
+                                        can-redo: root.can-redo;
+                                        undo => { root.status = "UndoRedoBubble: undo"; }
+                                        redo => { root.status = "UndoRedoBubble: redo"; }
+                                    }
+
+                                    BubbleButton {
+                                        icon: TablerIcons.settings;
+                                        clicked => { root.status = "BubbleButton: settings"; }
+                                    }
                                 }
 
-                                ActionRow {
-                                    text: "History";
-                                    clicked => { root.status = "ActionRow: History"; }
-                                }
+                                Rectangle {
+                                    vertical-stretch: 1;
 
-                                ActionRow {
-                                    text: "Delete";
-                                    tint: MobileColors.danger;
-                                    clicked => { root.status = "ActionRow: Delete"; }
-                                }
-                            }
+                                    ScrollView {
+                                        width: 100%;
+                                        height: 100%;
 
-                            Rectangle {
-                                vertical-stretch: 1;
+                                        VerticalLayout {
+                                            padding: Metrics.gutter;
+                                            spacing: Metrics.spacing-lg;
+
+                                            HorizontalLayout {
+                                                vertical-stretch: 0;
+                                                spacing: Metrics.spacing-sm;
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    BubbleChip {
+                                                        text: "Vault";
+                                                        icon: TablerIcons.files;
+                                                        clicked => { root.status = "BubbleChip: Vault"; }
+                                                    }
+                                                }
+
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    BubbleChip {
+                                                        text: "Sync";
+                                                        icon: TablerIcons.refresh;
+                                                        clicked => { root.status = "BubbleChip: Sync"; }
+                                                    }
+                                                }
+                                            }
+
+                                            HorizontalLayout {
+                                                vertical-stretch: 0;
+                                                spacing: Metrics.spacing-sm;
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    PillButton {
+                                                        text: "Keep Mine";
+                                                        fill: MobileColors.warning.with-alpha(0.18);
+                                                        text-color: MobileColors.warning;
+                                                        bold: true;
+                                                        clicked => { root.status = "PillButton: Keep Mine"; }
+                                                    }
+                                                }
+
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    PillButton {
+                                                        text: "Next";
+                                                        clicked => { root.status = "PillButton: Next"; }
+                                                    }
+                                                }
+                                            }
+
+                                            SegmentedControl {
+                                                vertical-stretch: 0;
+                                                options: ["Light", "Dark", "System"];
+                                                selected: root.segment-selected;
+                                                changed(i) => {
+                                                    root.segment-selected = i;
+                                                    root.status = "SegmentedControl: selected(" + i + ")";
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                vertical-stretch: 0;
+                                                ActionRow {
+                                                    text: "Settings";
+                                                    clicked => { root.status = "ActionRow: Settings"; }
+                                                }
+
+                                                ActionRow {
+                                                    text: "History";
+                                                    clicked => { root.status = "ActionRow: History"; }
+                                                }
+
+                                                ActionRow {
+                                                    text: "Delete";
+                                                    tint: MobileColors.danger;
+                                                    clicked => { root.status = "ActionRow: Delete"; }
+                                                }
+                                            }
+
+                                            Rectangle {
+                                                vertical-stretch: 1;
+                                            }
+                                        }
+                                    }
+
+                                    Fab {
+                                        x: parent.width - self.width - Metrics.gutter;
+                                        y: parent.height - self.height - Metrics.gutter;
+                                        clicked => { root.status = "Fab: clicked"; }
+                                    }
+                                }
                             }
                         }
                     }
-
-                    Fab {
-                        x: parent.width - self.width - Metrics.gutter;
-                        y: parent.height - self.height - Metrics.gutter;
-                        clicked => { root.status = "Fab: clicked"; }
-                    }
-                }
-            }
-        }
-        }
                 }
             }
         }

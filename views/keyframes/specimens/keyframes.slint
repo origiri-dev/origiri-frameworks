@@ -2,10 +2,13 @@
 // as a sheet and as curves, and an empty timeline.
 
 import { Tokens } from "@origiri/tokens.slint";
-import { KeyframeData, KeyframeShape, KeyframeView } from "@origiri-keyframes/keyframes.slint";
+import {
+    KeyframeData,
+    KeyframeShape,
+    KeyframeView,
+} from "@origiri-keyframes/keyframes.slint";
 
 export { Tokens }
-
 component KeyframeStage inherits Window {
     in property <KeyframeData> data;
     in property <string> placeholder;
@@ -88,7 +91,10 @@ export component KeyframeCurvesSpecimen inherits KeyframeStage {
             { index: 2, y: 48px, label: "Position X", depth: 1, selected: true, color: 1 },
         ],
         curves: [
-            { path: "M 0 90 L 16 90 C 90 90 165 30 240 30 C 315 30 390 140 464 140 L 480 140", color: 1 },
+            {
+                path: "M 0 90 L 16 90 C 90 90 165 30 240 30 C 315 30 390 140 464 140 L 480 140",
+                color: 1
+            },
             { path: "M 0 120 L 16 120 L 240 120 L 240 60 L 480 60", color: 2 },
         ],
         keys: [

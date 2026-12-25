@@ -8,27 +8,31 @@ name = "origiri-gallery"
 path = "src/main.rs"
 
 [dependencies]
-origiri          = { workspace = true }
-origiri-appearance = { workspace = true, features = ["system", "winit"] }
-origiri-explorer = { workspace = true }
-origiri-keyboard = { workspace = true }
-origiri-keyframes = { workspace = true }
-origiri-overlay  = { workspace = true }
-origiri-panes    = { workspace = true }
-origiri-richtext = { workspace = true }
+origiri               = { workspace = true }
+origiri-appearance    = { workspace = true, features = ["system", "winit"] }
+origiri-explorer      = { workspace = true }
+origiri-keyboard      = { workspace = true }
+origiri-keyframes     = { workspace = true }
+origiri-overlay       = { workspace = true }
+origiri-panes         = { workspace = true }
+origiri-richtext      = { workspace = true }
 origiri-richtext-flow = { workspace = true }
-origiri-theme    = { workspace = true, features = ["system"] }
-origiri-settings = { workspace = true }
-origiri-timeline = { workspace = true }
-origiri-viewport = { workspace = true }
-origiri-workspace = { workspace = true }
-origiri-windows  = { workspace = true, features = ["backdrop"] }
+origiri-settings      = { workspace = true }
+origiri-theme         = { workspace = true, features = ["system"] }
+origiri-timeline      = { workspace = true }
+origiri-viewport      = { workspace = true }
+origiri-windows       = { workspace = true, features = ["backdrop"] }
+origiri-workspace     = { workspace = true }
 
 # --- Crates.io ---
-png        = { workspace = true }
+png = { workspace = true }
 serde_json = { workspace = true }
-slint      = { workspace = true, features = ["raw-window-handle-06", "renderer-software", "unstable-winit-030"] }
-wgpu       = { workspace = true }
+slint = { workspace = true, features = [
+  "raw-window-handle-06",
+  "renderer-software",
+  "unstable-winit-030",
+] }
+wgpu = { workspace = true }
 
 [dev-dependencies]
 origiri-build       = { workspace = true }

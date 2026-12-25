@@ -190,13 +190,23 @@ pub fn find_tab_strip_target(rects: &[PaneRect], x: f32, y: f32) -> Option<(i32,
         return Some((tab.id, index.max(0) as usize));
     }
     // Before the tabs, or past them.
-    let part = rects.iter().find(|r| r.kind == CellKind::GroupGrip && r.rect.contains(x, y));
+    let part = rects
+        .iter()
+        .find(|r| r.kind == CellKind::GroupGrip && r.rect.contains(x, y));
     if let Some(grip) = part {
         return Some((grip.id, 0));
     }
-    let rest = |r: &&PaneRect| matches!(r.kind, CellKind::TabAdd | CellKind::GroupMenu | CellKind::DrawerRail);
+    let rest = |r: &&PaneRect| {
+        matches!(
+            r.kind,
+            CellKind::TabAdd | CellKind::GroupMenu | CellKind::DrawerRail
+        )
+    };
     let strip = rects.iter().filter(rest).find(over)?;
-    let count = rects.iter().filter(|r| is_tab(r) && r.id == strip.id).count();
+    let count = rects
+        .iter()
+        .filter(|r| is_tab(r) && r.id == strip.id)
+        .count();
     Some((strip.id, count))
 }
 
@@ -209,16 +219,29 @@ pub fn tab_insertion_line_rect(rects: &[PaneRect], group_id: i32, index: usize) 
     let Some(last) = tabs.last() else {
         // No tab yet: all of the strip.
         let kinds = [CellKind::DrawerRail, CellKind::TabAdd];
-        return rects.iter().find(|r| kinds.contains(&r.kind) && r.id == group_id).map(|r| r.rect);
+        return rects
+            .iter()
+            .find(|r| kinds.contains(&r.kind) && r.id == group_id)
+            .map(|r| r.rect);
     };
     let (tab, after) = match tabs.get(index) {
         Some(tab) => (*tab, 0.0),
         None => (*last, 1.0),
     };
     Some(if tab.extra > 0.0 {
-        Rect::new(tab.rect.x, tab.rect.y + tab.rect.h * after - 1.5, tab.rect.w, 3.0)
+        Rect::new(
+            tab.rect.x,
+            tab.rect.y + tab.rect.h * after - 1.5,
+            tab.rect.w,
+            3.0,
+        )
     } else {
-        Rect::new(tab.rect.x + tab.rect.w * after - 1.5, tab.rect.y, 3.0, tab.rect.h)
+        Rect::new(
+            tab.rect.x + tab.rect.w * after - 1.5,
+            tab.rect.y,
+            3.0,
+            tab.rect.h,
+        )
     })
 }
 
@@ -447,7 +470,11 @@ fn insert_at_split(
             return false;
         };
         let old = std::mem::replace(node, placeholder());
-        let children = if before { pair(new_node, old, 0.5) } else { pair(old, new_node, 0.5) };
+        let children = if before {
+            pair(new_node, old, 0.5)
+        } else {
+            pair(old, new_node, 0.5)
+        };
         *node = PaneNode::Split {
             id: None,
             orientation: orientation.to_string(),
@@ -518,7 +545,11 @@ fn apply_split_root(
         } if root_orientation == orientation => {
             let insert_idx = if before { 0 } else { children.len() };
             let panes = children.iter().filter(|c| !c.node.is_toolbar()).count();
-            let new_share = if dragged.is_toolbar() { 0.0 } else { 1.0 / (panes as f64 + 1.0) };
+            let new_share = if dragged.is_toolbar() {
+                0.0
+            } else {
+                1.0 / (panes as f64 + 1.0)
+            };
             children.insert(
                 insert_idx,
                 SplitChild {
@@ -535,7 +566,11 @@ fn apply_split_root(
             Ok(())
         }
         other => {
-            let children = if before { pair(dragged, other, 0.5) } else { pair(other, dragged, 0.5) };
+            let children = if before {
+                pair(dragged, other, 0.5)
+            } else {
+                pair(other, dragged, 0.5)
+            };
             *root = PaneNode::Split {
                 id: None,
                 orientation: orientation.to_string(),

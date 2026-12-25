@@ -2,15 +2,25 @@
 
 import { Tokens } from "@origiri/tokens.slint";
 import { MenuState } from "@origiri/widgets/menu_state.slint";
-import { MenuBar, MenuBarMenu, MenuEntry } from "@origiri/widgets/menu_bar.slint";
+import {
+    MenuBar,
+    MenuBarMenu,
+    MenuEntry,
+} from "@origiri/widgets/menu_bar.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
 import { MenuItemKind } from "@origiri/paint/menu_lead.slint";
 
 export { Tokens }
-
 export component MenuBarSpecimen inherits Window {
-    in property <[MenuBarMenu]> menus: [{ id: "file", label: "File", items: [{ id: "new", label: "New", enabled: true }, { id: "open", label: "Open", enabled: true }] }, { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }];
+    in property <[MenuBarMenu]> menus: [
+        {
+            id: "file",
+            label: "File",
+            items: [{ id: "new", label: "New", enabled: true }, { id: "open", label: "Open", enabled: true }]
+        },
+        { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }
+    ];
 
     // Room for what a press opens.
     preferred-width: 360px;
@@ -30,7 +40,21 @@ export component MenuBarSpecimen inherits Window {
 
 // Menus with a submenu and a separator (keyboard probes walk it).
 export component MenuBarNested inherits Window {
-    in property <[MenuBarMenu]> menus: [{ id: "file", label: "File", items: [{ id: "new", label: "New", enabled: true }, { id: "recent", label: "Open Recent", enabled: true, kind: MenuItemKind.submenu }, { id: "a", label: "notes.md", enabled: true, nested-in: 2 }, { id: "b", label: "todo.md", enabled: true, nested-in: 2 }, { kind: MenuItemKind.separator }, { id: "quit", label: "Quit", enabled: true }] }, { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }];
+    in property <[MenuBarMenu]> menus: [
+        {
+            id: "file",
+            label: "File",
+            items: [
+                { id: "new", label: "New", enabled: true },
+                { id: "recent", label: "Open Recent", enabled: true, kind: MenuItemKind.submenu },
+                { id: "a", label: "notes.md", enabled: true, nested-in: 2 },
+                { id: "b", label: "todo.md", enabled: true, nested-in: 2 },
+                { kind: MenuItemKind.separator },
+                { id: "quit", label: "Quit", enabled: true }
+            ]
+        },
+        { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }
+    ];
 
     preferred-width: 480px;
     preferred-height: 220px;
@@ -57,25 +81,69 @@ export component MenuBarOpen inherits MenuBarNested {
 
 // Toggles, an entry with an icon and one with nothing: their labels line up.
 export component MenuBarToggles inherits MenuBarNested {
-    menus: [{ id: "view", label: "View", items: [{ id: "undo", label: "Undo", icon: TablerIcons.arrow-back-up, has-icon: true, enabled: true }, { id: "fit", label: "Fit", enabled: true }, { kind: MenuItemKind.separator }, { id: "grid", label: "Grid", kind: MenuItemKind.toggle, enabled: true, checked: true }, { id: "flip", label: "Flip", kind: MenuItemKind.toggle, enabled: true }] }];
+    menus: [
+        {
+            id: "view",
+            label: "View",
+            items: [
+                {
+                    id: "undo",
+                    label: "Undo",
+                    icon: TablerIcons.arrow-back-up,
+                    has-icon: true,
+                    enabled: true
+                },
+                { id: "fit", label: "Fit", enabled: true },
+                { kind: MenuItemKind.separator },
+                { id: "grid", label: "Grid", kind: MenuItemKind.toggle, enabled: true, checked: true },
+                { id: "flip", label: "Flip", kind: MenuItemKind.toggle, enabled: true }
+            ]
+        }
+    ];
     init => { MenuState.open("specimen", 0); }
 }
 
 // A menu that picks one of its entries.
 export component MenuBarChoice inherits MenuBarNested {
-    menus: [{ id: "type", label: "Layers", choice: "layers", items: [{ id: "color", label: "Color", enabled: true }, { id: "layers", label: "Layers", enabled: true }] }];
+    menus: [
+        {
+            id: "type",
+            label: "Layers",
+            choice: "layers",
+            items: [
+                { id: "color", label: "Color", enabled: true },
+                { id: "layers", label: "Layers", enabled: true }
+            ]
+        }
+    ];
     init => { MenuState.open("specimen", 0); }
 }
 
 // The same with icons: the current one's row is filled.
 export component MenuBarIconChoice inherits MenuBarNested {
-    menus: [{ id: "type", label: "Layers", choice: "layers", items: [{ id: "color", label: "Color", icon: TablerIcons.palette, has-icon: true, enabled: true }, { id: "layers", label: "Layers", icon: TablerIcons.stack, has-icon: true, enabled: true }] }];
+    menus: [
+        {
+            id: "type",
+            label: "Layers",
+            choice: "layers",
+            items: [
+                { id: "color", label: "Color", icon: TablerIcons.palette, has-icon: true, enabled: true },
+                { id: "layers", label: "Layers", icon: TablerIcons.stack, has-icon: true, enabled: true }
+            ]
+        }
+    ];
     init => { MenuState.open("specimen", 0); }
 }
 
 // More menus than room: the last ones move into "...".
 export component MenuBarOverflow inherits Window {
-    in property <[MenuBarMenu]> menus: [{ id: "file", label: "File", items: [{ id: "new", label: "New", enabled: true }] }, { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }, { id: "view", label: "View", items: [{ id: "zoom", label: "Zoom", enabled: true }] }, { id: "window", label: "Window", items: [{ id: "tile", label: "Tile", enabled: true }] }, { id: "help", label: "Help", items: [{ id: "about", label: "About", enabled: true }] }];
+    in property <[MenuBarMenu]> menus: [
+        { id: "file", label: "File", items: [{ id: "new", label: "New", enabled: true }] },
+        { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] },
+        { id: "view", label: "View", items: [{ id: "zoom", label: "Zoom", enabled: true }] },
+        { id: "window", label: "Window", items: [{ id: "tile", label: "Tile", enabled: true }] },
+        { id: "help", label: "Help", items: [{ id: "about", label: "About", enabled: true }] }
+    ];
 
     preferred-width: 480px;
     preferred-height: 200px;
@@ -107,7 +175,16 @@ export component MenuBarMoreOpen inherits MenuBarOverflow {
 
 // A menu open on a long entry (wider than the 160px floor): the column expands to fit.
 export component MenuBarLongItemOpen inherits Window {
-    in property <[MenuBarMenu]> menus: [{ id: "file", label: "File", items: [{ id: "export", label: "Export OpenRaster (.ora)...  (Ctrl+Shift+E)", enabled: true }, { id: "quit", label: "Quit", enabled: true }] }];
+    in property <[MenuBarMenu]> menus: [
+        {
+            id: "file",
+            label: "File",
+            items: [
+                { id: "export", label: "Export OpenRaster (.ora)...  (Ctrl+Shift+E)", enabled: true },
+                { id: "quit", label: "Quit", enabled: true }
+            ]
+        }
+    ];
 
     preferred-width: 480px;
     preferred-height: 160px;
@@ -129,7 +206,20 @@ export component MenuBarLongItemOpen inherits Window {
 // A pinned first menu (it names what the bar belongs to) stays when the
 // rest move into "...", eliding its label to leave room for "...".
 export component MenuBarPinned inherits Window {
-    in property <[MenuBarMenu]> menus: [{ id: "type", label: "Explorer", icon: TablerIcons.folder, has-icon: true, chevron: true, bold: true, pinned: true, items: [{ id: "grid", label: "File grid", enabled: true }] }, { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }, { id: "view", label: "View", items: [{ id: "zoom", label: "Zoom", enabled: true }] }];
+    in property <[MenuBarMenu]> menus: [
+        {
+            id: "type",
+            label: "Explorer",
+            icon: TablerIcons.folder,
+            has-icon: true,
+            chevron: true,
+            bold: true,
+            pinned: true,
+            items: [{ id: "grid", label: "File grid", enabled: true }]
+        },
+        { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] },
+        { id: "view", label: "View", items: [{ id: "zoom", label: "Zoom", enabled: true }] }
+    ];
 
     // Room for what a press opens.
     preferred-width: 240px;

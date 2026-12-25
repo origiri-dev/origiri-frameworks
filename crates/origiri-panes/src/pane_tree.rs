@@ -49,7 +49,11 @@ pub enum PaneNode {
         horizontal: bool,
         /// How far the pane shown over the others while it is folded reaches
         /// out from the rail, once the user changed that.
-        #[serde(default, rename = "overlaySize", skip_serializing_if = "Option::is_none")]
+        #[serde(
+            default,
+            rename = "overlaySize",
+            skip_serializing_if = "Option::is_none"
+        )]
         overlay_size: Option<f32>,
     },
     Pane {
@@ -60,7 +64,11 @@ pub enum PaneNode {
         #[serde(default = "default_props")]
         props: Value,
         /// The user hid its header; a mark in its corner is left.
-        #[serde(default, rename = "headerHidden", skip_serializing_if = "std::ops::Not::not")]
+        #[serde(
+            default,
+            rename = "headerHidden",
+            skip_serializing_if = "std::ops::Not::not"
+        )]
         header_hidden: bool,
     },
     /// A bar of a fixed thickness, across the split it is in
@@ -123,7 +131,9 @@ impl PaneNode {
     /// How many children a tabs or drawer group has.
     pub fn group_len(&self) -> Option<usize> {
         match self {
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => Some(children.len()),
+            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+                Some(children.len())
+            }
             _ => None,
         }
     }
@@ -770,10 +780,7 @@ fn split_node_rec(
     new_pane: PaneNode,
 ) -> bool {
     if node.id() == Some(target_id) {
-        let old_node = std::mem::replace(
-            node,
-            PaneNode::pane(-1, String::new(), String::new()),
-        );
+        let old_node = std::mem::replace(node, PaneNode::pane(-1, String::new(), String::new()));
         *node = PaneNode::Split {
             id: None,
             orientation: orientation.to_string(),

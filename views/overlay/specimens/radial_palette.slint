@@ -2,22 +2,80 @@
 
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { RadialPalette, PaletteSlotData } from "@origiri-overlay/radial_palette.slint";
+import {
+    RadialPalette,
+    PaletteSlotData,
+} from "@origiri-overlay/radial_palette.slint";
 
 export { Tokens }
-
 export component RadialPaletteSpecimen inherits Window {
     // The keyboard cursor: the arrows move it, as an owner would.
     in-out property <int> cursor: 0;
     in property <[PaletteSlotData]> slots: [
-        { label: "1", icon: TablerIcons.home, has-icon: true, cx: 160px, cy: 38px, active: root.cursor == 0 },
-        { label: "2", icon: TablerIcons.users, has-icon: true, cx: 246.27px, cy: 73.73px, active: root.cursor == 1 },
-        { label: "3", icon: TablerIcons.keyboard, has-icon: true, cx: 282px, cy: 160px, active: root.cursor == 2 },
-        { label: "4", icon: TablerIcons.toggle-left, has-icon: true, cx: 246.27px, cy: 246.27px, active: root.cursor == 3 },
-        { label: "5", icon: TablerIcons.device-desktop, has-icon: true, cx: 160px, cy: 282px, active: root.cursor == 4 },
-        { label: "6", icon: TablerIcons.copy, has-icon: true, cx: 73.73px, cy: 246.27px, active: root.cursor == 5 },
-        { label: "7", icon: TablerIcons.pin, has-icon: true, cx: 38px, cy: 160px, active: root.cursor == 6 },
-        { label: "8", icon: TablerIcons.adjustments, has-icon: true, cx: 73.73px, cy: 73.73px, active: root.cursor == 7 },
+        {
+            label: "1",
+            icon: TablerIcons.home,
+            has-icon: true,
+            cx: 160px,
+            cy: 38px,
+            active: root.cursor == 0
+        },
+        {
+            label: "2",
+            icon: TablerIcons.users,
+            has-icon: true,
+            cx: 246.27px,
+            cy: 73.73px,
+            active: root.cursor == 1
+        },
+        {
+            label: "3",
+            icon: TablerIcons.keyboard,
+            has-icon: true,
+            cx: 282px,
+            cy: 160px,
+            active: root.cursor == 2
+        },
+        {
+            label: "4",
+            icon: TablerIcons.toggle-left,
+            has-icon: true,
+            cx: 246.27px,
+            cy: 246.27px,
+            active: root.cursor == 3
+        },
+        {
+            label: "5",
+            icon: TablerIcons.device-desktop,
+            has-icon: true,
+            cx: 160px,
+            cy: 282px,
+            active: root.cursor == 4
+        },
+        {
+            label: "6",
+            icon: TablerIcons.copy,
+            has-icon: true,
+            cx: 73.73px,
+            cy: 246.27px,
+            active: root.cursor == 5
+        },
+        {
+            label: "7",
+            icon: TablerIcons.pin,
+            has-icon: true,
+            cx: 38px,
+            cy: 160px,
+            active: root.cursor == 6
+        },
+        {
+            label: "8",
+            icon: TablerIcons.adjustments,
+            has-icon: true,
+            cx: 73.73px,
+            cy: 73.73px,
+            active: root.cursor == 7
+        },
     ];
 
     preferred-width: 360px;

@@ -115,7 +115,9 @@ export component MenuBarClearanceHarness inherits Window {
             tb := ToolBar {
                 VerticalLayout {
                     alignment: center;
-                    ActionButton { text: "Action"; }
+                    ActionButton {
+                        text: "Action";
+                    }
                 }
             }
 
@@ -134,9 +136,33 @@ export component MenuBarClearanceHarness inherits Window {
                                 height: 20px;
                                 owner: "harness-pane";
                                 menus: [
-                                    { id: "file", label: "ファイル", icon: @image-url(""), has-icon: false, chevron: false, bold: false, items: [] },
-                                    { id: "add", label: "追加", icon: @image-url(""), has-icon: false, chevron: false, bold: false, items: [] },
-                                    { id: "view", label: "表示", icon: @image-url(""), has-icon: false, chevron: false, bold: false, items: [] },
+                                    {
+                                        id: "file",
+                                        label: "ファイル",
+                                        icon: @image-url(""),
+                                        has-icon: false,
+                                        chevron: false,
+                                        bold: false,
+                                        items: []
+                                    },
+                                    {
+                                        id: "add",
+                                        label: "追加",
+                                        icon: @image-url(""),
+                                        has-icon: false,
+                                        chevron: false,
+                                        bold: false,
+                                        items: []
+                                    },
+                                    {
+                                        id: "view",
+                                        label: "表示",
+                                        icon: @image-url(""),
+                                        has-icon: false,
+                                        chevron: false,
+                                        bold: false,
+                                        items: []
+                                    },
                                 ];
                             }
                         }
@@ -154,8 +180,32 @@ export component MenuBarClearanceHarness inherits Window {
             PaneHost {
                 height: 140px;
                 cells: [
-                    { id: 1, child-id: -1, kind: "header", x: 0px, y: 0px, width: 640px, height: 32px, title: "Board", view-type: "board", active: true, menus: [] },
-                    { id: 1, child-id: -1, kind: "content", x: 0px, y: 32px, width: 640px, height: 108px, title: "Board", view-type: "board", active: true, menus: [] },
+                    {
+                        id: 1,
+                        child-id: -1,
+                        kind: "header",
+                        x: 0px,
+                        y: 0px,
+                        width: 640px,
+                        height: 32px,
+                        title: "Board",
+                        view-type: "board",
+                        active: true,
+                        menus: []
+                    },
+                    {
+                        id: 1,
+                        child-id: -1,
+                        kind: "content",
+                        x: 0px,
+                        y: 32px,
+                        width: 640px,
+                        height: 108px,
+                        title: "Board",
+                        view-type: "board",
+                        active: true,
+                        menus: []
+                    },
                 ];
             }
         }

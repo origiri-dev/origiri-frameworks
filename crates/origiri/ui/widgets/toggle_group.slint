@@ -68,7 +68,7 @@ export component ToggleGroup inherits NavigableFrame {
     // Which segment is chosen and where: it reports itself (segments differ in
     // size), and the raised segment slides there.
     property <int> selected-index: -1;
-    property <{x: length, y: length, width: length, height: length}> selected-place;
+    property <{ x: length, y: length, width: length, height: length }> selected-place;
 
     if root.selected-index >= 0: raised := Raised {
         x: root.selected-place.x;
@@ -115,7 +115,7 @@ export component ToggleGroup inherits NavigableFrame {
 
             property <bool> chosen: item.id == root.selected-id;
             // Its place while chosen (one value, so one handler watches it).
-            property <{x: length, y: length, width: length, height: length}> place: !self.chosen ? { x: -1px }
+            property <{ x: length, y: length, width: length, height: length }> place: !self.chosen ? { x: -1px }
                 : { x: self.x, y: self.y, width: self.width, height: self.height };
             property <color> ink: self.chosen ? Tokens.on(root.ground).value-on-text : item-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
 
@@ -176,7 +176,9 @@ export component ToggleGroup inherits NavigableFrame {
             }
 
             if root.icon-only: Tooltip {
-                ToolTip { text: item.label; }
+                ToolTip {
+                    text: item.label;
+                }
             }
         }
     }

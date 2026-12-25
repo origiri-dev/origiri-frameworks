@@ -70,8 +70,8 @@ export component HeaderMenuBar inherits Rectangle {
         slot == root.overflow-index
             ? (step < 0 && root.hidden-from > 0 ? root.hidden-from - 1 : -1)
             : (slot + step >= 0 && slot + step < root.hidden-from
-                ? slot + step
-                : (step > 0 && root.overflowing ? root.overflow-index : -1))
+            ? slot + step
+            : (step > 0 && root.overflowing ? root.overflow-index : -1))
     }
 
     function open(index: int, x: length) {
@@ -123,7 +123,6 @@ export component HeaderMenuBar inherits Rectangle {
                 accessible-enabled: item.enabled;
                 accessible-action-default => { root.open(i, item-rect.x); }
                 width: item-label.preferred-width + Tokens.spacing-medium * 2;
-
 
                 // Geometry the bar needs from its laid-out titles.
                 init => {

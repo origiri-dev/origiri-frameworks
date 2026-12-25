@@ -5,10 +5,13 @@
 import { ScrollView } from "std-widgets.slint";
 import { Tokens } from "@origiri/tokens.slint";
 import { Card } from "@origiri/paint/card.slint";
-import { ReorderList, ReorderItem, ReorderHandle } from "@origiri/assembly/reorder.slint";
+import {
+    ReorderList,
+    ReorderItem,
+    ReorderHandle,
+} from "@origiri/assembly/reorder.slint";
 
 export { Tokens }
-
 export component ReorderListSpecimen inherits Window {
     in property <[string]> rows: ["Alpha", "Beta", "Gamma"];
 

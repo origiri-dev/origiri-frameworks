@@ -6,7 +6,8 @@ import {
     SectionLabel,
     ColorSwatchRow,
     StatusBar,
-    ToggleGroup, ToggleItem,
+    ToggleGroup,
+    ToggleItem,
 } from "@origiri/widgets.slint";
 import { PageHeader } from "../page_header.slint";
 
@@ -58,267 +59,307 @@ export component SettingsPage inherits Rectangle {
                 padding: Tokens.spacing-large;
                 spacing: Tokens.spacing-large;
 
-            PageHeader {
-                title: "Theme & Appearance Settings";
-                description: "テーマプリセット、アクセントカラー、角丸、枠線幅、UIスケールをリアルタイムに変更できます。";
-
-                VerticalLayout {
-                    alignment: center;
-                    ActionButton {
-                        text: "デフォルトに戻す";
-                        clicked => {
-                            root.reset-defaults();
-                            root.status = "Reset to defaults";
-                        }
-                    }
-                }
-            }
-
-            // Section 1: Color & Theme (Scheme, Variant, Accent)
-            Section {
-                title: "1. カラー設定 (Color & Theme)";
-
-                SectionLabel { text: "カラーテーマ (Scheme)"; }
-
-                AdaptiveToggleGroup {
-                    width: 100%;
-                    items: [{ id: "system", label: "System" }, { id: "light-dark", label: "Light and Dark" }, { id: "origiri", label: "Origiri" }, { id: "fluent", label: "Fluent" }, { id: "cupertino", label: "Cupertino" }, { id: "blender", label: "Blender" }, { id: "tokyonight", label: "TokyoNight" }, { id: "catppuccin", label: "Catppuccin" }, { id: "flexoki", label: "Flexoki" }];
-                    selected-id <=> root.current-scheme;
-                    selected(id) => {
-                        root.set-scheme(id);
-                        root.status = "Scheme: " + id;
-                    }
-                }
-
-                if root.current-scheme == "origiri": Rectangle {
-                    background: Tokens.surface-raised;
-                    border-radius: Tokens.corner-radius;
+                PageHeader {
+                    title: "Theme & Appearance Settings";
+                    description: "テーマプリセット、アクセントカラー、角丸、枠線幅、UIスケールをリアルタイムに変更できます。";
 
                     VerticalLayout {
-                        padding: Tokens.spacing-medium;
-
-                        Text {
-                            text: "Origiriテーマ: おにぎりをモチーフにした配色。ライトは「塩むすび」、ダークは上質な焼き海苔の漆黒に米粒トーンの「海苔むすび」、さらに漆黒海苔の上に白いご飯が乗るバイカラーの「海苔むすび (白米カード)」も選べます。アクセントは紀州南高梅の真紅 (#d43838) です。";
-                            color: Tokens.on(Ground.raised).text-secondary;
-                            font-size: Tokens.font-size-small;
-                            wrap: word-wrap;
-                        }
-                    }
-                }
-
-                if root.current-scheme == "fluent": Rectangle {
-                    background: Tokens.surface-raised;
-                    border-radius: Tokens.corner-radius;
-
-                    VerticalLayout {
-                        padding: Tokens.spacing-medium;
-
-                        Text {
-                            text: "Fluentテーマ: Windows 11 Fluent Design / WinUI 3 のニュートラルサーフェストークンに準拠した配色です。";
-                            color: Tokens.on(Ground.raised).text-secondary;
-                            font-size: Tokens.font-size-small;
-                            wrap: word-wrap;
-                        }
-                    }
-                }
-
-                if root.current-scheme == "blender": Rectangle {
-                    background: Tokens.surface-raised;
-                    border-radius: Tokens.corner-radius;
-
-                    VerticalLayout {
-                        padding: Tokens.spacing-medium;
-
-                        Text {
-                            text: "Blenderテーマ: DCCツールBlender公式準拠のダークグレー (#303030) とBlenderブルー (#4772b3)。無彩色を基調とした精密な作業用配色です。";
-                            color: Tokens.on(Ground.raised).text-secondary;
-                            font-size: Tokens.font-size-small;
-                            wrap: word-wrap;
-                        }
-                    }
-                }
-                if root.variants.length > 0: VerticalLayout {
-                    spacing: Tokens.spacing-medium;
-
-                    SectionLabel { text: "Variant"; }
-
-                    HorizontalLayout {
-                        alignment: start;
-
-                        ToggleGroup {
-                            items: root.variants;
-                            selected-id <=> root.current-variant;
-                            selected(id) => {
-                                root.set-variant(id);
-                                root.status = "Variant: " + id;
+                        alignment: center;
+                        ActionButton {
+                            text: "デフォルトに戻す";
+                            clicked => {
+                                root.reset-defaults();
+                                root.status = "Reset to defaults";
                             }
                         }
                     }
                 }
 
-                SectionLabel { text: "アクセントカラー (Accent Color)"; }
+                // Section 1: Color & Theme (Scheme, Variant, Accent)
+            Section {
+                    title: "1. カラー設定 (Color & Theme)";
 
-                HorizontalLayout {
-                    spacing: Tokens.spacing-medium;
-                    alignment: start;
+                    SectionLabel {
+                        text: "カラーテーマ (Scheme)";
+                    }
 
-                    VerticalLayout {
-                        alignment: center;
-
-                        ToggleGroup {
-                            items: [{ id: "system", label: "システム (System)" }, { id: "default", label: "テーマ標準" }];
-                            selected-id <=> root.current-accent-mode;
-                            selected(id) => {
-                                if (id == "system") {
-                                    root.set-accent-system();
-                                } else {
-                                    root.set-accent("");
-                                }
-                                root.status = "Accent: " + id;
-                            }
+                    AdaptiveToggleGroup {
+                        width: 100%;
+                        items: [
+                            { id: "system", label: "System" },
+                            { id: "light-dark", label: "Light and Dark" },
+                            { id: "origiri", label: "Origiri" },
+                            { id: "fluent", label: "Fluent" },
+                            { id: "cupertino", label: "Cupertino" },
+                            { id: "blender", label: "Blender" },
+                            { id: "tokyonight", label: "TokyoNight" },
+                            { id: "catppuccin", label: "Catppuccin" },
+                            { id: "flexoki", label: "Flexoki" }
+                        ];
+                        selected-id <=> root.current-scheme;
+                        selected(id) => {
+                            root.set-scheme(id);
+                            root.status = "Scheme: " + id;
                         }
                     }
 
-                    VerticalLayout {
-                        alignment: center;
-                        ColorSwatchRow {
-                            swatches: root.accent-colors;
-                            selected-color: root.current-accent-mode == "custom" ? root.current-accent-color : transparent;
-                            picked(i) => {
-                                root.set-accent(root.accent-hexes[i]);
-                                root.status = "Accent: " + root.accent-hexes[i];
-                            }
-                        }
-                    }
-                }
-            }
+                    if root.current-scheme == "origiri": Rectangle {
+                        background: Tokens.surface-raised;
+                        border-radius: Tokens.corner-radius;
 
-            // Section 2: Corner Radius
-            Section {
-                title: "2. コーナー半径 (Corner Radius)";
-
-                Text {
-                    text: "※ Blenderらしさを出すには「なし (0px)」または「小 (4px)」が最適です。";
-                    color: Tokens.on(Ground.surface).text-secondary;
-                    font-size: Tokens.font-size-small;
-                }
-
-                ToggleGroup {
-                    items: [{ id: "none", label: "なし (0px)" }, { id: "small", label: "小 (4px)" }, { id: "medium", label: "中 (8px)" }, { id: "large", label: "大 (12px)" }, { id: "full", label: "円 (Full)" }];
-                    selected-id <=> root.current-corner-radius;
-                    selected(id) => {
-                        root.set-corner-radius(id);
-                        root.status = "Corner Radius: " + id;
-                    }
-                }
-            }
-
-            // Section 3: Border Width
-            Section {
-                title: "3. ボーダー幅 (Border Width)";
-
-                Text {
-                    text: "※ Blenderらしさを出すには「細 (0.5px)」または「標準 (1px)」が最適です。";
-                    color: Tokens.on(Ground.surface).text-secondary;
-                    font-size: Tokens.font-size-small;
-                }
-
-                ToggleGroup {
-                    items: [{ id: "none", label: "なし (0px)" }, { id: "thin", label: "細 (0.5px)" }, { id: "default", label: "標準 (1px)" }, { id: "thick", label: "太 (2px)" }];
-                    selected-id <=> root.current-border-width;
-                    selected(id) => {
-                        root.set-border-width(id);
-                        root.status = "Border Width: " + id;
-                    }
-                }
-            }
-
-            // Section 4: UI Scale
-            Section {
-                title: "4. UI スケール (余白・サイズ)";
-
-                ToggleGroup {
-                    items: [{ id: "0.8", label: "0.8x" }, { id: "1.0", label: "1.0x" }, { id: "1.2", label: "1.2x" }, { id: "1.5", label: "1.5x" }];
-                    selected-id <=> root.current-ui-scale;
-                    selected(id) => {
-                        root.set-ui-scale(id);
-                        root.status = "UI Scale: " + id + "x";
-                    }
-                }
-            }
-
-            // Section 5: Animation Speed
-            Section {
-                title: "5. アニメーション速度";
-
-                ToggleGroup {
-                    items: [{ id: "none", label: "なし (0ms)" }, { id: "fast", label: "速い (Fast)" }, { id: "normal", label: "標準 (Normal)" }, { id: "slow", label: "遅い (Slow)" }];
-                    selected-id <=> root.current-anim-speed;
-                    selected(id) => {
-                        root.set-anim-speed(id);
-                        root.status = "Animation: " + id;
-                    }
-                }
-            }
-
-            // Live Preview Section
-            Section {
-                title: "ライブプレビュー (Current Theme Preview)";
-
-                HorizontalLayout {
-                    spacing: Tokens.spacing-medium;
-                    alignment: start;
-
-                    VerticalLayout {
-                        alignment: center;
-                        ActionButton {
-                            text: "Primary Button";
-                            emphasis: primary;
-                            clicked => { root.status = "Preview: Primary Button clicked"; }
-                        }
-                    }
-
-                    VerticalLayout {
-                        alignment: center;
-                        ActionButton {
-                            text: "Secondary Button";
-                            clicked => { root.status = "Preview: Secondary Button clicked"; }
-                        }
-                    }
-
-                    VerticalLayout {
-                        alignment: center;
-                        ActionButton {
-                            text: "Destructive Button";
-                            emphasis: destructive;
-                            clicked => { root.status = "Preview: Destructive Button clicked"; }
-                        }
-                    }
-
-                    VerticalLayout {
-                        alignment: center;
-                        Rectangle {
-                            width: 120px;
-                            height: 32px;
-                            border-radius: Tokens.corner-radius;
-                            background: Tokens.surface-raised;
-                            border-width: Tokens.border-width;
-                            border-color: Tokens.on(Ground.raised).border;
+                        VerticalLayout {
+                            padding: Tokens.spacing-medium;
 
                             Text {
-                                width: 100%;
-                                height: 100%;
-                                text: "Surface-Raised";
-                                color: Tokens.text-primary;
+                                text: "Origiriテーマ: おにぎりをモチーフにした配色。ライトは「塩むすび」、ダークは上質な焼き海苔の漆黒に米粒トーンの「海苔むすび」、さらに漆黒海苔の上に白いご飯が乗るバイカラーの「海苔むすび (白米カード)」も選べます。アクセントは紀州南高梅の真紅 (#d43838) です。";
+                                color: Tokens.on(Ground.raised).text-secondary;
                                 font-size: Tokens.font-size-small;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    if root.current-scheme == "fluent": Rectangle {
+                        background: Tokens.surface-raised;
+                        border-radius: Tokens.corner-radius;
+
+                        VerticalLayout {
+                            padding: Tokens.spacing-medium;
+
+                            Text {
+                                text: "Fluentテーマ: Windows 11 Fluent Design / WinUI 3 のニュートラルサーフェストークンに準拠した配色です。";
+                                color: Tokens.on(Ground.raised).text-secondary;
+                                font-size: Tokens.font-size-small;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    if root.current-scheme == "blender": Rectangle {
+                        background: Tokens.surface-raised;
+                        border-radius: Tokens.corner-radius;
+
+                        VerticalLayout {
+                            padding: Tokens.spacing-medium;
+
+                            Text {
+                                text: "Blenderテーマ: DCCツールBlender公式準拠のダークグレー (#303030) とBlenderブルー (#4772b3)。無彩色を基調とした精密な作業用配色です。";
+                                color: Tokens.on(Ground.raised).text-secondary;
+                                font-size: Tokens.font-size-small;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                    if root.variants.length > 0: VerticalLayout {
+                        spacing: Tokens.spacing-medium;
+
+                        SectionLabel {
+                            text: "Variant";
+                        }
+
+                        HorizontalLayout {
+                            alignment: start;
+
+                            ToggleGroup {
+                                items: root.variants;
+                                selected-id <=> root.current-variant;
+                                selected(id) => {
+                                    root.set-variant(id);
+                                    root.status = "Variant: " + id;
+                                }
+                            }
+                        }
+                    }
+
+                    SectionLabel {
+                        text: "アクセントカラー (Accent Color)";
+                    }
+
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-medium;
+                        alignment: start;
+
+                        VerticalLayout {
+                            alignment: center;
+
+                            ToggleGroup {
+                                items: [
+                                    { id: "system", label: "システム (System)" },
+                                    { id: "default", label: "テーマ標準" }
+                                ];
+                                selected-id <=> root.current-accent-mode;
+                                selected(id) => {
+                                    if (id == "system") {
+                                        root.set-accent-system();
+                                    } else {
+                                        root.set-accent("");
+                                    }
+                                    root.status = "Accent: " + id;
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            ColorSwatchRow {
+                                swatches: root.accent-colors;
+                                selected-color: root.current-accent-mode == "custom" ? root.current-accent-color : transparent;
+                                picked(i) => {
+                                    root.set-accent(root.accent-hexes[i]);
+                                    root.status = "Accent: " + root.accent-hexes[i];
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Section 2: Corner Radius
+            Section {
+                    title: "2. コーナー半径 (Corner Radius)";
+
+                    Text {
+                        text: "※ Blenderらしさを出すには「なし (0px)」または「小 (4px)」が最適です。";
+                        color: Tokens.on(Ground.surface).text-secondary;
+                        font-size: Tokens.font-size-small;
+                    }
+
+                    ToggleGroup {
+                        items: [
+                            { id: "none", label: "なし (0px)" },
+                            { id: "small", label: "小 (4px)" },
+                            { id: "medium", label: "中 (8px)" },
+                            { id: "large", label: "大 (12px)" },
+                            { id: "full", label: "円 (Full)" }
+                        ];
+                        selected-id <=> root.current-corner-radius;
+                        selected(id) => {
+                            root.set-corner-radius(id);
+                            root.status = "Corner Radius: " + id;
+                        }
+                    }
+                }
+
+                // Section 3: Border Width
+            Section {
+                    title: "3. ボーダー幅 (Border Width)";
+
+                    Text {
+                        text: "※ Blenderらしさを出すには「細 (0.5px)」または「標準 (1px)」が最適です。";
+                        color: Tokens.on(Ground.surface).text-secondary;
+                        font-size: Tokens.font-size-small;
+                    }
+
+                    ToggleGroup {
+                        items: [
+                            { id: "none", label: "なし (0px)" },
+                            { id: "thin", label: "細 (0.5px)" },
+                            { id: "default", label: "標準 (1px)" },
+                            { id: "thick", label: "太 (2px)" }
+                        ];
+                        selected-id <=> root.current-border-width;
+                        selected(id) => {
+                            root.set-border-width(id);
+                            root.status = "Border Width: " + id;
+                        }
+                    }
+                }
+
+                // Section 4: UI Scale
+            Section {
+                    title: "4. UI スケール (余白・サイズ)";
+
+                    ToggleGroup {
+                        items: [
+                            { id: "0.8", label: "0.8x" },
+                            { id: "1.0", label: "1.0x" },
+                            { id: "1.2", label: "1.2x" },
+                            { id: "1.5", label: "1.5x" }
+                        ];
+                        selected-id <=> root.current-ui-scale;
+                        selected(id) => {
+                            root.set-ui-scale(id);
+                            root.status = "UI Scale: " + id + "x";
+                        }
+                    }
+                }
+
+                // Section 5: Animation Speed
+            Section {
+                    title: "5. アニメーション速度";
+
+                    ToggleGroup {
+                        items: [
+                            { id: "none", label: "なし (0ms)" },
+                            { id: "fast", label: "速い (Fast)" },
+                            { id: "normal", label: "標準 (Normal)" },
+                            { id: "slow", label: "遅い (Slow)" }
+                        ];
+                        selected-id <=> root.current-anim-speed;
+                        selected(id) => {
+                            root.set-anim-speed(id);
+                            root.status = "Animation: " + id;
+                        }
+                    }
+                }
+
+                // Live Preview Section
+            Section {
+                    title: "ライブプレビュー (Current Theme Preview)";
+
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-medium;
+                        alignment: start;
+
+                        VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: "Primary Button";
+                                emphasis: primary;
+                                clicked => { root.status = "Preview: Primary Button clicked"; }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: "Secondary Button";
+                                clicked => { root.status = "Preview: Secondary Button clicked"; }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            ActionButton {
+                                text: "Destructive Button";
+                                emphasis: destructive;
+                                clicked => { root.status = "Preview: Destructive Button clicked"; }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 120px;
+                                height: 32px;
+                                border-radius: Tokens.corner-radius;
+                                background: Tokens.surface-raised;
+                                border-width: Tokens.border-width;
+                                border-color: Tokens.on(Ground.raised).border;
+
+                                Text {
+                                    width: 100%;
+                                    height: 100%;
+                                    text: "Surface-Raised";
+                                    color: Tokens.text-primary;
+                                    font-size: Tokens.font-size-small;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
                             }
                         }
                     }
                 }
             }
-        }
         }
 
         StatusBar {

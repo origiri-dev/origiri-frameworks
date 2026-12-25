@@ -38,8 +38,8 @@ component MonthDayCell inherits Rectangle {
     background: root.card-style
         ? transparent
         : (root.cell.today
-            ? Tokens.accent.transparentize(0.94)
-            : (root.cell.weekend ? Tokens.on(Ground.background).hover.transparentize(0.5) : transparent));
+        ? Tokens.accent.transparentize(0.94)
+        : (root.cell.weekend ? Tokens.on(Ground.background).hover.transparentize(0.5) : transparent));
 
     if root.card-style: Rectangle {
         x: root.pad;
@@ -54,10 +54,10 @@ component MonthDayCell inherits Rectangle {
         background: root.drop-target
             ? Tokens.accent.transparentize(0.85)
             : (root.cell.today
-                ? Tokens.accent.transparentize(0.92)
-                : (root.cell.in-month
-                    ? (root.cell.weekend ? Tokens.surface.darker(0.03) : Tokens.surface)
-                    : Tokens.background));
+            ? Tokens.accent.transparentize(0.92)
+            : (root.cell.in-month
+            ? (root.cell.weekend ? Tokens.surface.darker(0.03) : Tokens.surface)
+            : Tokens.background));
     }
 
     TouchArea {

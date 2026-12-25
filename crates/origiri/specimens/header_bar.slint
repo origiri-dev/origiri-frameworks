@@ -3,10 +3,16 @@
 
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { ActionIconButton, BarCenter, BarEnd, BarStart, HeaderBar, MenuBar } from "@origiri/widgets.slint";
+import {
+    ActionIconButton,
+    BarCenter,
+    BarEnd,
+    BarStart,
+    HeaderBar,
+    MenuBar,
+} from "@origiri/widgets.slint";
 
 export { Tokens }
-
 export component HeaderBarSpecimen inherits Window {
     preferred-width: 480px;
     // Room for what a press opens.
@@ -61,8 +67,17 @@ export component HeaderBarTitle inherits Window {
         }
 
         BarEnd {
-            ActionIconButton { size: Tokens.target-min; icon: TablerIcons.minus; text: "Minimize"; }
-            ActionIconButton { size: Tokens.target-min; icon: TablerIcons.x; text: "Close"; }
+            ActionIconButton {
+                size: Tokens.target-min;
+                icon: TablerIcons.minus;
+                text: "Minimize";
+            }
+
+            ActionIconButton {
+                size: Tokens.target-min;
+                icon: TablerIcons.x;
+                text: "Close";
+            }
         }
     }
 }

@@ -53,7 +53,11 @@ impl ViewDef {
         }
     }
 
-    pub fn toolbar(id: impl Into<String>, title: impl Into<String>, direction: ToolbarDirection) -> Self {
+    pub fn toolbar(
+        id: impl Into<String>,
+        title: impl Into<String>,
+        direction: ToolbarDirection,
+    ) -> Self {
         Self {
             role: ViewRole::Toolbar(direction),
             ..Self::new(id, title)
@@ -62,7 +66,10 @@ impl ViewDef {
 
     /// A toolbar whose controls can be in up to `lines` columns or rows.
     pub fn with_lines(self, lines: u8) -> Self {
-        Self { max_lines: lines, ..self }
+        Self {
+            max_lines: lines,
+            ..self
+        }
     }
 
     pub fn is_switchable(&self) -> bool {
@@ -158,14 +165,21 @@ impl ViewRegistry {
                     }
                     ViewRole::Switchable | ViewRole::Pinned => !node.is_toolbar(),
                 };
-                if fits { Ok(()) } else { Err(RegistryError::Misplaced(view_type.clone())) }
+                if fits {
+                    Ok(())
+                } else {
+                    Err(RegistryError::Misplaced(view_type.clone()))
+                }
             }
-            PaneNode::Split { orientation, children, .. } => {
-                (children.iter()).try_for_each(|c| self.validate(&c.node, Some(is_column(orientation))))
-            }
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
-                children.iter().try_for_each(|c| self.validate(&c.node, None))
-            }
+            PaneNode::Split {
+                orientation,
+                children,
+                ..
+            } => (children.iter())
+                .try_for_each(|c| self.validate(&c.node, Some(is_column(orientation)))),
+            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children
+                .iter()
+                .try_for_each(|c| self.validate(&c.node, None)),
         }
     }
 

@@ -122,7 +122,12 @@ fn changed(a: &Pixels, b: &Pixels, at: (f32, f32)) -> f32 {
 fn triggers_show_their_open_popup() {
     let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let pictures = Pictures::default();
-    let states = [None, Some(Close::Outside), Some(Close::Trigger), Some(Close::Escape)];
+    let states = [
+        None,
+        Some(Close::Outside),
+        Some(Close::Trigger),
+        Some(Close::Escape),
+    ];
     let probes: Vec<Open> = TRIGGERS
         .iter()
         .flat_map(|&(trigger, at)| states.map(|close| Open { trigger, at, close }))
@@ -144,7 +149,11 @@ fn triggers_show_their_open_popup() {
             wrong.push(format!("{trigger}: not tinted while open ({tinted})"));
         }
         for close in [Close::Outside, Close::Trigger, Close::Escape] {
-            let left = changed(rest, &pictures[&format!("PopupOpen@{trigger}-{close:?}")], at);
+            let left = changed(
+                rest,
+                &pictures[&format!("PopupOpen@{trigger}-{close:?}")],
+                at,
+            );
             if left > 0.0 {
                 wrong.push(format!("{trigger}: still changed after {close:?} ({left})"));
             }

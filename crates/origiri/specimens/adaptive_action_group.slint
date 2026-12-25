@@ -2,10 +2,12 @@
 
 import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { ActionItem, AdaptiveActionGroup } from "@origiri/templates/adaptive_action_group.slint";
+import {
+    ActionItem,
+    AdaptiveActionGroup,
+} from "@origiri/templates/adaptive_action_group.slint";
 
 export { Tokens }
-
 export component AdaptiveActionGroupSpecimen inherits Window {
     in property <[ActionItem]> items: [
         { id: "cut", text: "Cut", icon: TablerIcons.scissors },

@@ -8,7 +8,6 @@ import { TablerIcons } from "@origiri-icons/icons.slint";
 import { IconStack } from "@origiri/widgets/icon_stack.slint";
 
 export { Tokens }
-
 export component BarSpecimen inherits Window {
     in property <string> heading: "Document.md";
 
@@ -61,7 +60,11 @@ export component BarControlsSpecimen inherits Window {
             BarStart {
                 VerticalLayout {
                     alignment: center;
-                    MenuButton { icon: TablerIcons.menu-2; text: "Menu"; items: []; }
+                    MenuButton {
+                        icon: TablerIcons.menu-2;
+                        text: "Menu";
+                        items: [];
+                    }
                 }
 
                 VerticalLayout {

@@ -45,7 +45,10 @@ impl Observation for PressReaches {
 
     fn observe(&self, frame: &Frame<'_>, findings: &mut Findings<'_>) {
         if frame.probe.is_none() {
-            self.at_rest.lock().unwrap().insert(frame.key.clone(), shown(frame));
+            self.at_rest
+                .lock()
+                .unwrap()
+                .insert(frame.key.clone(), shown(frame));
             return;
         }
         if frame.probe.as_deref() != Some(Interaction::Pressed.label().as_str()) {

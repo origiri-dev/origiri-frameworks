@@ -115,7 +115,9 @@ export component AdaptiveActionGroup inherits Rectangle {
                 }
 
                 if root.collapsed: Tooltip {
-                    ToolTip { text: item.text; }
+                    ToolTip {
+                        text: item.text;
+                    }
                 }
             }
         }

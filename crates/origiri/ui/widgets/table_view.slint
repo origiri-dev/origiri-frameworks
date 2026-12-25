@@ -147,13 +147,13 @@ export component TableView inherits Rectangle {
                     height: parent.content-height;
 
                     for row[r] in root.rows: Wash {
-        accessible-role: list-item;
-        accessible-label: row.cells.length > 0 ? row.cells[0] : "";
-        accessible-item-selectable: true;
-        accessible-item-selected: r == root.selected-row;
-        accessible-item-index: r;
-        accessible-item-count: root.rows.length;
-        accessible-action-default => { root.row-clicked(r); }
+                        accessible-role: list-item;
+                        accessible-label: row.cells.length > 0 ? row.cells[0] : "";
+                        accessible-item-selectable: true;
+                        accessible-item-selected: r == root.selected-row;
+                        accessible-item-index: r;
+                        accessible-item-count: root.rows.length;
+                        accessible-action-default => { root.row-clicked(r); }
                         height: root.row-height;
                         // On the table's own surface, flush edge to edge.
                         ground: Ground.surface;

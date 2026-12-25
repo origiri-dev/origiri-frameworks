@@ -11,7 +11,8 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("origiri-explorer-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("origiri-explorer-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         Self(dir)
@@ -90,7 +91,11 @@ fn create_folder_makes_selects_and_validates() {
     assert!(made.is_dir());
     assert!(p.is_selected(&made));
     assert!(names(&mut p).contains(&"fresh".to_string()));
-    assert!(p.create_folder("fresh").unwrap_err().contains("already exists"));
+    assert!(
+        p.create_folder("fresh")
+            .unwrap_err()
+            .contains("already exists")
+    );
     for bad in ["", "  ", ".", "..", "a/b", "a\\b"] {
         assert!(p.create_folder(bad).is_err(), "{bad:?} must be refused");
     }

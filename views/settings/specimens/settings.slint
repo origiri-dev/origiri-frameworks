@@ -1,14 +1,23 @@
 // Specimens for the parts of a settings screen (run by origiri-hyohon).
 
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { LabeledCheckBox, NumberInput, ToggleGroup } from "@origiri/widgets.slint";
+import {
+    LabeledCheckBox,
+    NumberInput,
+    ToggleGroup,
+} from "@origiri/widgets.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    AccentPicker, LookSettings, SettingGroup, SettingRow, SettingsFrame, SettingsPage, SettingsPages,
+    AccentPicker,
+    LookSettings,
+    SettingGroup,
+    SettingRow,
+    SettingsFrame,
+    SettingsPage,
+    SettingsPages,
 } from "../ui/settings.slint";
 
 export { Tokens }
-
 export component SettingsFrameSpecimen inherits Window {
     in property <string> look: "fixed";
 
@@ -41,17 +50,57 @@ export component SettingsFrameSpecimen inherits Window {
                         {
                             name: "Origiri",
                             looks: [
-                                { id: "a", name: "Shio-musubi", background: #fcfbf9, surface: #f3f0e8, text: #232220, accent: #d43838, on-accent: #f4f5f3 },
-                                { id: "b", name: "Nori-musubi", background: #070908, surface: #1c221e, text: #f4f5f3, accent: #d43838, on-accent: #f4f5f3 },
-                                { id: "e", name: "Nori-musubi (rice card)", background: #070908, surface: #fcfbf9, text: #232220, accent: #d43838, on-accent: #f4f5f3 },
+                                {
+                                    id: "a",
+                                    name: "Shio-musubi",
+                                    background: #fcfbf9,
+                                    surface: #f3f0e8,
+                                    text: #232220,
+                                    accent: #d43838,
+                                    on-accent: #f4f5f3
+                                },
+                                {
+                                    id: "b",
+                                    name: "Nori-musubi",
+                                    background: #070908,
+                                    surface: #1c221e,
+                                    text: #f4f5f3,
+                                    accent: #d43838,
+                                    on-accent: #f4f5f3
+                                },
+                                {
+                                    id: "e",
+                                    name: "Nori-musubi (rice card)",
+                                    background: #070908,
+                                    surface: #fcfbf9,
+                                    text: #232220,
+                                    accent: #d43838,
+                                    on-accent: #f4f5f3
+                                },
                             ],
                         },
                         {
                             name: "Blender",
                             first: 3,
                             looks: [
-                                { id: "c", name: "Dark", background: #181818, surface: #303030, text: #e6e6e6, accent: #4772b3, on-accent: #f4f5f3 },
-                                { id: "d", name: "Light", background: #e8e8e8, surface: #ffffff, text: #222222, accent: #4772b3, on-accent: #f4f5f3 },
+                                {
+                                    id: "c",
+                                    name: "Dark",
+                                    background: #181818,
+                                    surface: #303030,
+                                    text: #e6e6e6,
+                                    accent: #4772b3,
+                                    on-accent: #f4f5f3
+                                },
+                                {
+                                    id: "d",
+                                    name: "Light",
+                                    background: #e8e8e8,
+                                    surface: #ffffff,
+                                    text: #222222,
+                                    accent: #4772b3,
+                                    on-accent: #f4f5f3
+                                },
                             ],
                         },
                     ];

@@ -12,7 +12,10 @@ import {
 } from "@origiri/widgets.slint";
 import { RadialMenu, RadialItemData } from "@origiri-overlay/radial_menu.slint";
 import { PieMenu, PieItemData } from "@origiri-overlay/pie_menu.slint";
-import { RadialPalette, PaletteSlotData } from "@origiri-overlay/radial_palette.slint";
+import {
+    RadialPalette,
+    PaletteSlotData,
+} from "@origiri-overlay/radial_palette.slint";
 import { PageHeader } from "../page_header.slint";
 
 // Small curated icon palette exposed to gallery Rust code without exporting all TablerIcons.
@@ -154,8 +157,8 @@ export component OverlayPage inherits Rectangle {
                     description: root.mode == 0
                         ? "Radial menu with configurable radii, sector gap, icon support, and automatic compact icon-only fallback."
                         : (root.mode == 1
-                            ? "Pie menu with directional hub indicator and non-overlapping radial pill cards."
-                            : "Circular radial palette with automatic multi-ring staggered slots and an interactive @children center stage.");
+                        ? "Pie menu with directional hub indicator and non-overlapping radial pill cards."
+                        : "Circular radial palette with automatic multi-ring staggered slots and an interactive @children center stage.");
 
                     VerticalLayout {
                         alignment: center;
@@ -163,8 +166,8 @@ export component OverlayPage inherits Rectangle {
                             text: root.mode == 0
                                 ? (root.sector-count + " sectors")
                                 : (root.mode == 1
-                                    ? (root.pie-sector-count + " items")
-                                    : (root.palette-slot-count + " slots"));
+                                ? (root.pie-sector-count + " items")
+                                : (root.palette-slot-count + " slots"));
                             variant: "accent";
                         }
                     }
@@ -349,7 +352,12 @@ export component OverlayPage inherits Rectangle {
                                 label: "Sectors";
 
                                 ToggleGroup {
-                                    items: [{ id: "4", label: "4" }, { id: "6", label: "6" }, { id: "8", label: "8" }, { id: "10", label: "10" }];
+                                    items: [
+                                        { id: "4", label: "4" },
+                                        { id: "6", label: "6" },
+                                        { id: "8", label: "8" },
+                                        { id: "10", label: "10" }
+                                    ];
                                     selected-id: root.sector-count;
                                     selected(id) => { root.set-sector-count(id.to-float()); }
                                 }

@@ -16,7 +16,10 @@ import {
     TextField,
     ToggleGroup,
 } from "@origiri/widgets.slint";
-import { KeyboardKey, KeyboardView } from "@origiri-keyboard/keyboard_view.slint";
+import {
+    KeyboardKey,
+    KeyboardView,
+} from "@origiri-keyboard/keyboard_view.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
 export struct ShortcutBindingItem {
@@ -130,10 +133,30 @@ export component ShortcutsView inherits Rectangle {
     callback resolve-conflict(string); // "overwrite" | "keep-both" | "cancel"
 
     property <[string]> special-keys: [
-        "F1", "F2", "F3", "F4", "F5", "F6",
-        "F7", "F8", "F9", "F10", "F11", "F12",
-        "PrintScreen", "Insert", "Delete", "Home", "End",
-        "PageUp", "PageDown", "Tab", "Space", "Enter", "Backspace", "Escape"
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9",
+        "F10",
+        "F11",
+        "F12",
+        "PrintScreen",
+        "Insert",
+        "Delete",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+        "Tab",
+        "Space",
+        "Enter",
+        "Backspace",
+        "Escape"
     ];
 
     background: Tokens.layer;
@@ -173,7 +196,9 @@ export component ShortcutsView inherits Rectangle {
                 }
             }
 
-            Rectangle { horizontal-stretch: 1; }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
 
             if !root.creating-preset: ActionButton {
                 text: "Save As...";
@@ -222,7 +247,7 @@ export component ShortcutsView inherits Rectangle {
             }
         }
 
-        if root.preset-names.length > 0: Separator {}
+        if root.preset-names.length > 0: Separator { }
 
         // 1. Top Toolbar: Mode Switcher + Search + Reverse Key Lookup + Filter
         HorizontalLayout {
@@ -322,7 +347,9 @@ export component ShortcutsView inherits Rectangle {
                     }
                 }
 
-                Separator { ground: Ground.overlay; }
+                Separator {
+                    ground: Ground.overlay;
+                }
 
                 Text {
                     text: "Categories";
@@ -373,7 +400,9 @@ export component ShortcutsView inherits Rectangle {
                     }
                 }
 
-                if root.active-filter-count > 0: Separator { ground: Ground.overlay; }
+                if root.active-filter-count > 0: Separator {
+                    ground: Ground.overlay;
+                }
 
                 if root.active-filter-count > 0: ActionButton {
                     text: "Clear Filters";
@@ -418,7 +447,7 @@ export component ShortcutsView inherits Rectangle {
             }
         }
 
-        Separator {}
+        Separator { }
 
         // 2A. Visual Keyboard Mode
         if root.view-mode == "keyboard": VerticalLayout {
@@ -453,7 +482,9 @@ export component ShortcutsView inherits Rectangle {
                     toggled(v) => { root.keyboard-modifiers-changed(root.mod-ctrl, root.mod-shift, v); }
                 }
 
-                Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
 
                 Text {
                     text: "Click a key to filter actions";
@@ -471,7 +502,7 @@ export component ShortcutsView inherits Rectangle {
                 key-clicked(id) => { root.keyboard-key-clicked(id); }
             }
 
-            Separator {}
+            Separator { }
         }
 
         // 2B. Actions List (also shown below Visual Keyboard when in keyboard mode)
@@ -529,7 +560,9 @@ export component ShortcutsView inherits Rectangle {
                                 vertical-alignment: center;
                             }
 
-                            Rectangle { horizontal-stretch: 1; }
+                            Rectangle {
+                                horizontal-stretch: 1;
+                            }
                         }
                     }
 
@@ -543,7 +576,7 @@ export component ShortcutsView inherits Rectangle {
                             background: row.id == root.capturing-action-id || row.id == root.selected-action-id
                                 ? Tokens.on(Ground.surface).selected
                                 : (row.has-conflict ? Tokens.on(Ground.surface).destructive-soft
-                                    : (row-touch.has-hover ? Tokens.on(Ground.surface).hover : Tokens.surface));
+                                : (row-touch.has-hover ? Tokens.on(Ground.surface).hover : Tokens.surface));
 
                             row-touch := PressArea {
                                 chosen => { root.select-action(row.id); }
@@ -870,8 +903,8 @@ export component ShortcutsView inherits Rectangle {
                             text: root.capture-live-hint != ""
                                 ? "Assign to \"" + root.capturing-action-label + "\": " + root.capture-live-hint
                                 : (root.editing-binding-index >= 0
-                                    ? "Edit binding for \"" + root.capturing-action-label + "\" — Press a key, or click an input below:"
-                                    : "Add binding to \"" + root.capturing-action-label + "\" — Press a key, or click an input below:");
+                                ? "Edit binding for \"" + root.capturing-action-label + "\" — Press a key, or click an input below:"
+                                : "Add binding to \"" + root.capturing-action-label + "\" — Press a key, or click an input below:");
                             color: Tokens.accent;
                             font-size: Tokens.font-size-small;
                             font-weight: 600;
@@ -916,6 +949,7 @@ export component ShortcutsView inherits Rectangle {
                                 capture-scope.focus();
                             }
                         }
+
                         LabeledCheckBox {
                             text: "Shift";
                             checked <=> root.capture-mod-shift;
@@ -924,6 +958,7 @@ export component ShortcutsView inherits Rectangle {
                                 capture-scope.focus();
                             }
                         }
+
                         LabeledCheckBox {
                             text: "Alt";
                             checked <=> root.capture-mod-alt;
@@ -932,6 +967,7 @@ export component ShortcutsView inherits Rectangle {
                                 capture-scope.focus();
                             }
                         }
+
                         LabeledCheckBox {
                             text: "Super";
                             checked <=> root.capture-mod-meta;
@@ -941,7 +977,9 @@ export component ShortcutsView inherits Rectangle {
                             }
                         }
 
-                        Rectangle { horizontal-stretch: 1; }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                        }
 
                         DropdownButton {
                             width: 148px;

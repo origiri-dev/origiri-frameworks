@@ -110,7 +110,10 @@ impl EditorDocument {
         }
         let mut doc = Self {
             blocks,
-            selection: DocSelection::collapsed(DocCursor { block: 0, offset: 0 }),
+            selection: DocSelection::collapsed(DocCursor {
+                block: 0,
+                offset: 0,
+            }),
             active_style: TextStyle::default(),
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
@@ -269,7 +272,11 @@ impl EditorDocument {
         self.push_undo();
         self.delete_selection_internal();
         let pos = self.selection.focus;
-        insert_inline_at(&mut self.blocks[pos.block], pos.offset, Inline::Element { id });
+        insert_inline_at(
+            &mut self.blocks[pos.block],
+            pos.offset,
+            Inline::Element { id },
+        );
         self.selection = DocSelection::collapsed(DocCursor {
             block: pos.block,
             offset: pos.offset + ELEMENT_PLACEHOLDER_LEN,
@@ -402,8 +409,7 @@ impl EditorDocument {
     }
 
     fn push_undo(&mut self) {
-        self.undo_stack
-            .push((self.blocks.clone(), self.selection));
+        self.undo_stack.push((self.blocks.clone(), self.selection));
         if self.undo_stack.len() > 200 {
             self.undo_stack.remove(0);
         }
@@ -733,7 +739,13 @@ mod tests {
             kind: "heading",
             content: vec![text("HelloWorld")],
         }]);
-        doc.set_cursor(DocCursor { block: 0, offset: 5 }, false);
+        doc.set_cursor(
+            DocCursor {
+                block: 0,
+                offset: 5,
+            },
+            false,
+        );
         doc.split_block();
         assert_eq!(doc.blocks.len(), 2);
         assert_eq!(doc.blocks[0].content, vec![text("Hello")]);
@@ -750,8 +762,20 @@ mod tests {
             kind: "paragraph",
             content: vec![text("abcde")],
         }]);
-        doc.set_cursor(DocCursor { block: 0, offset: 1 }, false);
-        doc.set_cursor(DocCursor { block: 0, offset: 4 }, true);
+        doc.set_cursor(
+            DocCursor {
+                block: 0,
+                offset: 1,
+            },
+            false,
+        );
+        doc.set_cursor(
+            DocCursor {
+                block: 0,
+                offset: 4,
+            },
+            true,
+        );
         doc.toggle_style(StyleToggle::Bold);
 
         let bold = TextStyle {

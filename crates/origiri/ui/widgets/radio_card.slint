@@ -31,14 +31,14 @@ export component RadioCard inherits Rectangle {
     border-color: !root.enabled
         ? Tokens.on(Ground.surface).border
         : (root.selected
-            ? (root.destructive ? Tokens.destructive : Tokens.accent)
-            : (control.has-hover
-                ? Tokens.on(Ground.surface).border-hover
-                : Tokens.on(Ground.surface).border));
+        ? (root.destructive ? Tokens.destructive : Tokens.accent)
+        : (control.has-hover
+        ? Tokens.on(Ground.surface).border-hover
+        : Tokens.on(Ground.surface).border));
     background: root.selected
         ? (root.destructive
-            ? Tokens.on(Ground.surface).destructive-soft
-            : Tokens.on(Ground.surface).selected)
+        ? Tokens.on(Ground.surface).destructive-soft
+        : Tokens.on(Ground.surface).selected)
         : (root.enabled && control.has-hover ? Tokens.on(Ground.surface).hover : Tokens.layer);
 
     animate border-color {
@@ -70,8 +70,8 @@ export component RadioCard inherits Rectangle {
                     border-color: !root.enabled
                         ? Tokens.on(Ground.surface).border
                         : (root.selected
-                            ? (root.destructive ? Tokens.destructive : Tokens.accent)
-                            : Tokens.on(Ground.surface).border-hover);
+                        ? (root.destructive ? Tokens.destructive : Tokens.accent)
+                        : Tokens.on(Ground.surface).border-hover);
                     background: transparent;
 
                     if root.selected: Rectangle {
@@ -97,10 +97,10 @@ export component RadioCard inherits Rectangle {
                     colorize: !root.enabled
                         ? Tokens.on(Ground.surface).text-disabled
                         : (root.destructive
-                            ? Tokens.destructive
-                            : (root.selected
-                                ? Tokens.accent
-                                : Tokens.on(Ground.surface).text-secondary));
+                        ? Tokens.destructive
+                        : (root.selected
+                        ? Tokens.accent
+                        : Tokens.on(Ground.surface).text-secondary));
                     width: 20px;
                     height: 20px;
                 }

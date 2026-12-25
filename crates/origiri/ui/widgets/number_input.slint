@@ -58,132 +58,132 @@ export component NumberInput inherits FieldFace {
         HorizontalLayout {
             spacing: 0px;
 
-        // Left Step Down Arrow Button (<)
+            // Left Step Down Arrow Button (<)
         step-down-rect := Wash {
-            ground: root.ground;
-            width: Tokens.target-min;
-            height: 100%;
-            border-radius: 0px;
-            highlighted: step-down-touch.has-hover;
-            pressed: step-down-touch.pressed;
+                ground: root.ground;
+                width: Tokens.target-min;
+                height: 100%;
+                border-radius: 0px;
+                highlighted: step-down-touch.has-hover;
+                pressed: step-down-touch.pressed;
 
-            step-down-text := Icon {
-                source: TablerIcons.chevron-left;
-                colorize: root.value <= root.minimum ? Tokens.on(root.ground).text-disabled : (step-down-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary);
-                width: Tokens.mark-size;
-                height: Tokens.mark-size;
-                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-            }
-
-            step-down-touch := TouchArea {
-                enabled: root.enabled && !scrub.editing && root.value > root.minimum;
-                mouse-cursor: self.enabled ? pointer : default;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        scrub.focus-by-pointer();
-                    }
+                step-down-text := Icon {
+                    source: TablerIcons.chevron-left;
+                    colorize: root.value <= root.minimum ? Tokens.on(root.ground).text-disabled : (step-down-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary);
+                    width: Tokens.mark-size;
+                    height: Tokens.mark-size;
+                    x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                 }
-                clicked => { scrub.nudge(-1); }
+
+                step-down-touch := TouchArea {
+                    enabled: root.enabled && !scrub.editing && root.value > root.minimum;
+                    mouse-cursor: self.enabled ? pointer : default;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) {
+                            scrub.focus-by-pointer();
+                        }
+                    }
+                    clicked => { scrub.nudge(-1); }
+                }
             }
-        }
 
-        // Center Scrub / Edit Area
+            // Center Scrub / Edit Area
         center-area := Rectangle {
-            horizontal-stretch: 1;
-            height: 100%;
+                horizontal-stretch: 1;
+                height: 100%;
 
-            // Display Label / Value when not editing
+                // Display Label / Value when not editing
             if !scrub.editing: display-text := Text {
                 // The spinbox itself announces the value.
                 accessible-role: none;
-                width: 100%;
-                height: 100%;
-                text: (root.label != "" ? root.label + ": " : "") + root.value-text;
-                color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
-                font-size: Tokens.font-size-small;
-                font-weight: 500;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
+                    width: 100%;
+                    height: 100%;
+                    text: (root.label != "" ? root.label + ": " : "") + root.value-text;
+                    color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
+                    font-size: Tokens.font-size-small;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
 
-            // Text Input Field when in edit mode
+                // Text Input Field when in edit mode
             if scrub.editing: edit-input := TextInput {
                 // The spinbox is the one accessible node; assistive tech sets
                 // the value through its set-value action instead.
                 accessible-role: none;
-                width: 100%;
-                height: 100%;
-                text: root.value;
-                color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
-                font-size: Tokens.font-size-small;
-                font-weight: 600;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                init => {
-                    self.focus();
-                    self.select-all();
-                }
+                    width: 100%;
+                    height: 100%;
+                    text: root.value;
+                    color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
+                    font-size: Tokens.font-size-small;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    init => {
+                        self.focus();
+                        self.select-all();
+                    }
 
                 // Enter or clicking away commits what was typed (clamped,
                 // ignored if it is not a number); Escape cancels.
                 accepted => { scrub.commit(self.text); }
 
-                key-pressed(event) => {
-                    if (event.text == Key.Escape) {
-                        scrub.cancel();
-                        return accept;
+                    key-pressed(event) => {
+                        if (event.text == Key.Escape) {
+                            scrub.cancel();
+                            return accept;
+                        }
+                        return reject;
                     }
-                    return reject;
+
+                    changed has-focus => {
+                        if (!self.has-focus && scrub.editing) {
+                            scrub.commit(self.text);
+                        }
+                    }
                 }
 
-                changed has-focus => {
-                    if (!self.has-focus && scrub.editing) {
-                        scrub.commit(self.text);
-                    }
-                }
-            }
-
-            // The middle: drag to scrub, click to type; the arrow keys.
+                // The middle: drag to scrub, click to type; the arrow keys.
             scrub := Scrubbable {
-                value <=> root.value;
-                minimum: root.minimum;
-                maximum: root.maximum;
-                step: root.step;
-                enabled: root.enabled;
-                value-changed(value) => { root.value-changed(value); }
-            }
-        }
-
-        // Right Step Up Arrow Button (>)
-        step-up-rect := Wash {
-            ground: root.ground;
-            width: Tokens.target-min;
-            height: 100%;
-            border-radius: 0px;
-            highlighted: step-up-touch.has-hover;
-            pressed: step-up-touch.pressed;
-
-            step-up-text := Icon {
-                source: TablerIcons.chevron-right;
-                colorize: root.value >= root.maximum ? Tokens.on(root.ground).text-disabled : (step-up-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary);
-                width: Tokens.mark-size;
-                height: Tokens.mark-size;
-                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-            }
-
-            step-up-touch := TouchArea {
-                enabled: root.enabled && !scrub.editing && root.value < root.maximum;
-                mouse-cursor: self.enabled ? pointer : default;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        scrub.focus-by-pointer();
-                    }
+                    value <=> root.value;
+                    minimum: root.minimum;
+                    maximum: root.maximum;
+                    step: root.step;
+                    enabled: root.enabled;
+                    value-changed(value) => { root.value-changed(value); }
                 }
-                clicked => { scrub.nudge(1); }
             }
-        }
+
+            // Right Step Up Arrow Button (>)
+        step-up-rect := Wash {
+                ground: root.ground;
+                width: Tokens.target-min;
+                height: 100%;
+                border-radius: 0px;
+                highlighted: step-up-touch.has-hover;
+                pressed: step-up-touch.pressed;
+
+                step-up-text := Icon {
+                    source: TablerIcons.chevron-right;
+                    colorize: root.value >= root.maximum ? Tokens.on(root.ground).text-disabled : (step-up-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary);
+                    width: Tokens.mark-size;
+                    height: Tokens.mark-size;
+                    x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                }
+
+                step-up-touch := TouchArea {
+                    enabled: root.enabled && !scrub.editing && root.value < root.maximum;
+                    mouse-cursor: self.enabled ? pointer : default;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) {
+                            scrub.focus-by-pointer();
+                        }
+                    }
+                    clicked => { scrub.nudge(1); }
+                }
+            }
         }
     }
 

@@ -27,7 +27,8 @@ fn picture(app: &AppWindow, name: &str) {
 
 fn move_to(app: &AppWindow, (x, y): (f32, f32)) {
     let position = LogicalPosition::new(x, y);
-    app.window().dispatch_event(WindowEvent::PointerMoved { position });
+    app.window()
+        .dispatch_event(WindowEvent::PointerMoved { position });
 }
 
 fn button(app: &AppWindow, at: (f32, f32), down: bool) {
@@ -76,11 +77,17 @@ fn page() -> Page {
     snapshot::render_settled_frame(&app, WIDTH, HEIGHT);
     let area = context.workspace.panes().area(0).unwrap();
     assert!(area.x > 100.0 && area.w < WIDTH as f32, "{area:?}");
-    Page { app, context, origin: (area.x, area.y) }
+    Page {
+        app,
+        context,
+        origin: (area.x, area.y),
+    }
 }
 
 fn cell(app: &AppWindow, kind: &str, title: &str) -> Option<PaneCell> {
-    app.get_pane_cells().iter().find(|c| c.kind == kind && c.title == title)
+    app.get_pane_cells()
+        .iter()
+        .find(|c| c.kind == kind && c.title == title)
 }
 
 impl Page {
@@ -106,7 +113,11 @@ fn a_tab_is_chosen_by_the_press_even_if_the_pointer_shakes() {
 #[test]
 fn a_tab_is_dragged_beside_another_pane() {
     let page = page();
-    let from = page.at(&cell(&page.app, "tab-label", "Kanban Board").unwrap(), 30.0, 15.0);
+    let from = page.at(
+        &cell(&page.app, "tab-label", "Kanban Board").unwrap(),
+        30.0,
+        15.0,
+    );
     let notes = cell(&page.app, "content", "Notes").unwrap();
     let to = page.at(&notes, notes.width - 40.0, notes.height / 2.0);
     button(&page.app, from, true);
@@ -172,7 +183,11 @@ fn a_group_has_a_menu_and_a_tab_too() {
     assert!(cell(app, "tab-label", "Schedule").is_none());
 
     // The button at the end of the strip: the first entry makes it a drawer.
-    let menu = app.get_pane_cells().iter().find(|c| c.kind == "group-menu" && c.index == 0).unwrap();
+    let menu = app
+        .get_pane_cells()
+        .iter()
+        .find(|c| c.kind == "group-menu" && c.index == 0)
+        .unwrap();
     click(app, page.at(&menu, 16.0, 16.0));
     picture(app, "group-menu");
     let at = page.at(&menu, 0.0, menu.height);
@@ -185,7 +200,12 @@ fn a_group_has_a_menu_and_a_tab_too() {
 fn a_lock_takes_the_grips_away() {
     let page = page();
     let app = &page.app;
-    let dividers = || app.get_pane_cells().iter().filter(|c| c.kind == "divider").count();
+    let dividers = || {
+        app.get_pane_cells()
+            .iter()
+            .filter(|c| c.kind == "divider")
+            .count()
+    };
     let count = dividers();
     app.invoke_pane_lock("layout".into());
     picture(app, "layout-locked");
@@ -224,7 +244,10 @@ fn a_pane_moves_to_a_window_that_shares_the_state_and_back() {
     assert!(status.detached);
     assert_eq!(status.title, "Notes");
     let content = cell(window, "content", "Notes").unwrap();
-    assert!(content.width > 440.0 && content.height > 560.0, "{content:?}");
+    assert!(
+        content.width > 440.0 && content.height > 560.0,
+        "{content:?}"
+    );
 
     // What changes in one changes in the other; callbacks reach the app.
     page.app.set_richtext_preset("cjk".into());
@@ -268,7 +291,10 @@ fn a_toolbar_is_moved_closed_and_put_in_at_a_divider() {
     settle(app);
     picture(app, "toolbar-row");
     let row = part(app, "toolbar").unwrap();
-    assert!(row.extra == 0.0 && row.width < 400.0 && row.y > 400.0, "{row:?}");
+    assert!(
+        row.extra == 0.0 && row.width < 400.0 && row.y > 400.0,
+        "{row:?}"
+    );
 
     // Its menu: three sizes, one row or two, and closing it.
     let menu = |app: &AppWindow, y: f32| {
@@ -276,19 +302,33 @@ fn a_toolbar_is_moved_closed_and_put_in_at_a_divider() {
         click(app, page.at(&button, 12.0, button.height / 2.0));
         picture(app, "toolbar-menu");
         // At the bottom of the window the menu ends with it.
-        click(app, (page.at(&button, 60.0, 0.0).0, HEIGHT as f32 - 194.0 + y));
+        click(
+            app,
+            (page.at(&button, 60.0, 0.0).0, HEIGHT as f32 - 194.0 + y),
+        );
         settle(app);
     };
     menu(app, 4.0 + 28.0 * 2.5);
     assert_eq!(part(app, "toolbar").unwrap().height, 44.0);
     menu(app, 4.0 + 28.0 * 4.5 + 9.0);
     picture(app, "toolbar-two-rows");
-    assert_eq!((part(app, "toolbar").unwrap().lines, part(app, "toolbar").unwrap().height), (2, 76.0));
+    assert_eq!(
+        (
+            part(app, "toolbar").unwrap().lines,
+            part(app, "toolbar").unwrap().height
+        ),
+        (2, 76.0)
+    );
     menu(app, 4.0 + 28.0 * 5.5 + 18.0);
     assert!(part(app, "toolbar").is_none());
 
     // At the divider before the notes.
-    let divider = app.get_pane_cells().iter().filter(|c| c.kind == "divider").last().unwrap();
+    let divider = app
+        .get_pane_cells()
+        .iter()
+        .filter(|c| c.kind == "divider")
+        .last()
+        .unwrap();
     let at = page.at(&divider, 2.0, 100.0);
     press(app, at, PointerEventButton::Right, true);
     press(app, at, PointerEventButton::Right, false);

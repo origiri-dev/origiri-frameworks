@@ -9,7 +9,10 @@ pub struct Filter {
 
 impl Filter {
     /// `extensions` are given without the dot, any case (`["PNG", "jpg"]`).
-    pub fn new(label: impl Into<String>, extensions: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
+    pub fn new(
+        label: impl Into<String>,
+        extensions: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> Self {
         Self {
             label: label.into(),
             extensions: extensions

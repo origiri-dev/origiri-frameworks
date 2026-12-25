@@ -8,7 +8,6 @@ import { ConfirmDialog } from "@origiri/templates/confirm_dialog.slint";
 import { PromptDialog } from "@origiri/templates/prompt_dialog.slint";
 
 export { Tokens }
-
 export component Confirm inherits Window {
     in property <bool> is-destructive;
     in-out property <string> log: "log:";
@@ -29,7 +28,9 @@ export component Confirm inherits Window {
             }
         }
 
-        Text { text: root.log; }
+        Text {
+            text: root.log;
+        }
 
         Rectangle {
             height: 200px;
@@ -70,7 +71,9 @@ export component Prompt inherits Window {
             }
         }
 
-        Text { text: root.log; }
+        Text {
+            text: root.log;
+        }
 
         Rectangle {
             height: 200px;

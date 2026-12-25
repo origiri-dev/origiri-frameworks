@@ -40,21 +40,14 @@ export global CalendarMath {
         clamp(day, 1, CalendarMath.days-in-month(year, month))
     }
 
-    public pure function compare-date(
-        y1: int, m1: int, d1: int,
-        y2: int, m2: int, d2: int,
-    ) -> int {
+    public pure function compare-date(y1: int, m1: int, d1: int, y2: int, m2: int, d2: int, ) -> int {
         y1 != y2 ? (y1 < y2 ? -1 : 1)
             : m1 != m2 ? (m1 < m2 ? -1 : 1)
             : d1 != d2 ? (d1 < d2 ? -1 : 1)
             : 0
     }
 
-    public pure function in-range(
-        y: int, m: int, d: int,
-        min-y: int, min-m: int, min-d: int,
-        max-y: int, max-m: int, max-d: int,
-    ) -> bool {
+    public pure function in-range(y: int, m: int, d: int, min-y: int, min-m: int, min-d: int, max-y: int, max-m: int, max-d: int, ) -> bool {
         (min-y <= 0 || CalendarMath.compare-date(y, m, d, min-y, min-m, min-d) >= 0)
             && (max-y <= 0 || CalendarMath.compare-date(y, m, d, max-y, max-m, max-d) <= 0)
     }
@@ -245,14 +238,21 @@ export component Calendar inherits VerticalLayout {
             Text {
                 text: root.mode == 0 ? (
                     [
-                        "January", "February", "March", "April", "May", "June",
-                        "July", "August", "September", "October", "November", "December",
-                    ][root.view-month - 1] + " " + root.view-year
-                ) : root.mode == 1 ? (
-                    "" + root.view-year
-                ) : (
-                    root.year-page-start + " – " + (root.year-page-start + 9)
-                );
+                    "January",
+                    "February",
+                    "March",
+                    "April",
+                    "May",
+                    "June",
+                    "July",
+                    "August",
+                    "September",
+                    "October",
+                    "November",
+                    "December",
+                ][root.view-month - 1] + " " + root.view-year) : root.mode == 1 ? (
+                    "" + root.view-year) : (
+                    root.year-page-start + " – " + (root.year-page-start + 9));
                 color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.overlay).text-disabled;
                 font-size: Tokens.font-size-normal;
                 font-weight: 600;
@@ -375,8 +375,18 @@ export component Calendar inherits VerticalLayout {
 
             Text {
                 text: [
-                    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec",
                 ][m];
                 color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.overlay).text-disabled;
                 font-size: Tokens.font-size-normal;

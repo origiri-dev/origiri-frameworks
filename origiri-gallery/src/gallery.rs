@@ -17,9 +17,9 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
     AppWindow, BreadcrumbSegment, EditableListEntry, ExplorerPlace, ExplorerTreeRow, FileGridCell,
-    KeyboardKey, OverlayDemoIcons, PaletteSlotData, PaneOutlineRow, PieItemData,
-    PlacedElement, RadialItemData, RichTextActionChip, RichTextTagChip, RichTextTallCard, Tokens,
-    theme, viewport_demo,
+    KeyboardKey, OverlayDemoIcons, PaletteSlotData, PaneOutlineRow, PieItemData, PlacedElement,
+    RadialItemData, RichTextActionChip, RichTextTagChip, RichTextTallCard, Tokens, theme,
+    viewport_demo,
 };
 
 /// Holds long-lived resources (such as repeating timers) required by the
@@ -130,15 +130,23 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
     ])
     .expect("the gallery's views");
     let appearance = appearance.clone();
-    let workspace = Workspace::new(app, Panes::new(registry, create_demo_tree()), None, move |window| {
-        appearance.attach(window);
-    });
+    let workspace = Workspace::new(
+        app,
+        Panes::new(registry, create_demo_tree()),
+        None,
+        move |window| {
+            appearance.attach(window);
+        },
+    );
 
     {
         let app = app.as_weak();
         workspace.on_shown(move |panes| {
             if let Some(app) = app.upgrade() {
-                let rows: Vec<PaneOutlineRow> = outline(panes.root(MAIN)).iter().map(to_outline_row).collect();
+                let rows: Vec<PaneOutlineRow> = outline(panes.root(MAIN))
+                    .iter()
+                    .map(to_outline_row)
+                    .collect();
                 app.set_pane_outline(ModelRc::new(VecModel::from(rows)));
             }
         });
@@ -166,9 +174,14 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
             match name.as_str() {
                 "activate" => workspace.apply(PaneEvent::Activate { leaf }),
                 "toggle-expanded" => workspace.apply(PaneEvent::ToggleDrawer { drawer: node }),
-                "convert-to-drawer" | "convert-to-tabs" => workspace.apply(PaneEvent::ConvertGroup { group: node }),
+                "convert-to-drawer" | "convert-to-tabs" => {
+                    workspace.apply(PaneEvent::ConvertGroup { group: node })
+                }
                 // A pane in a group closes as a tab; one of its own is its leaf.
-                "close" => workspace.apply(PaneEvent::ClosePane { pane: node, group: (leaf != node).then_some(leaf) }),
+                "close" => workspace.apply(PaneEvent::ClosePane {
+                    pane: node,
+                    group: (leaf != node).then_some(leaf),
+                }),
                 "close-all-tabs" => workspace.apply(PaneEvent::CloseTabs { group: node }),
                 "close-group" => workspace.apply(PaneEvent::CloseGroup { group: node }),
                 _ => {}
@@ -977,9 +990,9 @@ fn show_accent(app: &AppWindow, accent: Accent, system: Option<RgbColor>) {
         Accent::Custom(color) => ("custom", Some(color)),
     };
     app.set_settings_accent_mode(mode.into());
-    app.set_settings_accent_color(
-        color.map_or(slint::Color::default(), |a| slint::Color::from_rgb_u8(a.r, a.g, a.b)),
-    );
+    app.set_settings_accent_color(color.map_or(slint::Color::default(), |a| {
+        slint::Color::from_rgb_u8(a.r, a.g, a.b)
+    }));
 }
 
 fn setup_overlay(app: &AppWindow) {
@@ -1608,8 +1621,12 @@ fn sync_explorer(d: &mut ExplorerDemo, app: &AppWindow) {
         })
         .collect();
 
-    let labels: Vec<SharedString> =
-        d.picker.filters().iter().map(|f| f.display_label().into()).collect();
+    let labels: Vec<SharedString> = d
+        .picker
+        .filters()
+        .iter()
+        .map(|f| f.display_label().into())
+        .collect();
     let (name_label, confirm_text) = match d.picker.mode() {
         PickerMode::PickFolder => ("Folder", "Select"),
         PickerMode::Save => ("Name", "Save"),
@@ -1672,10 +1689,18 @@ fn explorer_confirm(d: &mut ExplorerDemo) {
             d.pending_overwrite = Some(p);
         }
         Outcome::Rejected(Reject::NothingSelected) => d.message = "Nothing is selected.".into(),
-        Outcome::Rejected(Reject::NotFound(p)) => d.message = format!("{} does not exist.", p.display()),
-        Outcome::Rejected(Reject::NotAFolder(p)) => d.message = format!("{} is not a folder.", p.display()),
-        Outcome::Rejected(Reject::ParentNotFound(p)) => d.message = format!("Folder {} does not exist.", p.display()),
-        Outcome::Rejected(Reject::MixedSelection) => d.message = "Cannot open files and folders together.".into(),
+        Outcome::Rejected(Reject::NotFound(p)) => {
+            d.message = format!("{} does not exist.", p.display())
+        }
+        Outcome::Rejected(Reject::NotAFolder(p)) => {
+            d.message = format!("{} is not a folder.", p.display())
+        }
+        Outcome::Rejected(Reject::ParentNotFound(p)) => {
+            d.message = format!("Folder {} does not exist.", p.display())
+        }
+        Outcome::Rejected(Reject::MixedSelection) => {
+            d.message = "Cannot open files and folders together.".into()
+        }
         Outcome::Cancelled => d.result = "Cancelled.".into(),
     }
 }
@@ -1731,9 +1756,15 @@ fn setup_explorer(app: &AppWindow) {
     bind!(on_explorer_forward, false, |d| d.picker.forward());
     bind!(on_explorer_up, false, |d| d.picker.up());
     bind!(on_explorer_refresh, false, |d| d.picker.refresh());
-    bind!(on_explorer_segment_clicked, false, |d, path| d.picker.navigate(path.as_str()));
-    bind!(on_explorer_place_opened, false, |d, path| d.picker.navigate(path.as_str()));
-    bind!(on_explorer_add_bookmark, false, |d| { d.picker.add_bookmark(); });
+    bind!(on_explorer_segment_clicked, false, |d, path| d
+        .picker
+        .navigate(path.as_str()));
+    bind!(on_explorer_place_opened, false, |d, path| d
+        .picker
+        .navigate(path.as_str()));
+    bind!(on_explorer_add_bookmark, false, |d| {
+        d.picker.add_bookmark();
+    });
     bind!(on_explorer_remove_bookmark, false, |d, path| {
         d.picker.remove_bookmark(Path::new(path.as_str()));
     });
@@ -1745,17 +1776,29 @@ fn setup_explorer(app: &AppWindow) {
             ViewMode::Tree
         });
     });
-    bind!(on_explorer_show_hidden_toggled, false, |d, on| d.picker.set_show_hidden(on));
+    bind!(on_explorer_show_hidden_toggled, false, |d, on| d
+        .picker
+        .set_show_hidden(on));
     bind!(on_explorer_create_folder, false, |d, name| {
         if let Err(err) = d.picker.create_folder(name.as_str()) {
             d.message = err;
         }
     });
-    bind!(on_explorer_filter_picked, false, |d, i| d.picker.set_filter(i.max(0) as usize));
-    bind!(on_explorer_name_edited, false, |d, text| d.picker.set_file_name(text.as_str()));
-    bind!(on_explorer_tree_toggled, false, |d, path| d.picker.tree_toggle(Path::new(path.as_str())));
-    bind!(on_explorer_tree_key_left, false, |d, path| d.picker.tree_key_left(Path::new(path.as_str())));
-    bind!(on_explorer_tree_key_right, false, |d, path| d.picker.tree_key_right(Path::new(path.as_str())));
+    bind!(on_explorer_filter_picked, false, |d, i| d
+        .picker
+        .set_filter(i.max(0) as usize));
+    bind!(on_explorer_name_edited, false, |d, text| d
+        .picker
+        .set_file_name(text.as_str()));
+    bind!(on_explorer_tree_toggled, false, |d, path| d
+        .picker
+        .tree_toggle(Path::new(path.as_str())));
+    bind!(on_explorer_tree_key_left, false, |d, path| d
+        .picker
+        .tree_key_left(Path::new(path.as_str())));
+    bind!(on_explorer_tree_key_right, false, |d, path| d
+        .picker
+        .tree_key_right(Path::new(path.as_str())));
     bind!(on_explorer_row_clicked, false, |d, index, ctrl, shift| {
         if let Some(p) = d.picker.visible_paths().get(index.max(0) as usize) {
             d.picker.click(Path::new(p), ctrl, shift);
@@ -1783,7 +1826,9 @@ fn setup_explorer(app: &AppWindow) {
                         Reject::NothingSelected => "Nothing is selected.".into(),
                         Reject::NotFound(p) => format!("{} does not exist.", p.display()),
                         Reject::NotAFolder(p) => format!("{} is not a folder.", p.display()),
-                        Reject::ParentNotFound(p) => format!("Folder {} does not exist.", p.display()),
+                        Reject::ParentNotFound(p) => {
+                            format!("Folder {} does not exist.", p.display())
+                        }
                         Reject::MixedSelection => "Cannot open files and folders together.".into(),
                     };
                 }
@@ -1814,7 +1859,8 @@ enum DemoElementSpec {
     TallCard { heading: String, subtitle: String },
 }
 
-fn default_demo_elements() -> std::collections::HashMap<origiri_richtext_flow::ElementId, DemoElementSpec> {
+fn default_demo_elements()
+-> std::collections::HashMap<origiri_richtext_flow::ElementId, DemoElementSpec> {
     let mut map = std::collections::HashMap::new();
     map.insert(
         RICHTEXT_EL_TAG_INLINE,
@@ -1994,7 +2040,10 @@ fn build_richtext_blocks(preset: &str) -> Vec<origiri_richtext_flow::Block> {
                     richtext_text("取り消し線（strikeout）", strikeout),
                     richtext_text("、", plain),
                     richtext_text("italic & bold", bold_italic),
-                    richtext_text(" といった装飾も正確なフォントメトリクスに基づいて描画されます。", plain),
+                    richtext_text(
+                        " といった装飾も正確なフォントメトリクスに基づいて描画されます。",
+                        plain,
+                    ),
                 ],
             },
             Block {
@@ -2316,13 +2365,14 @@ fn sync_richtext(app: &AppWindow, state: &Rc<RefCell<RichTextDemoState>>) {
             .placed_elements
             .iter()
             .map(|placed| {
-                let spec = specs_snapshot
-                    .get(&placed.id)
-                    .cloned()
-                    .unwrap_or(DemoElementSpec::Tag {
-                        label: "#tag".into(),
-                        variant: "neutral".into(),
-                    });
+                let spec =
+                    specs_snapshot
+                        .get(&placed.id)
+                        .cloned()
+                        .unwrap_or(DemoElementSpec::Tag {
+                            label: "#tag".into(),
+                            variant: "neutral".into(),
+                        });
                 PlacedElement {
                     x: placed.x,
                     y: placed.y,

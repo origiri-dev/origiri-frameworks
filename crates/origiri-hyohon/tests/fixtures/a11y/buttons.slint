@@ -22,6 +22,7 @@ export component GoodButtonSpecimen inherits Window {
             preferred-height: 30px;
             background: fs.has-focus ? #0000ff : (ta.has-hover ? #00ff00 : #888888);
             ta := TouchArea { }
+
             fs := FocusScope { }
         }
     }
@@ -51,10 +52,17 @@ export component SpinboxSpecimen inherits Window {
             preferred-width: 120px;
             preferred-height: 30px;
             fs := FocusScope { }
+
             HorizontalLayout {
-                down := TouchArea { width: 30px; }
+                down := TouchArea {
+                    width: 30px;
+                }
+
                 Rectangle { }
-                up := TouchArea { width: 30px; }
+
+                up := TouchArea {
+                    width: 30px;
+                }
             }
         }
     }
@@ -72,6 +80,7 @@ export component LooseArrowsSpecimen inherits Window {
             preferred-height: 30px;
             FocusScope { }
         }
+
         Rectangle {
             accessible-role: button;
             accessible-label: "More";

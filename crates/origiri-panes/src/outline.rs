@@ -81,7 +81,11 @@ fn push_rows(
             ..
         } => rows.push(OutlineRow {
             depth,
-            kind: if node.is_toolbar() { OutlineKind::Toolbar } else { OutlineKind::Pane },
+            kind: if node.is_toolbar() {
+                OutlineKind::Toolbar
+            } else {
+                OutlineKind::Pane
+            },
             node_id: Some(*id),
             enclosing_leaf_id: Some(group_id.unwrap_or(*id)),
             title: title.clone(),

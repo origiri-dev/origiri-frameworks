@@ -346,7 +346,11 @@ impl FilePicker {
     }
 
     pub fn selected(&self) -> Vec<PathBuf> {
-        self.selection.paths().into_iter().map(PathBuf::from).collect()
+        self.selection
+            .paths()
+            .into_iter()
+            .map(PathBuf::from)
+            .collect()
     }
 
     pub fn cursor(&self) -> Option<&Path> {

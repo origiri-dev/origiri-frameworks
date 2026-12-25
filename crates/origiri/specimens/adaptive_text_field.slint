@@ -2,10 +2,11 @@
 
 import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { AdaptiveTextField } from "@origiri/templates/adaptive_text_field.slint";
+import {
+    AdaptiveTextField,
+} from "@origiri/templates/adaptive_text_field.slint";
 
 export { Tokens }
-
 export component AdaptiveTextFieldSpecimen inherits Window {
     in property <string> placeholder-text: "Filter";
     in property <string> text;

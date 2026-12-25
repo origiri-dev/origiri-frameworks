@@ -112,9 +112,27 @@ export component PaneArea inherits Rectangle {
     }
 
     property <[MenuEntry]> views: [
-        { id: "board", label: "Kanban Board", icon: PaneIcons.view("board"), has-icon: true, enabled: true },
-        { id: "calendar", label: "Schedule", icon: PaneIcons.view("calendar"), has-icon: true, enabled: true },
-        { id: "notes", label: "Notes", icon: PaneIcons.view("notes"), has-icon: true, enabled: true },
+        {
+            id: "board",
+            label: "Kanban Board",
+            icon: PaneIcons.view("board"),
+            has-icon: true,
+            enabled: true
+        },
+        {
+            id: "calendar",
+            label: "Schedule",
+            icon: PaneIcons.view("calendar"),
+            has-icon: true,
+            enabled: true
+        },
+        {
+            id: "notes",
+            label: "Notes",
+            icon: PaneIcons.view("notes"),
+            has-icon: true,
+            enabled: true
+        },
     ];
 
     pane-host := PaneHost {

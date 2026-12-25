@@ -292,7 +292,8 @@ mod tests {
 
     #[test]
     fn a_theme_depends_on_the_system_exactly_when_it_reads_it() {
-        let origiri = Look::Fixed(origiri_theme::palette::presets::origiri(ColorScheme::Dark).into());
+        let origiri =
+            Look::Fixed(origiri_theme::palette::presets::origiri(ColorScheme::Dark).into());
         let resolve = |s: &ThemeSettings| origiri_theme::resolve(s, &Environment::default());
 
         let fixed = settings(Accent::Look, origiri.clone());

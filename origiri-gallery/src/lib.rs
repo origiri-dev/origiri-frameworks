@@ -1,5 +1,7 @@
 slint::include_modules!();
-origiri_workspace::pane_window!(AppWindow, |window, view| window.global::<PaneIcons>().invoke_view(view.into()));
+origiri_workspace::pane_window!(AppWindow, |window, view| window
+    .global::<PaneIcons>()
+    .invoke_view(view.into()));
 
 pub mod gallery;
 pub mod keyframes;

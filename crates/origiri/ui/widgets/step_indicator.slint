@@ -85,19 +85,19 @@ export component StepIndicator inherits VerticalLayout {
                     border-color: step.kind == "destructive"
                         ? Tokens.on(root.ground).destructive-border
                         : (step.kind == "action"
-                            ? Tokens.on(root.ground).accent-strong
-                            : Tokens.on(root.ground).border);
+                        ? Tokens.on(root.ground).accent-strong
+                        : Tokens.on(root.ground).border);
                     background: step.state == "error"
                         ? Tokens.destructive
                         : (step.state == "done"
-                            ? Tokens.success
-                            : (step.state == "active"
-                                ? (step.kind == "destructive" ? Tokens.destructive : Tokens.accent)
-                                : (step.kind == "action"
-                                    ? Tokens.on(root.ground).accent-soft
-                                    : (step.kind == "destructive"
-                                        ? Tokens.on(root.ground).destructive-soft
-                                        : transparent))));
+                        ? Tokens.success
+                        : (step.state == "active"
+                        ? (step.kind == "destructive" ? Tokens.destructive : Tokens.accent)
+                        : (step.kind == "action"
+                        ? Tokens.on(root.ground).accent-soft
+                        : (step.kind == "destructive"
+                        ? Tokens.on(root.ground).destructive-soft
+                        : transparent))));
 
                     if step.state == "done": Icon {
                         source: TablerIcons.check;
@@ -169,10 +169,10 @@ export component StepIndicator inherits VerticalLayout {
                 color: step.state == "error"
                     ? Tokens.destructive
                     : (step.state == "active"
-                        ? (step.kind == "destructive" ? Tokens.destructive : Tokens.text-primary)
-                        : (step.kind == "destructive"
-                            ? Tokens.destructive
-                            : Tokens.on(root.ground).text-secondary));
+                    ? (step.kind == "destructive" ? Tokens.destructive : Tokens.text-primary)
+                    : (step.kind == "destructive"
+                    ? Tokens.destructive
+                    : Tokens.on(root.ground).text-secondary));
                 font-size: Tokens.font-size-small;
                 font-weight: (step.state == "active" || step.kind == "action" || step.kind == "destructive")
                     ? 600

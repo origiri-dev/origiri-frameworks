@@ -88,7 +88,7 @@ export component OverflowTabBar inherits NavigableFrame {
                 accessible-item-count: root.hidden-from;
                 accessible-action-default => { root.select(i); }
 
-                property <{x: length, width: length}> place: i == root.current-index ? { x: self.x, width: self.width } : { x: -1px, width: 0px };
+                property <{ x: length, width: length }> place: i == root.current-index ? { x: self.x, width: self.width } : { x: -1px, width: 0px };
 
                 function report-place() {
                     if (i == root.current-index) {

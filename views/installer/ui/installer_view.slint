@@ -16,7 +16,10 @@ import { ToggleSwitch } from "@origiri/widgets/toggle_switch.slint";
 import { LanguagePicker } from "@origiri/templates/language_picker.slint";
 import { WizardLayout } from "@origiri/templates/wizard_layout.slint";
 
-export { StepItem, ToggleItem }
+export {
+    StepItem,
+    ToggleItem,
+}
 
 // One key-value row displayed inside `InstallerConfirmPage`.
 export struct SummaryItem {
@@ -82,7 +85,6 @@ export struct InstallerState {
     sidebar-status: string,
     sidebar-footer: string,
     steps: [StepItem],
-
     current-page: string,
     page-title: string,
     page-subtitle: string,
@@ -97,12 +99,10 @@ export struct InstallerState {
     cancel-dialog-message: string,
     cancel-dialog-confirm: string,
     cancel-dialog-keep: string,
-
     show-language-picker: bool,
     language-label: string,
     language-code: string,
     language-items: [ToggleItem],
-
     welcome-body: string,
     install-dir: string,
     destination-editable: bool,
@@ -110,7 +110,6 @@ export struct InstallerState {
     install-folder-label: string,
     license-label: string,
     license-value: string,
-
     show-maintenance-change: bool,
     maintenance-choice: string,
     maint-change-title: string,
@@ -119,10 +118,8 @@ export struct InstallerState {
     maint-repair-desc: string,
     maint-uninstall-title: string,
     maint-uninstall-desc: string,
-
     required-badge-text: string,
     component-groups: [ComponentGroupItem],
-
     confirm-summary-rows: [SummaryItem],
     confirm-notes: [string],
     has-data-locations: bool,
@@ -132,16 +129,13 @@ export struct InstallerState {
     remove-data-desc: string,
     data-locations-label: string,
     data-locations: [DataLocationItem],
-
     running: RunningBlock,
-
     progress-heading: string,
     progress-detail: string,
     progress-percent-text: string,
     progress-value: float,
     progress-indeterminate: bool,
     progress-wait-note: string,
-
     finished-ok: bool,
     finish-badge: string,
     finish-badge-variant: string,

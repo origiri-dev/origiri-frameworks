@@ -69,8 +69,20 @@ export component RegionsPage inherits Rectangle {
             bold: false,
             pinned: false,
             items: [
-                { id: "inspector", label: "Property Inspector", enabled: true, kind: MenuItemKind.toggle, checked: true },
-                { id: "console", label: "Live Event Console", enabled: true, kind: MenuItemKind.toggle, checked: true },
+                {
+                    id: "inspector",
+                    label: "Property Inspector",
+                    enabled: true,
+                    kind: MenuItemKind.toggle,
+                    checked: true
+                },
+                {
+                    id: "console",
+                    label: "Live Event Console",
+                    enabled: true,
+                    kind: MenuItemKind.toggle,
+                    checked: true
+                },
                 { kind: MenuItemKind.separator },
                 { id: "reset-layout", label: "Reset Layout", enabled: true },
             ],
@@ -292,46 +304,22 @@ export component RegionsPage inherits Rectangle {
                         text: "File",
                         icon: TablerIcons.file,
                         items: [
-                            {
-                                label: "New",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                submenu: []
-                            },
-                            {
-                                label: "Open",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                submenu: []
-                            },
+                            { label: "New", icon: @image-url(""), has-icon: false, enabled: true, submenu: [] },
+                            { label: "Open", icon: @image-url(""), has-icon: false, enabled: true, submenu: [] },
                         ]
                     },
                     {
                         text: "Folders",
                         icon: TablerIcons.folder,
                         items: [
-                            {
-                                label: "Show all",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                submenu: []
-                            },
+                            { label: "Show all", icon: @image-url(""), has-icon: false, enabled: true, submenu: [] },
                         ]
                     },
                     {
                         text: "Add",
                         icon: TablerIcons.plus,
                         items: [
-                            {
-                                label: "Add item",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                submenu: []
-                            },
+                            { label: "Add item", icon: @image-url(""), has-icon: false, enabled: true, submenu: [] },
                         ]
                     },
                 ];

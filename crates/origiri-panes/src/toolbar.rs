@@ -99,7 +99,11 @@ impl PaneNode {
     /// Whether every toolbar is in a split, and `fits` there.
     pub fn toolbars_fit(&self, fits: &impl Fn(&str, bool) -> bool) -> bool {
         match self {
-            Self::Split { orientation, children, .. } => children.iter().all(|c| match &c.node {
+            Self::Split {
+                orientation,
+                children,
+                ..
+            } => children.iter().all(|c| match &c.node {
                 Self::Toolbar { view_type, .. } => fits(view_type, is_column(orientation)),
                 node => node.toolbars_fit(fits),
             }),
@@ -114,8 +118,15 @@ impl PaneNode {
     /// Whether the toolbar `id` is a column, if there is one in a split.
     pub fn toolbar_column(&self, id: i32) -> Option<bool> {
         match self {
-            Self::Split { orientation, children, .. } => {
-                if children.iter().any(|c| c.node.is_toolbar() && c.node.id() == Some(id)) {
+            Self::Split {
+                orientation,
+                children,
+                ..
+            } => {
+                if children
+                    .iter()
+                    .any(|c| c.node.is_toolbar() && c.node.id() == Some(id))
+                {
                     return Some(is_column(orientation));
                 }
                 children.iter().find_map(|c| c.node.toolbar_column(id))
@@ -146,7 +157,11 @@ impl PaneNode {
             return Some(self.clone());
         }
         match self {
-            Self::Split { id: split, orientation, children } => {
+            Self::Split {
+                id: split,
+                orientation,
+                children,
+            } => {
                 let at = children.iter().position(|c| c.node.find(id).is_some())?;
                 let shown = children[at].node.maximized(id)?;
                 if !children.iter().any(|c| c.node.is_toolbar()) {
@@ -156,9 +171,22 @@ impl PaneNode {
                     .iter()
                     .enumerate()
                     .filter(|(i, c)| *i == at || c.node.is_toolbar())
-                    .map(|(i, c)| if i == at { SplitChild { size: 1.0, node: shown.clone() } } else { c.clone() })
+                    .map(|(i, c)| {
+                        if i == at {
+                            SplitChild {
+                                size: 1.0,
+                                node: shown.clone(),
+                            }
+                        } else {
+                            c.clone()
+                        }
+                    })
                     .collect();
-                Some(Self::Split { id: *split, orientation: orientation.clone(), children })
+                Some(Self::Split {
+                    id: *split,
+                    orientation: orientation.clone(),
+                    children,
+                })
             }
             Self::Tabs { children, .. } | Self::Drawer { children, .. } => {
                 children.iter().find_map(|c| c.node.maximized(id))
@@ -171,8 +199,16 @@ impl PaneNode {
 /// The share a new child of a split gets that no sibling makes room for: as
 /// much as each of the others has on average.
 pub fn fair_share(children: &[SplitChild]) -> f64 {
-    let panes: Vec<f64> = children.iter().filter(|c| !c.node.is_toolbar()).map(|c| c.size).collect();
-    if panes.is_empty() { 1.0 } else { panes.iter().sum::<f64>() / panes.len() as f64 }
+    let panes: Vec<f64> = children
+        .iter()
+        .filter(|c| !c.node.is_toolbar())
+        .map(|c| c.size)
+        .collect();
+    if panes.is_empty() {
+        1.0
+    } else {
+        panes.iter().sum::<f64>() / panes.len() as f64
+    }
 }
 
 /// Two nodes as the children of a new split, in this order. The one named by
@@ -183,7 +219,16 @@ pub fn pair(first: PaneNode, second: PaneNode, first_share: f64) -> Vec<SplitChi
         (_, true) => 1.0,
         _ => first_share,
     };
-    vec![SplitChild { size: share, node: first }, SplitChild { size: 1.0 - share, node: second }]
+    vec![
+        SplitChild {
+            size: share,
+            node: first,
+        },
+        SplitChild {
+            size: 1.0 - share,
+            node: second,
+        },
+    ]
 }
 
 /// Gives the toolbars whose panes are gone to the panes next to them.
@@ -196,20 +241,32 @@ pub fn settle(node: &mut PaneNode) {
         }
         PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => return,
     }
-    let PaneNode::Split { orientation, children, .. } = node else {
+    let PaneNode::Split {
+        orientation,
+        children,
+        ..
+    } = node
+    else {
         return;
     };
     children.iter_mut().for_each(|c| settle(&mut c.node));
     let is_left = |c: &SplitChild| !c.node.is_toolbar() && c.node.only_toolbars();
     while let Some(at) = children.iter().position(is_left) {
         let is_host = |c: &SplitChild| !c.node.only_toolbars();
-        let host = (at + 1..children.len()).chain((0..at).rev()).find(|i| is_host(&children[*i]));
+        let host = (at + 1..children.len())
+            .chain((0..at).rev())
+            .find(|i| is_host(&children[*i]));
         let Some(host) = host else {
             return;
         };
         let left = children.remove(at);
         let host = if host > at { host - 1 } else { host };
-        let PaneNode::Split { orientation: along, children: bars, .. } = left.node else {
+        let PaneNode::Split {
+            orientation: along,
+            children: bars,
+            ..
+        } = left.node
+        else {
             return;
         };
         if along == *orientation {
@@ -219,14 +276,25 @@ pub fn settle(node: &mut PaneNode) {
         let host = &mut children[host];
         host.size += left.size;
         match &mut host.node {
-            PaneNode::Split { orientation, children, .. } if *orientation == along => {
+            PaneNode::Split {
+                orientation,
+                children,
+                ..
+            } if *orientation == along => {
                 children.splice(0..0, bars);
             }
             other => {
-                let split = PaneNode::Split { id: None, orientation: along, children: bars };
+                let split = PaneNode::Split {
+                    id: None,
+                    orientation: along,
+                    children: bars,
+                };
                 let old = std::mem::replace(other, split);
                 if let PaneNode::Split { children, .. } = other {
-                    children.push(SplitChild { size: 1.0, node: old });
+                    children.push(SplitChild {
+                        size: 1.0,
+                        node: old,
+                    });
                 }
             }
         }

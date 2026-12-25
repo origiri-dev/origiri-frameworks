@@ -16,6 +16,6 @@ pub mod qmk;
 
 pub use presets::{KeyboardPreset, builtin_presets, find_builtin_preset};
 pub use qmk::{
-    KeyGeometry, KeyboardLayout, QmkInfoError, QmkInfoFile, QmkKeyDef, QmkKeymapJson,
-    QmkLayoutDef, parse_info_file, parse_info_json, parse_keymap_json,
+    KeyGeometry, KeyboardLayout, QmkInfoError, QmkInfoFile, QmkKeyDef, QmkKeymapJson, QmkLayoutDef,
+    parse_info_file, parse_info_json, parse_keymap_json,
 };

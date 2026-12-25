@@ -57,7 +57,9 @@ impl fmt::Display for RegistryError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             RegistryError::Empty => write!(f, "ActionRegistry requires at least one ActionDef"),
-            RegistryError::DuplicateId(id) => write!(f, "duplicate action id in ActionRegistry: {id}"),
+            RegistryError::DuplicateId(id) => {
+                write!(f, "duplicate action id in ActionRegistry: {id}")
+            }
         }
     }
 }

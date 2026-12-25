@@ -1,8 +1,6 @@
 //! Built-in QMK `info.json` and `keymap.json` presets bundled with the crate.
 
-use crate::qmk::{
-    KeyboardLayout, QmkInfoError, QmkKeymapJson, parse_info_json, parse_keymap_json,
-};
+use crate::qmk::{KeyboardLayout, QmkInfoError, QmkKeymapJson, parse_info_json, parse_keymap_json};
 
 /// A bundled keyboard layout preset consisting of standard QMK `info.json` and
 /// `keymap.json` documents.

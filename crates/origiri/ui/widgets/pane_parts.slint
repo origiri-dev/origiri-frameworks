@@ -218,13 +218,13 @@ export struct PaneMenuTarget {
 }
 
 global PaneCommands {
-    pure public function maximize(maximized: bool) -> {label: string, icon: image} {
+    pure public function maximize(maximized: bool) -> { label: string, icon: image } {
         maximized ? { label: "Restore Layout", icon: TablerIcons.minimize } : { label: "Maximize Pane", icon: TablerIcons.maximize }
     }
-    pure public function header(hidden: bool) -> {label: string, icon: image} {
+    pure public function header(hidden: bool) -> { label: string, icon: image } {
         hidden ? { label: "Show Header", icon: TablerIcons.layout-navbar-expand } : { label: "Hide Header", icon: TablerIcons.layout-navbar-collapse }
     }
-    pure public function move(detached: bool) -> {label: string, icon: image} {
+    pure public function move(detached: bool) -> { label: string, icon: image } {
         detached ? { label: "Move to Main Window", icon: TablerIcons.window-minimize } : { label: "Move to Window", icon: TablerIcons.external-link }
     }
 }
@@ -293,22 +293,25 @@ export component PaneMenu inherits Rectangle {
 
     property <[MenuItemEntry]> items: root.target.kind == PaneMenuKind.pane ? (
         root.pane-options.length > 0 ? [
-            root.maximize-entry,
-            root.move-entry,
-            root.header-entry,
-            root.close-entry,
-            { kind: MenuItemKind.separator },
-            { kind: MenuItemKind.submenu, label: "Options", enabled: true, submenu: root.pane-options },
-        ] : [root.maximize-entry, root.move-entry, root.header-entry, root.close-entry]
-    ) : root.target.kind == PaneMenuKind.tab ? [
+        root.maximize-entry,
+        root.move-entry,
+        root.header-entry,
+        root.close-entry,
+        { kind: MenuItemKind.separator },
+        {
+            kind: MenuItemKind.submenu,
+            label: "Options",
+            enabled: true,
+            submenu: root.pane-options
+        },
+    ] : [root.maximize-entry, root.move-entry, root.header-entry, root.close-entry]) : root.target.kind == PaneMenuKind.tab ? [
         entry("Close Tab", TablerIcons.x, !root.target.locked && !root.status.layout-locked),
     ] : root.target.kind == PaneMenuKind.tabs ? [
         entry("Convert to Drawer", TablerIcons.layout-sidebar, true),
         entry("Close All Tabs", TablerIcons.clear-all, root.target.filled),
         entry("Close Tab Group", TablerIcons.x, true),
     ] : root.target.kind == PaneMenuKind.toolbar ? root.toolbar-items : root.target.kind == PaneMenuKind.divider ? (
-        root.target.column ? root.status.toolbar-columns : root.status.toolbar-rows
-    ) : [
+        root.target.column ? root.status.toolbar-columns : root.status.toolbar-rows) : [
         entry("Convert to Tabs", TablerIcons.layout-navbar, true),
         entry("Turn Rail", TablerIcons.rotate-rectangle, root.target.turns),
         entry("Close All Tabs", TablerIcons.clear-all, root.target.filled),
@@ -324,14 +327,23 @@ export component PaneMenu inherits Rectangle {
             } else if (i == 2) {
                 root.event({ kind: PaneEventKind.toggle-header, id: id });
             } else {
-                root.event({ kind: i == 1 ? PaneEventKind.move-to-window : PaneEventKind.close-pane, id: id, group: group });
+                root.event({
+                    kind: i == 1 ? PaneEventKind.move-to-window : PaneEventKind.close-pane,
+                    id: id,
+                    group: group
+                });
             }
         } else if (root.target.kind == PaneMenuKind.toolbar && i < 3) {
             root.event({ kind: PaneEventKind.set-toolbar-size, id: id, size: i });
         } else if (root.target.kind == PaneMenuKind.toolbar && i < root.items.length - 1) {
             root.event({ kind: PaneEventKind.set-toolbar-lines, id: id, lines: i - 3 });
         } else if (root.target.kind == PaneMenuKind.divider) {
-            root.event({ kind: PaneEventKind.insert-toolbar, id: id, index: root.target.index, view: root.status.toolbars[i] });
+            root.event({
+                kind: PaneEventKind.insert-toolbar,
+                id: id,
+                index: root.target.index,
+                view: root.status.toolbars[i]
+            });
         } else if (root.target.kind == PaneMenuKind.tab || root.target.kind == PaneMenuKind.toolbar) {
             root.event({ kind: PaneEventKind.close-pane, id: id, group: group });
         } else if (i == 0) {
@@ -339,7 +351,10 @@ export component PaneMenu inherits Rectangle {
         } else if (root.target.kind == PaneMenuKind.drawer && i == 1) {
             root.event({ kind: PaneEventKind.turn-rail, id: id });
         } else {
-            root.event({ kind: i == root.items.length - 1 ? PaneEventKind.close-group : PaneEventKind.close-tabs, id: id });
+            root.event({
+                kind: i == root.items.length - 1 ? PaneEventKind.close-group : PaneEventKind.close-tabs,
+                id: id
+            });
         }
     }
 
@@ -409,7 +424,14 @@ export component PaneHeader inherits Rectangle {
 
     function open-menu(x: length, y: length) {
         root.event({ kind: PaneEventKind.activate, id: root.leaf });
-        root.context-menu({ kind: PaneMenuKind.pane, id: root.cell.id, group: root.cell.child-id, locked: root.cell.locked, maximized: root.maximized, view: root.cell.view-type }, x, y);
+        root.context-menu({
+            kind: PaneMenuKind.pane,
+            id: root.cell.id,
+            group: root.cell.child-id,
+            locked: root.cell.locked,
+            maximized: root.maximized,
+            view: root.cell.view-type
+        }, x, y);
     }
 
     pure function entry(id: string, label: string, icon: image, enabled: bool) -> MenuEntry {

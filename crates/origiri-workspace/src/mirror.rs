@@ -39,15 +39,31 @@ impl<C: ComponentHandle + 'static> Mirror<C> {
 
     /// Gives the other window the main one's value of a property, and keeps the
     /// two equal.
-    pub fn property<T: Default + PartialEq + Clone + 'static>(&mut self, get: fn(&C) -> T, set: fn(&C, T)) {
+    pub fn property<T: Default + PartialEq + Clone + 'static>(
+        &mut self,
+        get: fn(&C) -> T,
+        set: fn(&C, T),
+    ) {
         // What both had when they last were equal: who differs from it changed.
         let agreed = Rc::new(RefCell::new(T::default()));
         if let (Some(main), Some(other)) = (self.main.upgrade(), self.other.upgrade()) {
             *agreed.borrow_mut() = get(&main);
             set(&other, get(&main));
         }
-        self.follow(self.main.clone(), self.other.clone(), get, set, agreed.clone());
-        self.follow(self.other.clone(), self.main.clone(), get, set, agreed.clone());
+        self.follow(
+            self.main.clone(),
+            self.other.clone(),
+            get,
+            set,
+            agreed.clone(),
+        );
+        self.follow(
+            self.other.clone(),
+            self.main.clone(),
+            get,
+            set,
+            agreed.clone(),
+        );
 
         let (main, other) = (self.main.clone(), self.other.clone());
         self.handover.borrow_mut().push(Box::new(move || {

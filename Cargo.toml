@@ -40,33 +40,33 @@ edition      = "2024"
 rust-version = "1.95"
 
 [workspace.dependencies]
-origiri               = { path = "crates/origiri" }
-origiri-appearance    = { path = "crates/origiri-appearance" }
-origiri-build         = { path = "crates/origiri-build" }
-origiri-calendar      = { path = "views/calendar" }
-origiri-config        = { path = "crates/origiri-config" }
-origiri-explorer      = { path = "views/explorer" }
-origiri-hyohon        = { path = "crates/origiri-hyohon" }
-origiri-hyohon-lint   = { path = "crates/origiri-hyohon-lint" }
-origiri-icons         = { path = "crates/origiri-icons" }
-origiri-installer     = { path = "views/installer" }
-origiri-installer-msi = { path = "views/installer-msi" }
-origiri-keyboard      = { path = "views/keyboard" }
-origiri-keyframes     = { path = "views/keyframes" }
-origiri-mobile        = { path = "crates/origiri-mobile" }
-origiri-overlay       = { path = "views/overlay" }
-origiri-panes         = { path = "crates/origiri-panes" }
-origiri-richtext      = { path = "views/richtext" }
-origiri-richtext-flow = { path = "views/richtext-flow" }
-origiri-selection     = { path = "crates/origiri-selection" }
-origiri-settings      = { path = "views/settings" }
-origiri-shortcuts     = { path = "crates/origiri-shortcuts" }
+origiri                = { path = "crates/origiri" }
+origiri-appearance     = { path = "crates/origiri-appearance" }
+origiri-build          = { path = "crates/origiri-build" }
+origiri-calendar       = { path = "views/calendar" }
+origiri-config         = { path = "crates/origiri-config" }
+origiri-explorer       = { path = "views/explorer" }
+origiri-hyohon         = { path = "crates/origiri-hyohon" }
+origiri-hyohon-lint    = { path = "crates/origiri-hyohon-lint" }
+origiri-icons          = { path = "crates/origiri-icons" }
+origiri-installer      = { path = "views/installer" }
+origiri-installer-msi  = { path = "views/installer-msi" }
+origiri-keyboard       = { path = "views/keyboard" }
+origiri-keyframes      = { path = "views/keyframes" }
+origiri-mobile         = { path = "crates/origiri-mobile" }
+origiri-overlay        = { path = "views/overlay" }
+origiri-panes          = { path = "crates/origiri-panes" }
+origiri-richtext       = { path = "views/richtext" }
+origiri-richtext-flow  = { path = "views/richtext-flow" }
+origiri-selection      = { path = "crates/origiri-selection" }
+origiri-settings       = { path = "views/settings" }
+origiri-shortcuts      = { path = "crates/origiri-shortcuts" }
 origiri-shortcuts-view = { path = "views/shortcuts" }
-origiri-theme         = { path = "crates/origiri-theme" }
-origiri-timeline      = { path = "views/timeline" }
-origiri-viewport      = { path = "crates/origiri-viewport" }
-origiri-windows       = { path = "crates/origiri-windows" }
-origiri-workspace     = { path = "crates/origiri-workspace" }
+origiri-theme          = { path = "crates/origiri-theme" }
+origiri-timeline       = { path = "views/timeline" }
+origiri-viewport       = { path = "crates/origiri-viewport" }
+origiri-windows        = { path = "crates/origiri-windows" }
+origiri-workspace      = { path = "crates/origiri-workspace" }
 
 # --- Slint ---
 slint = { version = "1.19", default-features = false, features = [
@@ -87,37 +87,37 @@ slint-interpreter = { version = "=1.19.1", default-features = false, features = 
   "std",
 ] }
 # --- Crates.io ---
-anyhow             = "1"
-ash                = "0.38"
-block2             = "0.6"
-clap               = { version = "4.6", features = ["derive"] }
-dark-light         = { version = "3", default-features = false }
-directories        = "6.0"
-mcu-dynamiccolor   = "0.2"
-mcu-hct            = "0.2"
-naga               = { version = "30", features = ["spv-out", "wgsl-in"] }
-notify             = "8.2"
-objc2              = "0.6"
+anyhow                = "1"
+ash                   = "0.38"
+block2                = "0.6"
+clap                  = { version = "4.6", features = ["derive"] }
+dark-light            = { version = "3", default-features = false }
+directories           = "6.0"
+mcu-dynamiccolor      = "0.2"
+mcu-hct               = "0.2"
+naga                  = { version = "30", features = ["spv-out", "wgsl-in"] }
+notify                = "8.2"
+objc2                 = "0.6"
 objc2-core-foundation = "0.3"
-objc2-foundation   = "0.3"
-parley             = "0.12"
-png                = { version = "0.18.1" }
-raw-window-handle  = "0.6"
-serde              = { version = "1", features = ["derive"] }
-serde_json         = "1"
-serde_yaml         = "0.9"
-sha2               = "0.10"
-swash              = "0.2"
-sysinfo            = "0.39"
-time               = "0.3"
-toml               = "0.8"
-tracy-client       = { version = "0.18", default-features = false }
-trash              = "5.2.6"
-wgpu               = { version = "30", default-features = false, features = ["wgsl"] }
-wgpu-hal           = { version = "30", features = ["vulkan"] }
-windows-sys        = "0.61"
-winreg             = "0.56"
-zbus               = "5.19"
+objc2-foundation      = "0.3"
+parley                = "0.12"
+png                   = { version = "0.18.1" }
+raw-window-handle     = "0.6"
+serde                 = { version = "1", features = ["derive"] }
+serde_json            = "1"
+serde_yaml            = "0.9"
+sha2                  = "0.10"
+swash                 = "0.2"
+sysinfo               = "0.39"
+time                  = "0.3"
+toml                  = "0.8"
+tracy-client          = { version = "0.18", default-features = false }
+trash                 = "5.2.6"
+wgpu                  = { version = "30", default-features = false, features = ["wgsl"] }
+wgpu-hal              = { version = "30", features = ["vulkan"] }
+windows-sys           = "0.61"
+winreg                = "0.56"
+zbus                  = "5.19"
 
 [profile.dev.package."*"]
 opt-level = 3

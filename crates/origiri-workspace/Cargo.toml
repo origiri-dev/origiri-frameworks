@@ -11,4 +11,7 @@ winit = ["slint/unstable-winit-030"]
 origiri       = { workspace = true }
 origiri-panes = { workspace = true }
 # --- Crates.io ---
-slint = { version = "1.19", default-features = false, features = ["compat-1-2", "std"] }
+slint = { version = "1.19", default-features = false, features = [
+  "compat-1-2",
+  "std",
+] }

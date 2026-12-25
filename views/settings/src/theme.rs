@@ -1,8 +1,8 @@
 //! The theme the user chose, by names: what a settings file stores and what
 //! the choices on a settings screen are called.
 
-use origiri_theme::palette::{RgbColor, contrasting_text_color};
 use origiri_theme::palette::presets::SchemeVariant;
+use origiri_theme::palette::{RgbColor, contrasting_text_color};
 use origiri_theme::{Accent, AnimationSpeed, BorderWidth, CornerRadius, Look, ThemeSettings};
 use serde::{Deserialize, Serialize};
 
@@ -85,8 +85,9 @@ impl ThemeChoice {
             },
             accent: match self.accent.as_str() {
                 "look" => Accent::Look,
-                "custom" => RgbColor::from_hex(&self.accent_color)
-                    .map_or(Accent::System, Accent::Custom),
+                "custom" => {
+                    RgbColor::from_hex(&self.accent_color).map_or(Accent::System, Accent::Custom)
+                }
                 _ => Accent::System,
             },
             corner_radius: match self.corner_radius.as_str() {
@@ -149,7 +150,11 @@ pub fn look_families() -> Vec<LookFamily> {
     for (index, variant) in SchemeVariant::all().enumerate() {
         let (scheme, info) = (variant.scheme().name, variant.info());
         if families.last().is_none_or(|family| family.name != scheme) {
-            families.push(LookFamily { name: scheme, first: index, looks: Vec::new() });
+            families.push(LookFamily {
+                name: scheme,
+                first: index,
+                looks: Vec::new(),
+            });
         }
         let look = LookPreview {
             id: variant.id(),
@@ -160,7 +165,11 @@ pub fn look_families() -> Vec<LookFamily> {
             accent: info.default_accent,
             on_accent: contrasting_text_color(info.default_accent),
         };
-        families.last_mut().expect("one was just made").looks.push(look);
+        families
+            .last_mut()
+            .expect("one was just made")
+            .looks
+            .push(look);
     }
     families
 }
@@ -176,7 +185,10 @@ mod tests {
         let settings = ThemeChoice::default().to_settings();
         assert_eq!(settings.look, Look::System);
         assert_eq!(settings.accent, Accent::System);
-        assert_eq!((settings.corner_radius, settings.border_width), (None, None));
+        assert_eq!(
+            (settings.corner_radius, settings.border_width),
+            (None, None)
+        );
         assert!(settings.animations_enabled);
         assert_eq!(settings.ui_scale, 1.0);
     }
@@ -202,7 +214,11 @@ mod tests {
             assert_ne!(with(&|c| c.border_width = border.into()), base, "{border}");
         }
         for animation in ["off", "slow", "fast"] {
-            assert_ne!(with(&|c| c.animation = animation.into()), base, "{animation}");
+            assert_ne!(
+                with(&|c| c.animation = animation.into()),
+                base,
+                "{animation}"
+            );
         }
         for spacing in ["compact", "wide"] {
             assert_ne!(with(&|c| c.spacing = spacing.into()), base, "{spacing}");
@@ -212,8 +228,12 @@ mod tests {
     #[test]
     fn a_file_with_parts_missing_or_unknown_still_loads() {
         let choice: ThemeChoice =
-            serde_json::from_str(r#"{ "look": "fixed", "fixed": "gone/dark", "newer": 1 }"#).unwrap();
-        assert_eq!(choice.to_settings().look, Look::Fixed(origiri(ColorScheme::Dark).into()));
+            serde_json::from_str(r#"{ "look": "fixed", "fixed": "gone/dark", "newer": 1 }"#)
+                .unwrap();
+        assert_eq!(
+            choice.to_settings().look,
+            Look::Fixed(origiri(ColorScheme::Dark).into())
+        );
         let choice: ThemeChoice = serde_json::from_str(r#"{ "look": "gone" }"#).unwrap();
         assert_eq!(choice.to_settings().look, Look::System);
 
@@ -228,7 +248,11 @@ mod tests {
     #[test]
     fn every_picture_is_of_a_look_that_can_be_chosen() {
         let families = look_families();
-        assert!(families.windows(2).all(|f| f[0].first + f[0].looks.len() == f[1].first));
+        assert!(
+            families
+                .windows(2)
+                .all(|f| f[0].first + f[0].looks.len() == f[1].first)
+        );
         for look in families.into_iter().flat_map(|family| family.looks) {
             let choice = ThemeChoice {
                 look: "fixed".into(),
@@ -256,7 +280,13 @@ mod tests {
         let Look::LightDark { light, dark } = choice.to_settings().look else {
             panic!("{choice:?}");
         };
-        assert_eq!(light, SchemeVariant::from_id("flexoki/light").unwrap().into());
-        assert_eq!(dark, SchemeVariant::from_id("catppuccin/frappe").unwrap().into());
+        assert_eq!(
+            light,
+            SchemeVariant::from_id("flexoki/light").unwrap().into()
+        );
+        assert_eq!(
+            dark,
+            SchemeVariant::from_id("catppuccin/frappe").unwrap().into()
+        );
     }
 }

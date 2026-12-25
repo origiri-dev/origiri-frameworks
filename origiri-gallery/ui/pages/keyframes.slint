@@ -1,5 +1,10 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { ActionButton, ToggleGroup, ToolBar, ToolBarSeparator } from "@origiri/widgets.slint";
+import {
+    ActionButton,
+    ToggleGroup,
+    ToolBar,
+    ToolBarSeparator,
+} from "@origiri/widgets.slint";
 import { KeyframeData, KeyframeView } from "@origiri-keyframes/keyframes.slint";
 
 // `KeyframeView` over a demo animation the gallery keeps in memory.
@@ -61,13 +66,21 @@ export component KeyframesPage inherits Rectangle {
                 ToolBarSeparator { }
 
                 if root.has-selection: ToggleGroup {
-                    items: [{ id: "hold", label: "Hold" }, { id: "linear", label: "Linear" }, { id: "bezier", label: "Curve" }];
+                    items: [
+                        { id: "hold", label: "Hold" },
+                        { id: "linear", label: "Linear" },
+                        { id: "bezier", label: "Curve" }
+                    ];
                     selected-id <=> root.interpolation-id;
                     selected(id) => { root.interpolation-picked(id); }
                 }
 
                 if root.has-selection: ToggleGroup {
-                    items: [{ id: "auto", label: "Auto" }, { id: "aligned", label: "Aligned" }, { id: "free", label: "Free" }];
+                    items: [
+                        { id: "auto", label: "Auto" },
+                        { id: "aligned", label: "Aligned" },
+                        { id: "free", label: "Free" }
+                    ];
                     selected-id <=> root.handles-id;
                     selected(id) => { root.handles-picked(id); }
                 }

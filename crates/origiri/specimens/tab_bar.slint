@@ -5,9 +5,12 @@ import { TabItem } from "@origiri/paint/tab_label.slint";
 import { TabBar } from "@origiri/widgets/tab_bar.slint";
 
 export { Tokens }
-
 export component TabBarSpecimen inherits Window {
-    in property <[TabItem]> tabs: [{ id: "files", title: "Files" }, { id: "search", title: "Search", badge: "3" }, { id: "outline", title: "Outline" }];
+    in property <[TabItem]> tabs: [
+        { id: "files", title: "Files" },
+        { id: "search", title: "Search", badge: "3" },
+        { id: "outline", title: "Outline" }
+    ];
     in property <int> current-index: 0;
 
     preferred-width: 360px;

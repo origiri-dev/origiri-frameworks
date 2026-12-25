@@ -4,7 +4,6 @@ import { Tokens } from "@origiri/tokens.slint";
 import { KeyCap, KeyCombo, KeyRecorder } from "@origiri/widgets.slint";
 
 export { Tokens }
-
 export component KeyCapSpecimen inherits Window {
     preferred-width: 220px;
     background: Tokens.background;
@@ -14,9 +13,18 @@ export component KeyCapSpecimen inherits Window {
         spacing: Tokens.spacing-small;
         alignment: start;
 
-        KeyCap { label: "Ctrl"; }
-        KeyCap { label: "Shift"; }
-        KeyCap { label: "E"; active: true; }
+        KeyCap {
+            label: "Ctrl";
+        }
+
+        KeyCap {
+            label: "Shift";
+        }
+
+        KeyCap {
+            label: "E";
+            active: true;
+        }
     }
 }
 
@@ -28,7 +36,9 @@ export component KeyComboSpecimen inherits Window {
         padding: Tokens.spacing-large;
         alignment: start;
 
-        KeyCombo { keys: ["Ctrl", "Shift", "E"]; }
+        KeyCombo {
+            keys: ["Ctrl", "Shift", "E"];
+        }
     }
 }
 

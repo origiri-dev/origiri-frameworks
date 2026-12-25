@@ -7,7 +7,10 @@ import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
 import { DropdownButton } from "@origiri/widgets/dropdown_button.slint";
 import { TextField } from "@origiri/widgets/text_field.slint";
 import { ToggleGroup } from "@origiri/widgets/toggle_group.slint";
-import { Breadcrumb, BreadcrumbSegment } from "@origiri/widgets/breadcrumb.slint";
+import {
+    Breadcrumb,
+    BreadcrumbSegment,
+} from "@origiri/widgets/breadcrumb.slint";
 import { FileGrid, FileGridCell } from "@origiri/widgets/file_grid.slint";
 import { Separator } from "@origiri/paint/separator.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
@@ -125,6 +128,7 @@ export component FilePickerView inherits Rectangle {
                             clicked => { root.back(); }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionIconButton {
@@ -135,6 +139,7 @@ export component FilePickerView inherits Rectangle {
                             clicked => { root.forward(); }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionIconButton {
@@ -145,11 +150,13 @@ export component FilePickerView inherits Rectangle {
                             clicked => { root.up(); }
                         }
                     }
+
                     Breadcrumb {
                         segments: root.segments;
                         horizontal-stretch: 1;
                         navigated(path) => { root.segment-clicked(path); }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ToggleGroup {
@@ -161,6 +168,7 @@ export component FilePickerView inherits Rectangle {
                             selected(m) => { root.view-mode-changed(m); }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionIconButton {
@@ -177,6 +185,7 @@ export component FilePickerView inherits Rectangle {
                             }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionIconButton {
@@ -186,6 +195,7 @@ export component FilePickerView inherits Rectangle {
                             clicked => { root.refresh(); }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ToggleIconButton {
@@ -196,6 +206,7 @@ export component FilePickerView inherits Rectangle {
                             toggled => { root.show-hidden-toggled(!root.show-hidden); }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ToggleIconButton {
@@ -226,6 +237,7 @@ export component FilePickerView inherits Rectangle {
                             font-size: Tokens.font-size-small;
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         horizontal-stretch: 1;
@@ -240,6 +252,7 @@ export component FilePickerView inherits Rectangle {
                             }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionButton {
@@ -251,6 +264,7 @@ export component FilePickerView inherits Rectangle {
                             }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionButton {
@@ -273,8 +287,7 @@ export component FilePickerView inherits Rectangle {
                 property <length> sidebar-w: clamp(
                     round(self.width * root.sidebar-ratio / 1px) * 1px,
                     min(120px, round(self.width * 0.4 / 1px) * 1px),
-                    max(min(120px, round(self.width * 0.4 / 1px) * 1px), self.width - min(200px, round(self.width * 0.5 / 1px) * 1px))
-                );
+                    max(min(120px, round(self.width * 0.4 / 1px) * 1px), self.width - min(200px, round(self.width * 0.5 / 1px) * 1px)));
                 property <length> splitter-w: 6px;
                 property <length> main-x: root.show-places ? self.sidebar-w + self.splitter-w : 0px;
                 property <length> main-w: max(0px, self.width - self.main-x);
@@ -316,8 +329,7 @@ export component FilePickerView inherits Rectangle {
                                 root.sidebar-ratio = clamp(
                                     root.sidebar-ratio + delta / (panes.width / 1px),
                                     0.12,
-                                    0.65
-                                );
+                                    0.65);
                             }
                         }
                     }
@@ -373,6 +385,7 @@ export component FilePickerView inherits Rectangle {
                             font-size: Tokens.font-size-normal;
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         horizontal-stretch: 1;
@@ -384,13 +397,13 @@ export component FilePickerView inherits Rectangle {
                             accepted => { root.confirmed(); }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         DropdownButton {
                             width: max(
                                 Tokens.control-height * 2,
-                                ceil((filter-probe.preferred-width + Tokens.spacing-medium * 2 + Tokens.spacing-small + 14px) / 1px) * 1px
-                            );
+                                ceil((filter-probe.preferred-width + Tokens.spacing-medium * 2 + Tokens.spacing-small + 14px) / 1px) * 1px);
                             text: root.filter-labels[root.filter-index];
                             options: root.filter-labels;
                             picked(index) => { root.filter-picked(index); }
@@ -409,6 +422,7 @@ export component FilePickerView inherits Rectangle {
                         overflow: elide;
                         horizontal-stretch: 1;
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionButton {
@@ -416,6 +430,7 @@ export component FilePickerView inherits Rectangle {
                             clicked => { root.cancelled(); }
                         }
                     }
+
                     VerticalLayout {
                         alignment: center;
                         ActionButton {

@@ -7,8 +7,9 @@ import { Frame } from "../assembly/frame.slint"; // expect: layer-imports
 import { Face } from "../barrel.slint"; // expect: layer-imports
 
 export component Press inherits KeyScope {
-    accessible-action-default => { } // expect: a11y-in-assembly
+    accessible-action-default => {} // expect: a11y-in-assembly
     TouchArea { }
+
     Mark { } // expect: behavior-draws-nothing
     Text { } // expect: behavior-draws-nothing
 }

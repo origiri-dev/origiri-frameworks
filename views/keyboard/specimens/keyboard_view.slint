@@ -4,10 +4,12 @@
 // `in property`s are its args. Variants are plain inheritance.
 
 import { Tokens } from "@origiri/tokens.slint";
-import { KeyboardView, KeyboardKey } from "@origiri-keyboard/keyboard_view.slint";
+import {
+    KeyboardView,
+    KeyboardKey,
+} from "@origiri-keyboard/keyboard_view.slint";
 
 export { Tokens }
-
 export component KeyboardViewSpecimen inherits Window {
     in property <[KeyboardKey]> keys: [
         // Left half (Corne-style column stagger)

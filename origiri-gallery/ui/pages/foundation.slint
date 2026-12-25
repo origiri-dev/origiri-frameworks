@@ -60,512 +60,512 @@ export component FoundationPage inherits Rectangle {
                 padding: Tokens.spacing-large;
                 spacing: Tokens.spacing-large;
 
-            PageHeader {
-                title: "Foundation Components";
-                description: "Design-system tokens, basic buttons, selection controls, text fields, badges, and progress bars.";
-            }
+                PageHeader {
+                    title: "Foundation Components";
+                    description: "Design-system tokens, basic buttons, selection controls, text fields, badges, and progress bars.";
+                }
 
-            // ==========================================
+                // ==========================================
             // Category 1: Buttons, Toggles & Swatches
             // ==========================================
             Section {
-                title: "Buttons, Toggles & Swatches";
-                collapsible: true;
+                    title: "Buttons, Toggles & Swatches";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
-
-                    // Button
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "Button (Variants)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            alignment: start;
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Default";
-                                    clicked => { root.status = "Button: Default clicked"; }
+                        // Button
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "Button (Variants)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+                                alignment: start;
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Default";
+                                        clicked => { root.status = "Button: Default clicked"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Primary";
+                                        emphasis: primary;
+                                        clicked => { root.status = "Button: Primary clicked"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Destructive";
+                                        emphasis: destructive;
+                                        clicked => { root.status = "Button: Destructive clicked"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    ActionButton {
+                                        text: "Disabled";
+                                        enabled: false;
+                                    }
                                 }
                             }
+                        }
 
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Primary";
-                                    emphasis: primary;
-                                    clicked => { root.status = "Button: Primary clicked"; }
-                                }
+                        // AdaptiveActionGroup
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "AdaptiveActionGroup";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
                             }
 
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Destructive";
-                                    emphasis: destructive;
-                                    clicked => { root.status = "Button: Destructive clicked"; }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ActionButton {
-                                    text: "Disabled";
-                                    enabled: false;
+                            AdaptiveActionGroup {
+                                items: [
+                                    { id: "open", text: "Open", icon: TablerIcons.folder },
+                                    { id: "new", text: "New", icon: TablerIcons.file },
+                                    { id: "max", text: "Maximize", icon: TablerIcons.maximize },
+                                ];
+                                clicked(idx, id) => {
+                                    root.status = "AdaptiveActionGroup: clicked " + id + " (index " + idx + ")";
                                 }
                             }
                         }
-                    }
 
-                    // AdaptiveActionGroup
+                        // ToggleSwitch
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "AdaptiveActionGroup";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ToggleSwitch";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        AdaptiveActionGroup {
-                            items: [
-                                { id: "open", text: "Open", icon: TablerIcons.folder },
-                                { id: "new", text: "New", icon: TablerIcons.file },
-                                { id: "max", text: "Maximize", icon: TablerIcons.maximize },
-                            ];
-                            clicked(idx, id) => {
-                                root.status = "AdaptiveActionGroup: clicked " + id + " (index " + idx + ")";
+                            ToggleSwitch {
+                                text: "Enable high contrast mode";
+                                toggled(v) => { root.status = "ToggleSwitch: toggled(" + (v ? "true" : "false") + ")"; }
                             }
                         }
-                    }
 
-                    // ToggleSwitch
+                        // ColorSwatchRow
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ToggleSwitch";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ColorSwatchRow";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        ToggleSwitch {
-                            text: "Enable high contrast mode";
-                            toggled(v) => { root.status = "ToggleSwitch: toggled(" + (v ? "true" : "false") + ")"; }
-                        }
-                    }
-
-                    // ColorSwatchRow
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ColorSwatchRow";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        ColorSwatchRow {
-                            swatches: root.swatches;
-                            selected-color: root.swatch-selected;
-                            picked(i) => {
-                                root.swatch-selected = root.swatches[i];
-                                root.status = "ColorSwatchRow: picked(" + i + ")";
+                            ColorSwatchRow {
+                                swatches: root.swatches;
+                                selected-color: root.swatch-selected;
+                                picked(i) => {
+                                    root.swatch-selected = root.swatches[i];
+                                    root.status = "ColorSwatchRow: picked(" + i + ")";
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            // ==========================================
+                // ==========================================
             // Category 2: Form Inputs & Selection
             // ==========================================
             Section {
-                title: "Form Inputs & Selection";
-                collapsible: true;
+                    title: "Form Inputs & Selection";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
-
-                    // DropdownButton
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "DropdownButton";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                        DropdownButton {
-                            text: "Choose a theme";
-                            options: ["Light", "Dark", "System"];
-                            picked(i) => { root.status = "DropdownButton: picked(" + i + ")"; }
-                        }
-                    }
-
-                    // Slider
+                        // DropdownButton
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "Slider (Left-to-Thumb Fill)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "DropdownButton";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        Slider {
-                            label: "Volume";
-                            minimum: 0;
-                            maximum: 1;
-                            value: root.slider-value;
-                            value-changed(v) => {
-                                root.slider-value = v;
-                                root.status = "Slider: value-changed(" + Math.round(v * 100) / 100 + ")";
+                            DropdownButton {
+                                text: "Choose a theme";
+                                options: ["Light", "Dark", "System"];
+                                picked(i) => { root.status = "DropdownButton: picked(" + i + ")"; }
                             }
                         }
-                    }
 
-                    // CheckBox, LabeledCheckBox & RadioButton
+                        // Slider
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "CheckBox, LabeledCheckBox & RadioButton";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-large;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                CheckBox {
-                                    accessible-label: "Auto-save changes";
-                                    checked <=> root.demo-checkbox;
-                                }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "Slider (Left-to-Thumb Fill)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
                             }
 
-                            VerticalLayout {
-                                alignment: center;
-                                LabeledCheckBox {
-                                    text: "Auto-save changes";
-                                    checked <=> root.demo-checkbox;
-                                    toggled(v) => { root.status = "LabeledCheckBox: " + (v ? "checked" : "unchecked"); }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                RadioButton {
-                                    text: "Option A";
-                                    checked: root.demo-radio == 0;
-                                    clicked => { root.demo-radio = 0; root.status = "RadioButton: Option A"; }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                RadioButton {
-                                    text: "Option B";
-                                    checked: root.demo-radio == 1;
-                                    clicked => { root.demo-radio = 1; root.status = "RadioButton: Option B"; }
+                            Slider {
+                                label: "Volume";
+                                minimum: 0;
+                                maximum: 1;
+                                value: root.slider-value;
+                                value-changed(v) => {
+                                    root.slider-value = v;
+                                    root.status = "Slider: value-changed(" + Math.round(v * 100) / 100 + ")";
                                 }
                             }
                         }
-                    }
 
-                    // TextField & TextArea
+                        // CheckBox, LabeledCheckBox & RadioButton
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "TextField & TextArea";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "CheckBox, LabeledCheckBox & RadioButton";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            VerticalLayout {
-                                alignment: center;
-                                horizontal-stretch: 1;
-                                TextField {
-                                    placeholder-text: "Type search term...";
-                                    text <=> root.demo-input;
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-large;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    CheckBox {
+                                        accessible-label: "Auto-save changes";
+                                        checked <=> root.demo-checkbox;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    LabeledCheckBox {
+                                        text: "Auto-save changes";
+                                        checked <=> root.demo-checkbox;
+                                        toggled(v) => { root.status = "LabeledCheckBox: " + (v ? "checked" : "unchecked"); }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    RadioButton {
+                                        text: "Option A";
+                                        checked: root.demo-radio == 0;
+                                        clicked => { root.demo-radio = 0; root.status = "RadioButton: Option A"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    RadioButton {
+                                        text: "Option B";
+                                        checked: root.demo-radio == 1;
+                                        clicked => { root.demo-radio = 1; root.status = "RadioButton: Option B"; }
+                                    }
                                 }
                             }
                         }
 
-                        TextArea {
-                            placeholder-text: "Multi-line text editor...";
-                            height: 70px;
+                        // TextField & TextArea
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "TextField & TextArea";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-medium;
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    TextField {
+                                        placeholder-text: "Type search term...";
+                                        text <=> root.demo-input;
+                                    }
+                                }
+                            }
+
+                            TextArea {
+                                placeholder-text: "Multi-line text editor...";
+                                height: 70px;
+                            }
                         }
                     }
                 }
-            }
 
-            // ==========================================
+                // ==========================================
             // Category 3: Tabs & Navigation
             // ==========================================
             Section {
-                title: "Tabs & Navigation";
-                collapsible: true;
+                    title: "Tabs & Navigation";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
-
-                    // TabBar
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "TabBar";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                        TabBar {
-                            tabs: [
-                                {
-                                    id: "overview",
-                                    title: "Overview",
-                                    icon: TablerIcons.maximize,
-                                    has-icon: false,
-                                    badge: ""
-                                },
-                                {
-                                    id: "metrics",
-                                    title: "Metrics",
-                                    icon: TablerIcons.maximize,
-                                    has-icon: false,
-                                    badge: "LIVE"
-                                },
-                                { id: "logs", title: "Logs", icon: TablerIcons.maximize, has-icon: false, badge: "9+" },
-                                {
-                                    id: "settings",
-                                    title: "Settings",
-                                    icon: TablerIcons.maximize,
-                                    has-icon: false,
-                                    badge: ""
-                                },
-                            ];
-                            current-index <=> root.demo-tab;
-                            tab-selected(idx, id) => {
-                                root.status = "TabBar: selected " + id + " (index " + idx + ")";
+                        // TabBar
+                    VerticalLayout {
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "TabBar";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            TabBar {
+                                tabs: [
+                                    {
+                                        id: "overview",
+                                        title: "Overview",
+                                        icon: TablerIcons.maximize,
+                                        has-icon: false,
+                                        badge: ""
+                                    },
+                                    {
+                                        id: "metrics",
+                                        title: "Metrics",
+                                        icon: TablerIcons.maximize,
+                                        has-icon: false,
+                                        badge: "LIVE"
+                                    },
+                                    { id: "logs", title: "Logs", icon: TablerIcons.maximize, has-icon: false, badge: "9+" },
+                                    {
+                                        id: "settings",
+                                        title: "Settings",
+                                        icon: TablerIcons.maximize,
+                                        has-icon: false,
+                                        badge: ""
+                                    },
+                                ];
+                                current-index <=> root.demo-tab;
+                                tab-selected(idx, id) => {
+                                    root.status = "TabBar: selected " + id + " (index " + idx + ")";
+                                }
                             }
                         }
-                    }
 
-                    // VerticalTabBar
+                        // VerticalTabBar
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "VerticalTabBar";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "VerticalTabBar";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        VerticalTabBar {
-                            width: 220px;
-                            tabs: [
-                                { id: "general", title: "General Settings" },
-                                { id: "appearance", title: "Appearance" },
-                                { id: "plugins", title: "Plugins & Extensions", badge: "3" },
-                            ];
-                            current-index <=> root.demo-vertical-tab;
-                            tab-selected(idx, id) => {
-                                root.status = "VerticalTabBar: selected " + id + " (index " + idx + ")";
+                            VerticalTabBar {
+                                width: 220px;
+                                tabs: [
+                                    { id: "general", title: "General Settings" },
+                                    { id: "appearance", title: "Appearance" },
+                                    { id: "plugins", title: "Plugins & Extensions", badge: "3" },
+                                ];
+                                current-index <=> root.demo-vertical-tab;
+                                tab-selected(idx, id) => {
+                                    root.status = "VerticalTabBar: selected " + id + " (index " + idx + ")";
+                                }
                             }
                         }
-                    }
 
-                    // OverflowTabBar
+                        // OverflowTabBar
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "OverflowTabBar (320px constrained -> \"...\" menu)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "OverflowTabBar (320px constrained -> \"...\" menu)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        OverflowTabBar {
-                            width: 320px;
-                            tabs: [
-                                { id: "overview", title: "Overview" },
-                                { id: "metrics", title: "Metrics", badge: "LIVE" },
-                                { id: "logs", title: "Logs", badge: "9+" },
-                                { id: "network", title: "Network" },
-                                { id: "storage", title: "Storage" },
-                                { id: "settings", title: "Settings" },
-                            ];
-                            current-index <=> root.demo-overflow-tab;
-                            tab-selected(idx, id) => {
-                                root.status = "OverflowTabBar: selected " + id + " (index " + idx + ")";
+                            OverflowTabBar {
+                                width: 320px;
+                                tabs: [
+                                    { id: "overview", title: "Overview" },
+                                    { id: "metrics", title: "Metrics", badge: "LIVE" },
+                                    { id: "logs", title: "Logs", badge: "9+" },
+                                    { id: "network", title: "Network" },
+                                    { id: "storage", title: "Storage" },
+                                    { id: "settings", title: "Settings" },
+                                ];
+                                current-index <=> root.demo-overflow-tab;
+                                tab-selected(idx, id) => {
+                                    root.status = "OverflowTabBar: selected " + id + " (index " + idx + ")";
+                                }
                             }
                         }
-                    }
 
-                    // ScrollableTabBar
+                        // ScrollableTabBar
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ScrollableTabBar (320px constrained -> arrow scroll)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
+                            spacing: Tokens.spacing-small;
+                            Text {
+                                text: "ScrollableTabBar (320px constrained -> arrow scroll)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                        ScrollableTabBar {
-                            width: 320px;
-                            tabs: [
-                                { id: "overview", title: "Overview" },
-                                { id: "metrics", title: "Metrics", badge: "LIVE" },
-                                { id: "logs", title: "Logs", badge: "9+" },
-                                { id: "network", title: "Network" },
-                                { id: "storage", title: "Storage" },
-                                { id: "settings", title: "Settings" },
-                            ];
-                            current-index <=> root.demo-scrollable-tab;
-                            tab-selected(idx, id) => {
-                                root.status = "ScrollableTabBar: selected " + id + " (index " + idx + ")";
+                            ScrollableTabBar {
+                                width: 320px;
+                                tabs: [
+                                    { id: "overview", title: "Overview" },
+                                    { id: "metrics", title: "Metrics", badge: "LIVE" },
+                                    { id: "logs", title: "Logs", badge: "9+" },
+                                    { id: "network", title: "Network" },
+                                    { id: "storage", title: "Storage" },
+                                    { id: "settings", title: "Settings" },
+                                ];
+                                current-index <=> root.demo-scrollable-tab;
+                                tab-selected(idx, id) => {
+                                    root.status = "ScrollableTabBar: selected " + id + " (index " + idx + ")";
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            // ==========================================
+                // ==========================================
             // Category 4: Feedback & Progress
             // ==========================================
             Section {
-                title: "Feedback & Progress";
-                collapsible: true;
+                    title: "Feedback & Progress";
+                    collapsible: true;
 
-                VerticalLayout {
-                    spacing: Tokens.spacing-large;
-                    padding-top: Tokens.spacing-small;
+                    VerticalLayout {
+                        spacing: Tokens.spacing-large;
+                        padding-top: Tokens.spacing-small;
 
-                    // Badges & Progress
+                        // Badges & Progress
                     // Badges, Progress & Chips
                     VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ProgressBar (Determinate & Indeterminate)";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        ProgressBar {
-                            progress: root.demo-progress;
-                        }
-
-                        ProgressBar {
-                            indeterminate: true;
-                        }
-
-                        Text {
-                            text: "Chips & Badges";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        HorizontalLayout {
                             spacing: Tokens.spacing-small;
-                            alignment: start;
+                            Text {
+                                text: "ProgressBar (Determinate & Indeterminate)";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
 
-                            VerticalLayout {
-                                alignment: center;
-                                Chip {
-                                    text: "Notes";
-                                    active: root.selected-chip == "Notes";
-                                    clicked => { root.selected-chip = "Notes"; }
+                            ProgressBar {
+                                progress: root.demo-progress;
+                            }
+
+                            ProgressBar {
+                                indeterminate: true;
+                            }
+
+                            Text {
+                                text: "Chips & Badges";
+                                font-weight: 600;
+                                font-size: Tokens.font-size-small;
+                                color: Tokens.on(Ground.background).text-secondary;
+                            }
+
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-small;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Chip {
+                                        text: "Notes";
+                                        active: root.selected-chip == "Notes";
+                                        clicked => { root.selected-chip = "Notes"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Chip {
+                                        text: "Images";
+                                        active: root.selected-chip == "Images";
+                                        clicked => { root.selected-chip = "Images"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Chip {
+                                        text: "Canvas";
+                                        active: root.selected-chip == "Canvas";
+                                        clicked => { root.selected-chip = "Canvas"; }
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Chip {
+                                        text: "Disabled";
+                                        enabled: false;
+                                    }
                                 }
                             }
 
-                            VerticalLayout {
-                                alignment: center;
-                                Chip {
-                                    text: "Images";
-                                    active: root.selected-chip == "Images";
-                                    clicked => { root.selected-chip = "Images"; }
+                            HorizontalLayout {
+                                spacing: Tokens.spacing-small;
+                                alignment: start;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Badge {
+                                        text: "Active";
+                                        variant: "accent";
+                                    }
                                 }
-                            }
 
-                            VerticalLayout {
-                                alignment: center;
-                                Chip {
-                                    text: "Canvas";
-                                    active: root.selected-chip == "Canvas";
-                                    clicked => { root.selected-chip = "Canvas"; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Badge {
+                                        text: "Success";
+                                        variant: "success";
+                                    }
                                 }
-                            }
 
-                            VerticalLayout {
-                                alignment: center;
-                                Chip {
-                                    text: "Disabled";
-                                    enabled: false;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Badge {
+                                        text: "Error";
+                                        variant: "destructive";
+                                    }
                                 }
-                            }
-                        }
 
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-small;
-                            alignment: start;
-
-                            VerticalLayout {
-                                alignment: center;
-                                Badge {
-                                    text: "Active";
-                                    variant: "accent";
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                Badge {
-                                    text: "Success";
-                                    variant: "success";
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                Badge {
-                                    text: "Error";
-                                    variant: "destructive";
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                Badge {
-                                    text: "Draft";
-                                    variant: "neutral";
+                                VerticalLayout {
+                                    alignment: center;
+                                    Badge {
+                                        text: "Draft";
+                                        variant: "neutral";
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
         }
 
         StatusBar {

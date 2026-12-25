@@ -4,6 +4,11 @@ component Frame inherits Rectangle {
 }
 
 export component App inherits Window {
-    Frame { on: true; }
-    for i in 3: Rectangle { x: i * 10px; }
+    Frame {
+        on: true;
+    }
+
+    for i in 3: Rectangle {
+        x: i * 10px;
+    }
 }

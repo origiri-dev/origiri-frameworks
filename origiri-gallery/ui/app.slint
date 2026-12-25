@@ -28,9 +28,28 @@ import { KeyboardKey } from "@origiri-keyboard/keyboard_view.slint";
 import { OverlayPage, OverlayDemoIcons } from "pages/overlay.slint";
 import { ExplorerPage } from "pages/explorer.slint";
 import { KeyframesPage } from "pages/keyframes.slint";
-import { KeyframeCurve, KeyframeData, KeyframeHandle, KeyframeKey, KeyframeRow, KeyframeShape, KeyframeValueTick, TimeTick } from "@origiri-keyframes/keyframes.slint";
-import { RichTextPage, RichTextTagChip, RichTextActionChip, RichTextTallCard } from "pages/richtext.slint";
-import { ExplorerPlace, ExplorerTreeRow, FileGridCell, BreadcrumbSegment } from "@origiri-explorer/file_picker.slint";
+import {
+    KeyframeCurve,
+    KeyframeData,
+    KeyframeHandle,
+    KeyframeKey,
+    KeyframeRow,
+    KeyframeShape,
+    KeyframeValueTick,
+    TimeTick,
+} from "@origiri-keyframes/keyframes.slint";
+import {
+    RichTextPage,
+    RichTextTagChip,
+    RichTextActionChip,
+    RichTextTallCard,
+} from "pages/richtext.slint";
+import {
+    ExplorerPlace,
+    ExplorerTreeRow,
+    FileGridCell,
+    BreadcrumbSegment,
+} from "@origiri-explorer/file_picker.slint";
 import { PlacedElement } from "@origiri-richtext/flow_view.slint";
 import { RadialItemData } from "@origiri-overlay/radial_menu.slint";
 import { PieItemData } from "@origiri-overlay/pie_menu.slint";
@@ -66,7 +85,6 @@ export {
     RichTextActionChip,
     RichTextTallCard,
 }
-
 export {
     SliderFocusHarness,
     MenuBarClearanceHarness,
@@ -82,7 +100,13 @@ export component AppWindow inherits Window {
     in-out property <int> current-tab: 0;
     property <[TabItem]> nav-tabs: [
         { id: "widgets", title: "Widgets", icon: @image-url(""), has-icon: false, badge: "" },
-        { id: "regions", title: "Regions & Shell", icon: @image-url(""), has-icon: false, badge: "" },
+        {
+            id: "regions",
+            title: "Regions & Shell",
+            icon: @image-url(""),
+            has-icon: false,
+            badge: ""
+        },
         { id: "pane", title: "Pane System", icon: @image-url(""), has-icon: false, badge: "" },
         { id: "foundation", title: "Foundation", icon: @image-url(""), has-icon: false, badge: "" },
         { id: "viewport", title: "Viewport", icon: @image-url(""), has-icon: false, badge: "" },
@@ -491,309 +515,309 @@ export component AppWindow inherits Window {
                 }
             }
 
-        if root.current-tab == 0: OrigiriPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            editable-items: root.editable-items;
-            list-add-requested => { root.list-add-requested(); }
-            list-remove-requested(i) => { root.list-remove-requested(i); }
-            list-move-up-requested(i) => { root.list-move-up-requested(i); }
-            list-move-down-requested(i) => { root.list-move-down-requested(i); }
-        }
-        if root.current-tab == 1: RegionsPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-        }
-        if root.current-tab == 2: PanePage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            cells: root.pane-cells;
-            outline: root.pane-outline;
-            panes: root.pane-status;
-            status: root.pane-message;
-            pane-event(e) => { root.pane-event(e); }
-            reset => { root.pane-reset(); }
-            lock(id) => { root.pane-lock(id); }
-            manager-action(n, l, a) => { root.manager-action(n, l, a); }
-        }
-        if root.current-tab == 3: FoundationPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-        }
-        if root.current-tab == 4: ViewportPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            viewport-image: root.viewport-image;
-            viewport-width: root.viewport-width;
-            viewport-height: root.viewport-height;
-            fps: root.viewport-fps;
-            is-paused: root.viewport-paused;
-            rotation-speed: root.viewport-speed;
-            toggle-pause => { root.viewport-toggle-pause(); }
-            speed-changed(s) => { root.viewport-speed-changed(s); }
-            viewport-resized(w, h) => { root.viewport-resized(w, h); }
-        }
-        if root.current-tab == 5: MobilePage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-        }
-        if root.current-tab == 6: SettingsPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            current-scheme <=> root.settings-scheme;
-            current-variant <=> root.settings-variant;
-            variants: root.settings-variants;
-            current-accent-mode <=> root.settings-accent-mode;
-            current-accent-color: root.settings-accent-color;
-            current-corner-radius <=> root.settings-corner-radius;
-            current-border-width <=> root.settings-border-width;
-            current-ui-scale <=> root.settings-ui-scale;
-            current-anim-speed <=> root.settings-anim-speed;
-            set-scheme(s) => { root.set-scheme(s); }
-            set-variant(v) => { root.set-variant(v); }
-            set-accent(a) => { root.set-accent(a); }
-            set-accent-system() => { root.set-accent-system(); }
-            set-corner-radius(r) => { root.set-corner-radius(r); }
-            set-border-width(b) => { root.set-border-width(b); }
-            set-ui-scale(u) => { root.set-ui-scale(u); }
-            set-anim-speed(a) => { root.set-anim-speed(a); }
-            reset-defaults => { root.reset-settings-defaults(); }
-        }
-        if root.current-tab == 7: KeyboardPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            keys: root.keyboard-keys;
-            width-u: root.keyboard-width-u;
-            height-u: root.keyboard-height-u;
-            active-preset <=> root.keyboard-active-preset;
-            active-preset-name: root.keyboard-active-preset-name;
-            key-count: root.keyboard-key-count;
-            selected-key-info: root.keyboard-selected-info;
-            sample-states-enabled <=> root.keyboard-sample-states;
-            select-preset(id) => { root.keyboard-select-preset(id); }
-            key-clicked(id) => { root.keyboard-key-clicked(id); }
-            toggle-sample-states(enabled) => { root.keyboard-toggle-sample-states(enabled); }
-        }
-        if root.current-tab == 8: OverlayPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            mode: root.overlay-mode;
-            items: root.overlay-items;
-            current: root.overlay-current;
-            pie-current: root.overlay-pie-current;
-            palette-current: root.overlay-palette-current;
-            hovered-label: root.overlay-hovered-label;
-            hovered-subtitle: root.overlay-hovered-subtitle;
-            has-selection: root.overlay-has-selection;
-            indicator-arc-path: root.overlay-indicator-arc-path;
-            center-radius: root.overlay-center-radius;
-            outer-radius: root.overlay-outer-radius;
-            canvas-size: root.overlay-canvas-size;
-            sector-count: root.overlay-sector-count;
-            show-icons: root.overlay-show-icons;
-            icon-only: root.overlay-icon-only;
-            is-compact: root.overlay-is-compact;
-            center-radius-val: root.overlay-center-radius-val;
-            inner-radius-val: root.overlay-inner-radius-val;
-            outer-radius-val: root.overlay-outer-radius-val;
-            sector-gap-val: root.overlay-sector-gap-val;
-            compact-threshold-val: root.overlay-compact-threshold-val;
+            if root.current-tab == 0: OrigiriPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                editable-items: root.editable-items;
+                list-add-requested => { root.list-add-requested(); }
+                list-remove-requested(i) => { root.list-remove-requested(i); }
+                list-move-up-requested(i) => { root.list-move-up-requested(i); }
+                list-move-down-requested(i) => { root.list-move-down-requested(i); }
+            }
+            if root.current-tab == 1: RegionsPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+            }
+            if root.current-tab == 2: PanePage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                cells: root.pane-cells;
+                outline: root.pane-outline;
+                panes: root.pane-status;
+                status: root.pane-message;
+                pane-event(e) => { root.pane-event(e); }
+                reset => { root.pane-reset(); }
+                lock(id) => { root.pane-lock(id); }
+                manager-action(n, l, a) => { root.manager-action(n, l, a); }
+            }
+            if root.current-tab == 3: FoundationPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+            }
+            if root.current-tab == 4: ViewportPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                viewport-image: root.viewport-image;
+                viewport-width: root.viewport-width;
+                viewport-height: root.viewport-height;
+                fps: root.viewport-fps;
+                is-paused: root.viewport-paused;
+                rotation-speed: root.viewport-speed;
+                toggle-pause => { root.viewport-toggle-pause(); }
+                speed-changed(s) => { root.viewport-speed-changed(s); }
+                viewport-resized(w, h) => { root.viewport-resized(w, h); }
+            }
+            if root.current-tab == 5: MobilePage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+            }
+            if root.current-tab == 6: SettingsPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                current-scheme <=> root.settings-scheme;
+                current-variant <=> root.settings-variant;
+                variants: root.settings-variants;
+                current-accent-mode <=> root.settings-accent-mode;
+                current-accent-color: root.settings-accent-color;
+                current-corner-radius <=> root.settings-corner-radius;
+                current-border-width <=> root.settings-border-width;
+                current-ui-scale <=> root.settings-ui-scale;
+                current-anim-speed <=> root.settings-anim-speed;
+                set-scheme(s) => { root.set-scheme(s); }
+                set-variant(v) => { root.set-variant(v); }
+                set-accent(a) => { root.set-accent(a); }
+                set-accent-system() => { root.set-accent-system(); }
+                set-corner-radius(r) => { root.set-corner-radius(r); }
+                set-border-width(b) => { root.set-border-width(b); }
+                set-ui-scale(u) => { root.set-ui-scale(u); }
+                set-anim-speed(a) => { root.set-anim-speed(a); }
+                reset-defaults => { root.reset-settings-defaults(); }
+            }
+            if root.current-tab == 7: KeyboardPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                keys: root.keyboard-keys;
+                width-u: root.keyboard-width-u;
+                height-u: root.keyboard-height-u;
+                active-preset <=> root.keyboard-active-preset;
+                active-preset-name: root.keyboard-active-preset-name;
+                key-count: root.keyboard-key-count;
+                selected-key-info: root.keyboard-selected-info;
+                sample-states-enabled <=> root.keyboard-sample-states;
+                select-preset(id) => { root.keyboard-select-preset(id); }
+                key-clicked(id) => { root.keyboard-key-clicked(id); }
+                toggle-sample-states(enabled) => { root.keyboard-toggle-sample-states(enabled); }
+            }
+            if root.current-tab == 8: OverlayPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                mode: root.overlay-mode;
+                items: root.overlay-items;
+                current: root.overlay-current;
+                pie-current: root.overlay-pie-current;
+                palette-current: root.overlay-palette-current;
+                hovered-label: root.overlay-hovered-label;
+                hovered-subtitle: root.overlay-hovered-subtitle;
+                has-selection: root.overlay-has-selection;
+                indicator-arc-path: root.overlay-indicator-arc-path;
+                center-radius: root.overlay-center-radius;
+                outer-radius: root.overlay-outer-radius;
+                canvas-size: root.overlay-canvas-size;
+                sector-count: root.overlay-sector-count;
+                show-icons: root.overlay-show-icons;
+                icon-only: root.overlay-icon-only;
+                is-compact: root.overlay-is-compact;
+                center-radius-val: root.overlay-center-radius-val;
+                inner-radius-val: root.overlay-inner-radius-val;
+                outer-radius-val: root.overlay-outer-radius-val;
+                sector-gap-val: root.overlay-sector-gap-val;
+                compact-threshold-val: root.overlay-compact-threshold-val;
 
-            pie-items: root.overlay-pie-items;
-            pie-has-selection: root.overlay-pie-has-selection;
-            pie-center-radius: root.overlay-pie-center-radius;
-            pie-item-width: root.overlay-pie-item-width;
-            pie-item-height: root.overlay-pie-item-height;
-            pie-canvas-width: root.overlay-pie-canvas-width;
-            pie-canvas-height: root.overlay-pie-canvas-height;
-            pie-indicator-arc-path: root.overlay-pie-indicator-arc-path;
-            pie-sector-count: root.overlay-pie-sector-count;
-            pie-show-icons: root.overlay-pie-show-icons;
-            pie-center-radius-val: root.overlay-pie-center-radius-val;
-            pie-orbit-radius-val: root.overlay-pie-orbit-radius-val;
-            pie-item-width-val: root.overlay-pie-item-width-val;
-            pie-item-gap-val: root.overlay-pie-item-gap-val;
+                pie-items: root.overlay-pie-items;
+                pie-has-selection: root.overlay-pie-has-selection;
+                pie-center-radius: root.overlay-pie-center-radius;
+                pie-item-width: root.overlay-pie-item-width;
+                pie-item-height: root.overlay-pie-item-height;
+                pie-canvas-width: root.overlay-pie-canvas-width;
+                pie-canvas-height: root.overlay-pie-canvas-height;
+                pie-indicator-arc-path: root.overlay-pie-indicator-arc-path;
+                pie-sector-count: root.overlay-pie-sector-count;
+                pie-show-icons: root.overlay-pie-show-icons;
+                pie-center-radius-val: root.overlay-pie-center-radius-val;
+                pie-orbit-radius-val: root.overlay-pie-orbit-radius-val;
+                pie-item-width-val: root.overlay-pie-item-width-val;
+                pie-item-gap-val: root.overlay-pie-item-gap-val;
 
-            palette-slots: root.overlay-palette-slots;
-            palette-inner-radius: root.overlay-palette-inner-radius;
-            palette-outer-radius: root.overlay-palette-outer-radius;
-            palette-slot-radius: root.overlay-palette-slot-radius;
-            palette-canvas-size: root.overlay-palette-canvas-size;
-            palette-slot-count: root.overlay-palette-slot-count;
-            palette-ring-count: root.overlay-palette-ring-count;
-            palette-inner-radius-val: root.overlay-palette-inner-radius-val;
-            palette-slot-gap-val: root.overlay-palette-slot-gap-val;
-            palette-slot-radius-val: root.overlay-palette-slot-radius-val;
-            palette-active-label: root.overlay-palette-active-label;
-            palette-center-enabled: root.overlay-palette-center-enabled;
-            palette-center-value: root.overlay-palette-center-value;
+                palette-slots: root.overlay-palette-slots;
+                palette-inner-radius: root.overlay-palette-inner-radius;
+                palette-outer-radius: root.overlay-palette-outer-radius;
+                palette-slot-radius: root.overlay-palette-slot-radius;
+                palette-canvas-size: root.overlay-palette-canvas-size;
+                palette-slot-count: root.overlay-palette-slot-count;
+                palette-ring-count: root.overlay-palette-ring-count;
+                palette-inner-radius-val: root.overlay-palette-inner-radius-val;
+                palette-slot-gap-val: root.overlay-palette-slot-gap-val;
+                palette-slot-radius-val: root.overlay-palette-slot-radius-val;
+                palette-active-label: root.overlay-palette-active-label;
+                palette-center-enabled: root.overlay-palette-center-enabled;
+                palette-center-value: root.overlay-palette-center-value;
 
-            status-text: root.overlay-status-text;
-            set-mode(m) => { root.overlay-set-mode(m); }
-            set-sector-count(c) => { root.overlay-set-sector-count(c); }
-            set-show-icons(v) => { root.overlay-set-show-icons(v); }
-            set-icon-only(v) => { root.overlay-set-icon-only(v); }
-            set-center-radius(v) => { root.overlay-set-center-radius(v); }
-            set-inner-radius(v) => { root.overlay-set-inner-radius(v); }
-            set-outer-radius(v) => { root.overlay-set-outer-radius(v); }
-            set-sector-gap(v) => { root.overlay-set-sector-gap(v); }
-            set-compact-threshold(v) => { root.overlay-set-compact-threshold(v); }
-            pointer-moved(dx, dy) => { root.overlay-pointer-moved(dx, dy); }
-            pointer-clicked(dx, dy) => { root.overlay-pointer-clicked(dx, dy); }
-            moved(index) => { root.overlay-moved(index); }
-            activated(index) => { root.overlay-activated(index); }
+                status-text: root.overlay-status-text;
+                set-mode(m) => { root.overlay-set-mode(m); }
+                set-sector-count(c) => { root.overlay-set-sector-count(c); }
+                set-show-icons(v) => { root.overlay-set-show-icons(v); }
+                set-icon-only(v) => { root.overlay-set-icon-only(v); }
+                set-center-radius(v) => { root.overlay-set-center-radius(v); }
+                set-inner-radius(v) => { root.overlay-set-inner-radius(v); }
+                set-outer-radius(v) => { root.overlay-set-outer-radius(v); }
+                set-sector-gap(v) => { root.overlay-set-sector-gap(v); }
+                set-compact-threshold(v) => { root.overlay-set-compact-threshold(v); }
+                pointer-moved(dx, dy) => { root.overlay-pointer-moved(dx, dy); }
+                pointer-clicked(dx, dy) => { root.overlay-pointer-clicked(dx, dy); }
+                moved(index) => { root.overlay-moved(index); }
+                activated(index) => { root.overlay-activated(index); }
 
-            pie-set-sector-count(c) => { root.overlay-pie-set-sector-count(c); }
-            pie-set-show-icons(v) => { root.overlay-pie-set-show-icons(v); }
-            pie-set-center-radius(v) => { root.overlay-pie-set-center-radius(v); }
-            pie-set-orbit-radius(v) => { root.overlay-pie-set-orbit-radius(v); }
-            pie-set-item-width(v) => { root.overlay-pie-set-item-width(v); }
-            pie-set-item-gap(v) => { root.overlay-pie-set-item-gap(v); }
-            pie-pointer-moved(dx, dy) => { root.overlay-pie-pointer-moved(dx, dy); }
-            pie-pointer-clicked(dx, dy) => { root.overlay-pie-pointer-clicked(dx, dy); }
-            pie-moved(index) => { root.overlay-pie-moved(index); }
-            pie-activated(index) => { root.overlay-pie-activated(index); }
-            pie-shortcut(text) => { root.overlay-pie-shortcut(text) }
+                pie-set-sector-count(c) => { root.overlay-pie-set-sector-count(c); }
+                pie-set-show-icons(v) => { root.overlay-pie-set-show-icons(v); }
+                pie-set-center-radius(v) => { root.overlay-pie-set-center-radius(v); }
+                pie-set-orbit-radius(v) => { root.overlay-pie-set-orbit-radius(v); }
+                pie-set-item-width(v) => { root.overlay-pie-set-item-width(v); }
+                pie-set-item-gap(v) => { root.overlay-pie-set-item-gap(v); }
+                pie-pointer-moved(dx, dy) => { root.overlay-pie-pointer-moved(dx, dy); }
+                pie-pointer-clicked(dx, dy) => { root.overlay-pie-pointer-clicked(dx, dy); }
+                pie-moved(index) => { root.overlay-pie-moved(index); }
+                pie-activated(index) => { root.overlay-pie-activated(index); }
+                pie-shortcut(text) => { root.overlay-pie-shortcut(text) }
 
-            palette-set-slot-count(c) => { root.overlay-palette-set-slot-count(c); }
-            palette-set-inner-radius(v) => { root.overlay-palette-set-inner-radius(v); }
-            palette-set-slot-gap(v) => { root.overlay-palette-set-slot-gap(v); }
-            palette-set-slot-radius(v) => { root.overlay-palette-set-slot-radius(v); }
-            palette-slot-clicked(idx) => { root.overlay-palette-slot-clicked(idx); }
-            palette-slot-hovered(idx) => { root.overlay-palette-slot-hovered(idx); }
-            palette-center-toggled(v) => { root.overlay-palette-center-toggled(v); }
-            palette-center-value-changed(v) => { root.overlay-palette-center-value-changed(v); }
-        }
-        if root.current-tab == 9: ExplorerPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            mode-id <=> root.explorer-mode-id;
-            places: root.explorer-places;
-            tree-rows: root.explorer-tree-rows;
-            grid-cells: root.explorer-grid-cells;
-            cursor: root.explorer-cursor;
-            view-mode <=> root.explorer-view-mode;
-            segments: root.explorer-segments;
-            can-back: root.explorer-can-back;
-            can-forward: root.explorer-can-forward;
-            can-up: root.explorer-can-up;
-            show-hidden: root.explorer-show-hidden;
-            filter-labels: root.explorer-filter-labels;
-            filter-index: root.explorer-filter-index;
-            name-label: root.explorer-name-label;
-            confirm-text: root.explorer-confirm-text;
-            message: root.explorer-message;
-            result: root.explorer-result;
-            file-name <=> root.explorer-file-name;
+                palette-set-slot-count(c) => { root.overlay-palette-set-slot-count(c); }
+                palette-set-inner-radius(v) => { root.overlay-palette-set-inner-radius(v); }
+                palette-set-slot-gap(v) => { root.overlay-palette-set-slot-gap(v); }
+                palette-set-slot-radius(v) => { root.overlay-palette-set-slot-radius(v); }
+                palette-slot-clicked(idx) => { root.overlay-palette-slot-clicked(idx); }
+                palette-slot-hovered(idx) => { root.overlay-palette-slot-hovered(idx); }
+                palette-center-toggled(v) => { root.overlay-palette-center-toggled(v); }
+                palette-center-value-changed(v) => { root.overlay-palette-center-value-changed(v); }
+            }
+            if root.current-tab == 9: ExplorerPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                mode-id <=> root.explorer-mode-id;
+                places: root.explorer-places;
+                tree-rows: root.explorer-tree-rows;
+                grid-cells: root.explorer-grid-cells;
+                cursor: root.explorer-cursor;
+                view-mode <=> root.explorer-view-mode;
+                segments: root.explorer-segments;
+                can-back: root.explorer-can-back;
+                can-forward: root.explorer-can-forward;
+                can-up: root.explorer-can-up;
+                show-hidden: root.explorer-show-hidden;
+                filter-labels: root.explorer-filter-labels;
+                filter-index: root.explorer-filter-index;
+                name-label: root.explorer-name-label;
+                confirm-text: root.explorer-confirm-text;
+                message: root.explorer-message;
+                result: root.explorer-result;
+                file-name <=> root.explorer-file-name;
 
-            set-mode(id) => { root.explorer-set-mode(id); }
-            back => { root.explorer-back(); }
-            forward => { root.explorer-forward(); }
-            up => { root.explorer-up(); }
-            refresh => { root.explorer-refresh(); }
-            segment-clicked(path) => { root.explorer-segment-clicked(path); }
-            place-opened(path) => { root.explorer-place-opened(path); }
-            add-bookmark => { root.explorer-add-bookmark(); }
-            remove-bookmark(path) => { root.explorer-remove-bookmark(path); }
-            view-mode-changed(mode) => { root.explorer-view-mode-changed(mode); }
-            show-hidden-toggled(on) => { root.explorer-show-hidden-toggled(on); }
-            create-folder(name) => { root.explorer-create-folder(name); }
-            filter-picked(index) => { root.explorer-filter-picked(index); }
-            name-edited(text) => { root.explorer-name-edited(text); }
-            tree-toggled(path) => { root.explorer-tree-toggled(path); }
-            tree-key-left(path) => { root.explorer-tree-key-left(path); }
-            tree-key-right(path) => { root.explorer-tree-key-right(path); }
-            row-clicked(index, ctrl, shift) => { root.explorer-row-clicked(index, ctrl, shift); }
-            row-activated(index) => { root.explorer-row-activated(index); }
-            select-all => { root.explorer-select-all(); }
-            confirmed => { root.explorer-confirmed(); }
-            cancelled => { root.explorer-cancelled(); }
-        }
-        if root.current-tab == 10: PlatformPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            current-backdrop <=> root.platform-backdrop;
-            backdrop-supported: root.platform-backdrop-supported;
-            system-scheme-available: root.platform-system-scheme-available;
-            os-color-scheme: root.platform-os-color-scheme;
-            set-backdrop(m) => { root.set-backdrop(m); }
-        }
-        if root.current-tab == 11: RichTextPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            text-layer: root.richtext-text-layer;
-            content-width: root.richtext-content-width;
-            content-height: root.richtext-content-height;
-            elements: root.richtext-elements;
-            show-caret: root.richtext-show-caret;
-            caret-x: root.richtext-caret-x;
-            caret-y: root.richtext-caret-y;
-            caret-height: root.richtext-caret-height;
-            preset <=> root.richtext-preset;
-            font-size-id <=> root.richtext-font-size-id;
-            block-kind <=> root.richtext-block-kind;
-            style-bold: root.richtext-style-bold;
-            style-italic: root.richtext-style-italic;
-            style-mark: root.richtext-style-mark;
-            style-strikeout: root.richtext-style-strikeout;
-            can-undo: root.richtext-can-undo;
-            can-redo: root.richtext-can-redo;
-            line-count: root.richtext-line-count;
-            block-count: root.richtext-block-count;
-            status-text: root.richtext-status-text;
+                set-mode(id) => { root.explorer-set-mode(id); }
+                back => { root.explorer-back(); }
+                forward => { root.explorer-forward(); }
+                up => { root.explorer-up(); }
+                refresh => { root.explorer-refresh(); }
+                segment-clicked(path) => { root.explorer-segment-clicked(path); }
+                place-opened(path) => { root.explorer-place-opened(path); }
+                add-bookmark => { root.explorer-add-bookmark(); }
+                remove-bookmark(path) => { root.explorer-remove-bookmark(path); }
+                view-mode-changed(mode) => { root.explorer-view-mode-changed(mode); }
+                show-hidden-toggled(on) => { root.explorer-show-hidden-toggled(on); }
+                create-folder(name) => { root.explorer-create-folder(name); }
+                filter-picked(index) => { root.explorer-filter-picked(index); }
+                name-edited(text) => { root.explorer-name-edited(text); }
+                tree-toggled(path) => { root.explorer-tree-toggled(path); }
+                tree-key-left(path) => { root.explorer-tree-key-left(path); }
+                tree-key-right(path) => { root.explorer-tree-key-right(path); }
+                row-clicked(index, ctrl, shift) => { root.explorer-row-clicked(index, ctrl, shift); }
+                row-activated(index) => { root.explorer-row-activated(index); }
+                select-all => { root.explorer-select-all(); }
+                confirmed => { root.explorer-confirmed(); }
+                cancelled => { root.explorer-cancelled(); }
+            }
+            if root.current-tab == 10: PlatformPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                current-backdrop <=> root.platform-backdrop;
+                backdrop-supported: root.platform-backdrop-supported;
+                system-scheme-available: root.platform-system-scheme-available;
+                os-color-scheme: root.platform-os-color-scheme;
+                set-backdrop(m) => { root.set-backdrop(m); }
+            }
+            if root.current-tab == 11: RichTextPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                text-layer: root.richtext-text-layer;
+                content-width: root.richtext-content-width;
+                content-height: root.richtext-content-height;
+                elements: root.richtext-elements;
+                show-caret: root.richtext-show-caret;
+                caret-x: root.richtext-caret-x;
+                caret-y: root.richtext-caret-y;
+                caret-height: root.richtext-caret-height;
+                preset <=> root.richtext-preset;
+                font-size-id <=> root.richtext-font-size-id;
+                block-kind <=> root.richtext-block-kind;
+                style-bold: root.richtext-style-bold;
+                style-italic: root.richtext-style-italic;
+                style-mark: root.richtext-style-mark;
+                style-strikeout: root.richtext-style-strikeout;
+                can-undo: root.richtext-can-undo;
+                can-redo: root.richtext-can-redo;
+                line-count: root.richtext-line-count;
+                block-count: root.richtext-block-count;
+                status-text: root.richtext-status-text;
 
-            select-preset(id) => { root.richtext-select-preset(id); }
-            set-wrap-width(w) => { root.richtext-set-wrap-width(w); }
-            select-font-size(id) => { root.richtext-select-font-size(id); }
-            pointer-pressed(x, y) => { root.richtext-pointer-pressed(x, y); }
-            pointer-moved(x, y) => { root.richtext-pointer-moved(x, y); }
-            text-committed(text) => { root.richtext-text-committed(text); }
-            key-command(cmd, shift, ctrl) => { root.richtext-key-command(cmd, shift, ctrl); }
-            toggle-style(s) => { root.richtext-toggle-style(s); }
-            set-block-kind(k) => { root.richtext-set-block-kind(k); }
-            insert-element(kind) => { root.richtext-insert-element(kind); }
-            undo => { root.richtext-undo(); }
-            redo => { root.richtext-redo(); }
-        }
-        if root.current-tab == 12: KeyframesPage {
-            horizontal-stretch: 1;
-            vertical-stretch: 1;
-            min-width: 0px;
-            data: root.keyframes-data;
-            status: root.keyframes-status;
-            mode-id <=> root.keyframes-mode-id;
-            interpolation-id <=> root.keyframes-interpolation-id;
-            handles-id <=> root.keyframes-handles-id;
-            has-selection: root.keyframes-has-selection;
+                select-preset(id) => { root.richtext-select-preset(id); }
+                set-wrap-width(w) => { root.richtext-set-wrap-width(w); }
+                select-font-size(id) => { root.richtext-select-font-size(id); }
+                pointer-pressed(x, y) => { root.richtext-pointer-pressed(x, y); }
+                pointer-moved(x, y) => { root.richtext-pointer-moved(x, y); }
+                text-committed(text) => { root.richtext-text-committed(text); }
+                key-command(cmd, shift, ctrl) => { root.richtext-key-command(cmd, shift, ctrl); }
+                toggle-style(s) => { root.richtext-toggle-style(s); }
+                set-block-kind(k) => { root.richtext-set-block-kind(k); }
+                insert-element(kind) => { root.richtext-insert-element(kind); }
+                undo => { root.richtext-undo(); }
+                redo => { root.richtext-redo(); }
+            }
+            if root.current-tab == 12: KeyframesPage {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                min-width: 0px;
+                data: root.keyframes-data;
+                status: root.keyframes-status;
+                mode-id <=> root.keyframes-mode-id;
+                interpolation-id <=> root.keyframes-interpolation-id;
+                handles-id <=> root.keyframes-handles-id;
+                has-selection: root.keyframes-has-selection;
 
-            resized(w, h, row) => { root.keyframes-resized(w, h, row); }
-            pressed(x, y, middle, shift, ctrl, alt) => { root.keyframes-pressed(x, y, middle, shift, ctrl, alt); }
-            dragged(x, y, shift, ctrl, alt) => { root.keyframes-dragged(x, y, shift, ctrl, alt); }
-            released => { root.keyframes-released(); }
-            double-clicked(x, y) => { root.keyframes-double-clicked(x, y); }
-            wheel(x, y, dx, dy, shift, ctrl, alt) => { root.keyframes-wheel(x, y, dx, dy, shift, ctrl, alt); }
-            ruler-pressed(x, shift, ctrl, alt) => { root.keyframes-ruler-pressed(x, shift, ctrl, alt); }
-            row-clicked(row, shift, ctrl) => { root.keyframes-row-clicked(row, shift, ctrl); }
-            row-toggled(row) => { root.keyframes-row-toggled(row); }
-            rows-scrolled(dy) => { root.keyframes-rows-scrolled(dy); }
-            range-changed(start, end) => { root.keyframes-range-changed(start, end); }
-            command(name) => { root.keyframes-command(name) }
-            mode-picked(id) => { root.keyframes-mode-picked(id); }
-            interpolation-picked(id) => { root.keyframes-interpolation-picked(id); }
-            handles-picked(id) => { root.keyframes-handles-picked(id); }
-        }
+                resized(w, h, row) => { root.keyframes-resized(w, h, row); }
+                pressed(x, y, middle, shift, ctrl, alt) => { root.keyframes-pressed(x, y, middle, shift, ctrl, alt); }
+                dragged(x, y, shift, ctrl, alt) => { root.keyframes-dragged(x, y, shift, ctrl, alt); }
+                released => { root.keyframes-released(); }
+                double-clicked(x, y) => { root.keyframes-double-clicked(x, y); }
+                wheel(x, y, dx, dy, shift, ctrl, alt) => { root.keyframes-wheel(x, y, dx, dy, shift, ctrl, alt); }
+                ruler-pressed(x, shift, ctrl, alt) => { root.keyframes-ruler-pressed(x, shift, ctrl, alt); }
+                row-clicked(row, shift, ctrl) => { root.keyframes-row-clicked(row, shift, ctrl); }
+                row-toggled(row) => { root.keyframes-row-toggled(row); }
+                rows-scrolled(dy) => { root.keyframes-rows-scrolled(dy); }
+                range-changed(start, end) => { root.keyframes-range-changed(start, end); }
+                command(name) => { root.keyframes-command(name) }
+                mode-picked(id) => { root.keyframes-mode-picked(id); }
+                interpolation-picked(id) => { root.keyframes-interpolation-picked(id); }
+                handles-picked(id) => { root.keyframes-handles-picked(id); }
+            }
         }
     }
 }

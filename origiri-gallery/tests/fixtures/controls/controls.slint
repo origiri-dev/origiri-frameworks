@@ -4,12 +4,22 @@
 import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    ActionIconButton, AdaptiveActionGroup, AdaptiveTextField, CheckBox, LabeledCheckBox, MenuBar, MenuButton, MenuItemKind, OptionToggleButton,
-    SearchField, TextField, ToggleGroup, ToggleIconButton,
+    ActionIconButton,
+    AdaptiveActionGroup,
+    AdaptiveTextField,
+    CheckBox,
+    LabeledCheckBox,
+    MenuBar,
+    MenuButton,
+    MenuItemKind,
+    OptionToggleButton,
+    SearchField,
+    TextField,
+    ToggleGroup,
+    ToggleIconButton,
 } from "@origiri/widgets.slint";
 
 export { Tokens }
-
 export component Controls inherits Window {
     property <string> log;
     // The owner of the toggle: it accepts being turned on, not off.
@@ -19,11 +29,44 @@ export component Controls inherits Window {
     width: 400px;
     height: 600px;
 
-    TextField { x: 0px; y: 0px; width: 200px; text: "Hello"; edited(text) => { root.log += " " + text; } }
-    SearchField { x: 0px; y: 50px; width: 200px; text: "Hello"; edited(text) => { root.log += " " + text; } }
-    AdaptiveTextField { x: 0px; y: 100px; width: 200px; icon: TablerIcons.search; text: "Hello"; edited(text) => { root.log += " " + text; } }
-    CheckBox { x: 0px; y: 150px; toggled(on) => { root.log += on ? " on" : " off"; } }
-    LabeledCheckBox { x: 0px; y: 200px; text: "Labeled"; toggled(on) => { root.log += on ? " on" : " off"; } }
+    TextField {
+        x: 0px;
+        y: 0px;
+        width: 200px;
+        text: "Hello";
+        edited(text) => { root.log += " " + text; }
+    }
+
+    SearchField {
+        x: 0px;
+        y: 50px;
+        width: 200px;
+        text: "Hello";
+        edited(text) => { root.log += " " + text; }
+    }
+
+    AdaptiveTextField {
+        x: 0px;
+        y: 100px;
+        width: 200px;
+        icon: TablerIcons.search;
+        text: "Hello";
+        edited(text) => { root.log += " " + text; }
+    }
+
+    CheckBox {
+        x: 0px;
+        y: 150px;
+        toggled(on) => { root.log += on ? " on" : " off"; }
+    }
+
+    LabeledCheckBox {
+        x: 0px;
+        y: 200px;
+        text: "Labeled";
+        toggled(on) => { root.log += on ? " on" : " off"; }
+    }
+
     ToggleIconButton {
         x: 0px;
         y: 250px;
@@ -37,14 +80,26 @@ export component Controls inherits Window {
             }
         }
     }
-    ActionIconButton { x: 0px; y: 300px; icon: TablerIcons.x; text: "Close"; clicked => { root.log += " close"; } }
+
+    ActionIconButton {
+        x: 0px;
+        y: 300px;
+        icon: TablerIcons.x;
+        text: "Close";
+        clicked => { root.log += " close"; }
+    }
+
     AdaptiveActionGroup {
         x: 0px;
         y: 350px;
         width: 100px;
-        items: [{ id: "cut", text: "Cut", icon: TablerIcons.scissors }, { id: "copy", text: "Copy", icon: TablerIcons.copy }];
+        items: [
+            { id: "cut", text: "Cut", icon: TablerIcons.scissors },
+            { id: "copy", text: "Copy", icon: TablerIcons.copy }
+        ];
         clicked(_i, id) => { root.log += " " + id; }
     }
+
     ToggleGroup {
         x: 0px;
         y: 400px;
@@ -68,7 +123,9 @@ export component Controls inherits Window {
         enabled: enabled;
         popover-width: 90px;
 
-        CheckBox { toggled(on) => { root.log += on ? " option-on" : " option-off"; } }
+        CheckBox {
+            toggled(on) => { root.log += on ? " option-on" : " option-off"; }
+        }
     }
 
     // Menus with check boxes and an action.
@@ -88,20 +145,23 @@ export component Controls inherits Window {
             root.log += i == 1 ? " run" : root.grid ? " grid-on" : " grid-off";
         }
     }
+
     MenuBar {
         x: 200px;
         y: 450px;
         width: 100px;
         height: 28px;
         owner: "controls";
-        menus: [{
-            id: "view",
-            label: "View",
-            items: [
-                { kind: MenuItemKind.toggle, id: "grid", label: "Grid", enabled: true, checked: root.grid },
-                { kind: MenuItemKind.action, id: "run", label: "Run", enabled: true },
-            ],
-        }];
+        menus: [
+            {
+                id: "view",
+                label: "View",
+                items: [
+                    { kind: MenuItemKind.toggle, id: "grid", label: "Grid", enabled: true, checked: root.grid },
+                    { kind: MenuItemKind.action, id: "run", label: "Run", enabled: true },
+                ],
+            }
+        ];
         triggered(_menu, id) => {
             if (id == "grid") {
                 root.grid = !root.grid;

@@ -6,7 +6,13 @@ import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { MenuState } from "menu_state.slint";
 import { Separator } from "@origiri/paint/separator.slint";
-import { MenuItemKind, MenuLead, MenuLeadRoom, MenuLook, MenuRow } from "@origiri/paint/menu_lead.slint";
+import {
+    MenuItemKind,
+    MenuLead,
+    MenuLeadRoom,
+    MenuLook,
+    MenuRow,
+} from "@origiri/paint/menu_lead.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { KeyCombo } from "key_combo.slint";
 
@@ -553,8 +559,8 @@ export component MenuBar inherits Rectangle {
         slot == root.overflow-index
             ? (step < 0 && root.hidden-from > 0 ? root.hidden-from - 1 : -1)
             : (slot + step >= 0 && slot + step < root.hidden-from
-                ? slot + step
-                : (step > 0 && root.overflowing ? root.overflow-index : -1))
+            ? slot + step
+            : (step > 0 && root.overflowing ? root.overflow-index : -1))
     }
 
     // Opens the menu at bar `slot` from the keyboard, cursor on its first

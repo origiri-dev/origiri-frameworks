@@ -70,7 +70,6 @@ export component PaneManager inherits NavigableFrame {
         }
     }
 
-
     property <length> indent: 16px;
 
     background: Tokens.background;
@@ -150,36 +149,36 @@ export component PaneManager inherits NavigableFrame {
                             height: Tokens.target-min;
                             icon: TablerIcons.dots;
                             text: "Actions for " + row.title;
-                        items: row.kind == "pane" ? [
-                            { label: "Activate", enabled: true },
-                            { label: "Close", enabled: true },
-                        ] : row.kind == "tabs" ? [
-                            { label: "Close all tabs", enabled: true },
-                            { label: "Convert to drawer", enabled: true },
-                            { label: "Close group", enabled: true },
-                        ] : row.kind == "drawer" ? [
-                            { label: row.expanded ? "Collapse" : "Expand", enabled: true },
-                            { label: "Convert to tabs", enabled: true },
-                            { label: "Close group", enabled: true },
-                        ] : row.kind == "toolbar" ? [
-                            { label: "Close", enabled: true },
-                        ] : [
-                            { label: "Close group", enabled: true },
-                        ];
-                        triggered(i) => {
-                            if row.kind == "pane" {
-                                root.action(row.node-id, row.leaf-id, i == 0 ? "activate" : "close");
-                            } else if row.kind == "tabs" {
-                                root.action(row.node-id, row.leaf-id, i == 0 ? "close-all-tabs" : (i == 1 ? "convert-to-drawer" : "close-group"));
-                            } else if row.kind == "drawer" {
-                                root.action(row.node-id, row.leaf-id, i == 0 ? "toggle-expanded" : (i == 1 ? "convert-to-tabs" : "close-group"));
-                            } else if row.kind == "toolbar" {
-                                root.action(row.node-id, row.leaf-id, "close");
-                            } else {
-                                root.action(row.node-id, row.leaf-id, "close-group");
+                            items: row.kind == "pane" ? [
+                                { label: "Activate", enabled: true },
+                                { label: "Close", enabled: true },
+                            ] : row.kind == "tabs" ? [
+                                { label: "Close all tabs", enabled: true },
+                                { label: "Convert to drawer", enabled: true },
+                                { label: "Close group", enabled: true },
+                            ] : row.kind == "drawer" ? [
+                                { label: row.expanded ? "Collapse" : "Expand", enabled: true },
+                                { label: "Convert to tabs", enabled: true },
+                                { label: "Close group", enabled: true },
+                            ] : row.kind == "toolbar" ? [
+                                { label: "Close", enabled: true },
+                            ] : [
+                                { label: "Close group", enabled: true },
+                            ];
+                            triggered(i) => {
+                                if row.kind == "pane" {
+                                    root.action(row.node-id, row.leaf-id, i == 0 ? "activate" : "close");
+                                } else if row.kind == "tabs" {
+                                    root.action(row.node-id, row.leaf-id, i == 0 ? "close-all-tabs" : (i == 1 ? "convert-to-drawer" : "close-group"));
+                                } else if row.kind == "drawer" {
+                                    root.action(row.node-id, row.leaf-id, i == 0 ? "toggle-expanded" : (i == 1 ? "convert-to-tabs" : "close-group"));
+                                } else if row.kind == "toolbar" {
+                                    root.action(row.node-id, row.leaf-id, "close");
+                                } else {
+                                    root.action(row.node-id, row.leaf-id, "close-group");
+                                }
                             }
                         }
-                    }
                     }
                 }
             }

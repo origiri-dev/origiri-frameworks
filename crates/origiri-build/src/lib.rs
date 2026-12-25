@@ -291,12 +291,21 @@ pub fn compile_mirrored(
 ) -> Result<(), slint_build::CompileError> {
     slint_build::compile_with_config(path, config)?;
     let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR must be set by Cargo"));
-    let stem = std::path::Path::new(path).file_stem().expect("a .slint file");
-    let generated = std::fs::read_to_string(out_dir.join(stem).with_extension("rs")).expect("the compiled .slint file");
-    let own: Vec<String> = (["pane-cells", "pane-status", "pane-event", "Tokens"].iter().chain(own))
-        .map(|name| name.replace('-', "_"))
-        .collect();
-    std::fs::write(out_dir.join("mirror.rs"), mirror_source(&generated, component, &own)).expect("write mirror.rs");
+    let stem = std::path::Path::new(path)
+        .file_stem()
+        .expect("a .slint file");
+    let generated = std::fs::read_to_string(out_dir.join(stem).with_extension("rs"))
+        .expect("the compiled .slint file");
+    let own: Vec<String> = (["pane-cells", "pane-status", "pane-event", "Tokens"]
+        .iter()
+        .chain(own))
+    .map(|name| name.replace('-', "_"))
+    .collect();
+    std::fs::write(
+        out_dir.join("mirror.rs"),
+        mirror_source(&generated, component, &own),
+    )
+    .expect("write mirror.rs");
     Ok(())
 }
 
@@ -335,18 +344,30 @@ fn mirror_source(generated: &str, component: &str, own: &[String]) -> String {
             && property == readable
             && !is_own(property)
         {
-            out += &format!("    mirror.property(|w| {at}.get_{property}(), |w, v| {at}.set_{property}(v));\n");
+            out += &format!(
+                "    mirror.property(|w| {at}.get_{property}(), |w, v| {at}.set_{property}(v));\n"
+            );
         } else if let Some(callback) = name.strip_prefix("on_")
             && !is_own(callback)
             && let Some((_, signature)) = function.split_once("impl FnMut (")
             && let Some((arguments, result)) = signature.split_once(") ->")
         {
             let count = argument_count(arguments);
-            let names = (0..count).map(|i| format!("a{i}")).collect::<Vec<_>>().join(", ");
+            let names = (0..count)
+                .map(|i| format!("a{i}"))
+                .collect::<Vec<_>>()
+                .join(", ");
             // One that answers may be asked by a binding, which must not
             // change anything.
             let answers = !result.trim_start().starts_with("()");
-            let (take, give) = if answers { ("", "") } else { ("        let handover = mirror.handover();\n", "handover(); ") };
+            let (take, give) = if answers {
+                ("", "")
+            } else {
+                (
+                    "        let handover = mirror.handover();\n",
+                    "handover(); ",
+                )
+            };
             out += &format!(
                 "    {{\n        let main = main.as_weak();\n        let w = other;\n{take}        {at}.on_{callback}(move |{names}| {{ {give}main.upgrade().map(|w| {at}.invoke_{callback}({names})).unwrap_or_default() }});\n    }}\n"
             );
@@ -368,7 +389,11 @@ fn argument_count(list: &str) -> usize {
     });
     let commas = commas.count();
     let trailing = list.trim_end().ends_with(',');
-    if list.trim().is_empty() { 0 } else { commas + usize::from(!trailing) }
+    if list.trim().is_empty() {
+        0
+    } else {
+        commas + usize::from(!trailing)
+    }
 }
 
 /// Generates `$OUT_DIR/embedded_msi.rs` from `<ENV_PREFIX>_EMBEDDED_MSI` and

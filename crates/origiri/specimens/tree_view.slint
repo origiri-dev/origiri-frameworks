@@ -5,7 +5,6 @@ import { TreeView } from "@origiri/widgets/tree_view.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
 export { Tokens }
-
 export component TreeViewSpecimen inherits Window {
     in property <bool> reorderable: true;
 
@@ -19,11 +18,38 @@ export component TreeViewSpecimen inherits Window {
         reorderable: root.reorderable;
         current: 2;
         nodes: [
-            { id: "root", label: "Character", depth: 0, parent: -1, is-folder: true, expanded: true, icon: TablerIcons.folder-open, has-icon: true },
+            {
+                id: "root",
+                label: "Character",
+                depth: 0,
+                parent: -1,
+                is-folder: true,
+                expanded: true,
+                icon: TablerIcons.folder-open,
+                has-icon: true
+            },
             { id: "head", label: "Head", depth: 1, parent: 0, is-folder: true, expanded: true },
-            { id: "line", label: "Lineart", depth: 2, parent: 1, selected: true, badge: "100%", icon: TablerIcons.photo, has-icon: true },
+            {
+                id: "line",
+                label: "Lineart",
+                depth: 2,
+                parent: 1,
+                selected: true,
+                badge: "100%",
+                icon: TablerIcons.photo,
+                has-icon: true
+            },
             { id: "body", label: "Body", depth: 1, parent: 0, is-folder: true },
-            { id: "bg", label: "Background", depth: 1, parent: 0, dimmed: true, badge: "80%", icon: TablerIcons.photo, has-icon: true },
+            {
+                id: "bg",
+                label: "Background",
+                depth: 1,
+                parent: 0,
+                dimmed: true,
+                badge: "80%",
+                icon: TablerIcons.photo,
+                has-icon: true
+            },
         ];
     }
 }

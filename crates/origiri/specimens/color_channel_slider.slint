@@ -2,10 +2,11 @@
 
 import { Tokens } from "@origiri/tokens.slint";
 import { ColorChannel } from "@origiri/paint/color_channel_track.slint";
-import { ColorChannelSlider } from "@origiri/widgets/color_channel_slider.slint";
+import {
+    ColorChannelSlider,
+} from "@origiri/widgets/color_channel_slider.slint";
 
 export { Tokens }
-
 export component ColorChannelSliderSpecimen inherits Window {
     in property <ColorChannel> channel: ColorChannel.hue;
 

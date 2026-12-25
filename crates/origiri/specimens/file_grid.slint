@@ -1,12 +1,20 @@
 // Specimens for FileGrid / FileTile (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
-import { FileGrid, FileTile, FileGridCell } from "@origiri/widgets/file_grid.slint";
+import {
+    FileGrid,
+    FileTile,
+    FileGridCell,
+} from "@origiri/widgets/file_grid.slint";
 
 export { Tokens }
-
 export component FileGridSpecimen inherits Window {
-    in property <[FileGridCell]> cells: [{ name: "Projects", path: "/v/Projects", is-dir: true }, { name: "notes.md", path: "/v/notes.md" }, { name: "photo.png", path: "/v/photo.png", selected: true }, { name: "broken", path: "/v/broken", is-symlink: true, is-broken-symlink: true }];
+    in property <[FileGridCell]> cells: [
+        { name: "Projects", path: "/v/Projects", is-dir: true },
+        { name: "notes.md", path: "/v/notes.md" },
+        { name: "photo.png", path: "/v/photo.png", selected: true },
+        { name: "broken", path: "/v/broken", is-symlink: true, is-broken-symlink: true }
+    ];
 
     preferred-width: 420px;
     background: Tokens.background;

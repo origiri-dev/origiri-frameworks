@@ -5,9 +5,13 @@ edition.workspace = true
 
 [dependencies]
 # --- Crates.io ---
-anyhow   = { workspace = true }
-ash      = { workspace = true }
-naga     = { workspace = true }
-slint    = { version = "1.19", default-features = false, features = ["compat-1-2", "std", "unstable-wgpu-30"] }
-wgpu     = { workspace = true }
+anyhow = { workspace = true }
+ash = { workspace = true }
+naga = { workspace = true }
+slint = { version = "1.19", default-features = false, features = [
+  "compat-1-2",
+  "std",
+  "unstable-wgpu-30",
+] }
+wgpu = { workspace = true }
 wgpu-hal = { workspace = true }

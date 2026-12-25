@@ -33,9 +33,11 @@ impl MemFs {
             let is_dir = item.ends_with('/');
             let path = Path::new(item.trim_end_matches('/'));
             let parent = path.parent().unwrap();
-            dirs.entry(parent.into())
-                .or_default()
-                .push(entry(parent.to_str().unwrap(), path.file_name().unwrap().to_str().unwrap(), is_dir));
+            dirs.entry(parent.into()).or_default().push(entry(
+                parent.to_str().unwrap(),
+                path.file_name().unwrap().to_str().unwrap(),
+                is_dir,
+            ));
             if is_dir {
                 dirs.entry(path.into()).or_default();
             }
@@ -46,7 +48,10 @@ impl MemFs {
 
 impl DirSource for MemFs {
     fn list(&self, dir: &Path) -> io::Result<Vec<Entry>> {
-        self.dirs.get(dir).cloned().ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))
+        self.dirs
+            .get(dir)
+            .cloned()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))
     }
     fn exists(&self, path: &Path) -> bool {
         self.dirs.contains_key(path) || self.dirs.values().flatten().any(|e| e.path == path)
@@ -84,14 +89,20 @@ fn picker(mode: PickerMode, filters: Vec<Filter>) -> FilePicker {
 #[test]
 fn list_sorts_folders_first_naturally_and_hides_dotfiles() {
     let mut p = picker(PickerMode::OpenFile, vec![]);
-    assert_eq!(names(&mut p), ["docs", "a2.png", "a10.png", "b.txt", "notes.md"]);
+    assert_eq!(
+        names(&mut p),
+        ["docs", "a2.png", "a10.png", "b.txt", "notes.md"]
+    );
     p.set_show_hidden(true);
     assert!(names(&mut p).contains(&".hidden".to_string()));
 }
 
 #[test]
 fn filter_keeps_folders_and_matching_files() {
-    let mut p = picker(PickerMode::OpenFile, vec![Filter::new("Images", ["PNG"]), Filter::all()]);
+    let mut p = picker(
+        PickerMode::OpenFile,
+        vec![Filter::new("Images", ["PNG"]), Filter::all()],
+    );
     assert_eq!(names(&mut p), ["docs", "a2.png", "a10.png"]);
     p.set_filter(1);
     assert_eq!(names(&mut p).len(), 5);
@@ -138,7 +149,10 @@ fn activate_file_picks_it_and_folder_enters_it() {
     let mut p = picker(PickerMode::OpenFile, vec![]);
     assert_eq!(p.activate(Path::new("/home/me/docs")), Outcome::Navigated);
     p.up();
-    assert_eq!(p.activate(Path::new("/home/me/b.txt")), Outcome::Done(vec!["/home/me/b.txt".into()]));
+    assert_eq!(
+        p.activate(Path::new("/home/me/b.txt")),
+        Outcome::Done(vec!["/home/me/b.txt".into()])
+    );
 }
 
 #[test]
@@ -153,7 +167,10 @@ fn typed_name_resolves_against_current_folder() {
     p.set_file_name("../me/b.txt");
     assert_eq!(p.confirm(), Outcome::Done(vec!["/home/me/b.txt".into()]));
     p.set_file_name("missing.txt");
-    assert_eq!(p.confirm(), Outcome::Rejected(Reject::NotFound("/home/me/missing.txt".into())));
+    assert_eq!(
+        p.confirm(),
+        Outcome::Rejected(Reject::NotFound("/home/me/missing.txt".into()))
+    );
     p.set_file_name("/home");
     assert_eq!(p.confirm(), Outcome::Navigated);
     assert_eq!(p.current_dir(), Path::new("/home"));
@@ -166,16 +183,25 @@ fn folder_mode_defaults_to_current_folder() {
     p.click(Path::new("/home/me/docs"), false, false);
     assert_eq!(p.confirm(), Outcome::Done(vec!["/home/me/docs".into()]));
     p.set_file_name("b.txt");
-    assert_eq!(p.confirm(), Outcome::Rejected(Reject::NotAFolder("/home/me/b.txt".into())));
+    assert_eq!(
+        p.confirm(),
+        Outcome::Rejected(Reject::NotAFolder("/home/me/b.txt".into()))
+    );
 }
 
 #[test]
 fn save_adds_default_extension_and_asks_before_overwriting() {
     let mut p = picker(PickerMode::Save, vec![Filter::new("Text", ["txt"])]);
     p.set_file_name("fresh");
-    assert_eq!(p.confirm(), Outcome::Done(vec!["/home/me/fresh.txt".into()]));
+    assert_eq!(
+        p.confirm(),
+        Outcome::Done(vec!["/home/me/fresh.txt".into()])
+    );
     p.set_file_name("b.txt");
-    assert_eq!(p.confirm(), Outcome::ConfirmOverwrite("/home/me/b.txt".into()));
+    assert_eq!(
+        p.confirm(),
+        Outcome::ConfirmOverwrite("/home/me/b.txt".into())
+    );
     p.set_file_name("");
     assert_eq!(p.confirm(), Outcome::Rejected(Reject::NothingSelected));
 }
@@ -199,7 +225,10 @@ fn history_and_tree_follow_navigation() {
     p.navigate("/home/me/docs");
     assert!(p.can_back());
     assert_eq!(
-        p.tree_rows().iter().map(|r| r.name.as_str()).collect::<Vec<_>>(),
+        p.tree_rows()
+            .iter()
+            .map(|r| r.name.as_str())
+            .collect::<Vec<_>>(),
         ["x.png"]
     );
     p.back();
@@ -210,7 +239,13 @@ fn history_and_tree_follow_navigation() {
     p.up();
     assert_eq!(p.current_dir(), Path::new("/home"));
     let home_rows = p.tree_rows();
-    assert_eq!(home_rows.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["me"]);
+    assert_eq!(
+        home_rows
+            .iter()
+            .map(|r| r.name.as_str())
+            .collect::<Vec<_>>(),
+        ["me"]
+    );
 }
 
 #[test]
@@ -223,7 +258,10 @@ fn tree_expand_collapse_and_keys() {
     p.tree_key_right(&docs);
     assert_eq!(p.current_dir(), Path::new("/home/me"));
     let rows = p.tree_rows();
-    let x_row = rows.iter().find(|r| r.path == x_png).expect("expanded child visible");
+    let x_row = rows
+        .iter()
+        .find(|r| r.path == x_png)
+        .expect("expanded child visible");
     assert_eq!(x_row.depth, 1);
 
     // Right on already-open folder moves selection/cursor to its first child.
@@ -298,7 +336,10 @@ fn filter_matching() {
 fn modified_and_size_text() {
     use std::time::{Duration, UNIX_EPOCH};
     let t = UNIX_EPOCH + Duration::from_secs(1_781_297_000);
-    assert_eq!(origiri_explorer::format_modified(Some(t)), "2026-06-12 20:43");
+    assert_eq!(
+        origiri_explorer::format_modified(Some(t)),
+        "2026-06-12 20:43"
+    );
     assert_eq!(origiri_explorer::format_modified(None), "");
     assert_eq!(origiri_explorer::format_size(1_500_000), "1.4 MB");
     assert_eq!(origiri_explorer::format_size(12), "12 B");
@@ -309,15 +350,30 @@ fn current_and_cursor_indexes() {
     let mut p = picker(PickerMode::OpenFile, vec![]);
     p.click(Path::new("/home/me/b.txt"), false, false);
     let rows = p.tree_rows();
-    assert_eq!(p.tree_cursor_index(&rows), rows.iter().position(|r| r.name == "b.txt"));
+    assert_eq!(
+        p.tree_cursor_index(&rows),
+        rows.iter().position(|r| r.name == "b.txt")
+    );
     let list = p.list();
-    assert_eq!(p.cursor_index(&list), list.iter().position(|e| e.name == "b.txt"));
+    assert_eq!(
+        p.cursor_index(&list),
+        list.iter().position(|e| e.name == "b.txt")
+    );
 }
 
 #[test]
 fn natural_order_edge_cases() {
     let disk = MemFs::new(&[
-        "/d/File10", "/d/file2", "/d/file02", "/d/File1", "/d/z", "/d/Z1", "/d/007", "/d/7", "/d/a_b", "/d/a-b",
+        "/d/File10",
+        "/d/file2",
+        "/d/file02",
+        "/d/File1",
+        "/d/z",
+        "/d/Z1",
+        "/d/007",
+        "/d/7",
+        "/d/a_b",
+        "/d/a-b",
     ]);
     let mut p = FilePicker::new(disk, PickerMode::OpenFile, "/d", vec![]);
     let order = names(&mut p);

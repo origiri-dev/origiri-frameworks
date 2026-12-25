@@ -48,7 +48,10 @@ impl LayoutMetrics {
     pub fn new(grid_unit: f32) -> Self {
         Self {
             grid_unit,
-            toolbars: ToolbarMetrics { medium: (grid_unit * 1.8).round(), step: (grid_unit / 5.0).round() },
+            toolbars: ToolbarMetrics {
+                medium: (grid_unit * 1.8).round(),
+                step: (grid_unit / 5.0).round(),
+            },
         }
     }
 
@@ -288,7 +291,15 @@ pub fn layout_tree(
     // The layout itself stays as it is, so there is nothing to undo; all of it
     // shows when what was maximized is gone.
     let maximized = view.maximized_leaf.and_then(|id| root.maximized(id));
-    layout_node(maximized.as_ref().unwrap_or(root), area, metrics, None, view, false, &mut out);
+    layout_node(
+        maximized.as_ref().unwrap_or(root),
+        area,
+        metrics,
+        None,
+        view,
+        false,
+        &mut out,
+    );
     if maximized.is_some() {
         // Not the boundaries they are in the layout.
         out.retain(|r| r.kind != CellKind::Divider);
@@ -313,12 +324,19 @@ fn layout_overlay(
     view: LayoutView,
     out: &mut Vec<PaneRect>,
 ) {
-    let Some(PaneNode::Drawer { children, current_index, expanded: false, overlay_size, .. }) =
-        find_node(root, drawer)
+    let Some(PaneNode::Drawer {
+        children,
+        current_index,
+        expanded: false,
+        overlay_size,
+        ..
+    }) = find_node(root, drawer)
     else {
         return;
     };
-    let rail = out.iter().find(|r| r.kind == CellKind::DrawerRail && r.id == drawer);
+    let rail = out
+        .iter()
+        .find(|r| r.kind == CellKind::DrawerRail && r.id == drawer);
     let (Some(rail), Some(current)) = (rail, children.get(*current_index)) else {
         return;
     };
@@ -333,10 +351,17 @@ fn layout_overlay(
     };
     let end = origin + length;
     let room = (length - rail_size - gap * 2.0).max(0.0);
-    let size = overlay_size.unwrap_or(OVERLAY_SIZE).max(OVERLAY_MIN_SIZE).min(room);
+    let size = overlay_size
+        .unwrap_or(OVERLAY_SIZE)
+        .max(OVERLAY_MIN_SIZE)
+        .min(room);
     let far = rail_start + rail_size + gap;
     let flipped = far + size > end && rail_start - gap - size >= origin;
-    let start = if flipped { rail_start - gap - size } else { far.min(end - size) };
+    let start = if flipped {
+        rail_start - gap - size
+    } else {
+        far.min(end - size)
+    };
     let frame = if column {
         Rect::new(start, rail.y + gap, size, (rail.h - gap * 2.0).max(0.0))
     } else {
@@ -346,9 +371,19 @@ fn layout_overlay(
     let first = out.len();
     for around in [
         Rect::new(0.0, 0.0, viewport.w, rail.y),
-        Rect::new(0.0, rail.y + rail.h, viewport.w, viewport.h - rail.y - rail.h),
+        Rect::new(
+            0.0,
+            rail.y + rail.h,
+            viewport.w,
+            viewport.h - rail.y - rail.h,
+        ),
         Rect::new(0.0, rail.y, rail.x, rail.h),
-        Rect::new(rail.x + rail.w, rail.y, viewport.w - rail.x - rail.w, rail.h),
+        Rect::new(
+            rail.x + rail.w,
+            rail.y,
+            viewport.w - rail.x - rail.w,
+            rail.h,
+        ),
     ] {
         if around.w > 0.0 && around.h > 0.0 {
             out.push(PaneRect::new(drawer, around, 0, CellKind::OverlayDismiss));
@@ -358,7 +393,16 @@ fn layout_overlay(
     cell.index = i32::from(flipped);
     cell.extra = f32::from(column);
     out.push(cell);
-    layout_child(drawer, *current_index, &current.node, frame, metrics, view, true, out);
+    layout_child(
+        drawer,
+        *current_index,
+        &current.node,
+        frame,
+        metrics,
+        view,
+        true,
+        out,
+    );
     for cell in &mut out[first..] {
         cell.overlay = true;
     }
@@ -368,17 +412,33 @@ fn layout_overlay(
 const HEADER_MARK: f32 = 24.0;
 
 fn header_hidden(node: &PaneNode) -> bool {
-    matches!(node, PaneNode::Pane { header_hidden: true, .. })
+    matches!(
+        node,
+        PaneNode::Pane {
+            header_hidden: true,
+            ..
+        }
+    )
 }
 
 /// A pane's header at the top of `body`, or its mark in the corner.
 fn header_cell(id: i32, body: Rect, hidden: bool, metrics: &LayoutMetrics) -> PaneRect {
     if hidden {
         let (w, h) = (HEADER_MARK.min(body.w), HEADER_MARK.min(body.h));
-        return PaneRect::new(id, Rect::new(body.x + body.w - w, body.y, w, h), 2, CellKind::HeaderMark);
+        return PaneRect::new(
+            id,
+            Rect::new(body.x + body.w - w, body.y, w, h),
+            2,
+            CellKind::HeaderMark,
+        );
     }
     let h = metrics.header_height().min(body.h);
-    PaneRect::new(id, Rect::new(body.x, body.y, body.w, h), 1, CellKind::Header)
+    PaneRect::new(
+        id,
+        Rect::new(body.x, body.y, body.w, h),
+        1,
+        CellKind::Header,
+    )
 }
 
 /// The current child of a group in the group's frame: its header, and below it
@@ -398,7 +458,11 @@ fn layout_child(
     let margin = metrics.group_content_margin();
     let body = frame.inset(margin, margin, margin, margin);
     let hidden = !shown_over && header_hidden(child);
-    let header_h = if hidden { 0.0 } else { metrics.header_height().min(body.h) };
+    let header_h = if hidden {
+        0.0
+    } else {
+        metrics.header_height().min(body.h)
+    };
     let mut header = header_cell(child.id().unwrap_or(-1), body, hidden, metrics);
     header.child_id = group;
     header.index = index as i32;
@@ -406,7 +470,12 @@ fn layout_child(
     header.view_type = pane_view_type(child);
     header.active = view.active_leaf == Some(group);
     out.push(header);
-    let content = Rect::new(body.x, body.y + header_h, body.w, (body.h - header_h).max(0.0));
+    let content = Rect::new(
+        body.x,
+        body.y + header_h,
+        body.w,
+        (body.h - header_h).max(0.0),
+    );
     layout_node(child, content, metrics, None, view, true, out);
 }
 
@@ -433,28 +502,12 @@ fn layout_node(
             id,
             orientation,
             children,
-        } => layout_split(
-            *id,
-            orientation,
-            children,
-            rect,
-            metrics,
-            view,
-            out,
-        ),
+        } => layout_split(*id, orientation, children, rect, metrics, view, out),
         PaneNode::Tabs {
             id,
             children,
             current_index,
-        } => layout_tabs(
-            *id,
-            children,
-            *current_index,
-            rect,
-            metrics,
-            view,
-            out,
-        ),
+        } => layout_tabs(*id, children, *current_index, rect, metrics, view, out),
         PaneNode::Drawer {
             id,
             children,
@@ -493,7 +546,11 @@ fn layout_node(
                 let margin = metrics.group_content_margin();
                 let inner = rect.inset(margin, margin, margin, margin);
 
-                let header_h = if *header_hidden { 0.0 } else { metrics.header_height().min(inner.h) };
+                let header_h = if *header_hidden {
+                    0.0
+                } else {
+                    metrics.header_height().min(inner.h)
+                };
                 let mut header = header_cell(*id, inner, *header_hidden, metrics);
                 header.child_id = -1; // no owning group -- a bare standalone pane
                 header.title = title.clone();
@@ -515,7 +572,13 @@ fn layout_node(
             r.active = true;
             out.push(r);
         }
-        PaneNode::Toolbar { id, title, view_type, size, lines } => {
+        PaneNode::Toolbar {
+            id,
+            title,
+            view_type,
+            size,
+            lines,
+        } => {
             let column = parent_split_orientation.is_some_and(is_column);
             let mut place = |kind, rect, z| {
                 let mut cell = PaneRect::new(*id, rect, z, kind);
@@ -531,11 +594,21 @@ fn layout_node(
             let mut rest = rect;
             let mut head = |kind| {
                 let part = if column {
-                    Rect { h: GROUP_GRIP.min(rest.h), ..rest }
+                    Rect {
+                        h: GROUP_GRIP.min(rest.h),
+                        ..rest
+                    }
                 } else {
-                    Rect { w: GROUP_GRIP.min(rest.w), ..rest }
+                    Rect {
+                        w: GROUP_GRIP.min(rest.w),
+                        ..rest
+                    }
                 };
-                rest = if column { rest.inset(0.0, part.h, 0.0, 0.0) } else { rest.inset(part.w, 0.0, 0.0, 0.0) };
+                rest = if column {
+                    rest.inset(0.0, part.h, 0.0, 0.0)
+                } else {
+                    rest.inset(part.w, 0.0, 0.0, 0.0)
+                };
                 place(kind, part, 2);
             };
             if view.editable {
@@ -611,7 +684,11 @@ fn layout_split(
             let size = fixed_size_px(&c.node, metrics);
             // A toolbar has its thickness for itself, beside the gaps.
             let gaps = f32::from(u8::from(i > 0) + u8::from(i < last)) * gap / 2.0;
-            if c.node.is_toolbar() { size + gaps } else { size }
+            if c.node.is_toolbar() {
+                size + gaps
+            } else {
+                size
+            }
         })
         .collect();
     let sizes = effective_sizes(children, &fixed, total);
@@ -708,7 +785,11 @@ fn layout_tabs(
     out.push(PaneRect::new(id, rect, 0, CellKind::Leaf));
 
     let bar_h = metrics.tab_bar_height();
-    let (lead, trail) = if view.editable { (GROUP_GRIP, bar_h * 2.0) } else { (0.0, 0.0) };
+    let (lead, trail) = if view.editable {
+        (GROUP_GRIP, bar_h * 2.0)
+    } else {
+        (0.0, 0.0)
+    };
     if view.editable {
         let end = rect.x + rect.w;
         let grip = Rect::new(rect.x, rect.y, lead, bar_h);
@@ -736,7 +817,16 @@ fn layout_tabs(
     let body = Rect::new(rect.x, rect.y + bar_h, rect.w, (rect.h - bar_h).max(0.0));
     out.push(PaneRect::new(id, body, 0, CellKind::GroupFrame));
     match children.get(current_index) {
-        Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, false, out),
+        Some(current) => layout_child(
+            id,
+            current_index,
+            &current.node,
+            body,
+            metrics,
+            view,
+            false,
+            out,
+        ),
         None => out.push(PaneRect::new(id, body, 0, CellKind::Empty)),
     }
 }
@@ -821,7 +911,16 @@ fn layout_drawer(
     if expanded {
         out.push(PaneRect::new(id, body, 0, CellKind::GroupFrame));
         match children.get(current_index) {
-            Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, false, out),
+            Some(current) => layout_child(
+                id,
+                current_index,
+                &current.node,
+                body,
+                metrics,
+                view,
+                false,
+                out,
+            ),
             None => out.push(PaneRect::new(id, body, 0, CellKind::Empty)),
         }
     }
@@ -863,9 +962,21 @@ mod tests {
         for grid_unit in [20.0, 40.0] {
             let metrics = LayoutMetrics::new(grid_unit);
             let half = metrics.split_gap() / 2.0;
-            let rects = layout_tree(&pane(1, "a"), Rect::new(0.0, 0.0, 200.0, 100.0), &metrics, LayoutView::default());
-            let leaf = rects.iter().find(|r| r.kind == CellKind::Leaf).unwrap().rect;
-            assert_eq!(leaf, Rect::new(half, half, 200.0 - half * 2.0, 100.0 - half * 2.0));
+            let rects = layout_tree(
+                &pane(1, "a"),
+                Rect::new(0.0, 0.0, 200.0, 100.0),
+                &metrics,
+                LayoutView::default(),
+            );
+            let leaf = rects
+                .iter()
+                .find(|r| r.kind == CellKind::Leaf)
+                .unwrap()
+                .rect;
+            assert_eq!(
+                leaf,
+                Rect::new(half, half, 200.0 - half * 2.0, 100.0 - half * 2.0)
+            );
         }
     }
 
@@ -889,7 +1000,12 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(
+            &tree,
+            around(200.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView::default(),
+        );
 
         let content: Vec<_> = rects
             .iter()
@@ -940,7 +1056,12 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(
+            &tree,
+            around(200.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView::default(),
+        );
 
         let rail: Vec<_> = rects
             .iter()
@@ -966,7 +1087,15 @@ mod tests {
     #[test]
     fn bare_pane_header_carries_no_owning_group() {
         let tree = pane(1, "board");
-        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(1), ..Default::default() });
+        let rects = layout_tree(
+            &tree,
+            around(100.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView {
+                active_leaf: Some(1),
+                ..Default::default()
+            },
+        );
 
         let headers: Vec<_> = rects
             .iter()
@@ -998,7 +1127,12 @@ mod tests {
                     },
                 ],
             };
-            let rects = layout_tree(&tree, around(200.0, 200.0), &LayoutMetrics::default(), LayoutView::default());
+            let rects = layout_tree(
+                &tree,
+                around(200.0, 200.0),
+                &LayoutMetrics::default(),
+                LayoutView::default(),
+            );
             let frame = |id: i32| {
                 rects
                     .iter()
@@ -1027,7 +1161,12 @@ mod tests {
     #[test]
     fn bare_pane_is_framed_like_a_group_body() {
         let tree = pane(1, "board");
-        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(
+            &tree,
+            around(100.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView::default(),
+        );
 
         let frames: Vec<_> = rects
             .iter()
@@ -1054,7 +1193,12 @@ mod tests {
                 node: pane(1, "board"),
             }],
         };
-        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(
+            &tree,
+            around(100.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView::default(),
+        );
         assert_eq!(
             rects
                 .iter()
@@ -1079,7 +1223,15 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(5), ..Default::default() });
+        let rects = layout_tree(
+            &tree,
+            around(200.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView {
+                active_leaf: Some(5),
+                ..Default::default()
+            },
+        );
 
         let headers: Vec<_> = rects
             .iter()
@@ -1110,7 +1262,15 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(2), ..Default::default() });
+        let rects = layout_tree(
+            &tree,
+            around(200.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView {
+                maximized_leaf: Some(2),
+                ..Default::default()
+            },
+        );
 
         // Only pane 2's own subtree renders -- pane 1 is entirely absent,
         // not just visually hidden.
@@ -1129,7 +1289,15 @@ mod tests {
     #[test]
     fn unresolvable_maximized_id_falls_back_to_the_whole_tree() {
         let tree = pane(1, "board");
-        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(999), ..Default::default() });
+        let rects = layout_tree(
+            &tree,
+            around(100.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView {
+                maximized_leaf: Some(999),
+                ..Default::default()
+            },
+        );
         assert!(
             rects
                 .iter()
@@ -1151,7 +1319,12 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(
+            &tree,
+            around(200.0, 100.0),
+            &LayoutMetrics::default(),
+            LayoutView::default(),
+        );
 
         let labels: Vec<_> = rects
             .iter()

@@ -39,8 +39,12 @@ struct OrigiriTheme {
 impl OrigiriTheme {
     fn light_and_dark() -> [OrigiriTheme; 2] {
         [
-            OrigiriTheme { color_scheme: ColorScheme::Dark },
-            OrigiriTheme { color_scheme: ColorScheme::Light },
+            OrigiriTheme {
+                color_scheme: ColorScheme::Dark,
+            },
+            OrigiriTheme {
+                color_scheme: ColorScheme::Light,
+            },
         ]
     }
 }

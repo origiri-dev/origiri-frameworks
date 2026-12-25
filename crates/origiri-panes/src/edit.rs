@@ -31,7 +31,14 @@ pub struct DividerDragBaseline {
 
 /// Its size in a split is not a share of it: a toolbar, a folded drawer.
 pub fn is_fixed(node: &PaneNode) -> bool {
-    matches!(node, PaneNode::Toolbar { .. } | PaneNode::Drawer { expanded: false, .. })
+    matches!(
+        node,
+        PaneNode::Toolbar { .. }
+            | PaneNode::Drawer {
+                expanded: false,
+                ..
+            }
+    )
 }
 
 /// The children a drag of the divider after child `index` resizes.
@@ -200,7 +207,11 @@ impl PaneTree {
         }
 
         let mut pruned = false;
-        while let Some(empty_id) = self.root.as_ref().and_then(|r| find_empty(r, keep).filter(|id| !r.is_all(*id))) {
+        while let Some(empty_id) = self
+            .root
+            .as_ref()
+            .and_then(|r| find_empty(r, keep).filter(|id| !r.is_all(*id)))
+        {
             // `remove_standalone` refuses to remove the root; an empty root
             // group has nothing to be pruned out of, so stop.
             if !self.remove_standalone(empty_id) {

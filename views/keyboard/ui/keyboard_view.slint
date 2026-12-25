@@ -37,9 +37,9 @@ component Keycap {
             : Tokens.on(Ground.surface).border;
         background: touch.pressed ? Tokens.on(Ground.raised).selected :
             (root.key.selected ? Tokens.on(Ground.surface).selected :
-                (root.key.highlighted ? Tokens.on(Ground.surface).accent-soft :
-                    (touch.has-hover ? Tokens.on(Ground.raised).hover :
-                        (root.key.muted ? Tokens.surface : Tokens.surface-raised))));
+            (root.key.highlighted ? Tokens.on(Ground.surface).accent-soft :
+            (touch.has-hover ? Tokens.on(Ground.raised).hover :
+            (root.key.muted ? Tokens.surface : Tokens.surface-raised))));
         clip: true;
 
         animate background {
@@ -125,8 +125,7 @@ export component KeyboardView inherits Rectangle {
     property <length> avail-h: max(self.height - pad * 2, 1px);
     property <length> unit: floor(min(
         avail-w / max(root.width-u, 1.0),
-        avail-h / max(root.height-u, 1.0)
-    ) / 1px) * 1px;
+        avail-h / max(root.height-u, 1.0)) / 1px) * 1px;
     property <length> board-w: round((unit * root.width-u) / 1px) * 1px;
     property <length> board-h: round((unit * root.height-u) / 1px) * 1px;
     property <length> origin-x: round(((self.width - board-w) / 2) / 1px) * 1px;

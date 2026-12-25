@@ -170,7 +170,11 @@ impl RichTextEngine {
                     FontWeight::SEMI_BOLD,
                     options.font_size * 0.4,
                 ),
-                _ => (options.font_size, FontWeight::NORMAL, options.font_size * 0.75),
+                _ => (
+                    options.font_size,
+                    FontWeight::NORMAL,
+                    options.font_size * 0.75,
+                ),
             };
 
             let mut text = String::new();
@@ -205,18 +209,17 @@ impl RichTextEngine {
                 }
             }
 
-            let mut builder = self.layout_cx.ranged_builder(
-                &mut self.font_cx,
-                &text,
-                scale,
-                true,
-            );
+            let mut builder = self
+                .layout_cx
+                .ranged_builder(&mut self.font_cx, &text, scale, true);
             builder.push_default(StyleProperty::FontFamily(FontFamily::from(
                 GenericFamily::SansSerif,
             )));
             builder.push_default(StyleProperty::FontSize(block_font_size));
             builder.push_default(StyleProperty::FontWeight(block_weight));
-            builder.push_default(StyleProperty::LineHeight(LineHeight::FontSizeRelative(1.45)));
+            builder.push_default(StyleProperty::LineHeight(LineHeight::FontSizeRelative(
+                1.45,
+            )));
             builder.push_default(StyleProperty::Brush(SpanBrush::default()));
 
             for (range, st) in &spans {
@@ -627,16 +630,7 @@ impl RichTextEngine {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn fill_rect(
-    buf: &mut [u8],
-    bw: u32,
-    bh: u32,
-    x0: i32,
-    y0: i32,
-    x1: i32,
-    y1: i32,
-    color: [u8; 4],
-) {
+fn fill_rect(buf: &mut [u8], bw: u32, bh: u32, x0: i32, y0: i32, x1: i32, y1: i32, color: [u8; 4]) {
     let min_x = x0.max(0).min(bw as i32);
     let max_x = x1.max(0).min(bw as i32);
     let min_y = y0.max(0).min(bh as i32);
@@ -687,16 +681,7 @@ fn blit_mask(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn blit_rgba(
-    buf: &mut [u8],
-    bw: u32,
-    bh: u32,
-    left: i32,
-    top: i32,
-    gw: i32,
-    gh: i32,
-    src: &[u8],
-) {
+fn blit_rgba(buf: &mut [u8], bw: u32, bh: u32, left: i32, top: i32, gw: i32, gh: i32, src: &[u8]) {
     for row in 0..gh {
         let dy = top + row;
         if dy < 0 || dy >= bh as i32 {
@@ -802,7 +787,11 @@ mod tests {
         for width in [600.0, 340.0, 220.0, 480.0, 180.0, 520.0] {
             let doc = engine.render(&blocks, opts(width), sizes);
             let ids: Vec<ElementId> = doc.placed_elements.iter().map(|p| p.id).collect();
-            assert_eq!(ids, vec![10, 20, 30], "element order changed at width={width}");
+            assert_eq!(
+                ids,
+                vec![10, 20, 30],
+                "element order changed at width={width}"
+            );
             for p in &doc.placed_elements {
                 assert!(
                     p.y >= -0.5,
