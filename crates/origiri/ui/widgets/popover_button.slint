@@ -1,3 +1,4 @@
+import { PopoverBody } from "@origiri/assembly/popover_body.slint";
 import { Tokens } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
@@ -5,7 +6,8 @@ import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
 // A button that opens an arbitrary `@children` settings popover right below it.
 // Unlike `DropdownButton` (flat string list), callers compose sliders, toggles,
-// and checkboxes directly inside the popover.
+// and checkboxes directly inside the popover. Disabled, it opens all the same,
+// and its options can only be read.
 export component PopoverButton inherits PressableFace {
     in property <string> text;
     in property <image> icon;
@@ -19,6 +21,7 @@ export component PopoverButton inherits PressableFace {
     accessible-expanded: popup.is-open;
     open: popup.is-open;
     on-press: true;
+    pressable: true;
     accessible-action-default => { popup.show(); }
     clicked => { popup.show(); }
 
@@ -77,11 +80,14 @@ export component PopoverButton inherits PressableFace {
 
         Raised {
             width: 100%;
-            VerticalLayout {
+            PopoverBody {
                 width: 100%;
-                padding: Tokens.spacing-medium;
-                spacing: Tokens.spacing-small;
-                @children
+                enabled: root.enabled;
+                VerticalLayout {
+                    padding: Tokens.spacing-medium;
+                    spacing: Tokens.spacing-small;
+                    @children
+                }
             }
         }
     }

@@ -4,7 +4,7 @@
 import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    ActionIconButton, AdaptiveActionGroup, AdaptiveTextField, CheckBox, LabeledCheckBox, SearchField, TextField,
+    ActionIconButton, AdaptiveActionGroup, AdaptiveTextField, CheckBox, LabeledCheckBox, OptionToggleButton, SearchField, TextField,
     ToggleGroup, ToggleIconButton,
 } from "@origiri/widgets.slint";
 
@@ -56,6 +56,18 @@ export component Controls inherits Window {
         ];
         selected-id: "pen";
         selected(id) => { root.log += " " + id; }
+    }
+
+    // Options that are off, and disabled.
+    for enabled[i] in [true, false]: OptionToggleButton {
+        x: 200px + i * 100px;
+        y: 150px;
+        width: 80px;
+        text: "Grid";
+        enabled: enabled;
+        popover-width: 90px;
+
+        CheckBox { toggled(on) => { root.log += on ? " option-on" : " option-off"; } }
     }
 
     Rectangle {

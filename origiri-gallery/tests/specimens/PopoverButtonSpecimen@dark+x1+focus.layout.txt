@@ -1,5 +1,5 @@
-VerticalLayout#1 VerticalLayout (0, 0) 240x60 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 208x28 layout=HorizontalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 300x120 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 268x28 layout=HorizontalLayout
 PopoverButton#1 PopoverButton (16, 16) 106x28 role=Button label="Shading"
 PressableFace::press Pressable (16, 16) 106x28 focused
 Pressable::touch TouchArea (16, 16) 106x28

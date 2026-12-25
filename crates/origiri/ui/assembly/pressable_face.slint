@@ -20,6 +20,9 @@ import { FocusRing } from "@origiri/paint/focus_ring.slint";
 export component PressableFace inherits ButtonFace {
     // It changes a state or opens something (see `Pressable`).
     in property <bool> on-press <=> press.on-press;
+    // Whether it can be pressed: not while disabled, unless what it opens can be
+    // looked at even then.
+    in property <bool> pressable: root.enabled;
     out property <bool> has-focus <=> press.has-focus;
 
     callback clicked <=> press.clicked;
@@ -47,7 +50,7 @@ export component PressableFace inherits ButtonFace {
 
     // Under the children, so their own controls take their presses.
     press := Pressable {
-        enabled <=> root.enabled;
+        enabled: root.pressable;
     }
 
     @children

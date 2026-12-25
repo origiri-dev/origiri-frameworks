@@ -1,16 +1,18 @@
-VerticalLayout#1 VerticalLayout (0, 0) 240x60 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 208x28 layout=HorizontalLayout
-Raised#1 Raised (0, 20) 240x40
-VerticalLayout#2 VerticalLayout (0, 20) 240x40 layout=VerticalLayout
-LabeledCheckBox#1 LabeledCheckBox (8, 28) 133x24 role=Checkbox label="Show Shadows"
-LabeledCheckBox::control Pressable (8, 28) 133x24
-Pressable::touch TouchArea (8, 28) 133x24
-LabeledCheckBox::layout HorizontalLayout (8, 28) 133x24 layout=HorizontalLayout
-VerticalLayout#3 VerticalLayout (8, 28) 18x24 layout=VerticalLayout
-LabeledCheckBox::box CheckFace (8, 31) 18x18
-CheckMark#1 CheckMark (8, 31) 18x18
-Text#1 Text (34, 28) 107x24 role=Text label="Show Shadows"
-#1  (8, 28) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 300x120 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 268x28 layout=HorizontalLayout
+Raised#1 Raised (16, 48) 240x40
+#1  (16, 48) 240x40
+PopoverBody#1 PopoverBody (16, 48) 240x40
+VerticalLayout#2 VerticalLayout (16, 48) 240x40 layout=VerticalLayout
+LabeledCheckBox#1 LabeledCheckBox (24, 56) 133x24 role=Checkbox label="Show Shadows"
+LabeledCheckBox::control Pressable (24, 56) 133x24
+Pressable::touch TouchArea (24, 56) 133x24
+LabeledCheckBox::layout HorizontalLayout (24, 56) 133x24 layout=HorizontalLayout
+VerticalLayout#3 VerticalLayout (24, 56) 18x24 layout=VerticalLayout
+LabeledCheckBox::box CheckFace (24, 59) 18x18
+CheckMark#1 CheckMark (24, 59) 18x18
+Text#1 Text (50, 56) 107x24 role=Text label="Show Shadows"
+#2  (24, 56) 0x0
 PopoverButton#1 PopoverButton (16, 16) 106x28 role=Button label="Shading"
 PressableFace::press Pressable (16, 16) 106x28
 Pressable::touch TouchArea (16, 16) 106x28 pressed
@@ -20,5 +22,5 @@ Icon#1 Icon (24, 22) 16x16 role=Image
 Text#2 Text (44, 16) 58x28 role=Text label="Shading"
 Rectangle#2 Rectangle (106, 16) 12x28
 Icon#2 Icon (106, 24) 12x12 role=Image
-#2  (16, 16) 0x0
-PopoverButton::popup PopupWindow (0, 20) 240x40
+#3  (16, 16) 0x0
+PopoverButton::popup PopupWindow (16, 48) 240x40

@@ -1,3 +1,4 @@
+import { PopoverBody } from "@origiri/assembly/popover_body.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { ButtonFace } from "@origiri/paint/button_face.slint";
 import { Wash } from "@origiri/paint/wash.slint";
@@ -10,6 +11,9 @@ import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 // toggles `checked` ON/OFF immediately; clicking the trailing chevron opens a
 // `@children` settings popover right below the control. Each half keeps its
 // own hover, press, and selection state inside a shared outer frame.
+//
+// The popover opens whatever the state: off, its options are dimmed and can be
+// set ahead; disabled, they can only be read.
 export component OptionToggleButton inherits Rectangle {
     // What it sits on.
     in property <Ground> ground: Ground.surface;
@@ -115,13 +119,11 @@ export component OptionToggleButton inherits Rectangle {
             open: popup.is-open;
 
             detail-press := Pressable {
-                enabled: root.enabled;
                 on-press: true;
                 accessible-role: button;
                 accessible-label: root.text + " options";
                 accessible-expandable: true;
                 accessible-expanded: popup.is-open;
-                accessible-enabled: root.enabled;
                 accessible-action-default => { popup.show(); }
                 clicked => { popup.show(); }
 
@@ -152,10 +154,14 @@ export component OptionToggleButton inherits Rectangle {
         close-policy: PopupClosePolicy.close-on-click-outside;
 
         Raised {
-            VerticalLayout {
-                padding: Tokens.spacing-medium;
-                spacing: Tokens.spacing-small;
-                @children
+            PopoverBody {
+                on: root.checked;
+                enabled: root.enabled;
+                VerticalLayout {
+                    padding: Tokens.spacing-medium;
+                    spacing: Tokens.spacing-small;
+                    @children
+                }
             }
         }
     }

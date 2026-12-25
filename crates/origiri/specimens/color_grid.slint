@@ -32,7 +32,7 @@ export component ColorGridSpecimen inherits Window {
 }
 
 export component ColorGridSized inherits Window {
-    // As many as fit; the last row is not full.
+    // As many as fit at 32px, and a little larger to fill the width.
     in property <[color]> colors: [
         #000000, #2c2c34, #5c5c66, #94949e, #cccccc, #ffffff, #f5e6d3, #d4a373,
         #c0392b, #e74c3c, #e67e22, #f1c40f, #2ecc71, #1abc9c, #3498db,
@@ -50,6 +50,23 @@ export component ColorGridSized inherits Window {
             colors: root.colors;
             cell-size: 32px;
             selected-color: #ffffff;
+        }
+    }
+}
+
+// Fewer than fit: the cells stay as large as in a full row.
+export component ColorGridFew inherits Window {
+    preferred-width: 224px;
+    preferred-height: 80px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        ColorGrid {
+            colors: [#c0392b, #2ecc71, #3498db];
+            selected-color: #2ecc71;
         }
     }
 }

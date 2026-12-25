@@ -1,0 +1,27 @@
+VerticalLayout#1 VerticalLayout (0, 0) 300x120 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 268x28 layout=HorizontalLayout
+Raised#1 Raised (16, 48) 240x40
+#1  (16, 48) 240x40 opacity=0.5
+PopoverBody#1 PopoverBody (16, 48) 240x40 opacity=0.5
+VerticalLayout#2 VerticalLayout (16, 48) 240x40 layout=VerticalLayout opacity=0.5
+LabeledCheckBox#1 LabeledCheckBox (24, 56) 133x24 role=Checkbox label="Show Shadows" opacity=0.5
+LabeledCheckBox::control Pressable (24, 56) 133x24 opacity=0.5
+Pressable::touch TouchArea (24, 56) 133x24 opacity=0.5
+LabeledCheckBox::layout HorizontalLayout (24, 56) 133x24 layout=HorizontalLayout opacity=0.5
+VerticalLayout#3 VerticalLayout (24, 56) 18x24 layout=VerticalLayout opacity=0.5
+LabeledCheckBox::box CheckFace (24, 59) 18x18 opacity=0.5
+CheckMark#1 CheckMark (24, 59) 18x18 opacity=0.5
+Text#1 Text (50, 56) 107x24 role=Text label="Show Shadows" opacity=0.5
+#2  (24, 56) 0x0 opacity=0.5
+TouchArea#1 TouchArea (16, 48) 240x40 opacity=0.5
+PopoverButton#1 PopoverButton (16, 16) 106x28 role=Button label="Shading"
+PressableFace::press Pressable (16, 16) 106x28
+Pressable::touch TouchArea (16, 16) 106x28 pressed
+PopoverButton::content HorizontalLayout (16, 16) 106x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (24, 16) 16x28
+Icon#1 Icon (24, 22) 16x16 role=Image
+Text#2 Text (44, 16) 58x28 role=Text label="Shading"
+Rectangle#2 Rectangle (106, 16) 12x28
+Icon#2 Icon (106, 24) 12x12 role=Image
+#3  (16, 16) 0x0
+PopoverButton::popup PopupWindow (16, 48) 240x40

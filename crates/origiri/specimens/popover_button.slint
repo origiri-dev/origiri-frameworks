@@ -7,7 +7,10 @@ import { TablerIcons } from "@origiri-icons/icons.slint";
 export { Tokens }
 
 export component PopoverButtonSpecimen inherits Window {
-    preferred-width: 240px;
+    in property <bool> enabled: true;
+
+    preferred-width: 300px;
+    preferred-height: 120px;
     background: Tokens.background;
 
     VerticalLayout {
@@ -19,6 +22,7 @@ export component PopoverButtonSpecimen inherits Window {
 
             PopoverButton {
                 text: "Shading";
+                enabled: root.enabled;
                 icon: TablerIcons.sun;
 
                 LabeledCheckBox {
@@ -29,4 +33,8 @@ export component PopoverButtonSpecimen inherits Window {
             }
         }
     }
+}
+
+export component PopoverButtonDisabled inherits PopoverButtonSpecimen {
+    enabled: false;
 }

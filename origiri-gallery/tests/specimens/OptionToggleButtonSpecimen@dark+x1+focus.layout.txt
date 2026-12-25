@@ -1,5 +1,5 @@
-VerticalLayout#1 VerticalLayout (0, 0) 240x60 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 208x28 layout=HorizontalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 300x120 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 268x28 layout=HorizontalLayout
 OptionToggleButton#1 OptionToggleButton (16, 16) 87x28
 #1  (16, 16) 87x28
 OptionToggleButton::row HorizontalLayout (16, 16) 87x28 layout=HorizontalLayout

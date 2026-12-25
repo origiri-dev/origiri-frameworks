@@ -8,8 +8,10 @@ export { Tokens }
 
 export component OptionToggleButtonSpecimen inherits Window {
     in-out property <bool> checked: false;
+    in property <bool> enabled: true;
 
-    preferred-width: 240px;
+    preferred-width: 300px;
+    preferred-height: 120px;
     background: Tokens.background;
 
     VerticalLayout {
@@ -23,6 +25,7 @@ export component OptionToggleButtonSpecimen inherits Window {
                 text: "Grid";
                 icon: TablerIcons.grid-pattern;
                 checked <=> root.checked;
+                enabled: root.enabled;
 
                 LabeledCheckBox {
                     ground: Ground.raised;
@@ -36,4 +39,8 @@ export component OptionToggleButtonSpecimen inherits Window {
 
 export component OptionToggleButtonChecked inherits OptionToggleButtonSpecimen {
     checked: true;
+}
+
+export component OptionToggleButtonDisabled inherits OptionToggleButtonSpecimen {
+    enabled: false;
 }

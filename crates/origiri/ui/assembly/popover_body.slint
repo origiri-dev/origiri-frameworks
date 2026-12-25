@@ -1,0 +1,30 @@
+// Around the options of a control in its popover. It tells what the control
+// tells:
+//
+// - The control is off (`on`): the options are dimmed, for they have no effect
+//   now, but can be set for when it is turned on.
+// - The control is disabled (`enabled`): they are dimmed and can only be read.
+//
+// Its child is the layout of the options.
+export component PopoverBody inherits FocusScope {
+    in property <bool> on: true;
+
+    focus-on-click: false;
+    focus-on-tab-navigation: false;
+    opacity: root.on && root.enabled ? 1.0 : 0.5;
+
+    capture-key-pressed(event) => {
+        // Leaving and moving on stay possible.
+        if (root.enabled || event.text == Key.Escape || event.text == Key.Tab || event.text == Key.Backtab) {
+            return reject;
+        }
+        accept
+    }
+
+    @children
+
+    // Takes the pointer from the options.
+    if !root.enabled: TouchArea {
+        scroll-event(event) => { accept }
+    }
+}

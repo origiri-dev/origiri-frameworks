@@ -112,6 +112,10 @@ const CASES: &[Case] = &[
     ("toggle", &[(16.0, 266.0), (16.0, 266.0), (16.0, 266.0)], &[], "on off off"),
     ("action", &[(16.0, 316.0)], &[" "], "close close"),
     ("group", &[(25.0, 366.0), (75.0, 366.0)], &[], "cut copy"),
+    // The options open and are set while what they are of is off; while it is
+    // disabled they open, but stay as they are.
+    ("options-off", &[(268.0, 164.0), (220.0, 202.0)], &[" "], "option-on option-off"),
+    ("options-disabled", &[(368.0, 164.0), (320.0, 202.0)], &[" "], ""),
     ("tools", &[(16.0, 442.0)], &["Down"], "brush eraser"),
 ];
 

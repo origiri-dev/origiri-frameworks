@@ -12,14 +12,10 @@ import { FocusRing } from "@origiri/paint/focus_ring.slint";
 // (`picked(int)`): the owner maps it to its own data and sets
 // `selected-color`.
 //
-// The cells are square. The owner says how many or how large:
-//
-// - `columns`: that many side by side, sharing the width it gets (which is
-//   at least the minimum target for each).
-// - `cell-size`: that large, as many side by side as the width holds.
-//
-// With both the grid has a size of its own; with neither the cells are the
-// minimum target.
+// The cells are square and share the width it gets. The owner says how many
+// there are side by side (`columns`), or how large they are at least
+// (`cell-size`): then as many as fit. Fewer colors than that leave the rest of
+// the width empty, rather than growing.
 //
 // Keyboard: one Tab stop (a radio group); arrow keys pick the neighbouring
 // cell through `picked`, starting from the chosen one.
@@ -28,8 +24,8 @@ export component ColorGrid {
     in property <color> selected-color: transparent;
     // 0: as many as fit.
     in property <int> columns: 0;
-    // 0: a share of the width.
-    in property <length> cell-size: 0px;
+    // The least a cell is, where `columns` does not say how many there are.
+    in property <length> cell-size: Tokens.target-min;
     callback picked(int);
 
     accessible-role: radio-group;
@@ -40,14 +36,13 @@ export component ColorGrid {
         root.picked(index);
     }
 
-    // The size of a cell where the width does not decide it.
-    property <length> own-size: root.cell-size > 0px ? root.cell-size : Tokens.target-min;
+    // The least a cell is.
+    property <length> own-size: root.columns > 0 ? 1px : max(1px, root.cell-size);
     // As laid out. Until the width is known, as if it had its natural one.
     property <int> shown-columns: root.columns > 0 ? root.columns
         : root.width <= 0px ? max(1, root.colors.length)
         : max(1, floor(root.width / root.own-size));
-    property <length> shown-size: root.cell-size > 0px || root.columns <= 0 || root.width <= 0px ? root.own-size
-        : root.width / root.columns;
+    property <length> shown-size: root.width <= 0px ? Tokens.target-min : root.width / root.shown-columns;
     property <int> rows: ceil(root.colors.length / root.shown-columns);
     // Where the arrows start: the cell chosen when the grid was built, then
     // the last one picked here (see `ColorSwatchRow`).
@@ -59,7 +54,7 @@ export component ColorGrid {
     }
 
     min-width: root.own-size * max(1, root.columns);
-    preferred-width: root.own-size * (root.columns > 0 ? root.columns : max(1, root.colors.length));
+    preferred-width: Tokens.target-min * (root.columns > 0 ? root.columns : max(1, root.colors.length));
     height: root.edge(root.rows);
 
     nav := Navigable {
