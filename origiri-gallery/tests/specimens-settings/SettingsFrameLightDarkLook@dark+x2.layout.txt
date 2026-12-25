@@ -109,43 +109,47 @@ Rectangle#14 Rectangle (433, 114) 32x4 opacity=0.5
 Rectangle#15 Rectangle (433, 126) 24x8
 Text#11 Text (417, 144) 108x22 role=Text label="Mocha"
 Text#12 Text (417, 164) 108x18 role=Text label="Catppuccin"
+#24  (413, 84) 116x104
 LookPicker::card Rectangle (537, 84) 116x104 role=RadioButton label="Nori-musubi"
-#24  (537, 84) 116x104
+#25  (537, 84) 116x104
 LookPicker::touch PressArea (537, 84) 116x104
 Rectangle#16 Rectangle (541, 88) 108x54
 Rectangle#17 Rectangle (549, 96) 92x46
 Rectangle#18 Rectangle (557, 104) 48x4
-#25  (557, 114) 32x4 opacity=0.5
+#26  (557, 114) 32x4 opacity=0.5
 Rectangle#19 Rectangle (557, 114) 32x4 opacity=0.5
 Rectangle#20 Rectangle (557, 126) 24x8
 Text#13 Text (541, 144) 108x22 role=Text label="Nori-musubi"
 Text#14 Text (541, 164) 108x18 role=Text label="Origiri"
+#27  (537, 84) 116x104
 LookPicker::card Rectangle (413, 196) 116x104 role=RadioButton label="Dark"
-#26  (413, 196) 116x104
+#28  (413, 196) 116x104
 LookPicker::touch PressArea (413, 196) 116x104
 Rectangle#21 Rectangle (417, 200) 108x54
 Rectangle#22 Rectangle (425, 208) 92x46
 Rectangle#23 Rectangle (433, 216) 48x4
-#27  (433, 226) 32x4 opacity=0.5
+#29  (433, 226) 32x4 opacity=0.5
 Rectangle#24 Rectangle (433, 226) 32x4 opacity=0.5
 Rectangle#25 Rectangle (433, 238) 24x8
 Text#15 Text (417, 256) 108x22 role=Text label="Dark"
 Text#16 Text (417, 276) 108x18 role=Text label="Blender"
+#30  (413, 196) 116x104
 LookPicker::card Rectangle (537, 196) 116x104 role=RadioButton label="Light"
-#28  (537, 196) 116x104
+#31  (537, 196) 116x104
 LookPicker::touch PressArea (537, 196) 116x104
 Rectangle#26 Rectangle (541, 200) 108x54
 Rectangle#27 Rectangle (549, 208) 92x46
 Rectangle#28 Rectangle (557, 216) 48x4
-#29  (557, 226) 32x4 opacity=0.5
+#32  (557, 226) 32x4 opacity=0.5
 Rectangle#29 Rectangle (557, 226) 32x4 opacity=0.5
 Rectangle#30 Rectangle (557, 238) 24x8
 Text#17 Text (541, 256) 108x22 role=Text label="Light"
 Text#18 Text (541, 276) 108x18 role=Text label="Paper"
-#30  (413, 84) 0x0
-#31  (197, 304) 0x0
+#33  (537, 196) 116x104
+#34  (413, 84) 0x0
+#35  (197, 304) 0x0
 SettingRow#3 SettingRow (197, 304) 547x224
-#32  (197, 304) 547x224
+#36  (197, 304) 547x224
 SettingRow::content HorizontalLayout (197, 308) 547x216 layout=HorizontalLayout
 VerticalLayout#5 VerticalLayout (197, 308) 200x216 layout=VerticalLayout
 Text#19 Text (197, 308) 200x28 role=Text label="While dark"
@@ -155,48 +159,52 @@ HorizontalLayout#7 HorizontalLayout (413, 308) 331x216 layout=HorizontalLayout
 LookPicker#2 LookPicker (413, 308) 331x216 role=RadioGroup
 NavigableFrame::nav Navigable (413, 308) 331x216
 LookPicker::card Rectangle (413, 308) 116x104 role=RadioButton label="Mocha"
-#33  (413, 308) 116x104
+#37  (413, 308) 116x104
 LookPicker::touch PressArea (413, 308) 116x104
 Rectangle#31 Rectangle (417, 312) 108x54
 Rectangle#32 Rectangle (425, 320) 92x46
 Rectangle#33 Rectangle (433, 328) 48x4
-#34  (433, 338) 32x4 opacity=0.5
+#38  (433, 338) 32x4 opacity=0.5
 Rectangle#34 Rectangle (433, 338) 32x4 opacity=0.5
 Rectangle#35 Rectangle (433, 350) 24x8
 Text#21 Text (417, 368) 108x22 role=Text label="Mocha"
 Text#22 Text (417, 388) 108x18 role=Text label="Catppuccin"
+#39  (413, 308) 116x104
 LookPicker::card Rectangle (537, 308) 116x104 role=RadioButton label="Nori-musubi"
-#35  (537, 308) 116x104
+#40  (537, 308) 116x104
 LookPicker::touch PressArea (537, 308) 116x104
 Rectangle#36 Rectangle (541, 312) 108x54
 Rectangle#37 Rectangle (549, 320) 92x46
 Rectangle#38 Rectangle (557, 328) 48x4
-#36  (557, 338) 32x4 opacity=0.5
+#41  (557, 338) 32x4 opacity=0.5
 Rectangle#39 Rectangle (557, 338) 32x4 opacity=0.5
 Rectangle#40 Rectangle (557, 350) 24x8
 Text#23 Text (541, 368) 108x22 role=Text label="Nori-musubi"
 Text#24 Text (541, 388) 108x18 role=Text label="Origiri"
+#42  (537, 308) 116x104
 LookPicker::card Rectangle (413, 420) 116x104 role=RadioButton label="Dark"
-#37  (413, 420) 116x104
+#43  (413, 420) 116x104
 LookPicker::touch PressArea (413, 420) 116x104
 Rectangle#41 Rectangle (417, 424) 108x54
 Rectangle#42 Rectangle (425, 432) 92x46
 Rectangle#43 Rectangle (433, 440) 48x4
-#38  (433, 450) 32x4 opacity=0.5
+#44  (433, 450) 32x4 opacity=0.5
 Rectangle#44 Rectangle (433, 450) 32x4 opacity=0.5
 Rectangle#45 Rectangle (433, 462) 24x8
 Text#25 Text (417, 480) 108x22 role=Text label="Dark"
 Text#26 Text (417, 500) 108x18 role=Text label="Blender"
+#45  (413, 420) 116x104
 LookPicker::card Rectangle (537, 420) 116x104 role=RadioButton label="Light"
-#39  (537, 420) 116x104
+#46  (537, 420) 116x104
 LookPicker::touch PressArea (537, 420) 116x104
 Rectangle#46 Rectangle (541, 424) 108x54
 Rectangle#47 Rectangle (549, 432) 92x46
 Rectangle#48 Rectangle (557, 440) 48x4
-#40  (557, 450) 32x4 opacity=0.5
+#47  (557, 450) 32x4 opacity=0.5
 Rectangle#49 Rectangle (557, 450) 32x4 opacity=0.5
 Rectangle#50 Rectangle (557, 462) 24x8
 Text#27 Text (541, 480) 108x22 role=Text label="Light"
 Text#28 Text (541, 500) 108x18 role=Text label="Paper"
-#41  (413, 308) 0x0
-#42  (197, 44) 0x0
+#48  (537, 420) 116x104
+#49  (413, 308) 0x0
+#50  (197, 44) 0x0

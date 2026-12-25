@@ -3,7 +3,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 import {
-    ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, TabItem, VerticalTabBar,
+    ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, TabItem, ToolTip, VerticalTabBar,
 } from "@origiri/widgets.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
@@ -422,6 +422,11 @@ export component LookPicker inherits NavigableFrame {
             horizontal-alignment: center;
             vertical-alignment: center;
             overflow: elide;
+        }
+
+        // A long name is elided.
+        Tooltip {
+            ToolTip { text: look.name; }
         }
     }
 }
