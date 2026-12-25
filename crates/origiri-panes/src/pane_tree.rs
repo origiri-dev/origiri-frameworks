@@ -41,6 +41,14 @@ pub enum PaneNode {
         current_index: usize,
         #[serde(default)]
         expanded: bool,
+        /// Its rail is a row on top rather than a column at the left, where no
+        /// split it is in decides that.
+        #[serde(default)]
+        horizontal: bool,
+        /// How far the pane shown over the others while it is folded reaches
+        /// out from the rail, once the user changed that.
+        #[serde(default, rename = "overlaySize", skip_serializing_if = "Option::is_none")]
+        overlay_size: Option<f32>,
     },
     Pane {
         id: i32,
@@ -1171,6 +1179,8 @@ mod tests {
                     },
                 },
             ],
+            horizontal: false,
+            overlay_size: None,
         }));
 
         // Removing the currently-active (index 1) child clamps

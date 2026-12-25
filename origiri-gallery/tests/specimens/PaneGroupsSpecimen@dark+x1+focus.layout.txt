@@ -1,0 +1,118 @@
+VerticalLayout#1 VerticalLayout (0, 0) 432x232 layout=VerticalLayout
+Rectangle#1 Rectangle (16, 16) 400x200
+PaneGrounds#1 PaneGrounds (16, 16) 400x200
+Rectangle#2 Rectangle (16, 16) 36x200
+Rectangle#3 Rectangle (16, 16) 36x24
+Rectangle#4 Rectangle (16, 40) 36x32
+Rectangle#5 Rectangle (16, 72) 36x32
+Rectangle#6 Rectangle (16, 104) 36x32
+Rectangle#7 Rectangle (16, 136) 36x32
+Rectangle#8 Rectangle (56, 48) 360x168
+Rectangle#9 Rectangle (56, 48) 360x168
+Rectangle#10 Rectangle (56, 16) 24x32
+Rectangle#11 Rectangle (352, 16) 32x32
+Rectangle#12 Rectangle (384, 16) 32x32
+Rectangle#13 Rectangle (80, 16) 134x32
+Rectangle#14 Rectangle (214, 16) 138x32
+Rectangle#15 Rectangle (52, 16) 364x200
+Rectangle#16 Rectangle (62, 56) 200x150
+Rectangle#17 Rectangle (64, 58) 196x32
+PaneHost#1 PaneHost (16, 16) 400x200
+PaneHost::menu PaneMenu (16, 16) 0x0
+#1  (16, 16) 0x0
+Rectangle#18 Rectangle (16, 16) 36x200
+#2  (16, 16) 0x0
+Rectangle#19 Rectangle (16, 16) 36x24
+PaneHost::group-grip PaneDragArea (16, 16) 36x24
+Grip#1 Grip (31, 23) 6x10
+Rectangle#20 Rectangle (31, 23) 2x2
+Rectangle#21 Rectangle (35, 23) 2x2
+Rectangle#22 Rectangle (31, 27) 2x2
+Rectangle#23 Rectangle (35, 27) 2x2
+Rectangle#24 Rectangle (31, 31) 2x2
+Rectangle#25 Rectangle (35, 31) 2x2
+#3  (16, 40) 0x0
+Rectangle#26 Rectangle (16, 40) 36x32
+ActionIconButton#1 ActionIconButton (20, 42) 28x28 role=Button label="Unfold drawer"
+ActionIconButton::frame PressableWash (20, 42) 28x28
+PressableWash::press Pressable (20, 42) 28x28 focused
+Pressable::touch TouchArea (20, 42) 28x28
+ActionIconButton::glyph Icon (27, 49) 14x14 role=Image
+#4  (20, 42) 28x28
+#5  (20, 42) 0x0
+FocusRing#1 FocusRing (20, 42) 28x28
+Rectangle#27 Rectangle (18, 40) 32x32
+#6  (16, 72) 0x0
+Rectangle#28 Rectangle (16, 72) 36x32
+ActionIconButton#2 ActionIconButton (20, 74) 28x28 role=Button label="Drawer menu"
+ActionIconButton::frame PressableWash (20, 74) 28x28
+PressableWash::press Pressable (20, 74) 28x28
+Pressable::touch TouchArea (20, 74) 28x28
+ActionIconButton::glyph Icon (27, 81) 14x14 role=Image
+#7  (20, 74) 28x28
+#8  (20, 74) 0x0
+#9  (16, 104) 0x0
+Rectangle#29 Rectangle (16, 104) 36x32
+Wash#1 Wash (18, 106) 32x28 role=Tab label="Layers"
+PaneHost::rail-touch PaneDragArea (18, 106) 32x28
+Icon#1 Icon (26, 112) 16x16 role=Image
+#10  (18, 106) 32x28
+#11  (16, 136) 0x0
+Rectangle#30 Rectangle (16, 136) 36x32
+Wash#2 Wash (18, 138) 32x28 role=Tab label="Color"
+PaneHost::rail-touch PaneDragArea (18, 138) 32x28
+Icon#2 Icon (26, 144) 16x16 role=Image
+#12  (18, 138) 32x28
+#13  (56, 48) 0x0
+Rectangle#31 Rectangle (56, 48) 360x168
+Rectangle#32 Rectangle (56, 48) 360x168
+#14  (56, 16) 0x0
+Rectangle#33 Rectangle (56, 16) 24x32
+PaneHost::group-grip PaneDragArea (56, 16) 24x32
+Grip#2 Grip (65, 27) 6x10
+Rectangle#34 Rectangle (65, 27) 2x2
+Rectangle#35 Rectangle (69, 27) 2x2
+Rectangle#36 Rectangle (65, 31) 2x2
+Rectangle#37 Rectangle (69, 31) 2x2
+Rectangle#38 Rectangle (65, 35) 2x2
+Rectangle#39 Rectangle (69, 35) 2x2
+#15  (384, 16) 0x0
+Rectangle#40 Rectangle (384, 16) 32x32
+ActionIconButton#3 ActionIconButton (386, 18) 28x28 role=Button label="Tab group menu"
+ActionIconButton::frame PressableWash (386, 18) 28x28
+PressableWash::press Pressable (386, 18) 28x28
+Pressable::touch TouchArea (386, 18) 28x28
+ActionIconButton::glyph Icon (393, 25) 14x14 role=Image
+#16  (386, 18) 28x28
+#17  (386, 18) 0x0
+#18  (80, 16) 0x0
+Rectangle#41 Rectangle (80, 16) 134x32
+Rectangle#42 Rectangle (81, 17) 132x30 role=Tab label="Board"
+#19  (81, 17) 132x30
+PaneHost::label-touch PaneDragArea (81, 17) 132x30
+Text#1 Text (87, 17) 120x30 role=Text label="Board"
+#20  (214, 16) 0x0
+Rectangle#43 Rectangle (214, 16) 138x32
+Rectangle#44 Rectangle (215, 17) 136x30 role=Tab label="Calendar"
+#21  (215, 17) 136x30
+PaneHost::label-touch PaneDragArea (215, 17) 136x30
+Text#2 Text (221, 17) 124x30 role=Text label="Calendar"
+#22  (52, 16) 0x0
+#23  (62, 56) 0x0
+#24  (352, 16) 0x0
+Rectangle#45 Rectangle (352, 16) 32x32
+MenuBar#1 MenuBar (352, 17) 32x30 role=TabList
+MenuBar::strip Rectangle (352, 17) 32x30
+#25  (352, 17) 32x30
+#26  (352, 17) 0x0
+MenuBar::row HorizontalLayout (352, 17) 32x30 layout=HorizontalLayout
+#27  (352, 17) 0x0
+MenuBar::btn Wash (352, 17) 25x30 role=Button label="add-tab"
+MenuButtonFace#1 MenuButtonFace (352, 17) 25x30
+Rectangle#46 Rectangle (358, 17) 13x30
+Icon#3 Icon (358, 26) 13x13 role=Image
+MenuBar::touch PressArea (352, 17) 25x30
+MenuBar::fs KeyFocusScope (352, 17) 32x30
+#28  (352, 17) 0x0
+#29  (64, 58) 0x0
+#30  (16, 16) 0x0

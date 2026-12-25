@@ -105,6 +105,7 @@ fn push_rows(
             children,
             current_index,
             expanded,
+            ..
         } => {
             rows.push(group_row(
                 depth,
@@ -225,6 +226,8 @@ mod tests {
                         }],
                         current_index: 0,
                         expanded: true,
+                        horizontal: false,
+                        overlay_size: None,
                     },
                 },
             ],

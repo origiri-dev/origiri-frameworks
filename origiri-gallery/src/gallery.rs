@@ -4,7 +4,7 @@ use std::rc::Rc;
 use origiri_panes::outline::{OutlineKind, OutlineRow, outline};
 use origiri_panes::pane_tree::{GroupChild, PaneNode, SplitChild};
 use origiri_panes::registry::{ViewDef, ViewRegistry};
-use origiri_panes::workspace::{MAIN, PaneEvent, Panes};
+use origiri_panes::workspace::{MAIN, PaneEvent, PaneLock, Panes};
 use origiri_theme::palette::RgbColor;
 use origiri_theme::{
     Accent, AnimationSpeed, BorderWidth, ColorScheme, CornerRadius, Look, MaterialChoice, Mode,
@@ -70,6 +70,8 @@ fn create_demo_tree() -> PaneNode {
                             props: json!({}),
                         },
                     }],
+                    horizontal: false,
+                    overlay_size: None,
                 },
             },
             SplitChild {
@@ -158,6 +160,17 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
         let workspace = workspace.clone();
         app.on_pane_reset(move || workspace.update(Panes::reset));
     }
+    {
+        let workspace = workspace.clone();
+        app.on_pane_lock(move |lock| {
+            let lock = match lock.as_str() {
+                "layout" => PaneLock::Layout,
+                "size" => PaneLock::LayoutAndSize,
+                _ => PaneLock::None,
+            };
+            workspace.update(|panes| panes.set_lock(lock));
+        });
+    }
     // The structure viewer.
     {
         let workspace = workspace.clone();
@@ -169,9 +182,8 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
                 "convert-to-drawer" | "convert-to-tabs" => workspace.apply(PaneEvent::ConvertGroup { group: node }),
                 // A pane in a group closes as a tab; one of its own is its leaf.
                 "close" => workspace.apply(PaneEvent::ClosePane { pane: node, group: (leaf != node).then_some(leaf) }),
-                "close-all-tabs" | "close-group" => {
-                    workspace.update(|panes| panes.close_group(node));
-                }
+                "close-all-tabs" => workspace.apply(PaneEvent::CloseTabs { group: node }),
+                "close-group" => workspace.apply(PaneEvent::CloseGroup { group: node }),
                 _ => {}
             }
             if let Some(app) = app_weak.upgrade() {

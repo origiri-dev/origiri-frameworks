@@ -1,0 +1,451 @@
+// What `PaneHost` and `PaneOverlay` are made of. The cells, the status and the
+// events are what an app sees of it.
+
+import { PressArea } from "@origiri/behavior/press_area.slint";
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Raised } from "@origiri/paint/raised.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { Bar, BarStart, BarEnd } from "bar.slint";
+import { MenuBar, MenuBarMenu, MenuEntry } from "menu_bar.slint";
+import { ThemedMenu, MenuItemEntry } from "themed_menu.slint";
+import { Separator } from "@origiri/paint/separator.slint";
+import { ActionIconButton } from "action_icon_button.slint";
+import { Grip } from "@origiri/paint/grip.slint";
+
+export struct PaneCell {
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+    z: int,
+    // The name of a `origiri_panes::layout::CellKind`, which says what the
+    // fields below mean for each: "content", "header", "group-frame",
+    // "divider", "tab-label", "rail-tab"...
+    kind: string,
+    id: int,
+    child-id: int,
+    index: int,
+    extra: float,
+    view-type: string,
+    title: string,
+    // The view's icon, where the cell shows one.
+    icon: image,
+    has-icon: bool,
+    active: bool,
+    // It belongs to the pane shown over the others (`PaneOverlay`).
+    overlay: bool,
+    // When true, this pane's view type cannot be switched from its header.
+    locked: bool,
+    // The view's own header menus (up to 3), shown between the view-type button
+    // and the view menu. Choosing an entry reports
+    // `header-menu-action(view-type, entry id, pane id)`.
+    menus: [MenuBarMenu],
+}
+
+// Where a dragged pane would land.
+export struct PaneDrop {
+    shown: bool,
+    // It joins the tabs of the pane under it, rather than going beside it.
+    joins: bool,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+}
+
+// What a window shows of its panes, beside their cells.
+export struct PaneStatus {
+    // The pane or group that is all the window shows, or -1.
+    maximized: int,
+    // It is a window a pane was moved to, not the main one.
+    detached: bool,
+    // The pane of a folded drawer is shown over the others.
+    overlay: bool,
+    // Where the panes are is fixed, and their sizes too.
+    layout-locked: bool,
+    size-locked: bool,
+    // What it shows, for the title of such a window.
+    title: string,
+    drop: PaneDrop,
+}
+
+// What the user does to the panes. Mirrors `origiri_panes::workspace::PaneEvent`,
+// which says what each needs.
+export enum PaneEventKind {
+    resized,
+    select-tab,
+    close-pane,
+    toggle-drawer,
+    convert-group,
+    toggle-maximize,
+    activate,
+    move-to-window,
+    switch-view,
+    add-tab,
+    divider-start,
+    divider-move,
+    divider-end,
+    drag-move,
+    drag-end,
+    drag-cancel,
+    turn-rail,
+    close-tabs,
+    close-group,
+    close-overlay,
+    resize-overlay,
+}
+
+// `id` is the pane, group, drawer or split it is about; the other fields are
+// only those its kind needs.
+export struct PaneEvent {
+    kind: PaneEventKind,
+    id: int,
+    // The tabs or drawer the pane is in, or -1.
+    group: int,
+    index: int,
+    view: string,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+    // The extent of the two panes beside a divider, and how far it was dragged.
+    pair: length,
+    delta: length,
+    // The user let go.
+    done: bool,
+}
+
+// What a pane is dragged by. A press that moves less than a few pixels is not
+// a drag: it ends as `tapped`.
+export component PaneDragArea inherits TouchArea {
+    // The top left corner of the panes, which positions are given in.
+    in property <Point> origin;
+    out property <bool> dragging: false;
+    // The left button went down; the right one did, at a point.
+    callback pressed-down();
+    callback context-menu(length, length);
+    callback tapped();
+    callback dragged(length, length);
+    callback dropped();
+    callback cancelled();
+
+    property <length> press-x;
+    property <length> press-y;
+
+    pointer-event(event) => {
+        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+            root.press-x = self.mouse-x;
+            root.press-y = self.mouse-y;
+            root.pressed-down();
+        } else if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right) {
+            root.context-menu(self.absolute-position.x + self.mouse-x - root.origin.x, self.absolute-position.y + self.mouse-y - root.origin.y);
+        } else if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
+            if (root.dragging) {
+                root.dragging = false;
+                root.dropped();
+            } else {
+                root.tapped();
+            }
+        } else if (event.kind == PointerEventKind.cancel && root.dragging) {
+            root.dragging = false;
+            root.cancelled();
+        }
+    }
+    moved => {
+        if (!self.pressed) {
+            return;
+        }
+        if (!root.dragging && (abs(self.mouse-x - root.press-x) > 4px || abs(self.mouse-y - root.press-y) > 4px)) {
+            root.dragging = true;
+        }
+        if (root.dragging) {
+            root.dragged(self.absolute-position.x + self.mouse-x - root.origin.x, self.absolute-position.y + self.mouse-y - root.origin.y);
+        }
+    }
+}
+
+// Which menu a right press, or a group's menu button, opens.
+export enum PaneMenuKind { pane, tab, tabs, drawer }
+
+// What it is opened for.
+export struct PaneMenuTarget {
+    kind: PaneMenuKind,
+    // As in `PaneEvent`.
+    id: int,
+    group: int,
+    // The pane: it is pinned, or all there is to see.
+    locked: bool,
+    maximized: bool,
+    // The group: it has children, and its rail can be turned.
+    filled: bool,
+    turns: bool,
+}
+
+global PaneCommands {
+    pure public function maximize(maximized: bool) -> {label: string, icon: image} {
+        maximized ? { label: "Restore Layout", icon: TablerIcons.minimize } : { label: "Maximize Pane", icon: TablerIcons.maximize }
+    }
+    pure public function move(detached: bool) -> {label: string, icon: image} {
+        detached ? { label: "Move to Main Window", icon: TablerIcons.window-minimize } : { label: "Move to Window", icon: TablerIcons.external-link }
+    }
+}
+
+// The menu of a pane, a tab or a group.
+export component PaneMenu inherits Rectangle {
+    in property <PaneStatus> status;
+    in property <bool> has-windows;
+    property <PaneMenuTarget> target;
+    property <length> at-x;
+    property <length> at-y;
+    callback event(PaneEvent);
+
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    height: 0px;
+
+    pure function entry(label: string, icon: image, enabled: bool) -> MenuItemEntry {
+        return { label: label, icon: icon, has-icon: true, enabled: enabled };
+    }
+
+    property <[MenuItemEntry]> items: root.target.kind == PaneMenuKind.pane ? [
+        entry(PaneCommands.maximize(root.target.maximized).label, PaneCommands.maximize(root.target.maximized).icon, true),
+        entry(PaneCommands.move(root.status.detached).label, PaneCommands.move(root.status.detached).icon, !root.target.locked && !root.status.layout-locked && root.has-windows),
+        entry("Close Pane", TablerIcons.x, !root.target.locked && !root.status.layout-locked),
+    ] : root.target.kind == PaneMenuKind.tab ? [
+        entry("Close Tab", TablerIcons.x, !root.target.locked && !root.status.layout-locked),
+    ] : root.target.kind == PaneMenuKind.tabs ? [
+        entry("Convert to Drawer", TablerIcons.layout-sidebar, true),
+        entry("Close All Tabs", TablerIcons.clear-all, root.target.filled),
+        entry("Close Tab Group", TablerIcons.x, true),
+    ] : [
+        entry("Convert to Tabs", TablerIcons.layout-navbar, true),
+        entry("Turn Rail", TablerIcons.rotate-rectangle, root.target.turns),
+        entry("Close All Tabs", TablerIcons.clear-all, root.target.filled),
+        entry("Close Drawer", TablerIcons.x, true),
+    ];
+
+    function run(i: int) {
+        let id = root.target.id;
+        let group = root.target.group;
+        if (root.target.kind == PaneMenuKind.pane) {
+            if (i == 0) {
+                root.event({ kind: PaneEventKind.toggle-maximize, id: group >= 0 ? group : id });
+            } else {
+                root.event({ kind: i == 1 ? PaneEventKind.move-to-window : PaneEventKind.close-pane, id: id, group: group });
+            }
+        } else if (root.target.kind == PaneMenuKind.tab) {
+            root.event({ kind: PaneEventKind.close-pane, id: id, group: group });
+        } else if (i == 0) {
+            root.event({ kind: PaneEventKind.convert-group, id: id });
+        } else if (root.target.kind == PaneMenuKind.drawer && i == 1) {
+            root.event({ kind: PaneEventKind.turn-rail, id: id });
+        } else {
+            root.event({ kind: i == root.items.length - 1 ? PaneEventKind.close-group : PaneEventKind.close-tabs, id: id });
+        }
+    }
+
+    public function open(target: PaneMenuTarget, x: length, y: length) {
+        root.target = target;
+        root.at-x = x;
+        root.at-y = y;
+        popup.show();
+    }
+
+    popup := ThemedMenu {
+        x: root.at-x;
+        y: root.at-y;
+        items: root.items;
+        triggered(i) => { root.run(i); }
+    }
+}
+
+// A drag in progress: what it is called, under the pointer.
+export component PaneDragLabel inherits Raised {
+    in property <string> text;
+
+    width: 120px;
+    height: 24px;
+    border-color: Tokens.accent;
+
+    Text {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        color: Tokens.text-primary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// The header of a pane: what it is dragged by, its view, its menus. It sits on
+// its pane's ground and paints none of its own.
+//
+// What is done to the pane itself (maximizing, moving, closing it) is in its
+// menu: a right press on the grip or beside the buttons, or "View".
+export component PaneHeader inherits Rectangle {
+    in property <PaneCell> cell;
+    in property <PaneStatus> status;
+    in property <[MenuEntry]> picker-items: [];
+    in property <bool> has-windows;
+    // The top left corner of the panes, and their right edge, in the window.
+    in property <Point> origin;
+    in property <length> container-right;
+
+    callback event(PaneEvent);
+    callback header-menu-action(string, string, int);
+    // node, group, label, x, y
+    callback dragged(int, int, string, length, length);
+    callback drag-ended(PaneEventKind);
+    callback context-menu(PaneMenuTarget, length, length);
+
+    property <int> leaf: root.cell.child-id >= 0 ? root.cell.child-id : root.cell.id;
+    property <bool> maximized: root.status.maximized == self.leaf;
+    property <bool> has-grip: !root.cell.locked && !root.status.layout-locked;
+
+    function open-menu(x: length, y: length) {
+        root.event({ kind: PaneEventKind.activate, id: root.leaf });
+        root.context-menu({ kind: PaneMenuKind.pane, id: root.cell.id, group: root.cell.child-id, locked: root.cell.locked, maximized: root.maximized }, x, y);
+    }
+
+    pure function entry(id: string, label: string, icon: image, enabled: bool) -> MenuEntry {
+        return { id: id, label: label, icon: icon, has-icon: true, enabled: enabled };
+    }
+
+    pure function type-menu() -> MenuBarMenu {
+        return {
+            id: "type",
+            label: root.cell.title,
+            icon: TablerIcons.layout-grid,
+            has-icon: true,
+            chevron: !root.cell.locked && root.picker-items.length > 0,
+            bold: true,
+            items: root.cell.locked ? [] : root.picker-items,
+            choice: root.cell.view-type,
+            // Names the pane: stays in a narrow header (eliding).
+            pinned: true
+        };
+    }
+
+    pure function view-menu() -> MenuBarMenu {
+        return {
+            id: "view",
+            label: "View",
+            items: [
+                entry("view-maximize", PaneCommands.maximize(root.maximized).label, PaneCommands.maximize(root.maximized).icon, true),
+                entry("view-move", PaneCommands.move(root.status.detached).label, PaneCommands.move(root.status.detached).icon, root.has-grip && root.has-windows),
+                entry("view-close", "Close Pane", TablerIcons.x, root.has-grip),
+            ]
+        };
+    }
+
+    // The view-type button (or static label when `locked`), any app-supplied
+    // menus, and a view menu for all. Slint cannot concatenate arrays, hence
+    // one branch per count (1..3).
+    pure function header-menus(extra: [MenuBarMenu]) -> [MenuBarMenu] {
+        if extra.length == 1 {
+            return [type-menu(), extra[0], view-menu()];
+        }
+        if extra.length == 2 {
+            return [type-menu(), extra[0], extra[1], view-menu()];
+        }
+        if extra.length >= 3 {
+            return [type-menu(), extra[0], extra[1], extra[2], view-menu()];
+        }
+        return [type-menu(), view-menu()];
+    }
+
+    // Bottom divider
+    Separator {
+        y: parent.height - self.height;
+    }
+
+    header-click := TouchArea {
+        width: parent.width;
+        height: parent.height;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.event({ kind: PaneEventKind.activate, id: root.leaf });
+            } else if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right) {
+                root.open-menu(self.absolute-position.x + self.mouse-x - root.origin.x, self.absolute-position.y + self.mouse-y - root.origin.y);
+            }
+        }
+    }
+
+    // The row its small controls fill, in the middle of the header.
+    Bar {
+        y: round((parent.height - self.height) / 2 / 1px) * 1px;
+        width: parent.width;
+        height: Tokens.target-min;
+
+        BarStart {
+            if root.has-grip: grip := PaneDragArea {
+                width: Tokens.target-min;
+                mouse-cursor: self.dragging ? MouseCursor.grabbing : MouseCursor.grab;
+                origin: root.origin;
+                pressed-down => { root.event({ kind: PaneEventKind.activate, id: root.leaf }); }
+                context-menu(x, y) => { root.open-menu(x, y); }
+                dragged(x, y) => { root.dragged(root.cell.id, root.cell.child-id, root.cell.title, x, y); }
+                dropped => { root.drag-ended(PaneEventKind.drag-end); }
+                cancelled => { root.drag-ended(PaneEventKind.drag-cancel); }
+
+                Grip {
+                    color: Tokens.on(Ground.surface).text-secondary;
+                    x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                }
+            }
+
+            // The menus share one open state: with one open, hovering another
+            // button opens that one instead.
+            VerticalLayout {
+                alignment: center;
+                // Bar slots overlap: stop short of the grip and the button at
+                // the end (the menus that do not fit collapse into "...").
+                max-width: max(0px, root.width - Tokens.spacing-small * 2
+                    - ((root.has-grip ? 1 : 0) + (root.maximized ? 1 : 0)) * (Tokens.target-min + Tokens.spacing-small));
+
+                MenuBar {
+                    height: Tokens.target-min;
+                    owner: "pane-" + root.cell.id;
+                    container-right: root.container-right;
+                    menus: root.header-menus(root.cell.menus);
+                    triggered(menu-id, item-id) => {
+                        if menu-id == "type" {
+                            root.event({ kind: PaneEventKind.switch-view, id: root.cell.id, view: item-id });
+                        } else if item-id == "view-maximize" {
+                            root.event({ kind: PaneEventKind.toggle-maximize, id: root.leaf });
+                        } else if item-id == "view-move" {
+                            root.event({ kind: PaneEventKind.move-to-window, id: root.cell.id, group: root.cell.child-id });
+                        } else if item-id == "view-close" {
+                            root.event({ kind: PaneEventKind.close-pane, id: root.cell.id, group: root.cell.child-id });
+                        } else {
+                            root.header-menu-action(root.cell.view-type, item-id, root.cell.id);
+                        }
+                    }
+                }
+            }
+        }
+
+        BarEnd {
+            // The way back is always in sight.
+            if root.maximized: ActionIconButton {
+                size: Tokens.target-min;
+                ground: Ground.surface;
+                icon: PaneCommands.maximize(true).icon;
+                icon-size: 14px;
+                text: PaneCommands.maximize(true).label;
+                on-press: true;
+                clicked => { root.event({ kind: PaneEventKind.toggle-maximize, id: root.leaf }); }
+            }
+        }
+    }
+
+    if root.cell.active: Rectangle {
+        y: parent.height - 2px;
+        width: parent.width;
+        height: 2px;
+        background: Tokens.accent;
+    }
+}

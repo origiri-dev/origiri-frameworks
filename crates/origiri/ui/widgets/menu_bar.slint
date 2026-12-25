@@ -761,7 +761,8 @@ export component MenuBar inherits Rectangle {
 
                 visible: btn.fits;
                 accessible-role: button;
-                accessible-label: menu.label;
+                // An icon alone goes by the menu's id.
+                accessible-label: menu.label != "" ? menu.label : menu.id;
                 accessible-item-index: i;
                 accessible-item-count: root.hidden-from;
                 accessible-expandable: true;

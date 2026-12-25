@@ -10,7 +10,7 @@
 //! callback pane-event(PaneEvent);
 //! ```
 //!
-//! passes them to its `PaneHost`, and exports `PaneCell`, `PaneStatus`,
+//! passes them to its `PaneHost` and `PaneOverlay`, and exports `PaneCell`, `PaneStatus`,
 //! `PaneDrop`, `PaneEvent` and `PaneEventKind`. While `pane-status.detached` is
 //! set it shows nothing but its panes: a window a pane is moved to is another
 //! instance of the same component, kept equal to the main one by a [`Mirror`].
@@ -20,7 +20,8 @@
 //! origiri_build::compile_mirrored("ui/app.slint", "AppWindow", &[], config);
 //!
 //! // next to `slint::include_modules!()`
-//! origiri_workspace::pane_window!(AppWindow);
+//! // (how a view's icon is found: a folded drawer shows its panes as icons)
+//! origiri_workspace::pane_window!(AppWindow, |window, view| window.global::<MenuIcons>().invoke_view(view.into()));
 //!
 //! // at startup
 //! let panes = Panes::new(registry, default_layout).load(&path);
@@ -34,7 +35,7 @@ use std::path::PathBuf;
 use std::rc::{Rc, Weak as RcWeak};
 use std::time::Duration;
 
-use origiri_panes::workspace::{Cell, DropMark, MAIN, PaneEvent, Panes, WindowId};
+use origiri_panes::workspace::{Cell, DropMark, MAIN, PaneEvent, PaneLock, Panes, WindowId};
 use slint::{CloseRequestResponse, ComponentHandle, LogicalSize, Weak};
 
 pub use mirror::Mirror;
@@ -53,6 +54,9 @@ pub struct Status {
     pub detached: bool,
     pub title: String,
     pub drop: Option<DropMark>,
+    /// A drawer's pane is over the others.
+    pub overlay: bool,
+    pub lock: PaneLock,
 }
 
 /// A component that shows panes. Implemented by [`pane_window!`].
@@ -68,7 +72,7 @@ pub trait PaneWindow: ComponentHandle + Sized + 'static {
 /// generated for it are in scope.
 #[macro_export]
 macro_rules! pane_window {
-    ($window:ident) => {
+    ($window:ident, |$from:ident, $view:ident| $icon:expr) => {
         include!(concat!(env!("OUT_DIR"), "/mirror.rs"));
 
         impl $crate::PaneWindow for $window {
@@ -92,10 +96,24 @@ macro_rules! pane_window {
                     CellKind::GroupFrame => "group-frame",
                     CellKind::Leaf => "leaf",
                     CellKind::Header => "header",
+                    CellKind::GroupGrip => "group-grip",
+                    CellKind::GroupMenu => "group-menu",
+                    CellKind::Empty => "empty",
+                    CellKind::RailToggle => "rail-toggle",
+                    CellKind::RailTab => "rail-tab",
+                    CellKind::OverlayFrame => "overlay-frame",
+                    CellKind::OverlayDismiss => "overlay-dismiss",
+                };
+                let icon = |view: &str| -> $crate::__private::slint::Image {
+                    let ($from, $view) = (self, view);
+                    $icon
                 };
                 let rows: ::std::vec::Vec<PaneCell> = cells
                     .into_iter()
-                    .map(|c| PaneCell {
+                    .map(|c| {
+                        // Only a rail shows its panes as icons.
+                        let icon = (c.kind == CellKind::RailTab).then(|| icon(&c.view_type)).unwrap_or_default();
+                        PaneCell {
                         x: c.rect.x,
                         y: c.rect.y,
                         width: c.rect.w,
@@ -111,6 +129,10 @@ macro_rules! pane_window {
                         active: c.active,
                         locked: c.locked,
                         menus: ModelRc::default(),
+                        overlay: c.overlay,
+                        has_icon: icon.size().width > 0,
+                        icon,
+                        }
                     })
                     .collect();
                 // Rows are updated where they are: a part being dragged stays
@@ -131,6 +153,9 @@ macro_rules! pane_window {
                 self.set_pane_status(PaneStatus {
                     maximized: status.maximized.unwrap_or(-1),
                     detached: status.detached,
+                    overlay: status.overlay,
+                    layout_locked: status.lock != $crate::__private::origiri_panes::workspace::PaneLock::None,
+                    size_locked: status.lock == $crate::__private::origiri_panes::workspace::PaneLock::LayoutAndSize,
                     title: status.title.into(),
                     drop,
                 });
@@ -163,6 +188,11 @@ macro_rules! pane_window {
                         PaneEventKind::DragMove => Event::DragMove { node: id, group, x: e.x, y: e.y },
                         PaneEventKind::DragEnd => Event::DragEnd,
                         PaneEventKind::DragCancel => Event::DragCancel,
+                        PaneEventKind::TurnRail => Event::TurnRail { drawer: id },
+                        PaneEventKind::CloseTabs => Event::CloseTabs { group: id },
+                        PaneEventKind::CloseGroup => Event::CloseGroup { group: id },
+                        PaneEventKind::CloseOverlay => Event::CloseOverlay,
+                        PaneEventKind::ResizeOverlay => Event::ResizeOverlay { drawer: id, size: e.delta, done: e.done },
                     });
                 });
             }
@@ -332,6 +362,8 @@ impl<C: PaneWindow> Inner<C> {
                 detached: id != MAIN,
                 title: title.unwrap_or_default(),
                 drop: panes.drop_mark(id),
+                overlay: cells.iter().any(|c| c.overlay),
+                lock: panes.lock(),
             };
             (cells, status)
         };

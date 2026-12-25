@@ -162,59 +162,62 @@ pub fn find_target_leaf(rects: &[PaneRect], x: f32, y: f32) -> Option<(i32, Rect
         .map(|r| (r.id, r.rect))
 }
 
-// PaneTabBar.qml's own `headerDropArea` (separate from `PaneDropOverlay`,
-// and takes priority over it): dropping directly on a group's tab strip
-// means "insert at this index" (same-group reorder, or cross-group insert
-// at a specific position), not "wrap this leaf in a new split/tabs" --
-// without this check first, a drop landing on a tab row would fall
-// through to `compute_zone`'s leaf-local `Top` band (the tab strip is
-// well within its `min(w,h)*0.28`-capped-at-90px threshold for most pane
-// sizes) and wrongly create a split instead.
+/// The place in a group's tab strip or drawer rail under a point. Dropping
+/// there means "insert at this index" (a reorder, or an insert at a position),
+/// not "wrap this leaf in a new split": it is to be asked before
+/// `compute_zone`, whose top band covers the strip.
 pub fn find_tab_strip_target(rects: &[PaneRect], x: f32, y: f32) -> Option<(i32, usize)> {
-    if let Some(add) = rects
-        .iter()
-        .find(|r| r.kind == CellKind::TabAdd && r.rect.contains(x, y))
-    {
-        let count = rects
-            .iter()
-            .filter(|r| r.kind == CellKind::TabLabel && r.id == add.id)
-            .count();
-        return Some((add.id, count));
+    let over = |r: &&PaneRect| r.rect.contains(x, y);
+    let is_tab = |r: &PaneRect| matches!(r.kind, CellKind::TabLabel | CellKind::RailTab);
+    if let Some(tab) = rects.iter().filter(|r| is_tab(r)).find(over) {
+        let first_half = if tab.extra > 0.0 {
+            y < tab.rect.y + tab.rect.h / 2.0
+        } else {
+            x < tab.rect.x + tab.rect.w / 2.0
+        };
+        let index = if first_half { tab.index } else { tab.index + 1 };
+        return Some((tab.id, index.max(0) as usize));
     }
-    rects
-        .iter()
-        .find(|r| r.kind == CellKind::TabLabel && r.rect.contains(x, y))
-        .map(|tab| {
-            let midpoint = tab.rect.x + tab.rect.w / 2.0;
-            let index = if x < midpoint {
-                tab.index
-            } else {
-                tab.index + 1
-            };
-            (tab.id, index.max(0) as usize)
-        })
+    // Before the tabs, or past them.
+    let part = rects.iter().find(|r| r.kind == CellKind::GroupGrip && r.rect.contains(x, y));
+    if let Some(grip) = part {
+        return Some((grip.id, 0));
+    }
+    let rest = |r: &&PaneRect| matches!(r.kind, CellKind::TabAdd | CellKind::GroupMenu | CellKind::DrawerRail);
+    let strip = rects.iter().filter(rest).find(over)?;
+    let count = rects.iter().filter(|r| is_tab(r) && r.id == strip.id).count();
+    Some((strip.id, count))
 }
 
-/// A thin vertical insertion-line rect at the boundary `index` sits at
-/// within `group_id`'s tab strip -- origiri's own "green vertical
-/// insertion line" feedback. Reuses the same drop-zone highlight (any
-/// zone other than `center`) a consumer already renders for edge-zone
-/// drops, which is exactly this line's own look.
+/// The line at which a drop at `index` of a group's tab strip or rail goes in.
 pub fn tab_insertion_line_rect(rects: &[PaneRect], group_id: i32, index: usize) -> Option<Rect> {
-    let mut labels: Vec<&PaneRect> = rects
+    let tabs: Vec<&PaneRect> = rects
         .iter()
-        .filter(|r| r.kind == CellKind::TabLabel && r.id == group_id)
+        .filter(|r| matches!(r.kind, CellKind::TabLabel | CellKind::RailTab) && r.id == group_id)
         .collect();
-    labels.sort_by_key(|r| r.index);
-    let bar = labels.first()?.rect;
-    let x = if index == 0 {
-        bar.x
-    } else if let Some(prev) = labels.get(index - 1) {
-        prev.rect.x + prev.rect.w
-    } else {
-        labels.last().map(|r| r.rect.x + r.rect.w).unwrap_or(bar.x)
+    let Some(last) = tabs.last() else {
+        // No tab yet: all of the strip.
+        let kinds = [CellKind::DrawerRail, CellKind::TabAdd];
+        return rects.iter().find(|r| kinds.contains(&r.kind) && r.id == group_id).map(|r| r.rect);
     };
-    Some(Rect::new(x - 1.5, bar.y, 3.0, bar.h))
+    let (tab, after) = match tabs.get(index) {
+        Some(tab) => (*tab, 0.0),
+        None => (*last, 1.0),
+    };
+    Some(if tab.extra > 0.0 {
+        Rect::new(tab.rect.x, tab.rect.y + tab.rect.h * after - 1.5, tab.rect.w, 3.0)
+    } else {
+        Rect::new(tab.rect.x + tab.rect.w * after - 1.5, tab.rect.y, 3.0, tab.rect.h)
+    })
+}
+
+/// What a dropped node brings to a group: a group brings its children, for
+/// there are no groups in groups.
+fn as_children(node: PaneNode) -> Vec<GroupChild> {
+    match node {
+        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children,
+        node => vec![GroupChild { node }],
+    }
 }
 
 /// Extracts `source` and inserts it into `target_group_id` at `index`
@@ -365,7 +368,7 @@ fn reinsert_child(node: &mut PaneNode, index: usize, child: PaneNode) {
     } = node
     {
         let idx = index.min(children.len());
-        children.insert(idx, GroupChild { node: child });
+        children.splice(idx..idx, as_children(child));
         *current_index = idx;
     }
 }
@@ -402,16 +405,18 @@ fn apply_center(
             current_index,
             ..
         } => {
-            children.push(GroupChild { node: dragged });
-            *current_index = children.len() - 1;
+            children.extend(as_children(dragged));
+            *current_index = children.len().saturating_sub(1);
             Ok(())
         }
         PaneNode::Pane { .. } => {
             let old = std::mem::replace(target, placeholder());
+            let mut children = vec![GroupChild { node: old }];
+            children.extend(as_children(dragged));
             *target = PaneNode::Tabs {
                 id: new_group_id,
-                children: vec![GroupChild { node: old }, GroupChild { node: dragged }],
-                current_index: 1,
+                current_index: children.len() - 1,
+                children,
             };
             Ok(())
         }
@@ -601,17 +606,17 @@ fn insert_in_drawer(
             return false;
         };
         let old = std::mem::replace(node, placeholder());
-        let children = if before {
-            vec![GroupChild { node: new_node }, GroupChild { node: old }]
-        } else {
-            vec![GroupChild { node: old }, GroupChild { node: new_node }]
-        };
-        let current_index = if before { 0 } else { 1 };
+        let (new, mut old) = (as_children(new_node), as_children(old));
+        let at = if before { 0 } else { old.len() };
+        old.splice(at..at, new);
+        let (children, current_index) = (old, at);
         *node = PaneNode::Drawer {
             id: new_drawer_id,
             children,
             current_index,
             expanded: true,
+            horizontal: false,
+            overlay_size: None,
         };
         return true;
     }
@@ -1213,6 +1218,8 @@ mod tests {
                         children: vec![GroupChild {
                             node: pane(1, "table"),
                         }],
+                        horizontal: false,
+                        overlay_size: None,
                     },
                 },
                 SplitChild {
@@ -1231,22 +1238,9 @@ mod tests {
         ));
 
         if let Some(PaneNode::Tabs { children, .. }) = &tree.root {
-            // The whole Drawer (still containing pane 1) moved into a new
-            // Tabs group alongside pane 2, not just its contents unwrapped.
-            assert_eq!(children.len(), 2);
-            assert_eq!(children[0].node.id(), Some(2));
-            match &children[1].node {
-                PaneNode::Drawer {
-                    id,
-                    children: drawer_children,
-                    ..
-                } => {
-                    assert_eq!(*id, 10);
-                    assert_eq!(drawer_children.len(), 1);
-                    assert_eq!(drawer_children[0].node.id(), Some(1));
-                }
-                other => panic!("expected the dragged Drawer node intact, got {other:?}"),
-            }
+            // All the drawer had joins the tabs: no group is in a group.
+            let ids: Vec<_> = children.iter().map(|c| c.node.id()).collect();
+            assert_eq!(ids, [Some(2), Some(1)]);
         } else {
             panic!("expected Split root to have become Tabs (bare pane 2 wrapped by center-drop)");
         }
@@ -1267,6 +1261,7 @@ mod tests {
             view_type: String::new(),
             title: String::new(),
             active: false,
+            overlay: false,
         }
     }
 

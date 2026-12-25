@@ -40,6 +40,18 @@ impl PaneTree {
         }
     }
 
+    /// Turns a drawer's rail from a column to a row, or back. False if
+    /// `drawer_id` is not a drawer.
+    pub fn turn_drawer_rail(&mut self, drawer_id: i32) -> bool {
+        match self.root.as_mut().and_then(|r| r.find_node_mut(drawer_id)) {
+            Some(PaneNode::Drawer { horizontal, .. }) => {
+                *horizontal = !*horizontal;
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Flips a drawer's `expanded` flag. False if `drawer_id` is not a
     /// drawer.
     pub fn toggle_drawer_expanded(&mut self, drawer_id: i32) -> bool {
@@ -107,6 +119,8 @@ impl PaneTree {
                 children,
                 current_index,
                 expanded: true,
+                horizontal: false,
+                overlay_size: None,
             }
         };
         true
@@ -301,6 +315,8 @@ mod tests {
             children: vec![],
             current_index: 0,
             expanded: false,
+            horizontal: false,
+            overlay_size: None,
         }));
         assert!(t.toggle_drawer_expanded(1));
         assert!(matches!(
@@ -335,6 +351,7 @@ mod tests {
                 children,
                 current_index,
                 expanded,
+                ..
             }) => {
                 assert_eq!((*id, children.len(), *current_index), (1, 2, 1));
                 assert!(*expanded, "a new drawer starts expanded");
@@ -357,6 +374,8 @@ mod tests {
             }],
             current_index: 0,
             expanded: true,
+            horizontal: false,
+            overlay_size: None,
         }));
         assert!(!t.can_convert_drawer_to_tabs(1));
         assert!(!t.convert_group(1));

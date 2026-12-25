@@ -130,7 +130,27 @@ pub enum CellKind {
     Content,
     TabLabel,
     TabAdd,
+    /// What the whole tabs or drawer group is dragged by. `id` = the group.
+    GroupGrip,
+    /// Opens the menu of a group. `id` = the group, `index` = 1 for a drawer,
+    /// `extra` = 1 where the user may turn a drawer's rail, `active` = it has
+    /// children.
+    GroupMenu,
+    /// The body of a tabs group without tabs.
+    Empty,
+    /// `extra` = 1 for a column, 0 for a row.
     DrawerRail,
+    /// Folds and unfolds a drawer. `active` = it is unfolded.
+    RailToggle,
+    /// A drawer's child on its rail; like `TabLabel`, with its view, and
+    /// `extra` as for `DrawerRail`.
+    RailTab,
+    /// The frame of a folded drawer's pane shown over the others. `id` = the
+    /// drawer, `index` = 1 when it is on the near side of the rail, `extra` as
+    /// for `DrawerRail`.
+    OverlayFrame,
+    /// Around that pane and its drawer's rail: a press there closes it.
+    OverlayDismiss,
     Divider,
     GroupFrame,
     // Not rendered by a plain flat cell loop (no "leaf" kind branch, so it
@@ -165,7 +185,11 @@ pub struct PaneRect {
     pub kind: CellKind,
     pub view_type: String, // only meaningful for CellKind::Content
     pub title: String,     // tab label / drawer rail label / pane title
-    pub active: bool,      // TabLabel: is current tab; DrawerRail: is expanded
+    /// TabLabel, RailTab: it is the current one. RailToggle: unfolded. Divider:
+    /// it can be dragged. GroupMenu: the group has children.
+    pub active: bool,
+    /// It belongs to the pane shown over the others.
+    pub overlay: bool,
 }
 
 impl PaneRect {
@@ -181,6 +205,30 @@ impl PaneRect {
             view_type: String::new(),
             title: String::new(),
             active: false,
+            overlay: false,
+        }
+    }
+}
+
+/// What a window shows of its layout.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LayoutView {
+    pub active_leaf: Option<i32>,
+    /// The pane or group that is all there is to see.
+    pub maximized_leaf: Option<i32>,
+    /// The folded drawer whose current pane is shown over the others.
+    pub overlay: Option<i32>,
+    /// The user may change the layout: groups have their grip, "+" and menu.
+    pub editable: bool,
+}
+
+impl Default for LayoutView {
+    fn default() -> Self {
+        Self {
+            active_leaf: None,
+            maximized_leaf: None,
+            overlay: None,
+            editable: true,
         }
     }
 }
@@ -211,23 +259,111 @@ pub fn layout_tree(
     root: &PaneNode,
     viewport: Rect,
     metrics: &LayoutMetrics,
-    active_leaf_id: Option<i32>,
-    maximized_leaf_id: Option<i32>,
+    view: LayoutView,
 ) -> Vec<PaneRect> {
     let mut out = Vec::new();
-    let display_root = maximized_leaf_id
+    let display_root = view
+        .maximized_leaf
         .and_then(|id| find_node(root, id))
         .unwrap_or(root);
-    layout_node(
-        display_root,
-        viewport,
-        metrics,
-        None,
-        active_leaf_id,
-        false,
-        &mut out,
-    );
+    layout_node(display_root, viewport, metrics, None, view, false, &mut out);
+    if let Some(drawer) = view.overlay {
+        layout_overlay(root, drawer, viewport, metrics, view, &mut out);
+    }
     out
+}
+
+/// How far a folded drawer's pane reaches out, and at least does.
+const OVERLAY_SIZE: f32 = 320.0;
+const OVERLAY_MIN_SIZE: f32 = 200.0;
+
+/// The current pane of a folded drawer, over the others beside its rail. On the
+/// near side of the rail where there is no room on the far one.
+fn layout_overlay(
+    root: &PaneNode,
+    drawer: i32,
+    viewport: Rect,
+    metrics: &LayoutMetrics,
+    view: LayoutView,
+    out: &mut Vec<PaneRect>,
+) {
+    let Some(PaneNode::Drawer { children, current_index, expanded: false, overlay_size, .. }) =
+        find_node(root, drawer)
+    else {
+        return;
+    };
+    let rail = out.iter().find(|r| r.kind == CellKind::DrawerRail && r.id == drawer);
+    let (Some(rail), Some(current)) = (rail, children.get(*current_index)) else {
+        return;
+    };
+    let (rail, column) = (rail.rect, rail.extra > 0.0);
+    let gap = metrics.large_spacing();
+    // Along the axis it reaches out on.
+    let (rail_start, rail_size, end) = if column {
+        (rail.x, rail.w, viewport.w)
+    } else {
+        (rail.y, rail.h, viewport.h)
+    };
+    let room = (end - rail_size - gap * 2.0).max(0.0);
+    let size = overlay_size.unwrap_or(OVERLAY_SIZE).max(OVERLAY_MIN_SIZE).min(room);
+    let far = rail_start + rail_size + gap;
+    let flipped = far + size > end && rail_start - gap - size >= 0.0;
+    let start = if flipped { rail_start - gap - size } else { far.min(end - size) };
+    let frame = if column {
+        Rect::new(start, rail.y + gap, size, (rail.h - gap * 2.0).max(0.0))
+    } else {
+        Rect::new(rail.x + gap, start, (rail.w - gap * 2.0).max(0.0), size)
+    };
+
+    let first = out.len();
+    for around in [
+        Rect::new(0.0, 0.0, viewport.w, rail.y),
+        Rect::new(0.0, rail.y + rail.h, viewport.w, viewport.h - rail.y - rail.h),
+        Rect::new(0.0, rail.y, rail.x, rail.h),
+        Rect::new(rail.x + rail.w, rail.y, viewport.w - rail.x - rail.w, rail.h),
+    ] {
+        if around.w > 0.0 && around.h > 0.0 {
+            out.push(PaneRect::new(drawer, around, 0, CellKind::OverlayDismiss));
+        }
+    }
+    let mut cell = PaneRect::new(drawer, frame, 0, CellKind::OverlayFrame);
+    cell.index = i32::from(flipped);
+    cell.extra = f32::from(column);
+    out.push(cell);
+    layout_child(drawer, *current_index, &current.node, frame, metrics, view, out);
+    for cell in &mut out[first..] {
+        cell.overlay = true;
+    }
+}
+
+/// The current child of a group in the group's frame: its header, and below it
+/// what it shows.
+fn layout_child(
+    group: i32,
+    index: usize,
+    child: &PaneNode,
+    frame: Rect,
+    metrics: &LayoutMetrics,
+    view: LayoutView,
+    out: &mut Vec<PaneRect>,
+) {
+    let margin = metrics.group_content_margin();
+    let body = frame.inset(margin, margin, margin, margin);
+    let header_h = metrics.header_height().min(body.h);
+    let mut header = PaneRect::new(
+        child.id().unwrap_or(-1),
+        Rect::new(body.x, body.y, body.w, header_h),
+        1,
+        CellKind::Header,
+    );
+    header.child_id = group;
+    header.index = index as i32;
+    header.title = pane_title(child);
+    header.view_type = pane_view_type(child);
+    header.active = view.active_leaf == Some(group);
+    out.push(header);
+    let content = Rect::new(body.x, body.y + header_h, body.w, (body.h - header_h).max(0.0));
+    layout_node(child, content, metrics, None, view, true, out);
 }
 
 // `is_group_content` is true only when laying out a Tabs/Drawer's *active
@@ -244,7 +380,7 @@ fn layout_node(
     rect: Rect,
     metrics: &LayoutMetrics,
     parent_split_orientation: Option<&str>,
-    active_leaf_id: Option<i32>,
+    view: LayoutView,
     is_group_content: bool,
     out: &mut Vec<PaneRect>,
 ) {
@@ -259,7 +395,7 @@ fn layout_node(
             children,
             rect,
             metrics,
-            active_leaf_id,
+            view,
             out,
         ),
         PaneNode::Tabs {
@@ -272,7 +408,7 @@ fn layout_node(
             *current_index,
             rect,
             metrics,
-            active_leaf_id,
+            view,
             out,
         ),
         PaneNode::Drawer {
@@ -280,15 +416,18 @@ fn layout_node(
             children,
             current_index,
             expanded,
+            horizontal,
+            ..
         } => layout_drawer(
             *id,
             children,
             *current_index,
             *expanded,
+            *horizontal,
             rect,
             metrics,
             parent_split_orientation,
-            active_leaf_id,
+            view,
             out,
         ),
         PaneNode::Pane {
@@ -319,7 +458,7 @@ fn layout_node(
                 header.child_id = -1; // no owning group -- a bare standalone pane
                 header.title = title.clone();
                 header.view_type = view_type.clone();
-                header.active = active_leaf_id == Some(*id);
+                header.active = view.active_leaf == Some(*id);
                 out.push(header);
 
                 Rect::new(
@@ -392,7 +531,7 @@ fn layout_split(
     children: &[SplitChild],
     rect: Rect,
     metrics: &LayoutMetrics,
-    active_leaf_id: Option<i32>,
+    view: LayoutView,
     out: &mut Vec<PaneRect>,
 ) {
     let horizontal = orientation == "horizontal";
@@ -432,7 +571,7 @@ fn layout_split(
             child_rect,
             metrics,
             Some(orientation),
-            active_leaf_id,
+            view,
             false,
             out,
         );
@@ -456,6 +595,8 @@ fn layout_split(
         let mut r = PaneRect::new(split_id.unwrap_or(-1), d, 1, CellKind::Divider);
         r.index = i as i32;
         r.extra = pair_px;
+        // A folded drawer has the size of its rail.
+        r.active = fixed[i] == 0.0 && fixed[i + 1] == 0.0;
         out.push(r);
     }
 }
@@ -476,12 +617,13 @@ fn pane_view_type(node: &PaneNode) -> String {
     }
 }
 
-// PaneLeaf.qml/PaneTabBar.qml: a fixed-height tab strip above a body
-// showing only `current_index`'s child. Framing (border+radius+margin)
-// applies to Tabs/Drawer, not Split/Pane (PaneNode.qml's exclusion rule);
-// the margin on top keeps the header clear of the frame's top border. A
-// fixed-width "add tab" button sits at the strip's right end (not part of
-// the real PaneTabBar.qml, an addition for interactive consumers).
+/// How much of a strip or rail a group's grip takes.
+const GROUP_GRIP: f32 = 24.0;
+
+/// A tab strip above a body that shows only `current_index`'s child: the
+/// group's grip, its tabs, and at the right end "+" and the group's menu.
+/// Framing (border, radius, margin) is the body's; the margin on top keeps the
+/// header clear of the frame's top border.
 #[allow(clippy::too_many_arguments)]
 fn layout_tabs(
     id: i32,
@@ -489,149 +631,127 @@ fn layout_tabs(
     current_index: usize,
     rect: Rect,
     metrics: &LayoutMetrics,
-    active_leaf_id: Option<i32>,
+    view: LayoutView,
     out: &mut Vec<PaneRect>,
 ) {
     out.push(PaneRect::new(id, rect, 0, CellKind::Leaf));
 
     let bar_h = metrics.tab_bar_height();
-    let add_w = bar_h;
-    let labels_w = (rect.w - add_w).max(0.0);
-    let n = children.len().max(1);
-    let tab_w = labels_w / n as f32;
+    let (lead, trail) = if view.editable { (GROUP_GRIP, bar_h * 2.0) } else { (0.0, 0.0) };
+    if view.editable {
+        let end = rect.x + rect.w;
+        let grip = Rect::new(rect.x, rect.y, lead, bar_h);
+        out.push(PaneRect::new(id, grip, 2, CellKind::GroupGrip));
+        let add = Rect::new(end - bar_h * 2.0, rect.y, bar_h, bar_h);
+        out.push(PaneRect::new(id, add, 2, CellKind::TabAdd));
+        let menu = Rect::new(end - bar_h, rect.y, bar_h, bar_h);
+        let mut menu = PaneRect::new(id, menu, 2, CellKind::GroupMenu);
+        menu.active = !children.is_empty();
+        out.push(menu);
+    }
+    let labels_w = (rect.w - lead - trail).max(0.0);
+    let tab_w = labels_w / children.len().max(1) as f32;
     for (i, child) in children.iter().enumerate() {
-        let r_rect = Rect::new(rect.x + tab_w * i as f32, rect.y, tab_w, bar_h);
+        let r_rect = Rect::new(rect.x + lead + tab_w * i as f32, rect.y, tab_w, bar_h);
         let mut r = PaneRect::new(id, r_rect, 2, CellKind::TabLabel);
         r.child_id = child.node.id().unwrap_or(-1);
         r.index = i as i32;
         r.title = pane_title(&child.node);
+        r.view_type = pane_view_type(&child.node);
         r.active = i == current_index;
         out.push(r);
     }
-    let add_rect = Rect::new(rect.x + labels_w, rect.y, add_w, bar_h);
-    out.push(PaneRect::new(id, add_rect, 2, CellKind::TabAdd));
 
-    let margin = metrics.group_content_margin();
-    let raw_body = Rect::new(rect.x, rect.y + bar_h, rect.w, (rect.h - bar_h).max(0.0));
-    out.push(PaneRect::new(id, raw_body, 0, CellKind::GroupFrame));
-    let body = raw_body.inset(margin, margin, margin, margin);
-
-    // PaneHeader.qml: a chrome row below the tab strip, for the *active*
-    // tab's own pane (the grip here drags that specific pane out, same as
-    // origiri -- dragging a different, inactive tab is still done via its
-    // own TabLabel, unaffected by this).
-    let header_h = metrics.header_height().min(body.h);
-    if let Some(current) = children.get(current_index) {
-        let mut header = PaneRect::new(
-            current.node.id().unwrap_or(-1),
-            Rect::new(body.x, body.y, body.w, header_h),
-            1,
-            CellKind::Header,
-        );
-        header.child_id = id;
-        header.index = current_index as i32;
-        header.title = pane_title(&current.node);
-        header.view_type = pane_view_type(&current.node);
-        header.active = active_leaf_id == Some(id);
-        out.push(header);
-
-        let content_body = Rect::new(
-            body.x,
-            body.y + header_h,
-            body.w,
-            (body.h - header_h).max(0.0),
-        );
-        layout_node(
-            &current.node,
-            content_body,
-            metrics,
-            None,
-            active_leaf_id,
-            true,
-            out,
-        );
+    let body = Rect::new(rect.x, rect.y + bar_h, rect.w, (rect.h - bar_h).max(0.0));
+    out.push(PaneRect::new(id, body, 0, CellKind::GroupFrame));
+    match children.get(current_index) {
+        Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, out),
+        None => out.push(PaneRect::new(id, body, 0, CellKind::Empty)),
     }
 }
 
-// PaneDrawer.qml: fixed "rail" always shows; body only when expanded.
-// Rail orientation is forced perpendicular to a direct parent Split's
-// orientation (a horizontal split gets a vertical/left-edge rail, a
-// vertical split gets a horizontal/top-edge rail); with no parent split
-// context, default to the vertical/left-edge rail. The floating overlay
-// case (an expanded drawer that isn't inline in a split) is a non-goal
-// here -- only the inline collapsed/expanded rail case is implemented.
-// Clicking the rail toggles `expanded` (left to the consumer's own
-// toggle-drawer handler).
+/// A rail that always shows, with the drawer's grip, its fold, its menu and its
+/// children as icons; and beside it the current child, while unfolded. A
+/// drawer in a split has its rail across the split's direction, any other the
+/// way the user chose.
 #[allow(clippy::too_many_arguments)]
 fn layout_drawer(
     id: i32,
     children: &[GroupChild],
     current_index: usize,
     expanded: bool,
+    horizontal: bool,
     rect: Rect,
     metrics: &LayoutMetrics,
     parent_split_orientation: Option<&str>,
-    active_leaf_id: Option<i32>,
+    view: LayoutView,
     out: &mut Vec<PaneRect>,
 ) {
     out.push(PaneRect::new(id, rect, 0, CellKind::Leaf));
 
     let rail = metrics.collapsed_drawer_size();
-    let rail_is_row = parent_split_orientation == Some("vertical");
-    let rail_rect = if rail_is_row {
-        Rect::new(rect.x, rect.y, rect.w, rail)
-    } else {
-        Rect::new(rect.x, rect.y, rail, rect.h)
+    let column = match parent_split_orientation {
+        Some(orientation) => orientation != "vertical",
+        None => !horizontal,
     };
-    let title = children
-        .get(current_index)
-        .map(|c| pane_title(&c.node))
-        .unwrap_or_default();
-    let mut rail_cell = PaneRect::new(id, rail_rect, 2, CellKind::DrawerRail);
-    rail_cell.title = title;
-    rail_cell.active = expanded;
+    let (rail_rect, body) = if column {
+        (
+            Rect::new(rect.x, rect.y, rail, rect.h),
+            Rect::new(rect.x + rail, rect.y, (rect.w - rail).max(0.0), rect.h),
+        )
+    } else {
+        (
+            Rect::new(rect.x, rect.y, rect.w, rail),
+            Rect::new(rect.x, rect.y + rail, rect.w, (rect.h - rail).max(0.0)),
+        )
+    };
+    let mut rail_cell = PaneRect::new(id, rail_rect, 1, CellKind::DrawerRail);
+    rail_cell.extra = f32::from(column);
     out.push(rail_cell);
 
-    if expanded {
-        let raw_body = if rail_is_row {
-            Rect::new(rect.x, rect.y + rail, rect.w, (rect.h - rail).max(0.0))
+    let mut offset = 0.0;
+    let mut place = |kind, length: f32| {
+        let at = if column {
+            Rect::new(rect.x, rect.y + offset, rail, length)
         } else {
-            Rect::new(rect.x + rail, rect.y, (rect.w - rail).max(0.0), rect.h)
+            Rect::new(rect.x + offset, rect.y, length, rail)
         };
-        let margin = metrics.group_content_margin();
-        out.push(PaneRect::new(id, raw_body, 0, CellKind::GroupFrame));
-        let body = raw_body.inset(margin, margin, margin, margin);
+        offset += length;
+        PaneRect::new(id, at, 2, kind)
+    };
+    let item = metrics.tab_bar_height();
+    if view.editable {
+        let mut grip = place(CellKind::GroupGrip, GROUP_GRIP);
+        grip.index = 1;
+        out.push(grip);
+    }
+    let mut toggle = place(CellKind::RailToggle, item);
+    toggle.active = expanded;
+    toggle.extra = f32::from(column);
+    out.push(toggle);
+    if view.editable {
+        let mut menu = place(CellKind::GroupMenu, item);
+        menu.index = 1;
+        menu.active = !children.is_empty();
+        menu.extra = f32::from(parent_split_orientation.is_none());
+        out.push(menu);
+    }
+    for (i, child) in children.iter().enumerate() {
+        let mut tab = place(CellKind::RailTab, item);
+        tab.child_id = child.node.id().unwrap_or(-1);
+        tab.index = i as i32;
+        tab.extra = f32::from(column);
+        tab.title = pane_title(&child.node);
+        tab.view_type = pane_view_type(&child.node);
+        tab.active = i == current_index && (expanded || view.overlay == Some(id));
+        out.push(tab);
+    }
 
-        let header_h = metrics.header_height().min(body.h);
-        if let Some(current) = children.get(current_index) {
-            let mut header = PaneRect::new(
-                current.node.id().unwrap_or(-1),
-                Rect::new(body.x, body.y, body.w, header_h),
-                1,
-                CellKind::Header,
-            );
-            header.child_id = id;
-            header.index = current_index as i32;
-            header.title = pane_title(&current.node);
-            header.view_type = pane_view_type(&current.node);
-            header.active = active_leaf_id == Some(id);
-            out.push(header);
-
-            let content_body = Rect::new(
-                body.x,
-                body.y + header_h,
-                body.w,
-                (body.h - header_h).max(0.0),
-            );
-            layout_node(
-                &current.node,
-                content_body,
-                metrics,
-                None,
-                active_leaf_id,
-                true,
-                out,
-            );
+    if expanded {
+        out.push(PaneRect::new(id, body, 0, CellKind::GroupFrame));
+        match children.get(current_index) {
+            Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, out),
+            None => out.push(PaneRect::new(id, body, 0, CellKind::Empty)),
         }
     }
 }
@@ -687,13 +807,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 200.0, 100.0),
-            &LayoutMetrics::default(),
-            None,
-            None,
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let content: Vec<_> = rects
             .iter()
@@ -734,6 +848,8 @@ mod tests {
                         children: vec![GroupChild {
                             node: pane(1, "table"),
                         }],
+                        horizontal: false,
+                        overlay_size: None,
                     },
                 },
                 SplitChild {
@@ -742,13 +858,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 200.0, 100.0),
-            &LayoutMetrics::default(),
-            None,
-            None,
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let rail: Vec<_> = rects
             .iter()
@@ -774,13 +884,7 @@ mod tests {
     #[test]
     fn bare_pane_header_carries_no_owning_group() {
         let tree = pane(1, "board");
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 100.0, 100.0),
-            &LayoutMetrics::default(),
-            Some(1),
-            None,
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(1), ..Default::default() });
 
         let headers: Vec<_> = rects
             .iter()
@@ -812,13 +916,7 @@ mod tests {
                     },
                 ],
             };
-            let rects = layout_tree(
-                &tree,
-                Rect::new(0.0, 0.0, 200.0, 200.0),
-                &LayoutMetrics::default(),
-                None,
-                None,
-            );
+            let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 200.0), &LayoutMetrics::default(), LayoutView::default());
             let frame = |id: i32| {
                 rects
                     .iter()
@@ -847,13 +945,7 @@ mod tests {
     #[test]
     fn bare_pane_is_framed_like_a_group_body() {
         let tree = pane(1, "board");
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 100.0, 100.0),
-            &LayoutMetrics::default(),
-            None,
-            None,
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let frames: Vec<_> = rects
             .iter()
@@ -880,13 +972,7 @@ mod tests {
                 node: pane(1, "board"),
             }],
         };
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 100.0, 100.0),
-            &LayoutMetrics::default(),
-            None,
-            None,
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
         assert_eq!(
             rects
                 .iter()
@@ -911,13 +997,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 200.0, 100.0),
-            &LayoutMetrics::default(),
-            Some(5),
-            None,
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(5), ..Default::default() });
 
         let headers: Vec<_> = rects
             .iter()
@@ -949,7 +1029,7 @@ mod tests {
             ],
         };
         let viewport = Rect::new(0.0, 0.0, 200.0, 100.0);
-        let rects = layout_tree(&tree, viewport, &LayoutMetrics::default(), None, Some(2));
+        let rects = layout_tree(&tree, viewport, &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(2), ..Default::default() });
 
         // Only pane 2's own subtree renders -- pane 1 is entirely absent,
         // not just visually hidden.
@@ -968,13 +1048,7 @@ mod tests {
     #[test]
     fn unresolvable_maximized_id_falls_back_to_the_whole_tree() {
         let tree = pane(1, "board");
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 100.0, 100.0),
-            &LayoutMetrics::default(),
-            None,
-            Some(999),
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(999), ..Default::default() });
         assert!(
             rects
                 .iter()
@@ -996,13 +1070,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(
-            &tree,
-            Rect::new(0.0, 0.0, 200.0, 100.0),
-            &LayoutMetrics::default(),
-            None,
-            None,
-        );
+        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let labels: Vec<_> = rects
             .iter()

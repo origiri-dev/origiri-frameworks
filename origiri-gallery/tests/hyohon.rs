@@ -123,10 +123,16 @@ const POINTER_ONLY: &[&str] = &[
     // Drag-select rectangle over a content area.
     "RubberBandArea",
     // Splitter / column-resize grips.
-    "PaneHost::grip",
+    "PaneHeader::grip",
+    "PaneHost::group-grip",
+    // The edge of a pane shown over the others.
+    "PaneOverlay::edge",
     // Clicking a pane header activates the pane; the keyboard activates
     // panes from the pane list.
-    "PaneHost::header-click",
+    "PaneHeader::header-click",
+    // So it does with a tab, or a pane on a drawer's rail.
+    "PaneHost::label-touch",
+    "PaneHost::rail-touch",
     "TableView::grip",
     // A reorderable item's grip; the keyboard reorders with Alt+Up/Down.
     "ReorderHandle",
@@ -141,6 +147,8 @@ const POINTER_ONLY: &[&str] = &[
 const THIN_BY_DESIGN: &[&str] = &[
     // Window edge / corner resize handles (6px).
     "ResizeEdges",
+    // The edge of a pane shown over the others.
+    "PaneOverlay::edge",
     // Column-resize handle on a header cell's right border.
     "TableView::grip",
     // Slint's own std-widgets ScrollBar: not an origiri part.

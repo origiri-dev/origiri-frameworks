@@ -13,14 +13,29 @@ fn settle(app: &AppWindow) {
     snapshot::render_settled_frame(app, size.width.max(1), size.height.max(1));
 }
 
+/// Settles, and saves what the window shows as `<name>.ppm` in the directory
+/// `ORIGIRI_TEST_PICTURES` names.
+fn picture(app: &AppWindow, name: &str) {
+    let size = app.window().size();
+    let pixels = snapshot::render_settled_frame(app, size.width, size.height);
+    if let Some(dir) = std::env::var_os("ORIGIRI_TEST_PICTURES") {
+        let mut ppm = format!("P6 {} {} 255\n", size.width, size.height).into_bytes();
+        ppm.extend(pixels.iter().flat_map(|p| [p.r, p.g, p.b]));
+        std::fs::write(std::path::Path::new(&dir).join(format!("{name}.ppm")), ppm).unwrap();
+    }
+}
+
 fn move_to(app: &AppWindow, (x, y): (f32, f32)) {
     let position = LogicalPosition::new(x, y);
     app.window().dispatch_event(WindowEvent::PointerMoved { position });
 }
 
 fn button(app: &AppWindow, at: (f32, f32), down: bool) {
+    press(app, at, PointerEventButton::Left, down);
+}
+
+fn press(app: &AppWindow, at: (f32, f32), button: PointerEventButton, down: bool) {
     let position = LogicalPosition::new(at.0, at.1);
-    let button = PointerEventButton::Left;
     move_to(app, at);
     app.window().dispatch_event(if down {
         WindowEvent::PointerPressed { position, button }
@@ -32,6 +47,16 @@ fn button(app: &AppWindow, at: (f32, f32), down: bool) {
 fn click(app: &AppWindow, at: (f32, f32)) {
     button(app, at, true);
     button(app, at, false);
+    settle(app);
+}
+
+/// Opens the menu under a point with the right button and takes its `row`.
+fn choose(app: &AppWindow, at: (f32, f32), row: usize) {
+    press(app, at, PointerEventButton::Right, true);
+    press(app, at, PointerEventButton::Right, false);
+    settle(app);
+    // Its rows are 28px high, in a 4px margin.
+    click(app, (at.0 + 60.0, at.1 + 4.0 + 14.0 + 28.0 * row as f32));
     settle(app);
 }
 
@@ -99,23 +124,95 @@ fn a_tab_is_dragged_beside_another_pane() {
     assert!(moved.x > cell(&page.app, "content", "Notes").unwrap().x);
 }
 
+/// The first cell of a kind.
+fn part(app: &AppWindow, kind: &str) -> Option<PaneCell> {
+    app.get_pane_cells().iter().find(|c| c.kind == kind)
+}
+
 #[test]
-fn a_folded_drawer_unfolds_again() {
+fn a_folded_drawer_shows_its_pane_over_the_others() {
     let page = page();
-    let rail = cell(&page.app, "drawer-rail", "Explorer").unwrap();
-    let at = page.at(&rail, 18.0, 200.0);
-    click(&page.app, at);
-    assert!(cell(&page.app, "content", "Explorer").is_none());
-    click(&page.app, at);
-    assert!(cell(&page.app, "content", "Explorer").is_some());
+    let app = &page.app;
+    let toggle = page.at(&part(app, "rail-toggle").unwrap(), 18.0, 16.0);
+    click(app, toggle);
+    picture(app, "folded");
+    assert!(cell(app, "content", "Explorer").is_none());
+
+    let tab = page.at(&cell(app, "rail-tab", "Explorer").unwrap(), 18.0, 16.0);
+    click(app, tab);
+    picture(app, "overlay");
+    let over = cell(app, "content", "Explorer").unwrap();
+    assert!(over.overlay && app.get_pane_status().overlay);
+
+    // Its edge resizes it.
+    let frame = part(app, "overlay-frame").unwrap();
+    let edge = page.at(&frame, frame.width + 1.0, 100.0);
+    button(app, edge, true);
+    move_to(app, (edge.0 + 50.0, edge.1));
+    button(app, (edge.0 + 50.0, edge.1), false);
+    settle(app);
+    assert!((part(app, "overlay-frame").unwrap().width - frame.width - 50.0).abs() < 2.0);
+
+    // The tab again, or a press elsewhere, puts it away.
+    click(app, tab);
+    assert!(!app.get_pane_status().overlay);
+    click(app, tab);
+    click(app, (900.0, 600.0));
+    assert!(!app.get_pane_status().overlay);
+    click(app, toggle);
+    assert!(!cell(app, "content", "Explorer").unwrap().overlay);
+}
+
+#[test]
+fn a_group_has_a_menu_and_a_tab_too() {
+    let page = page();
+    let app = &page.app;
+    let tab = cell(app, "tab-label", "Schedule").unwrap();
+    choose(app, page.at(&tab, 30.0, 15.0), 0);
+    assert!(cell(app, "tab-label", "Schedule").is_none());
+
+    // The button at the end of the strip: the first entry makes it a drawer.
+    let menu = app.get_pane_cells().iter().find(|c| c.kind == "group-menu" && c.index == 0).unwrap();
+    click(app, page.at(&menu, 16.0, 16.0));
+    picture(app, "group-menu");
+    let at = page.at(&menu, 0.0, menu.height);
+    click(app, (at.0 + 60.0, at.1 + 18.0));
+    picture(app, "drawer");
+    assert!(cell(app, "rail-tab", "Kanban Board").is_some());
+}
+
+#[test]
+fn a_lock_takes_the_grips_away() {
+    let page = page();
+    let app = &page.app;
+    let dividers = || app.get_pane_cells().iter().filter(|c| c.kind == "divider").count();
+    let count = dividers();
+    app.invoke_pane_lock("layout".into());
+    picture(app, "layout-locked");
+    assert!(part(app, "group-grip").is_none() && part(app, "tab-add").is_none());
+    assert!(app.get_pane_status().layout_locked && !app.get_pane_status().size_locked);
+    // A tab does not come along with the pointer.
+    let from = page.at(&cell(app, "tab-label", "Kanban Board").unwrap(), 30.0, 15.0);
+    button(app, from, true);
+    move_to(app, (from.0 + 300.0, from.1 + 200.0));
+    assert!(!app.get_pane_status().drop.shown);
+    button(app, (from.0 + 300.0, from.1 + 200.0), false);
+    assert!(cell(app, "tab-label", "Kanban Board").is_some());
+    app.invoke_pane_lock("size".into());
+    picture(app, "size-locked");
+    assert!(app.get_pane_status().size_locked);
+    assert_eq!(dividers(), count, "the panes stay apart");
 }
 
 #[test]
 fn a_pane_moves_to_a_window_that_shares_the_state_and_back() {
     let page = page();
     let notes = cell(&page.app, "header", "Notes").unwrap();
-    // The button before the close button.
-    click(&page.app, page.at(&notes, notes.width - 44.0, notes.height / 2.0));
+    let at = page.at(&notes, notes.width - 40.0, notes.height / 2.0);
+    press(&page.app, at, PointerEventButton::Right, true);
+    press(&page.app, at, PointerEventButton::Right, false);
+    picture(&page.app, "pane-menu");
+    click(&page.app, (at.0 - 60.0, at.1 + 46.0));
     settle(&page.app);
     assert!(cell(&page.app, "content", "Notes").is_none());
     let windows = page.context.workspace.windows();

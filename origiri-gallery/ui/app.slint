@@ -15,7 +15,7 @@ import {
 } from "@origiri/widgets.slint";
 import { OrigiriPage } from "pages/origiri.slint";
 import { RegionsPage } from "pages/regions.slint";
-import { PaneArea, PanePage } from "pages/pane.slint";
+import { PaneArea, PaneIcons, PanePage } from "pages/pane.slint";
 import { FoundationPage } from "pages/foundation.slint";
 import { ViewportPage } from "pages/viewport.slint";
 import { MobilePage } from "pages/mobile.slint";
@@ -50,6 +50,7 @@ export {
     PaneEventKind,
     PaneOutlineRow,
     PaneStatus,
+    PaneIcons,
     EditableListEntry,
     KeyboardKey,
     RadialItemData,
@@ -110,6 +111,7 @@ export component AppWindow inherits Window {
 
     callback pane-event(PaneEvent);
     callback pane-reset();
+    callback pane-lock(string);
     callback manager-action(int, int, string);
 
     // ViewportPage property forwardings
@@ -509,6 +511,7 @@ export component AppWindow inherits Window {
             status: root.pane-message;
             pane-event(e) => { root.pane-event(e); }
             reset => { root.pane-reset(); }
+            lock(id) => { root.pane-lock(id); }
             manager-action(n, l, a) => { root.manager-action(n, l, a); }
         }
         if root.current-tab == 3: FoundationPage {

@@ -19,7 +19,7 @@ use crate::drop::{
     find_target_leaf, highlight_rect, tab_insertion_line_rect,
 };
 use crate::edit::DividerDragBaseline;
-use crate::layout::{CellKind, LayoutMetrics, PaneRect, Rect, layout_tree};
+use crate::layout::{CellKind, LayoutMetrics, LayoutView, PaneRect, Rect, layout_tree};
 use crate::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
 use crate::registry::ViewRegistry;
 
@@ -38,11 +38,22 @@ const NEW_WINDOW: (f32, f32) = (480.0, 640.0);
 pub enum PaneEvent {
     /// The part of the window the panes fill, in the window's coordinates.
     Resized(Rect),
+    /// In a folded drawer it shows the pane over the others, and puts it away
+    /// when it is the one shown.
     SelectTab { group: i32, index: usize },
     ClosePane { pane: i32, group: Option<i32> },
     ToggleDrawer { drawer: i32 },
     /// Tabs to a drawer, or back.
     ConvertGroup { group: i32 },
+    /// A drawer's rail from a column to a row, or back.
+    TurnRail { drawer: i32 },
+    /// Closes all that is in a group; the group stays.
+    CloseTabs { group: i32 },
+    CloseGroup { group: i32 },
+    /// Puts away a folded drawer's pane that is shown over the others.
+    CloseOverlay,
+    /// How far that pane reaches out. `done` once the user lets go.
+    ResizeOverlay { drawer: i32, size: f32, done: bool },
     /// Shows only this pane or group, or all of them again.
     ToggleMaximize { leaf: i32 },
     Activate { leaf: i32 },
@@ -80,6 +91,45 @@ pub struct Cell {
     pub active: bool,
     /// Its view is pinned: it stays where it is.
     pub locked: bool,
+    /// It belongs to the pane shown over the others.
+    pub overlay: bool,
+}
+
+/// What of the layout is fixed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PaneLock {
+    #[default]
+    None,
+    /// Where the panes are. Tabs are chosen, drawers folded, panes maximized
+    /// and their views switched all the same.
+    Layout,
+    /// Their sizes too.
+    LayoutAndSize,
+}
+
+impl PaneEvent {
+    fn changes_layout(&self) -> bool {
+        matches!(
+            self,
+            Self::ClosePane { .. }
+                | Self::ConvertGroup { .. }
+                | Self::TurnRail { .. }
+                | Self::CloseTabs { .. }
+                | Self::CloseGroup { .. }
+                | Self::MoveToWindow { .. }
+                | Self::AddTab { .. }
+                | Self::DragMove { .. }
+                | Self::DragEnd
+        )
+    }
+
+    fn changes_sizes(&self) -> bool {
+        matches!(
+            self,
+            Self::DividerStart { .. } | Self::DividerMove { .. } | Self::ResizeOverlay { .. }
+        )
+    }
 }
 
 /// Where a dragged pane would land.
@@ -127,6 +177,8 @@ struct WindowPanes {
     area: Rect,
     maximized: Option<i32>,
     active: Option<i32>,
+    /// The folded drawer whose pane is shown over the others.
+    overlay: Option<i32>,
     divider: Option<DividerDragBaseline>,
     drag: Option<Drag>,
     home: Home,
@@ -140,6 +192,7 @@ impl WindowPanes {
             area: Rect::new(0.0, 0.0, size.0, size.1),
             maximized: None,
             active: None,
+            overlay: None,
             divider: None,
             drag: None,
             home,
@@ -150,18 +203,52 @@ impl WindowPanes {
         self.tree.root.as_ref()?.find(id)
     }
 
-    fn rects(&self, metrics: &LayoutMetrics) -> Vec<PaneRect> {
+    fn rects(&self, metrics: &LayoutMetrics, editable: bool) -> Vec<PaneRect> {
         let area = Rect::new(0.0, 0.0, self.area.w, self.area.h);
         self.tree.root.as_ref().map_or_else(Vec::new, |root| {
-            layout_tree(root, area, metrics, self.active, self.maximized)
+            {
+                let view = LayoutView {
+                    active_leaf: self.active,
+                    maximized_leaf: self.maximized,
+                    overlay: self.overlay,
+                    editable,
+                };
+                layout_tree(root, area, metrics, view)
+            }
         })
     }
 
-    /// Forgets what is no longer in the layout.
-    fn tidy(&mut self) {
-        self.tree.prune_empty_groups(&[]);
+    /// Forgets what is no longer in the layout, with the groups a change left
+    /// empty: those not among `empty`, the ones that were so before.
+    fn tidy(&mut self, empty: &[i32]) {
+        self.tree.prune_empty_groups(empty);
         self.maximized = self.maximized.filter(|id| self.find(*id).is_some());
         self.active = self.active.filter(|id| self.find(*id).is_some());
+        self.overlay = self.overlay.filter(|id| {
+            matches!(self.find(*id), Some(PaneNode::Drawer { expanded: false, children, .. }) if !children.is_empty())
+        });
+    }
+
+    fn empty_groups(&self) -> Vec<i32> {
+        let mut empty = Vec::new();
+        if let Some(root) = &self.tree.root {
+            empty_groups(root, &mut empty);
+        }
+        empty
+    }
+
+    /// The tab of a group was pressed.
+    fn select_tab(&mut self, group: i32, index: usize) -> bool {
+        self.active = Some(group);
+        let folded = match self.find(group) {
+            Some(PaneNode::Drawer { expanded: false, current_index, .. }) => Some(*current_index),
+            _ => None,
+        };
+        if let Some(current) = folded {
+            let shown = self.overlay == Some(group) && current == index;
+            self.overlay = (!shown).then_some(group);
+        }
+        self.tree.set_current_tab(group, index)
     }
 
     /// Applies a drop to a copy: what the layout would become, if it changes.
@@ -171,7 +258,7 @@ impl WindowPanes {
             DropTarget::Tab { group, index } => apply_index_drop(&mut tree, source, group, index),
             DropTarget::Zone { leaf, zone, is_root } => apply_drop(&mut tree, source, leaf, zone, is_root),
         };
-        tree.prune_empty_groups(&[]);
+        tree.prune_empty_groups(&self.empty_groups());
         (applied && tree.root != self.tree.root).then_some(tree)
     }
 
@@ -186,7 +273,7 @@ impl WindowPanes {
             }
             None => DragSource::Standalone { node_id: node },
         };
-        let rects = self.rects(metrics);
+        let rects = self.rects(metrics, true);
         let target = if let Some((group, index)) = find_tab_strip_target(&rects, x, y) {
             tab_insertion_line_rect(&rects, group, index)
                 .map(|rect| (DropTarget::Tab { group, index }, DropMark { rect, joins: false }))
@@ -215,13 +302,31 @@ impl WindowPanes {
             tab: group.and_then(|group| Some((group, root.tab_index(group, pane)?))),
             beside: beside(root, group.unwrap_or(pane)),
         };
+        let empty = self.empty_groups();
         let taken = match group {
             Some(group) if root.id() == Some(group) && root.group_len() == Some(1) => false,
             Some(group) => self.tree.close_tab(group, pane),
             None => self.tree.remove_standalone(pane),
         };
-        self.tidy();
+        self.tidy(&empty);
         taken.then_some((node, home))
+    }
+
+    /// Takes the views that are not pinned out of a group.
+    fn clear_group(&mut self, group: i32, is_pinned: impl Fn(&PaneNode) -> bool) -> bool {
+        let Some(
+            PaneNode::Tabs { children, current_index, .. } | PaneNode::Drawer { children, current_index, .. },
+        ) = self.tree.root.as_mut().and_then(|root| root.find_node_mut(group))
+        else {
+            return false;
+        };
+        let before = children.len();
+        children.retain(|c| is_pinned(&c.node));
+        *current_index = 0;
+        let changed = children.len() != before;
+        let empty = self.empty_groups();
+        self.tidy(&empty);
+        changed
     }
 
     /// Puts `node` back to `home`, or at the right edge if that is gone.
@@ -274,12 +379,15 @@ pub struct Panes {
     /// A pane that fills the main window until it is closed or restored into
     /// the layout ([`open_view`](Self::open_view)). It is not saved.
     visit: Option<i32>,
+    lock: PaneLock,
 }
 
 /// The saved form of [`Panes`].
 #[derive(Serialize, Deserialize)]
 struct Saved {
     main: PaneNode,
+    #[serde(default)]
+    lock: PaneLock,
     windows: Vec<SavedWindow>,
 }
 
@@ -302,6 +410,7 @@ impl Panes {
             default,
             next_window: MAIN + 1,
             visit: None,
+            lock: PaneLock::None,
         }
     }
 
@@ -337,6 +446,15 @@ impl Panes {
         self.window(window)?.maximized
     }
 
+    pub fn lock(&self) -> PaneLock {
+        self.lock
+    }
+
+    /// Fixes the layout of every window, or frees it.
+    pub fn set_lock(&mut self, lock: PaneLock) {
+        self.lock = lock;
+    }
+
     /// Where the pane dragged in a window would land.
     pub fn drop_mark(&self, window: WindowId) -> Option<DropMark> {
         Some(self.window(window)?.drag?.target?.1)
@@ -347,7 +465,7 @@ impl Panes {
         let Some(window) = self.window(window) else {
             return Vec::new();
         };
-        let rects = window.rects(&self.metrics);
+        let rects = window.rects(&self.metrics, self.lock == PaneLock::None);
         rects
             .into_iter()
             .filter(|r| r.kind != CellKind::Leaf)
@@ -365,13 +483,18 @@ impl Panes {
                     view_type: r.view_type,
                     title: r.title,
                     active: r.active,
+                    overlay: r.overlay,
                 }
             })
             .collect()
     }
 
-    /// Where the main window shows `view`, in the window's coordinates.
+    /// Where the main window shows `view`, in the window's coordinates. Nowhere
+    /// while a drawer's pane is over the others: it has the pointer.
     pub fn view_area(&self, view: &str) -> Option<Rect> {
+        if self.windows[0].overlay.is_some() {
+            return None;
+        }
         let area = self.windows[0].area;
         let cell = self
             .cells(MAIN)
@@ -388,6 +511,11 @@ impl Panes {
 
     /// Does what the user asked for. True when that is worth saving.
     pub fn apply(&mut self, window: WindowId, event: PaneEvent) -> bool {
+        if (self.lock != PaneLock::None && event.changes_layout())
+            || (self.lock == PaneLock::LayoutAndSize && event.changes_sizes())
+        {
+            return false;
+        }
         let metrics = self.metrics;
         let Some(at) = self.windows.iter().position(|w| w.id == window) else {
             return false;
@@ -398,12 +526,30 @@ impl Panes {
                 w.area = area;
                 false
             }
-            PaneEvent::SelectTab { group, index } => {
-                w.active = Some(group);
-                w.tree.set_current_tab(group, index)
-            }
+            PaneEvent::SelectTab { group, index } => w.select_tab(group, index),
             PaneEvent::ClosePane { pane, group } => return self.close(at, pane, group),
-            PaneEvent::ToggleDrawer { drawer } => w.tree.toggle_drawer_expanded(drawer),
+            PaneEvent::ToggleDrawer { drawer } => {
+                w.overlay = None;
+                w.tree.toggle_drawer_expanded(drawer)
+            }
+            PaneEvent::TurnRail { drawer } => w.tree.turn_drawer_rail(drawer),
+            PaneEvent::CloseTabs { group } => {
+                let registry = &self.registry;
+                w.clear_group(group, |node| holds_pinned(registry, node))
+            }
+            PaneEvent::CloseGroup { group } => return self.close_group(at, group),
+            PaneEvent::CloseOverlay => {
+                w.overlay = None;
+                false
+            }
+            PaneEvent::ResizeOverlay { drawer, size, done } => {
+                if let Some(PaneNode::Drawer { overlay_size, .. }) =
+                    w.tree.root.as_mut().and_then(|root| root.find_node_mut(drawer))
+                {
+                    *overlay_size = Some(size);
+                }
+                done
+            }
             PaneEvent::ConvertGroup { group } => w.tree.convert_group(group),
             PaneEvent::ToggleMaximize { leaf } => {
                 w.maximized = if w.maximized == Some(leaf) { None } else { Some(leaf) };
@@ -437,11 +583,13 @@ impl Panes {
             }
             PaneEvent::DragEnd => {
                 let drag = w.drag.take();
+                let empty = w.empty_groups();
                 let dropped = drag.and_then(|d| w.dropped(d.source, d.target?.0));
                 let moved = dropped.is_some();
                 if let Some(tree) = dropped {
                     w.tree = tree;
-                    w.tidy();
+                    w.overlay = None;
+                    w.tidy(&empty);
                 }
                 moved
             }
@@ -476,18 +624,20 @@ impl Panes {
         true
     }
 
-    /// Closes a tabs or drawer group of the main window with all in it, unless
-    /// a pinned view is.
-    pub fn close_group(&mut self, group: i32) -> bool {
-        let pinned = |root: &PaneNode| {
-            let mut pinned = self.registry.views().iter().filter(|v| !v.switchable);
-            pinned.any(|v| find_view(root, &v.id, None).is_some())
-        };
-        if self.windows[0].find(group).is_none_or(pinned) {
+    /// Closes a group with all in it, unless a pinned view is.
+    fn close_group(&mut self, at: usize, group: i32) -> bool {
+        let w = &mut self.windows[at];
+        if w.find(group).is_none_or(|node| holds_pinned(&self.registry, node)) {
             return false;
         }
-        let closed = self.main().tree.remove_standalone(group);
-        self.main().tidy();
+        let empty = w.empty_groups();
+        let closed = w.tree.remove_standalone(group);
+        w.tidy(&empty);
+        if !closed && at > 0 {
+            // All the window had.
+            self.windows.remove(at);
+            return true;
+        }
         closed
     }
 
@@ -548,7 +698,9 @@ impl Panes {
             };
             let shown = group.map_or(id, |(group, index)| {
                 w.tree.set_current_tab(group, index);
-                w.tree.set_drawer_expanded(group, true);
+                if let Some(PaneNode::Drawer { expanded: false, .. }) = w.find(group) {
+                    w.overlay = Some(group);
+                }
                 group
             });
             if w.maximized != Some(shown) {
@@ -587,6 +739,7 @@ impl Panes {
             });
         if let Some(saved) = saved {
             self.windows[0].tree = PaneTree::new(Some(saved.main));
+            self.lock = saved.lock;
             for w in saved.windows {
                 self.windows
                     .push(WindowPanes::new(self.next_window, w.panes, (w.width, w.height), w.home));
@@ -615,12 +768,30 @@ impl Panes {
                 })
             })
             .collect();
-        let json = serde_json::to_string_pretty(&Saved { main, windows }).map_err(std::io::Error::other)?;
+        let json = serde_json::to_string_pretty(&Saved { main, lock: self.lock, windows }).map_err(std::io::Error::other)?;
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
         std::fs::write(path, json)
     }
+}
+
+fn empty_groups(node: &PaneNode, empty: &mut Vec<i32>) {
+    match node {
+        PaneNode::Split { children, .. } => children.iter().for_each(|c| empty_groups(&c.node, empty)),
+        PaneNode::Tabs { id, children, .. } | PaneNode::Drawer { id, children, .. } => {
+            if children.is_empty() {
+                empty.push(*id);
+            }
+            children.iter().for_each(|c| empty_groups(&c.node, empty));
+        }
+        PaneNode::Pane { .. } => {}
+    }
+}
+
+fn holds_pinned(registry: &ViewRegistry, node: &PaneNode) -> bool {
+    let mut pinned = registry.views().iter().filter(|v| !v.switchable);
+    pinned.any(|v| find_view(node, &v.id, None).is_some())
 }
 
 /// The first pane that shows `view`: its id, and the group it is in with its
@@ -904,12 +1075,85 @@ mod tests {
         loaded.dock(window);
         let tabs = cell(&loaded, CellKind::TabLabel, "colors").rect;
         let layers = cell(&loaded, CellKind::Content, "layers").rect;
-        assert!(layers.y > tabs.y && (layers.x - tabs.x).abs() < 20.0);
+        assert!(layers.y > tabs.y && (layers.x - tabs.x).abs() < 30.0);
 
         // A layout without the pinned view is not one.
         std::fs::write(&path, r#"{"main":{"type":"pane","id":1,"title":"L","viewType":"layers"},"windows":[]}"#).unwrap();
         assert!(views(&self::panes().load(&path), MAIN).contains(&"canvas".into()));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_folded_drawer_shows_its_panes_over_the_others() {
+        let mut panes = panes();
+        panes.apply(MAIN, PaneEvent::ConvertGroup { group: 10 });
+        panes.apply(MAIN, PaneEvent::ToggleDrawer { drawer: 10 });
+        let folded = panes.cells(MAIN);
+        assert!(!views(&panes, MAIN).contains(&"brushes".into()));
+        assert!(panes.view_area("canvas").is_some());
+
+        panes.apply(MAIN, PaneEvent::SelectTab { group: 10, index: 1 });
+        let over: Vec<_> = panes.cells(MAIN).into_iter().filter(|c| c.overlay).collect();
+        let content = over.iter().find(|c| c.kind == CellKind::Content).unwrap();
+        assert_eq!(content.view_type, "brushes");
+        assert!(folded.iter().filter(|c| c.kind != CellKind::RailTab).all(|c| panes.cells(MAIN).contains(c)));
+        assert_eq!(panes.view_area("canvas"), None, "a pen must not draw under it");
+        // Its rail stays reachable.
+        let rail = panes.cells(MAIN).into_iter().find(|c| c.kind == CellKind::DrawerRail).unwrap().rect;
+        assert!(over.iter().all(|c| !c.rect.contains(rail.x + rail.w / 2.0, rail.y + rail.h / 2.0)));
+
+        // The same tab again puts it away; so does a press beside it.
+        panes.apply(MAIN, PaneEvent::SelectTab { group: 10, index: 1 });
+        assert!(panes.cells(MAIN).iter().all(|c| !c.overlay));
+        panes.apply(MAIN, PaneEvent::SelectTab { group: 10, index: 0 });
+        panes.apply(MAIN, PaneEvent::CloseOverlay);
+        assert!(panes.cells(MAIN).iter().all(|c| !c.overlay));
+    }
+
+    #[test]
+    fn a_group_is_emptied_closed_and_moved_as_a_whole() {
+        let mut panes = panes();
+        assert!(panes.apply(MAIN, PaneEvent::CloseTabs { group: 10 }));
+        assert!(panes.cells(MAIN).iter().any(|c| c.kind == CellKind::Empty));
+        // What happens elsewhere leaves the empty group alone.
+        assert!(panes.apply(MAIN, PaneEvent::ClosePane { pane: 5, group: None }));
+        assert!(panes.cells(MAIN).iter().any(|c| c.kind == CellKind::Empty));
+        assert!(panes.apply(MAIN, PaneEvent::CloseGroup { group: 10 }));
+        assert_eq!(views(&panes, MAIN), ["canvas"]);
+
+        // Dropped on a pane, a group brings its tabs.
+        let mut panes = self::panes();
+        let layers = cell(&panes, CellKind::Content, "layers").rect;
+        assert!(drag(&mut panes, 10, None, layers.x + layers.w / 2.0, layers.y + layers.h / 2.0));
+        let tabs = panes.cells(MAIN).into_iter().filter(|c| c.kind == CellKind::TabLabel).map(|c| c.title);
+        assert_eq!(tabs.collect::<Vec<_>>(), ["layers", "colors", "brushes"]);
+    }
+
+    #[test]
+    fn a_lock_keeps_the_layout_and_then_its_sizes() {
+        let mut panes = panes();
+        let split = |panes: &Panes| panes.cells(MAIN).into_iter().find(|c| c.kind == CellKind::Divider).unwrap();
+        let resize = |panes: &mut Panes| {
+            let divider = split(panes);
+            panes.apply(MAIN, PaneEvent::DividerStart { split: divider.id, index: 0 });
+            panes.apply(MAIN, PaneEvent::DividerMove { split: divider.id, pair: divider.extra, delta: 40.0 });
+            panes.apply(MAIN, PaneEvent::DividerEnd);
+            split(panes) != divider
+        };
+        let grips = |panes: &Panes| panes.cells(MAIN).iter().any(|c| c.kind == CellKind::GroupGrip);
+        assert!(grips(&panes));
+
+        panes.set_lock(PaneLock::Layout);
+        assert!(!grips(&panes));
+        assert!(!panes.apply(MAIN, PaneEvent::ClosePane { pane: 5, group: None }));
+        assert!(!panes.apply(MAIN, PaneEvent::MoveToWindow { pane: 5, group: None }));
+        assert!(!drag(&mut panes, 5, None, 60.0, 400.0));
+        assert!(panes.apply(MAIN, PaneEvent::SelectTab { group: 10, index: 1 }));
+        assert!(resize(&mut panes));
+        panes.set_lock(PaneLock::LayoutAndSize);
+        assert!(!resize(&mut panes));
+        panes.set_lock(PaneLock::None);
+        assert!(panes.apply(MAIN, PaneEvent::ClosePane { pane: 5, group: None }));
     }
 
     #[test]

@@ -6,17 +6,21 @@ Rectangle#3 Rectangle (16, 16) 400x160
 Rectangle#4 Rectangle (16, 16) 400x32
 Rectangle#5 Rectangle (16, 48) 400x128
 PaneHost#1 PaneHost (16, 16) 400x160
+PaneHost::menu PaneMenu (16, 16) 0x0
+#1  (16, 16) 0x0
 Rectangle#6 Rectangle (16, 16) 400x160
 Rectangle#7 Rectangle (16, 16) 400x160
+#2  (16, 48) 0x0
 Rectangle#8 Rectangle (16, 48) 400x128
+#3  (16, 16) 0x0
 Rectangle#9 Rectangle (16, 16) 400x32
-PaneHost::header Rectangle (16, 16) 400x32
+PaneHeader#1 PaneHeader (16, 16) 400x32
 Separator#1 Separator (16, 47) 400x1
-PaneHost::header-click PressArea (16, 16) 400x32
+PaneHeader::header-click TouchArea (16, 16) 400x32
 Bar#1 Bar (16, 20) 400x24
 BarStart#1 BarStart (16, 20) 400x24
 HorizontalLayout#1 HorizontalLayout (16, 20) 400x24 layout=HorizontalLayout
-PaneHost::grip PaneDragArea (20, 20) 24x24
+PaneHeader::grip PaneDragArea (20, 20) 24x24
 Grip#1 Grip (29, 27) 6x10
 Rectangle#10 Rectangle (29, 27) 2x2
 Rectangle#11 Rectangle (33, 27) 2x2
@@ -27,46 +31,25 @@ Rectangle#15 Rectangle (33, 35) 2x2
 VerticalLayout#2 VerticalLayout (48, 20) 110x24 layout=VerticalLayout
 MenuBar#1 MenuBar (48, 20) 110x24 role=TabList
 MenuBar::strip Rectangle (48, 20) 110x24
-#1  (48, 20) 110x24
-#2  (48, 20) 0x0
+#4  (48, 20) 110x24
+#5  (48, 20) 0x0
 MenuBar::row HorizontalLayout (48, 20) 110x24 layout=HorizontalLayout
-#3  (48, 20) 0x0
+#6  (48, 20) 0x0
 MenuBar::btn Wash (48, 20) 67x24 role=Button label="Board"
 MenuButtonFace#1 MenuButtonFace (48, 20) 67x24
 Rectangle#16 Rectangle (54, 20) 13x24
 Icon#1 Icon (54, 26) 13x13 role=Image
 Text#1 Text (71, 20) 38x24 role=Text label="Board"
 MenuBar::touch PressArea (48, 20) 67x24
-#4  (117, 20) 0x0
+#7  (117, 20) 0x0
 MenuBar::btn Wash (117, 20) 41x24 role=Button label="View"
 MenuButtonFace#2 MenuButtonFace (117, 20) 41x24
 Text#2 Text (123, 20) 29x24 role=Text label="View"
 MenuBar::touch PressArea (117, 20) 41x24
 MenuBar::fs KeyFocusScope (48, 20) 110x24 focused
-#5  (48, 20) 0x0
+#8  (48, 20) 0x0
 FocusRing#1 FocusRing (48, 20) 110x24
 Rectangle#17 Rectangle (46, 18) 114x28
 BarEnd#1 BarEnd (16, 20) 400x24
 HorizontalLayout#2 HorizontalLayout (16, 20) 400x24 layout=HorizontalLayout
-PaneHost::maximize-btn ActionIconButton (332, 20) 24x24 role=Button label="Maximize pane"
-ActionIconButton::frame PressableWash (332, 20) 24x24
-PressableWash::press Pressable (332, 20) 24x24
-Pressable::touch TouchArea (332, 20) 24x24
-ActionIconButton::glyph Icon (337, 25) 14x14 role=Image
-#6  (332, 20) 24x24
-#7  (332, 20) 0x0
-ActionIconButton#1 ActionIconButton (360, 20) 24x24 role=Button label="Move to Window"
-ActionIconButton::frame PressableWash (360, 20) 24x24
-PressableWash::press Pressable (360, 20) 24x24
-Pressable::touch TouchArea (360, 20) 24x24
-ActionIconButton::glyph Icon (365, 25) 14x14 role=Image
-#8  (360, 20) 24x24
-#9  (360, 20) 0x0
-ActionIconButton#2 ActionIconButton (388, 20) 24x24 role=Button label="Close pane"
-ActionIconButton::frame PressableWash (388, 20) 24x24
-PressableWash::press Pressable (388, 20) 24x24
-Pressable::touch TouchArea (388, 20) 24x24
-ActionIconButton::glyph Icon (393, 25) 14x14 role=Image
-#10  (388, 20) 24x24
-#11  (388, 20) 0x0
 Rectangle#18 Rectangle (16, 46) 400x2
