@@ -24,7 +24,7 @@ Text#3 Text (126, 18) 51x24 role=Text label="Render"
 ToggleGroup::item-touch PressArea (118, 18) 67x24
 #5  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 171x28
-Rectangle#1 Rectangle (14, 14) 175x32
+Rectangle#1 Rectangle (16, 16) 171x28
 Rectangle#2 Rectangle (187, 16) 1x28
 OptionToggleGroup::detail-slot Wash (188, 16) 24x28
 OptionToggleGroup::detail-press Pressable (188, 16) 24x28 role=Button label="Options"

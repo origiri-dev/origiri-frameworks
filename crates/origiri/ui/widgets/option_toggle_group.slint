@@ -13,6 +13,7 @@ export component OptionToggleGroup inherits Rectangle {
     in property <Ground> ground: Ground.surface;
     in property <[ToggleItem]> items: [];
     in-out property <string> selected-id;
+    in property <bool> icon-only: false;
     in property <string> options-label: "Options";
     in property <length> popover-width: 240px;
 
@@ -34,7 +35,11 @@ export component OptionToggleGroup inherits Rectangle {
 
         ToggleGroup {
             ground: root.ground;
+            // The frame is this control's.
             border-width: 0px;
+            border-radius: 0px;
+            focus-ring-inset: true;
+            icon-only: root.icon-only;
             items: root.items;
             selected-id <=> root.selected-id;
             selected(id) => { root.selected(id); }

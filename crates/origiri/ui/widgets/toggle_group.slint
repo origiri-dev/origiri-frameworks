@@ -27,12 +27,18 @@ export component ToggleGroup inherits NavigableFrame {
     in property <[ToggleItem]> items: [];
     in-out property <string> selected-id;
     in property <bool> icon-only: false;
+    // Its height as a row; a column is as wide where it has icons only.
+    in property <length> size: Tokens.control-height;
+    in property <length> icon-size: root.icon-only ? 16px : 14px;
+    // In how many columns (rows, for a row) the segments are.
+    in property <int> lines: 1;
     callback selected(string);
 
     accessible-role: radio-group;
 
     count: root.items.length;
     current: root.selected-index;
+    columns: root.lines > 1 ? root.per-line : 0;
     moved(index) => { root.select(root.items[index].id); }
 
     function select(id: string) {
@@ -41,13 +47,17 @@ export component ToggleGroup inherits NavigableFrame {
     }
 
     // Leaves each segment the minimum target of the control's height.
-    property <length> pad: Tokens.spacing-small / 2;
+    property <length> pad: root.size > Tokens.target-min ? Tokens.spacing-small / 2 : 0px;
+    property <length> segment: root.size - root.pad * 2;
+    property <length> across: root.size + (root.lines - 1) * root.segment;
+    // How many segments are side by side.
+    property <int> per-line: root.vertical ? root.lines : ceil(root.items.length / root.lines);
     property <bool> vertical: root.orientation == Orientation.vertical;
-    height: root.vertical ? segments.preferred-height : Tokens.control-height;
+    height: root.vertical ? segments.preferred-height : root.across;
     // As wide as its segments; a narrower group elides the labels. A column
     // of icons is as wide as a row is high.
     preferred-height: self.height;
-    preferred-width: root.vertical && root.icon-only ? Tokens.control-height : segments.preferred-width;
+    preferred-width: root.vertical && root.icon-only ? root.across : segments.preferred-width;
     min-width: 0px;
     max-width: self.preferred-width;
     background: Tokens.on(root.ground).value;
@@ -55,17 +65,16 @@ export component ToggleGroup inherits NavigableFrame {
     border-width: Tokens.border-width;
     border-color: Tokens.on(root.ground).border;
 
-    // Which segment is chosen and where along the group: it reports itself
-    // (segments differ in size), and the raised segment slides there.
+    // Which segment is chosen and where: it reports itself (segments differ in
+    // size), and the raised segment slides there.
     property <int> selected-index: -1;
-    property <length> selected-at;
-    property <length> selected-extent;
+    property <{x: length, y: length, width: length, height: length}> selected-place;
 
     if root.selected-index >= 0: raised := Raised {
-        x: root.vertical ? root.pad : root.selected-at;
-        y: root.vertical ? root.selected-at : root.pad;
-        width: root.vertical ? parent.width - root.pad * 2 : root.selected-extent;
-        height: root.vertical ? root.selected-extent : parent.height - root.pad * 2;
+        x: root.selected-place.x;
+        y: root.selected-place.y;
+        width: root.selected-place.width;
+        height: root.selected-place.height;
         // The group itself carries the outer border; keep the active pill
         // borderless.
         border-width: 0px;
@@ -87,8 +96,8 @@ export component ToggleGroup inherits NavigableFrame {
         padding: root.pad;
 
         for item[i] in root.items: item-btn := Wash {
-            row: root.vertical ? i : 0;
-            col: root.vertical ? 0 : i;
+            row: floor(i / root.per-line);
+            col: Math.mod(i, root.per-line);
             ground: root.ground;
             highlighted: !self.chosen && item-touch.has-hover;
             // A narrow group elides the labels: keep each segment's content
@@ -97,7 +106,7 @@ export component ToggleGroup inherits NavigableFrame {
             horizontal-stretch: 1;
             min-width: 0px;
             // In a column, as high as a segment of a row.
-            height: Tokens.control-height - root.pad * 2;
+            height: root.segment;
             accessible-role: radio-button;
             accessible-label: item.label;
             accessible-checkable: true;
@@ -106,9 +115,8 @@ export component ToggleGroup inherits NavigableFrame {
 
             property <bool> chosen: item.id == root.selected-id;
             // Its place while chosen (one value, so one handler watches it).
-            property <{at: length, extent: length}> place: !self.chosen ? { at: -1px, extent: 0px }
-                : root.vertical ? { at: self.y, extent: self.height }
-                : { at: self.x, extent: self.width };
+            property <{x: length, y: length, width: length, height: length}> place: !self.chosen ? { x: -1px }
+                : { x: self.x, y: self.y, width: self.width, height: self.height };
             property <color> ink: self.chosen ? Tokens.on(root.ground).value-on-text : item-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
 
             // The chosen segment reports itself; the one that was chosen
@@ -116,8 +124,7 @@ export component ToggleGroup inherits NavigableFrame {
             function report() {
                 if (self.chosen) {
                     root.selected-index = i;
-                    root.selected-at = self.place.at;
-                    root.selected-extent = self.place.extent;
+                    root.selected-place = self.place;
                 } else if (root.selected-index == i) {
                     root.selected-index = -1;
                 }
@@ -129,13 +136,14 @@ export component ToggleGroup inherits NavigableFrame {
             // Directly in the segment, so it reports its content's width to
             // the group.
             HorizontalLayout {
-                padding-left: root.icon-only && root.vertical ? 0px : Tokens.spacing-medium;
+                padding-left: !root.icon-only ? Tokens.spacing-medium : root.vertical ? 0px
+                    : max(0px, round((root.segment - root.icon-size) / 2 / 1px) * 1px);
                 padding-right: self.padding-left;
                 alignment: center;
                 spacing: Tokens.spacing-small;
 
                 if item.has-icon: Rectangle {
-                    width: root.icon-only ? 16px : 14px;
+                    width: root.icon-size;
                     height: 100%;
 
                     Icon {
