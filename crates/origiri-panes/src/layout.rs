@@ -78,6 +78,13 @@ impl LayoutMetrics {
         (self.grid_unit * 0.2).round().max(4.0)
     }
 
+    /// Where in `viewport` the panes lie: half a [`split_gap`](Self::split_gap)
+    /// is left on every side, as each pane leaves on the sides it shares.
+    pub fn pane_area(&self, viewport: Rect) -> Rect {
+        let margin = self.split_gap() / 2.0;
+        viewport.inset(margin, margin, margin, margin)
+    }
+
     // PaneDrawer.qml: `railSize: StyleKit.Units.collapsedDrawerSize`, and
     // `Units.qml`: `collapsedDrawerSize = gridUnit * 1.8`.
     pub fn collapsed_drawer_size(&self) -> f32 {
@@ -277,10 +284,11 @@ pub fn layout_tree(
     view: LayoutView,
 ) -> Vec<PaneRect> {
     let mut out = Vec::new();
+    let area = metrics.pane_area(viewport);
     // The layout itself stays as it is, so there is nothing to undo; all of it
     // shows when what was maximized is gone.
     let maximized = view.maximized_leaf.and_then(|id| root.maximized(id));
-    layout_node(maximized.as_ref().unwrap_or(root), viewport, metrics, None, view, false, &mut out);
+    layout_node(maximized.as_ref().unwrap_or(root), area, metrics, None, view, false, &mut out);
     if maximized.is_some() {
         // Not the boundaries they are in the layout.
         out.retain(|r| r.kind != CellKind::Divider);
@@ -316,16 +324,18 @@ fn layout_overlay(
     };
     let (rail, column) = (rail.rect, rail.extra > 0.0);
     let gap = metrics.large_spacing();
+    let area = metrics.pane_area(viewport);
     // Along the axis it reaches out on.
-    let (rail_start, rail_size, end) = if column {
-        (rail.x, rail.w, viewport.w)
+    let (rail_start, rail_size, origin, length) = if column {
+        (rail.x, rail.w, area.x, area.w)
     } else {
-        (rail.y, rail.h, viewport.h)
+        (rail.y, rail.h, area.y, area.h)
     };
-    let room = (end - rail_size - gap * 2.0).max(0.0);
+    let end = origin + length;
+    let room = (length - rail_size - gap * 2.0).max(0.0);
     let size = overlay_size.unwrap_or(OVERLAY_SIZE).max(OVERLAY_MIN_SIZE).min(room);
     let far = rail_start + rail_size + gap;
-    let flipped = far + size > end && rail_start - gap - size >= 0.0;
+    let flipped = far + size > end && rail_start - gap - size >= origin;
     let start = if flipped { rail_start - gap - size } else { far.min(end - size) };
     let frame = if column {
         Rect::new(start, rail.y + gap, size, (rail.h - gap * 2.0).max(0.0))
@@ -842,6 +852,23 @@ mod tests {
         assert_eq!(LayoutMetrics::new(10.0).split_gap(), 4.0);
     }
 
+    /// The viewport whose panes fill `w` by `h` from the origin.
+    fn around(w: f32, h: f32) -> Rect {
+        let margin = LayoutMetrics::default().split_gap() / 2.0;
+        Rect::new(-margin, -margin, w + margin * 2.0, h + margin * 2.0)
+    }
+
+    #[test]
+    fn half_a_gap_is_left_around_the_panes() {
+        for grid_unit in [20.0, 40.0] {
+            let metrics = LayoutMetrics::new(grid_unit);
+            let half = metrics.split_gap() / 2.0;
+            let rects = layout_tree(&pane(1, "a"), Rect::new(0.0, 0.0, 200.0, 100.0), &metrics, LayoutView::default());
+            let leaf = rects.iter().find(|r| r.kind == CellKind::Leaf).unwrap().rect;
+            assert_eq!(leaf, Rect::new(half, half, 200.0 - half * 2.0, 100.0 - half * 2.0));
+        }
+    }
+
     fn pane(id: i32, view_type: &str) -> PaneNode {
         PaneNode::pane(id, view_type.to_string(), view_type.to_string())
     }
@@ -862,7 +889,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let content: Vec<_> = rects
             .iter()
@@ -913,7 +940,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let rail: Vec<_> = rects
             .iter()
@@ -939,7 +966,7 @@ mod tests {
     #[test]
     fn bare_pane_header_carries_no_owning_group() {
         let tree = pane(1, "board");
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(1), ..Default::default() });
+        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(1), ..Default::default() });
 
         let headers: Vec<_> = rects
             .iter()
@@ -971,7 +998,7 @@ mod tests {
                     },
                 ],
             };
-            let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 200.0), &LayoutMetrics::default(), LayoutView::default());
+            let rects = layout_tree(&tree, around(200.0, 200.0), &LayoutMetrics::default(), LayoutView::default());
             let frame = |id: i32| {
                 rects
                     .iter()
@@ -992,7 +1019,7 @@ mod tests {
                 assert_eq!(b.y - (a.y + a.h), 4.0, "gap between frames");
                 assert_eq!((div.y, div.h), (a.y + a.h, 4.0), "divider fills the gap");
             }
-            // Outer edges are untouched.
+            // The outer edges are the pane area's.
             assert_eq!((a.x, a.y), (0.0, 0.0));
         }
     }
@@ -1000,7 +1027,7 @@ mod tests {
     #[test]
     fn bare_pane_is_framed_like_a_group_body() {
         let tree = pane(1, "board");
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let frames: Vec<_> = rects
             .iter()
@@ -1027,7 +1054,7 @@ mod tests {
                 node: pane(1, "board"),
             }],
         };
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
         assert_eq!(
             rects
                 .iter()
@@ -1052,7 +1079,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(5), ..Default::default() });
+        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView { active_leaf: Some(5), ..Default::default() });
 
         let headers: Vec<_> = rects
             .iter()
@@ -1068,7 +1095,7 @@ mod tests {
     }
 
     #[test]
-    fn maximized_leaf_renders_alone_at_full_viewport() {
+    fn maximized_leaf_renders_alone_over_the_whole_pane_area() {
         let tree = PaneNode::Split {
             id: Some(0),
             orientation: "horizontal".into(),
@@ -1083,8 +1110,7 @@ mod tests {
                 },
             ],
         };
-        let viewport = Rect::new(0.0, 0.0, 200.0, 100.0);
-        let rects = layout_tree(&tree, viewport, &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(2), ..Default::default() });
+        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(2), ..Default::default() });
 
         // Only pane 2's own subtree renders -- pane 1 is entirely absent,
         // not just visually hidden.
@@ -1095,7 +1121,7 @@ mod tests {
             .collect();
         assert_eq!(content.len(), 1);
         assert_eq!(content[0].id, 2);
-        // Full viewport width (less the frame's 2px side margins), not its
+        // All of the pane area's width (less the frame's 2px side margins), not its
         // original 100px half-share.
         assert_eq!(content[0].rect.w, 196.0);
     }
@@ -1103,7 +1129,7 @@ mod tests {
     #[test]
     fn unresolvable_maximized_id_falls_back_to_the_whole_tree() {
         let tree = pane(1, "board");
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 100.0, 100.0), &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(999), ..Default::default() });
+        let rects = layout_tree(&tree, around(100.0, 100.0), &LayoutMetrics::default(), LayoutView { maximized_leaf: Some(999), ..Default::default() });
         assert!(
             rects
                 .iter()
@@ -1125,7 +1151,7 @@ mod tests {
                 },
             ],
         };
-        let rects = layout_tree(&tree, Rect::new(0.0, 0.0, 200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
+        let rects = layout_tree(&tree, around(200.0, 100.0), &LayoutMetrics::default(), LayoutView::default());
 
         let labels: Vec<_> = rects
             .iter()

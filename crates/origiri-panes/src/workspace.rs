@@ -339,6 +339,14 @@ impl WindowPanes {
             None => DragSource::Standalone { node_id: node },
         };
         let rects = self.rects(metrics, true);
+        // On the margin around the panes it is at the edge of the nearest one.
+        let window = Rect::new(0.0, 0.0, self.area.w, self.area.h);
+        let panes = metrics.pane_area(window);
+        let (x, y) = if window.contains(x, y) {
+            (x.max(panes.x).min(panes.x + panes.w), y.max(panes.y).min(panes.y + panes.h))
+        } else {
+            (x, y)
+        };
         let strip = find_tab_strip_target(&rects, x, y)
             .filter(|_| !self.find(node).is_some_and(PaneNode::is_toolbar));
         let target = if let Some((group, index)) = strip {
@@ -1155,7 +1163,7 @@ mod tests {
         // On the left part of the canvas: beside it.
         panes.apply(MAIN, PaneEvent::DragMove { node: 5, group: None, x: 60.0, y: 400.0 });
         let mark = panes.drop_mark(MAIN).unwrap();
-        assert!(!mark.joins && mark.rect.x < 1.0);
+        assert!(!mark.joins && mark.rect.x == 2.0);
         assert!(panes.apply(MAIN, PaneEvent::DragEnd));
         assert_eq!(panes.drop_mark(MAIN), None);
         let canvas = cell(&panes, CellKind::Content, "canvas").rect;
@@ -1165,6 +1173,15 @@ mod tests {
         let tab = cell(&panes, CellKind::TabLabel, "brushes").rect;
         assert!(drag(&mut panes, 5, None, tab.x + tab.w - 5.0, tab.y + 5.0));
         assert_eq!(cell(&panes, CellKind::TabLabel, "layers").index, 2);
+    }
+
+    #[test]
+    fn a_drag_to_the_very_edge_of_the_window_lands_there() {
+        for (node, x, y) in [(5, 0.0, 400.0), (2, 1000.0, 400.0), (5, 500.0, 0.0), (5, 500.0, 800.0)] {
+            let mut panes = panes();
+            panes.apply(MAIN, PaneEvent::DragMove { node, group: None, x, y });
+            assert!(panes.drop_mark(MAIN).is_some(), "at {x}, {y}");
+        }
     }
 
     #[test]
@@ -1356,9 +1373,9 @@ mod tests {
     #[test]
     fn toolbars_lie_across_their_split_and_take_no_share_of_it() {
         let mut panes = with_toolbars();
-        assert_eq!(bar(&panes, "options"), (Rect::new(0.0, 0.0, 1000.0, 40.0), false));
+        assert_eq!(bar(&panes, "options"), (Rect::new(2.0, 2.0, 996.0, 40.0), false));
         let (tools, column) = bar(&panes, "tools");
-        assert!(column && tools.w == 40.0 && tools.y == 44.0, "{tools:?}");
+        assert!(column && tools.w == 40.0 && tools.y == 46.0, "{tools:?}");
         let sizes = |panes: &Panes| ["canvas", "colors"].map(|v| cell(panes, CellKind::Content, v).rect.w);
         let [canvas, colors] = sizes(&panes);
         assert!((canvas / colors - 7.0 / 3.0).abs() < 0.1, "{canvas} {colors}");
