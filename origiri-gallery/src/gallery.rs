@@ -6,8 +6,9 @@ use origiri_panes::pane_tree::{GroupChild, PaneNode, SplitChild};
 use origiri_panes::registry::{ViewDef, ViewRegistry};
 use origiri_panes::workspace::{MAIN, PaneEvent, PaneLock, Panes};
 use origiri_theme::palette::RgbColor;
+use origiri_theme::palette::presets::SchemeVariant;
 use origiri_theme::{
-    Accent, AnimationSpeed, BorderWidth, ColorScheme, CornerRadius, Look, MaterialChoice, Mode,
+    Accent, AnimationSpeed, BorderWidth, ColorScheme, Coloring, CornerRadius, Look, MaterialChoice,
     ThemeSettings, WindowMaterial,
 };
 use origiri_workspace::Workspace;
@@ -340,38 +341,27 @@ fn parse_material(mode: &str) -> MaterialChoice {
     }
 }
 
-/// The settings page's mode picker id for `settings`.
-fn mode_id(settings: &ThemeSettings) -> &'static str {
-    match (&settings.look, settings.mode) {
-        (
-            Look::Scheme {
-                dark: Some(pin), ..
-            },
-            Mode::Dark,
-        ) if pin == RICE_CARD => RICE_CARD,
-        (_, Mode::Dark) => "dark",
-        (_, Mode::Light) => "light",
-        (_, Mode::System) => "system",
-    }
-}
-
-/// The settings page's look picker id for `look`.
-fn look_id(look: &Look) -> String {
-    match look {
-        Look::Scheme { id, .. } => id.clone(),
-        Look::Material(_) => "material".into(),
-        Look::Native => "native".into(),
-    }
-}
-
-/// The Origiri scheme's bicolor dark variant, offered as its own mode entry.
-const RICE_CARD: &str = "rice-card";
-
 /// Shows `appearance`'s settings on the settings page's pickers.
 fn show_settings(app: &AppWindow, appearance: &theme::Appearance) {
     let settings = appearance.settings();
-    app.set_settings_scheme(look_id(&settings.look).into());
-    app.set_settings_variant(mode_id(&settings).into());
+    let (scheme, variant) = match &settings.look {
+        Look::Fixed(Coloring::Scheme(variant)) => (variant.scheme().id, Some(*variant)),
+        Look::Fixed(Coloring::Material(_)) => ("material", None),
+        Look::LightDark { .. } => ("light-dark", None),
+        Look::System => ("system", None),
+    };
+    let variants: Vec<crate::ToggleItem> = variant
+        .iter()
+        .flat_map(|chosen| chosen.scheme().variants)
+        .map(|info| crate::ToggleItem {
+            id: info.id.into(),
+            label: info.name.into(),
+            ..Default::default()
+        })
+        .collect();
+    app.set_settings_scheme(scheme.into());
+    app.set_settings_variants(ModelRc::new(VecModel::from(variants)));
+    app.set_settings_variant(variant.map_or("", |variant| variant.info().id).into());
     show_accent(app, settings.accent, appearance.system().accent);
 }
 
@@ -410,21 +400,20 @@ fn setup_settings(app: &AppWindow, appearance: &theme::Appearance, on_theme_chan
 
     app.on_set_scheme(on_value(|st, id| {
         st.look = match id {
-            "native" => Look::Native,
-            id => Look::scheme(id),
+            "system" => Look::System,
+            "light-dark" => Look::default(),
+            id => SchemeVariant::all()
+                .find(|variant| variant.scheme().id == id)
+                .map_or(Look::System, |variant| Look::Fixed(variant.into())),
         };
     }));
 
     app.on_set_variant(on_value(|st, id| {
-        let pin = (id == RICE_CARD).then(|| RICE_CARD.to_string());
-        if let Look::Scheme { dark, .. } = &mut st.look {
-            *dark = pin;
+        if let Look::Fixed(Coloring::Scheme(shown)) = st.look
+            && let Some(variant) = SchemeVariant::from_id(&format!("{}/{id}", shown.scheme().id))
+        {
+            st.look = Look::Fixed(variant.into());
         }
-        st.mode = match id {
-            "light" => Mode::Light,
-            "system" => Mode::System,
-            _ => Mode::Dark,
-        };
     }));
 
     app.on_set_accent(on_value(|st, hex| {

@@ -22,7 +22,7 @@ impl ColorScheme {
 }
 
 /// The platform an app runs on. It selects which look
-/// [`Look::Native`](crate::Look::Native) stands for.
+/// [`Look::System`](crate::Look::System) stands for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Platform {
     Windows,
@@ -131,6 +131,19 @@ pub struct Environment {
     pub platform: Platform,
     pub system: SystemAppearance,
     pub materials: MaterialSupport,
+}
+
+impl Environment {
+    /// Whether the system has colors of its own to show. Where it has none
+    /// (a Linux desktop that publishes no palette),
+    /// [`Look::System`](crate::Look::System) shows Origiri's.
+    pub fn has_own_colors(&self) -> bool {
+        match self.platform {
+            Platform::Windows | Platform::MacOS => true,
+            Platform::Linux => self.system.desktop_palette.is_some(),
+            Platform::Other => false,
+        }
+    }
 }
 
 impl Default for Environment {

@@ -15,7 +15,7 @@ pub const UI_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/ui");
 
 mod theme;
 
-pub use theme::{ACCENT_SWATCHES, LookPreview, NATIVE, ThemeChoice, look_previews};
+pub use theme::{ACCENT_SWATCHES, LookPreview, ThemeChoice, look_previews};
 
 /// Whether a setting described by `words` is one the user searches for with
 /// `text`: every word of the text is part of the description, in any order

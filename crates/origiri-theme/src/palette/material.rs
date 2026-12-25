@@ -6,6 +6,7 @@ use mcu_dynamiccolor::{
 };
 use mcu_hct::Hct;
 
+use crate::environment::ColorScheme;
 use crate::palette::RgbColor;
 use crate::tokens::{ColorTokens, GroundTokens, Rgba};
 
@@ -34,11 +35,12 @@ pub enum MaterialSpecVersion {
     Spec2025,
 }
 
-/// A Material look: everything that generates its palette except the mode,
-/// which resolution supplies.
+/// A Material look: everything that generates its palette.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MaterialLook {
     pub seed: RgbColor,
+    /// Whether its colors are light or dark.
+    pub color_scheme: ColorScheme,
     pub variant: MaterialVariant,
     /// Contrast level: -1.0 (reduced), 0.0 (standard default), 0.5 (medium), 1.0 (high).
     pub contrast: f64,
@@ -49,6 +51,7 @@ impl Default for MaterialLook {
     fn default() -> Self {
         Self {
             seed: RgbColor::new(0x67, 0x50, 0xa4), // M3 baseline purple
+            color_scheme: ColorScheme::Light,
             variant: MaterialVariant::TonalSpot,
             contrast: 0.0,
             spec_version: MaterialSpecVersion::default(),
@@ -98,7 +101,6 @@ pub fn rgba_to_rgb(rgba: Rgba) -> RgbColor {
 /// Resolves a full set of `ColorTokens` using Material Design 3 dynamic color algorithms.
 pub fn resolve_material_colors(
     settings: &MaterialLook,
-    is_dark: bool,
     ground_tokens_fn: impl Fn(RgbColor, RgbColor, RgbColor) -> GroundTokens,
 ) -> ColorTokens {
     static SPEC_2021: ColorSpecDelegateImpl2021 = ColorSpecDelegateImpl2021;
@@ -112,7 +114,7 @@ pub fn resolve_material_colors(
     let scheme = create_dynamic_scheme(
         hct,
         settings.variant,
-        is_dark,
+        settings.color_scheme.is_dark(),
         settings.contrast,
         settings.spec_version,
     );
@@ -170,7 +172,7 @@ pub fn resolve_material_colors(
     //   `background` = M3 `surface` (Tone 4),
     //   `surface` = `surface_container` (Tone 9),
     //   `surface_raised` = `surface_container_highest` (tinted Tone 15 cards).
-    let (background, surface_role, surface_raised) = if is_dark {
+    let (background, surface_role, surface_raised) = if settings.color_scheme.is_dark() {
         (m3_surface, surface_container, surface_container_highest)
     } else {
         (
@@ -285,8 +287,11 @@ mod tests {
 
     #[test]
     fn test_material_generation() {
-        let look = MaterialLook::default();
-        let tokens = resolve_material_colors(&look, true, dummy_ground_tokens);
+        let look = MaterialLook {
+            color_scheme: ColorScheme::Dark,
+            ..MaterialLook::default()
+        };
+        let tokens = resolve_material_colors(&look, dummy_ground_tokens);
         assert_eq!(tokens.primary.a, 255);
         assert_eq!(tokens.tertiary.a, 255);
         assert_eq!(tokens.surface_container_lowest.a, 255);
@@ -300,11 +305,11 @@ mod tests {
             resolve_material_colors(
                 &MaterialLook {
                     seed,
+                    color_scheme: ColorScheme::Light,
                     variant,
                     contrast: 0.0,
                     spec_version: MaterialSpecVersion::Spec2025,
                 },
-                false,
                 dummy_ground_tokens,
             )
         };
@@ -325,23 +330,23 @@ mod tests {
     #[test]
     fn spec2025_contrast_adjusts_m3_ground_and_accent_tokens() {
         let seed = RgbColor::new(0x67, 0x50, 0xa4);
-        let resolve_at = |is_dark: bool, contrast: f64| {
+        let resolve_at = |color_scheme: ColorScheme, contrast: f64| {
             resolve_material_colors(
                 &MaterialLook {
                     seed,
+                    color_scheme,
                     variant: MaterialVariant::TonalSpot,
                     contrast,
                     spec_version: MaterialSpecVersion::Spec2025,
                 },
-                is_dark,
                 dummy_ground_tokens,
             )
         };
 
-        for is_dark in [false, true] {
-            let std_c = resolve_at(is_dark, 0.0);
-            let med_c = resolve_at(is_dark, 0.5);
-            let high_c = resolve_at(is_dark, 1.0);
+        for color_scheme in [ColorScheme::Light, ColorScheme::Dark] {
+            let std_c = resolve_at(color_scheme, 0.0);
+            let med_c = resolve_at(color_scheme, 0.5);
+            let high_c = resolve_at(color_scheme, 1.0);
 
             assert_ne!(std_c.on_background.divider, med_c.on_background.divider);
             assert_ne!(med_c.on_background.divider, high_c.on_background.divider);
@@ -354,9 +359,9 @@ mod tests {
         }
 
         // Light mode `on_surface_variant` steps at both Medium (0.5) and High (1.0).
-        let light_std = resolve_at(false, 0.0);
-        let light_med = resolve_at(false, 0.5);
-        let light_high = resolve_at(false, 1.0);
+        let light_std = resolve_at(ColorScheme::Light, 0.0);
+        let light_med = resolve_at(ColorScheme::Light, 0.5);
+        let light_high = resolve_at(ColorScheme::Light, 1.0);
         assert_ne!(
             light_std.on_background.text_secondary,
             light_med.on_background.text_secondary

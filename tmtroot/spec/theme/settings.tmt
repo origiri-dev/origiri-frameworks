@@ -11,20 +11,18 @@
 `` pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme
 ```
 
-==[ What the user chooses: three axes ]
+==[ What the user chooses: two axes ]
 
-A theme choice is three independent axes. Each word a user sees means one thing on one axis.
+A theme choice is two independent axes. Each word a user sees means one thing on one axis.
 
-- **Look** (a named scheme, Material, Native): which visual design. It decides the palette, the default accent, the shape and the window material.
-- **Mode** (Light, Dark, System): which of the look's two modes.
+- **Look** (System, Fixed, Light and Dark): which visual design. It decides the palette, the default accent, the shape and the window material.
 - **Accent** (Look, System, a custom color): which accent color.
 
-**Native** is a look: the design of the platform the app runs on. **System** means "as the OS reports it" and is a value of the Mode and Accent axes only. Because the axes are independent, every combination is meaningful: the Origiri look with the system's mode and accent, the native look forced dark, a custom accent on the native look.
+**System** means "as the OS shows it" on both. There is no light/dark axis: a palette is itself light or dark (or, like Origiri's rice cards on seaweed, a bit of both), and most have no counterpart of the other kind. Forcing one onto a palette that has none could only show some other palette in its place. What follows the system is therefore a pair of palettes the user picks, one for either.
 
 ```rust
 `` pub struct ThemeSettings {
 ``     pub look: Look,
-``     pub mode: Mode,
 ``     pub accent: Accent,
 ``     /// `None` takes the look's own value.
 ``     pub corner_radius: Option<CornerRadius>,
@@ -37,25 +35,29 @@ A theme choice is three independent axes. Each word a user sees means one thing 
 `` }
 ``
 `` pub enum Look {
-``     /// A scheme from the catalogue. `dark` / `light` pin one of its variants
-``     /// for that mode; `None` takes the scheme's declared default.
-``     Scheme { id: String, dark: Option<String>, light: Option<String> },
-``     /// A palette generated from a seed color.
-``     Material(MaterialLook), // seed, variant, contrast, spec version: no mode
-``     /// The platform's own look (see below).
-``     Native,
+``     /// What the system shows now (see below).
+``     System,
+``     /// One coloring, whatever the system shows.
+``     Fixed(Coloring),
+``     /// One while the system is light, another while it is dark.
+``     LightDark { light: Coloring, dark: Coloring },
 `` }
 ``
-`` pub enum Mode { Light, Dark, System }
+`` pub enum Coloring {
+``     /// A variant of a scheme in the catalogue.
+``     Scheme(SchemeVariant),
+``     /// A palette generated from a seed color.
+``     Material(MaterialLook),
+`` }
 ``
 `` pub enum Accent { Look, System, Custom(RgbColor) }
 ``
 `` pub enum MaterialChoice { FromLook, None, Use(WindowMaterial) }
 ```
 
-`ThemeSettings::default()` is the Origiri look, `Mode::System`, `Accent::Look`, no shape overrides and `MaterialChoice::FromLook`.
+`ThemeSettings::default()` is Origiri's own light and dark (`Look::LightDark`), `Accent::Look`, no shape overrides and `MaterialChoice::FromLook`.
 
-Mode is applied by resolution, never stored inside a look: a Material look has no `is_dark` of its own, and a scheme is chosen as a whole, its variant for each mode following from it.
+The two colorings of `LightDark` are free: they need not be of one scheme, nor the one for a light system be light.
 
 ==[ The environment ]
 
@@ -72,26 +74,25 @@ Mode is applied by resolution, never stored inside a look: a Material look has n
 
 ==[ Looks ]
 
-A look decides four things: the palette for each mode, the default accent, the shape (corner radius, border width) and the window material it prefers. Shape is part of the look: a look whose controls are rounder or flatter than Origiri's changes the shape tokens, not only the colors.
+A look decides four things: the palette, the default accent, the shape (corner radius, border width) and the window material it prefers. Shape is part of the look: a look whose controls are rounder or flatter than Origiri's changes the shape tokens, not only the colors.
 
 ===[ Schemes ]
 
-Every scheme in the catalogue declares:
+A scheme is a family. Every scheme in the catalogue declares:
 
-- its variants, each tagged with the `ColorScheme` it is for;
-- a default dark variant and a default light variant. Both are required, so `Mode::System` always has a variant to switch to; a test enforces this for the whole catalogue;
+- its variants, each tagged with whether it is light or dark (`ColorScheme`), which window decorations follow. A family has as many of either as it likes;
 - its shape (a `CornerRadius` and a `BorderWidth` step);
 - its preferred window material, or none.
 
-The scheme decides which variant a mode maps to. An app never maps modes to variant ids itself.
+What is chosen is one variant, a `SchemeVariant`. It is stored by its id, `scheme/variant` (`catppuccin/mocha`), and only `SchemeVariant::from_id` can fail: a look that exists always resolves, with nothing to fall back to.
 
 ===[ Material ]
 
-The palette is generated from the `MaterialLook` (`seed`, `variant`, `contrast`, `spec_version`), dark or light as the resolved mode says. Since the palette grows from the seed, the accent axis chooses the seed: `Accent::Look` keeps the look's own, `System` and `Custom` replace it. Shape is Origiri's; no preferred window material.
+The palette is generated from the `MaterialLook` (`seed`, `color_scheme`, `variant`, `contrast`, `spec_version`). Since the palette grows from the seed, the accent axis chooses the seed: `Accent::Look` keeps the look's own, `System` and `Custom` replace it. Shape is Origiri's; no preferred window material.
 
-===[ Native ]
+===[ System ]
 
-`Look::Native` stands for one look per `Environment::platform`:
+`Look::System` stands for one look per `Environment::platform`, light or dark as the system is:
 
 @table[[ Platform ][ Palette ][ Shape ][ Preferred material ]
 [ Windows ][ the Fluent scheme                            ][ Fluent's    ][ Mica                      ]
@@ -99,9 +100,9 @@ The palette is generated from the `MaterialLook` (`seed`, `variant`, `contrast`,
 [ Linux   ][ the desktop palette, else the Origiri scheme ][ Origiri's   ][ none                      ]
 [ Other ][ the Origiri scheme ][ Origiri's ][ none ]]
 
-On Linux `Mode::System` means the mode the desktop palette was written for (`DesktopPalette::color_scheme`), not the portal's light/dark preference: the palette is what the desktop looks like, and the two are set by different programs and can disagree. Without a desktop palette it is the portal's preference. So a native look that follows the system always shows the desktop palette when there is one.
+On Linux the desktop palette is shown as it is, light or dark as it was written (`DesktopPalette::color_scheme`), whatever the portal's light/dark preference says: the palette is what the desktop looks like, and the two are set by different programs and can disagree. Its own accent is the desktop's selection color (`DesktopPalette::accent`), else Origiri's.
 
-`Mode::Light` and `Mode::Dark` use the desktop palette only when it was written for that mode. The palette's own accent is the desktop's selection color (`DesktopPalette::accent`), else the Origiri variant's. Forcing the opposite mode falls back to the Origiri variant for that mode, since the desktop published no palette for it. Linux desktops do not share one platform design and those that publish no palette expose only mode and accent, so Linux has no fixed native scheme of its own.
+Linux desktops do not share one platform design. One that publishes no palette has no colors to show, so Origiri's stand in, as the portal's preference says. `Environment::has_own_colors` tells an app which of the two is on show, so that its settings screen can say so.
 
 The Cupertino scheme and the macOS window material are part of this design; they arrive with the Cupertino palette and the macOS integration crate (`origiri-macos`).
 
@@ -127,4 +128,4 @@ The colors drawn on the window's ground resolve over the backdrop (the window ba
 
 ==[ Persistence ]
 
-`ThemeSettings` is plain data with no persistence of its own. An app that remembers the user's theme stores the three axes separately, as the user chose them.
+`ThemeSettings` is plain data with no persistence of its own. An app that remembers the user's theme stores the two axes separately, as the user chose them.

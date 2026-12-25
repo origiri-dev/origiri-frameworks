@@ -1,5 +1,5 @@
-//! Origiri's theme: what the user chooses ([`ThemeSettings`]: a look, a
-//! mode and an accent), the facts about where the app runs
+//! Origiri's theme: what the user chooses ([`ThemeSettings`]: a look and an
+//! accent), the facts about where the app runs
 //! ([`Environment`]), and the design tokens resolved from both
 //! ([`resolve`] → [`ResolvedTheme`]).
 //!
@@ -25,7 +25,8 @@ pub use environment::{
 };
 pub use palette::material::{MaterialLook, MaterialSpecVersion, MaterialVariant};
 pub use settings::{
-    Accent, AnimationSpeed, BorderWidth, CornerRadius, Look, MaterialChoice, Mode, ThemeSettings,
+    Accent, AnimationSpeed, BorderWidth, Coloring, CornerRadius, Look, MaterialChoice,
+    ThemeSettings,
 };
 pub use tokens::{
     AnimationTokens, ColorTokens, GroundTokens, ResolvedTheme, Rgba, ShapeTokens, SpacingTokens,

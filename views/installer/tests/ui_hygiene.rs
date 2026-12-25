@@ -10,7 +10,8 @@ use origiri_installer::{
     Component, DataLocation, DataRole, Destination, InstallerSpec, KnownFolder, Lang,
     PreviewBackend, PreviewScenario, Session, Text, UserData, slint_state,
 };
-use origiri_theme::{Environment, Mode, ThemeSettings};
+use origiri_theme::palette::presets::origiri;
+use origiri_theme::{ColorScheme, Environment, Look, ThemeSettings};
 use slint::{Brush, Color, Model};
 
 const UI_CONTROL_GLYPHS: [char; 13] = [
@@ -32,26 +33,26 @@ const THIN_BY_DESIGN: &[&str] = &["ResizeEdges", "TableView::grip", "ScrollBar"]
 const ALWAYS_ANIMATED: &[&str] = &["ProgressBar"];
 
 struct OrigiriTheme {
-    mode: Mode,
+    color_scheme: ColorScheme,
 }
 
 impl OrigiriTheme {
     fn light_and_dark() -> [OrigiriTheme; 2] {
         [
-            OrigiriTheme { mode: Mode::Dark },
-            OrigiriTheme { mode: Mode::Light },
+            OrigiriTheme { color_scheme: ColorScheme::Dark },
+            OrigiriTheme { color_scheme: ColorScheme::Light },
         ]
     }
 }
 
 impl Condition for OrigiriTheme {
     fn label(&self) -> String {
-        mode_label(self.mode).to_string()
+        scheme_label(self.color_scheme).to_string()
     }
 
     fn prepare(&self, stage: &mut Stage) -> Result<(), String> {
         let settings = ThemeSettings {
-            mode: self.mode,
+            look: Look::Fixed(origiri(self.color_scheme).into()),
             ..ThemeSettings::default()
         };
         let resolved = origiri_theme::resolve(&settings, &Environment::default());
@@ -322,11 +323,10 @@ fn slint_state_macro_populates_every_field() {
 }
 
 /// A theme condition's label, which names its golden files (`@dark`, `@light`).
-fn mode_label(mode: Mode) -> &'static str {
-    match mode {
-        Mode::Dark => "dark",
-        Mode::Light => "light",
-        Mode::System => "system",
+fn scheme_label(scheme: ColorScheme) -> &'static str {
+    match scheme {
+        ColorScheme::Dark => "dark",
+        ColorScheme::Light => "light",
     }
 }
 

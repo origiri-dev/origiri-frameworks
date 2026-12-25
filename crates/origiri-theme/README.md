@@ -2,20 +2,21 @@
 
 Origiri's theme, as pure Rust with no UI-toolkit dependency:
 
-- `ThemeSettings` -- what the user chooses, on three independent axes: the
-  look (a scheme, Material, or Native: the platform's own look), the mode
-  (Light, Dark, System) and the accent (the look's own, the system's, or a
-  custom color), plus shape overrides, window material, motion and UI scale.
+- `ThemeSettings` -- what the user chooses, on two independent axes: the
+  look (what the system shows, one coloring for good, or one for a light
+  system and one for a dark one) and the accent (the look's own, the system's,
+  or a custom color), plus shape overrides, window material, motion and UI scale.
   Plain data; an app that remembers the user's choice stores the axes itself.
 - `Environment` -- where the app runs: the platform, what the system reports
   (`SystemAppearance`: color scheme, accent, desktop palette) and which
   window materials can be shown. Plain data, built by hand in tests.
 - `resolve(&ThemeSettings, &Environment) -> ResolvedTheme` -- concrete
-  color, shape, spacing and animation tokens, the resolved mode and the
-  window material shown. Push `ResolvedTheme::presented()` onto the `Tokens`
+  color, shape, spacing and animation tokens, whether it is light or dark, and
+  the window material shown. Push `ResolvedTheme::presented()` onto the `Tokens`
   global from `origiri`'s `ui/tokens.slint`.
 - `palette::presets::SCHEMES` -- the scheme catalogue. Each scheme declares
-  its variant for each mode, its shape and its preferred window material.
+  its variants, its shape and its preferred window material; a `SchemeVariant`
+  is one of them.
 - `system` (feature `system`) -- reads and watches the user's appearance
   preferences from the OS.
 

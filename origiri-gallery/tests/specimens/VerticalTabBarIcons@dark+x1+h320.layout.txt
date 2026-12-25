@@ -1,0 +1,27 @@
+VerticalLayout#1 VerticalLayout (0, 0) 80x320 layout=VerticalLayout
+VerticalTabBar#1 VerticalTabBar (16, 16) 48x96 role=TabList
+NavigableFrame::nav Navigable (16, 16) 48x96
+VerticalTabBar::marker Rectangle (16, 48) 2x32
+VerticalTabBar::column VerticalLayout (16, 16) 48x96 layout=VerticalLayout
+Wash#1 Wash (16, 16) 48x32 role=Tab label="General"
+#1  (16, 16) 48x32
+TabLabel#1 TabLabel (16, 16) 48x32 layout=HorizontalLayout
+Rectangle#1 Rectangle (32, 16) 16x32
+Icon#1 Icon (32, 24) 16x16 role=Image
+VerticalTabBar::tab-touch PressArea (16, 16) 48x32
+#2  (16, 16) 48x32
+Wash#2 Wash (16, 48) 48x32 role=Tab label="Appearance"
+#3  (16, 48) 48x32
+TabLabel#2 TabLabel (16, 48) 48x32 layout=HorizontalLayout
+Rectangle#2 Rectangle (32, 48) 16x32
+Icon#2 Icon (32, 56) 16x16 role=Image
+VerticalTabBar::tab-touch PressArea (16, 48) 48x32
+#4  (16, 48) 48x32
+Wash#3 Wash (16, 80) 48x32 role=Tab label="Keyboard"
+#5  (16, 80) 48x32
+TabLabel#3 TabLabel (16, 80) 48x32 layout=HorizontalLayout
+Rectangle#3 Rectangle (32, 80) 16x32
+Icon#3 Icon (32, 88) 16x16 role=Image
+VerticalTabBar::tab-touch PressArea (16, 80) 48x32
+#6  (16, 80) 48x32
+#7  (16, 16) 0x0

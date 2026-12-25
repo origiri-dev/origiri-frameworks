@@ -10,8 +10,8 @@ resolution, no UI toolkit) and its windows.
   window, `set_settings`, `set_adjust`, `system_changed`, `resolved`. Every
   change resolves once and pushes to every attached window.
 - Feature `system` -- detects the OS's appearance preferences and follows
-  them exactly while the theme depends on them (mode or accent set to System,
-  the Native look, or a window material shown).
+  them exactly while the theme depends on them (a look or accent that follows
+  the system, or a window material shown).
 - Feature `winit` -- `window_attributes` (the winit window-attributes hook)
   and the window materials drawn behind each attached window. The app picks
   the Slint renderer.

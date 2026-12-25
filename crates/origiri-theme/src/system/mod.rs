@@ -4,7 +4,7 @@
 //!
 //! Only readings: the color scheme, the accent and, where the desktop
 //! publishes one, its full palette. What a platform looks like is a look
-//! ([`Look::Native`](crate::Look::Native)), not something read here.
+//! ([`Look::System`](crate::Look::System)), not something read here.
 
 #[cfg(target_os = "linux")]
 mod portal;

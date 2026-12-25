@@ -12,6 +12,7 @@
 `SettingsFrame` has the search field and the list of sections on the left, and the app's pages beside them. Where it is narrow the list shows only icons, so a settings pane can be docked beside other panes.
 
 - A page is a column of `SettingRow`s, some under a `SettingGroup` heading. Labels and controls line up in two columns.
+- The sections are a `VerticalTabBar`; while the search shows all pages, none of its tabs is current.
 - A section that is an editor of its own (keyboard shortcuts) is a view: it takes the place of the pages and brings its own search.
 
 ==[ Search ]
@@ -20,4 +21,4 @@ Searching shows the matching rows of all pages, whatever section is chosen, and 
 
 ==[ The theme ]
 
-`ThemeChoice` is the user's theme in names, to store as it is and to bind to controls. Unknown names mean the default, so a file from another version loads. `LookPicker` shows each look as a picture in its own colors, for the mode in use.
+`ThemeChoice` is the user's theme in names, to store as it is and to bind to controls. Unknown names mean the default, so a file from another version loads. `LookSettings` is the rows that choose a look: the system's, one variant for good, or one for a light system and one for a dark one. Each variant is a picture in its own colors (`LookPicker`), and every one in the catalogue can be chosen for either. Where the system has no colors of its own the row says that Origiri's are shown.

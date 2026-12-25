@@ -42,7 +42,7 @@ It declares `Theme`, a marker type local to the app, and implements `origiri_app
 
 The system is watched exactly while the result depends on it:
 
-- the settings read it (`Mode::System`, `Accent::System`, `Look::Native`), or
+- the settings read it (`Look::System`, `Look::LightDark`, `Accent::System`), or
 - a window material is shown, since the material's own tint follows the OS by itself.
 
 The watch starts and stops as `set_settings` changes this; an app never starts one itself. Snapshots arrive on a background thread and are handed to the UI thread with `slint::invoke_from_event_loop`.
@@ -63,9 +63,9 @@ Without the feature, no material is ever supported and everything else works unc
 ==[ Features ]
 
 @table[[ Feature ][ Adds ]
-[ `system` ][ detecting and watching the system (`origiri-theme/system`). Without it the environment's system part is the default, and `Mode::System` / `Accent::System` behave as an OS that reports nothing. ]
+[ `system` ][ detecting and watching the system (`origiri-theme/system`). Without it the environment's system part is the default, and what reads it behaves as an OS that reports nothing. ]
 [ `winit` ][ the window-attributes hook and window materials ]]
 
 ==[ Specimens ]
 
-Specimen runs set tokens by property name on an interpreted stage, not through generated types. `origiri-appearance` gives the resolved tokens by name (`named_tokens(&ResolvedTheme)`) (colors as `presented()`, then the scalar tokens), so every specimen suite uses the same list as the live app. A specimen condition is a `ThemeSettings` plus a hand-built `Environment`, so a suite can cover every look, mode and platform on one host.
+Specimen runs set tokens by property name on an interpreted stage, not through generated types. `origiri-appearance` gives the resolved tokens by name (`named_tokens(&ResolvedTheme)`) (colors as `presented()`, then the scalar tokens), so every specimen suite uses the same list as the live app. A specimen condition is a `ThemeSettings` plus a hand-built `Environment`, so a suite can cover every look and platform on one host.

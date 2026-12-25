@@ -6,7 +6,7 @@ import {
     SectionLabel,
     ColorSwatchRow,
     StatusBar,
-    ToggleGroup,
+    ToggleGroup, ToggleItem,
 } from "@origiri/widgets.slint";
 import { PageHeader } from "../page_header.slint";
 
@@ -15,6 +15,8 @@ export component SettingsPage inherits Rectangle {
 
     in-out property <string> current-scheme: "origiri";
     in-out property <string> current-variant: "dark";
+    // Of the current scheme; none while the system decides.
+    in property <[ToggleItem]> variants: [];
     // "system", "default" (the theme's own) or "custom" (a swatch).
     in-out property <string> current-accent-mode: "default";
     // The accent in effect as a color (transparent: the theme's own).
@@ -80,7 +82,7 @@ export component SettingsPage inherits Rectangle {
 
                 AdaptiveToggleGroup {
                     width: 100%;
-                    items: [{ id: "native", label: "Native" }, { id: "origiri", label: "Origiri" }, { id: "fluent", label: "Fluent" }, { id: "cupertino", label: "Cupertino" }, { id: "blender", label: "Blender" }, { id: "tokyonight", label: "TokyoNight" }, { id: "catppuccin", label: "Catppuccin" }, { id: "flexoki", label: "Flexoki" }];
+                    items: [{ id: "system", label: "System" }, { id: "light-dark", label: "Light and Dark" }, { id: "origiri", label: "Origiri" }, { id: "fluent", label: "Fluent" }, { id: "cupertino", label: "Cupertino" }, { id: "blender", label: "Blender" }, { id: "tokyonight", label: "TokyoNight" }, { id: "catppuccin", label: "Catppuccin" }, { id: "flexoki", label: "Flexoki" }];
                     selected-id <=> root.current-scheme;
                     selected(id) => {
                         root.set-scheme(id);
@@ -135,18 +137,25 @@ export component SettingsPage inherits Rectangle {
                         }
                     }
                 }
-                SectionLabel { text: "Mode"; }
+                if root.variants.length > 0: VerticalLayout {
+                    spacing: Tokens.spacing-medium;
 
-                ToggleGroup {
-                    items: root.current-scheme == "origiri"
-                        ? [{ id: "system", label: "System" }, { id: "dark", label: "Dark" }, { id: "rice-card", label: "Dark (rice card)" }, { id: "light", label: "Light" }]
-                        : [{ id: "system", label: "System" }, { id: "dark", label: "Dark" }, { id: "light", label: "Light" }];
-                    selected-id <=> root.current-variant;
-                    selected(id) => {
-                        root.set-variant(id);
-                        root.status = "Mode: " + id;
+                    SectionLabel { text: "Variant"; }
+
+                    HorizontalLayout {
+                        alignment: start;
+
+                        ToggleGroup {
+                            items: root.variants;
+                            selected-id <=> root.current-variant;
+                            selected(id) => {
+                                root.set-variant(id);
+                                root.status = "Variant: " + id;
+                            }
+                        }
                     }
                 }
+
                 SectionLabel { text: "アクセントカラー (Accent Color)"; }
 
                 HorizontalLayout {

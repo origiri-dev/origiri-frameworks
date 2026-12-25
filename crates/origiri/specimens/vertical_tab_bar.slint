@@ -2,6 +2,7 @@
 
 import { Tokens } from "@origiri/tokens.slint";
 import { TabItem } from "@origiri/paint/tab_label.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
 import { VerticalTabBar } from "@origiri/widgets/vertical_tab_bar.slint";
 
 export { Tokens }
@@ -25,6 +26,26 @@ export component VerticalTabBarSpecimen inherits Window {
         VerticalTabBar {
             tabs: root.tabs;
             current-index: root.current-index;
+        }
+    }
+}
+
+export component VerticalTabBarIcons inherits Window {
+    preferred-width: 80px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        VerticalTabBar {
+            icon-only: true;
+            current-index: 1;
+            tabs: [
+                { id: "general", title: "General", icon: TablerIcons.settings, has-icon: true },
+                { id: "appearance", title: "Appearance", icon: TablerIcons.palette, has-icon: true },
+                { id: "keyboard", title: "Keyboard", icon: TablerIcons.keyboard, has-icon: true },
+            ];
         }
     }
 }

@@ -1,26 +1,15 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Wash } from "@origiri/paint/wash.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 import {
-    ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, ToolTip,
+    ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, TabItem, VerticalTabBar,
 } from "@origiri/widgets.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
 // The parts an app builds its settings screen from. What settings there are,
 // in which order, and where they are kept is the app's own; see
 // `tmtroot/spec/views/settings.tmt`.
-
-// A page of settings, as the list on the left shows it.
-export struct SettingsSection {
-    id: string,
-    title: string,
-    icon: image,
-    // It is a view of its own (the shortcut editor), not a page of rows: it
-    // takes the place of the pages and is not searched.
-    is-view: bool,
-}
 
 // What the user searches the settings for. Every `SettingRow` looks here.
 export global SettingsSearch {
@@ -44,32 +33,33 @@ export global SettingsColor {
 //
 //   frame := SettingsFrame {
 //       sections: [...];
+//       view: "keys";
 //       if frame.shows-pages: SettingsPages {
 //           if frame.shows("look"): SettingsPage { title: "Appearance"; SettingRow { ... } }
 //       }
-//       if frame.shows-view("keys"): ShortcutsView { ... }
+//       if frame.shows-view: ShortcutsView { ... }
 //   }
 //
 // While the user searches, every page shows what matches, whatever section
 // is chosen.
 export component SettingsFrame inherits Rectangle {
-    in property <[SettingsSection]> sections: [];
+    // The pages, each with an icon.
+    in property <[TabItem]> sections: [];
+    // The section that is a view of its own (the shortcut editor), not a page
+    // of rows: it takes the place of the pages and is not searched.
+    in property <string> view;
     in-out property <string> current;
     // The user chose a section.
     callback picked(string);
 
-    property <bool> current-is-view: root.current-index >= 0 && root.sections[root.current-index].is-view;
-    out property <bool> shows-pages: SettingsSearch.active || !root.current-is-view;
+    out property <bool> shows-pages: SettingsSearch.active || root.current != root.view;
 
     // Whether the page of a section is on show.
     public pure function shows(id: string) -> bool {
         SettingsSearch.active || root.current == id
     }
 
-    // Whether a section that is a view is on show.
-    public pure function shows-view(id: string) -> bool {
-        !SettingsSearch.active && root.current == id
-    }
+    out property <bool> shows-view: !root.shows-pages;
 
     function pick(id: string) {
         // Choosing a section ends the search.
@@ -105,82 +95,37 @@ export component SettingsFrame inherits Rectangle {
             text <=> SettingsSearch.text;
         }
 
-        sections-nav := NavigableFrame {
-            vertical-stretch: 1;
-            accessible-role: AccessibleRole.list;
-            count: root.sections.length;
-            current: root.current-index;
-            orientation: Orientation.vertical;
+        VerticalTabBar {
+            tabs: root.sections;
+            icon-only: root.narrow;
             focus-ring-inset: true;
-            moved(index) => { root.pick(root.sections[index].id); }
+            current-index <=> root.shown-index;
+            tab-selected(_i, id) => { root.pick(id); }
+        }
 
-            VerticalLayout {
-                alignment: start;
-                spacing: Tokens.spacing-small / 2;
+        Rectangle { vertical-stretch: 1; }
+    }
 
-                for section[i] in root.sections: row := Wash {
-                    property <bool> chosen: section.id == root.current && !SettingsSearch.active;
-                    ground: Ground.surface;
-                    selected: self.chosen;
-                    highlighted: touch.has-hover;
-                    height: Tokens.control-height;
-                    accessible-role: list-item;
-                    accessible-label: section.title;
-                    accessible-item-index: i;
-                    accessible-item-count: root.sections.length;
-                    accessible-item-selectable: true;
-                    accessible-item-selected: self.chosen;
-                    accessible-action-default => { root.pick(section.id); }
+    // The tab of the section on show; none while the search shows them all.
+    property <int> shown-index: -1;
 
-                    property <bool> is-current: section.id == root.current;
-                    init => {
-                        if (self.is-current) {
-                            root.current-index = i;
-                        }
-                    }
-                    changed is-current => {
-                        if (self.is-current) {
-                            root.current-index = i;
-                        }
-                    }
-
-                    touch := PressArea {
-                        mouse-cursor: pointer;
-                        chosen => {
-                            sections-nav.focus-by-pointer();
-                            root.pick(section.id);
-                        }
-                    }
-
-                    Icon {
-                        x: Tokens.spacing-medium;
-                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                        width: 16px;
-                        height: 16px;
-                        source: section.icon;
-                        colorize: row.chosen ? Tokens.accent : Tokens.on(Ground.surface).text-secondary;
-                    }
-
-                    if !root.narrow: Text {
-                        x: Tokens.spacing-medium + 16px + Tokens.spacing-medium;
-                        width: parent.width - self.x - Tokens.spacing-small;
-                        height: 100%;
-                        text: section.title;
-                        color: row.chosen ? Tokens.accent : Tokens.text-primary;
-                        font-size: Tokens.font-size-normal;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-
-                    if root.narrow: Tooltip {
-                        ToolTip { text: section.title; }
-                    }
-                }
+    for section[i] in root.sections: Rectangle {
+        property <bool> on-show: section.id == root.current && !SettingsSearch.active;
+        width: 0px;
+        height: 0px;
+        init => {
+            if (self.on-show) {
+                root.shown-index = i;
+            }
+        }
+        changed on-show => {
+            if (self.on-show) {
+                root.shown-index = i;
+            } else if (root.shown-index == i) {
+                root.shown-index = -1;
             }
         }
     }
-
-    property <int> current-index: -1;
 
     VerticalSeparator {
         x: root.list-width;
@@ -356,6 +301,8 @@ export component SettingRow inherits Rectangle {
 export struct LookOption {
     id: string,
     name: string,
+    // The family it is of, under its name.
+    scheme: string,
     background: color,
     surface: color,
     text: color,
@@ -369,7 +316,7 @@ export component LookPicker inherits NavigableFrame {
     callback selected(string);
 
     property <length> card-width: 116px;
-    property <length> card-height: 88px;
+    property <length> card-height: 104px;
     property <length> gap: Tokens.spacing-medium;
     property <int> per-row: max(1, floor((root.width + root.gap) / (root.card-width + root.gap)));
     property <int> selected-index: -1;
@@ -455,13 +402,93 @@ export component LookPicker inherits NavigableFrame {
             x: Tokens.spacing-small;
             y: 60px;
             width: parent.width - Tokens.spacing-small * 2;
-            height: parent.height - self.y;
+            height: 22px;
             text: look.name;
             color: card.chosen ? Tokens.accent : Tokens.text-primary;
             font-size: Tokens.font-size-small;
             horizontal-alignment: center;
             vertical-alignment: center;
             overflow: elide;
+        }
+
+        Text {
+            x: Tokens.spacing-small;
+            y: 80px;
+            width: parent.width - Tokens.spacing-small * 2;
+            height: 18px;
+            text: look.scheme;
+            color: Tokens.on(Ground.surface).text-secondary;
+            font-size: Tokens.font-size-small;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+// The rows of the look: the system's, one for good, or one for a light system
+// and one for a dark one. The names are those of `origiri_settings::ThemeChoice`.
+export component LookSettings inherits VerticalLayout {
+    // Every one there is (`origiri_settings::look_previews`).
+    in property <[LookOption]> looks: [];
+    // The system has colors of its own (`Environment::has_own_colors`).
+    in property <bool> system-has-colors: true;
+    in-out property <string> look;
+    in-out property <string> fixed;
+    in-out property <string> light;
+    in-out property <string> dark;
+    callback changed-by-user();
+
+    alignment: start;
+
+    SettingRow {
+        label: "Theme";
+        description: root.look == "system" && !root.system-has-colors ? "This system publishes no colors, so Origiri's are shown." : "";
+        keywords: "look color scheme palette mode light dark brightness";
+
+        AdaptiveToggleGroup {
+            items: [
+                { id: "system", label: "System" },
+                { id: "fixed", label: "Fixed" },
+                { id: "light-dark", label: "Light and Dark" },
+            ];
+            selected-id <=> root.look;
+            selected => { root.changed-by-user(); }
+        }
+    }
+
+    if root.look == "fixed": SettingRow {
+        label: "Colors";
+        keywords: "theme look scheme palette";
+
+        LookPicker {
+            looks: root.looks;
+            selected-id <=> root.fixed;
+            selected => { root.changed-by-user(); }
+        }
+    }
+
+    if root.look == "light-dark": SettingRow {
+        label: "While light";
+        description: "The colors while the system is light.";
+        keywords: "theme look scheme palette mode";
+
+        LookPicker {
+            looks: root.looks;
+            selected-id <=> root.light;
+            selected => { root.changed-by-user(); }
+        }
+    }
+
+    if root.look == "light-dark": SettingRow {
+        label: "While dark";
+        description: "The colors while the system is dark.";
+        keywords: "theme look scheme palette mode";
+
+        LookPicker {
+            looks: root.looks;
+            selected-id <=> root.dark;
+            selected => { root.changed-by-user(); }
         }
     }
 }

@@ -4,12 +4,14 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { LabeledCheckBox, NumberInput, ToggleGroup } from "@origiri/widgets.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    AccentPicker, LookPicker, SettingGroup, SettingRow, SettingsFrame, SettingsPage, SettingsPages,
+    AccentPicker, LookSettings, SettingGroup, SettingRow, SettingsFrame, SettingsPage, SettingsPages,
 } from "../ui/settings.slint";
 
 export { Tokens }
 
 export component SettingsFrameSpecimen inherits Window {
+    in property <string> look: "fixed";
+
     preferred-width: 760px;
     preferred-height: 520px;
     background: Tokens.layer;
@@ -19,27 +21,28 @@ export component SettingsFrameSpecimen inherits Window {
         height: 100%;
         current: "look";
         sections: [
-            { id: "look", title: "Appearance", icon: TablerIcons.palette },
-            { id: "files", title: "Files", icon: TablerIcons.file },
-            { id: "keys", title: "Shortcuts", icon: TablerIcons.keyboard, is-view: true },
+            { id: "look", title: "Appearance", icon: TablerIcons.palette, has-icon: true },
+            { id: "files", title: "Files", icon: TablerIcons.file, has-icon: true },
+            { id: "keys", title: "Shortcuts", icon: TablerIcons.keyboard, has-icon: true },
         ];
+        view: "keys";
 
         if frame.shows-pages: SettingsPages {
             if frame.shows("look"): SettingsPage {
                 title: "Appearance";
 
-                SettingRow {
-                    label: "Look";
-
-                    LookPicker {
-                        selected-id: "b";
-                        looks: [
-                            { id: "a", name: "System", background: #0c0c0c, surface: #0c0c0c, text: #e7e7e7, accent: #ffb690 },
-                            { id: "b", name: "Origiri", background: #070908, surface: #1c221e, text: #f4f5f3, accent: #d43838 },
-                            { id: "c", name: "Blender", background: #181818, surface: #303030, text: #e6e6e6, accent: #4772b3 },
-                            { id: "d", name: "Paper", background: #e8e8e8, surface: #ffffff, text: #222222, accent: #4772b3 },
-                        ];
-                    }
+                LookSettings {
+                    system-has-colors: false;
+                    look: root.look;
+                    fixed: "b";
+                    light: "d";
+                    dark: "c";
+                    looks: [
+                        { id: "a", name: "Mocha", scheme: "Catppuccin", background: #1e1e2e, surface: #313244, text: #cdd6f4, accent: #cba6f7 },
+                        { id: "b", name: "Nori-musubi", scheme: "Origiri", background: #070908, surface: #1c221e, text: #f4f5f3, accent: #d43838 },
+                        { id: "c", name: "Dark", scheme: "Blender", background: #181818, surface: #303030, text: #e6e6e6, accent: #4772b3 },
+                        { id: "d", name: "Light", scheme: "Paper", background: #e8e8e8, surface: #ffffff, text: #222222, accent: #4772b3 },
+                    ];
                 }
 
                 SettingRow {
@@ -100,4 +103,12 @@ export component SettingsFrameSpecimen inherits Window {
 export component SettingsFrameNarrow inherits SettingsFrameSpecimen {
     preferred-width: 420px;
     preferred-height: 640px;
+}
+
+export component SettingsFrameSystemLook inherits SettingsFrameSpecimen {
+    look: "system";
+}
+
+export component SettingsFrameLightDarkLook inherits SettingsFrameSpecimen {
+    look: "light-dark";
 }

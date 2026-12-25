@@ -11,7 +11,7 @@ What `origiri-theme` knows about the system an app runs on, and how it reads it.
 
 Both types are plain data with no I/O, so they exist in every build, with or without the `system` feature. A test, a specimen run or an app that never talks to the OS builds them by hand.
 
-- `Platform`: `Windows`, `MacOS`, `Linux`, `Other`. `Platform::current()` is the compile target. It selects which look `Look::Native` stands for.
+- `Platform`: `Windows`, `MacOS`, `Linux`, `Other`. `Platform::current()` is the compile target. It selects which look `Look::System` stands for.
 - `SystemAppearance`: what the OS reports about the user's preferences.
 
 ```rust
@@ -39,7 +39,7 @@ Both types are plain data with no I/O, so they exist in every build, with or wit
 [ Windows ][ system light/dark setting                     ][ DWM `AccentColor` ][ none                                               ]
 [ macOS ][ system appearance ][ system accent (none for "Multicolor") ][ none ]]
 
-Windows publishes no palette of its own, so `desktop_palette` is `None` there. Looking like Windows is a look (`Look::Native` on `Platform::Windows`), not a reading, and lives in the look catalogue. Keeping the two apart is what lets a look be resolved, tested and previewed on any host.
+Windows publishes no palette of its own, so `desktop_palette` is `None` there. Looking like Windows is a look (`Look::System` on `Platform::Windows`), not a reading, and lives in the look catalogue. Keeping the two apart is what lets a look be resolved, tested and previewed on any host.
 
 A desktop palette is written for one color scheme (the desktop's current one), so it records that scheme. That scheme can differ from `SystemAppearance::color_scheme`, which the portal reports independently; both are kept as read, and resolving a look decides which one counts (see `spec/theme/settings.tmt`).
 
@@ -54,4 +54,4 @@ What is watched is exactly what `detect` reads: registry change notifications on
 
 ==[ Feature naming across origiri ]
 
-A Cargo feature named `system` in any origiri crate means the same thing: the code behind it talks to the operating system. Features are named after what they let a crate touch, not after an outcome such as "native" or "follow the OS", because the same OS access serves several outcomes (following the system's mode, its accent, the native look).
+A Cargo feature named `system` in any origiri crate means the same thing: the code behind it talks to the operating system. Features are named after what they let a crate touch, not after an outcome such as "native" or "follow the OS", because the same OS access serves several outcomes (following the system's light or dark, its accent, its look).

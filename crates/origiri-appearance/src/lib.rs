@@ -22,7 +22,7 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 
 use origiri_theme::{
-    Accent, ColorTokens, Environment, Look, MaterialSupport, Mode, Platform, ResolvedTheme,
+    Accent, ColorTokens, Environment, Look, MaterialSupport, Platform, ResolvedTheme,
     SystemAppearance, ThemeSettings,
 };
 use slint::ComponentHandle;
@@ -271,21 +271,19 @@ fn materials() -> MaterialSupport {
 /// window material is shown (its own tint follows the OS by itself).
 #[cfg_attr(not(feature = "system"), allow(dead_code))]
 fn depends_on_system(settings: &ThemeSettings, theme: &ResolvedTheme) -> bool {
-    settings.mode == Mode::System
+    !matches!(settings.look, Look::Fixed(_))
         || settings.accent == Accent::System
-        || settings.look == Look::Native
         || theme.window_material.is_some()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use origiri_theme::{Environment, MaterialChoice, WindowMaterial};
+    use origiri_theme::{ColorScheme, Environment, MaterialChoice, WindowMaterial};
 
-    fn settings(mode: Mode, accent: Accent, look: Look) -> ThemeSettings {
+    fn settings(accent: Accent, look: Look) -> ThemeSettings {
         ThemeSettings {
             look,
-            mode,
             accent,
             window_material: MaterialChoice::None,
             ..ThemeSettings::default()
@@ -294,16 +292,16 @@ mod tests {
 
     #[test]
     fn a_theme_depends_on_the_system_exactly_when_it_reads_it() {
-        let origiri = Look::scheme(origiri_theme::palette::presets::ORIGIRI);
+        let origiri = Look::Fixed(origiri_theme::palette::presets::origiri(ColorScheme::Dark).into());
         let resolve = |s: &ThemeSettings| origiri_theme::resolve(s, &Environment::default());
 
-        let fixed = settings(Mode::Dark, Accent::Look, origiri.clone());
+        let fixed = settings(Accent::Look, origiri.clone());
         assert!(!depends_on_system(&fixed, &resolve(&fixed)));
 
         for s in [
-            settings(Mode::System, Accent::Look, origiri.clone()),
-            settings(Mode::Dark, Accent::System, origiri.clone()),
-            settings(Mode::Dark, Accent::Look, Look::Native),
+            settings(Accent::Look, Look::default()),
+            settings(Accent::System, origiri.clone()),
+            settings(Accent::Look, Look::System),
         ] {
             assert!(depends_on_system(&s, &resolve(&s)), "{s:?}");
         }

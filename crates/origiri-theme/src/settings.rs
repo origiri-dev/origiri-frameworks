@@ -1,11 +1,12 @@
-//! What the user chooses about the theme: three independent axes (look,
-//! mode, accent) plus shape, window material and motion. Plain data with no
+//! What the user chooses about the theme: two independent axes (look and
+//! accent) plus shape, window material and motion. Plain data with no
 //! persistence: an app that remembers the user's choice stores these axes
 //! however it likes and builds a [`ThemeSettings`] from them.
 
-use crate::environment::WindowMaterial;
+use crate::environment::{ColorScheme, WindowMaterial};
 use crate::palette::RgbColor;
 use crate::palette::material::MaterialLook;
+use crate::palette::presets::{SchemeVariant, origiri};
 
 /// Corner rounding of controls. `Circle` is fully round (pill shapes).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,45 +34,43 @@ pub enum AnimationSpeed {
     Fast,
 }
 
-/// Which visual design: the palette for each mode, the default accent, the
-/// shape and the preferred window material.
+/// Which visual design: the palette, the default accent, the shape and the
+/// preferred window material.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Look {
-    /// A scheme from [`crate::palette::presets::SCHEMES`]. `dark` / `light`
-    /// pin one of its variants for that mode; `None` (or a variant that is
-    /// unknown or made for the other mode) takes the scheme's default. An
-    /// unknown scheme id resolves as the Origiri scheme.
-    Scheme {
-        id: String,
-        dark: Option<String>,
-        light: Option<String>,
-    },
-    /// A palette generated from a seed color.
-    Material(MaterialLook),
-    /// The look of the platform the app runs on
+    /// What the system shows now: the desktop's own palette where it
+    /// publishes one, else the scheme of the platform
     /// ([`Environment::platform`](crate::Environment)).
-    Native,
+    System,
+    /// One coloring, whatever the system shows.
+    Fixed(Coloring),
+    /// One coloring while the system is light and another while it is dark.
+    LightDark { light: Coloring, dark: Coloring },
 }
 
-impl Look {
-    /// A scheme with its default variants.
-    pub fn scheme(id: impl Into<String>) -> Self {
-        Self::Scheme {
-            id: id.into(),
-            dark: None,
-            light: None,
-        }
+/// A complete set of colors: itself light or dark, with no other half.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Coloring {
+    /// From the catalogue ([`crate::palette::presets`]).
+    Scheme(SchemeVariant),
+    /// Generated from a seed color.
+    Material(MaterialLook),
+}
+
+impl From<SchemeVariant> for Coloring {
+    fn from(variant: SchemeVariant) -> Self {
+        Self::Scheme(variant)
     }
 }
 
-/// Which of the look's two modes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Mode {
-    Light,
-    Dark,
-    /// As the OS reports it.
-    #[default]
-    System,
+impl Default for Look {
+    /// Origiri's own light and dark.
+    fn default() -> Self {
+        Self::LightDark {
+            light: origiri(ColorScheme::Light).into(),
+            dark: origiri(ColorScheme::Dark).into(),
+        }
+    }
 }
 
 /// Which accent color.
@@ -98,7 +97,6 @@ pub enum MaterialChoice {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ThemeSettings {
     pub look: Look,
-    pub mode: Mode,
     pub accent: Accent,
     /// `None` takes the look's own.
     pub corner_radius: Option<CornerRadius>,
@@ -112,11 +110,10 @@ pub struct ThemeSettings {
 }
 
 impl Default for ThemeSettings {
-    /// The Origiri look, following the system's mode, with its own accent.
+    /// Origiri's light or dark, as the system is, with its own accent.
     fn default() -> Self {
         Self {
-            look: Look::scheme(crate::palette::presets::ORIGIRI),
-            mode: Mode::default(),
+            look: Look::default(),
             accent: Accent::default(),
             corner_radius: None,
             border_width: None,

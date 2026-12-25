@@ -23,6 +23,8 @@ export component TabLabel inherits HorizontalLayout {
     in property <TabItem> tab;
     in property <bool> current;
     in property <bool> hovered;
+    // Only its icon; the composer names it in a tooltip.
+    in property <bool> icon-only: false;
 
     spacing: Tokens.spacing-small;
 
@@ -37,7 +39,7 @@ export component TabLabel inherits HorizontalLayout {
         }
     }
 
-    Text {
+    if !root.icon-only: Text {
         height: 100%;
         max-width: self.preferred-width;
         text: root.tab.title + (root.tab.dirty ? " *" : "");
@@ -48,7 +50,7 @@ export component TabLabel inherits HorizontalLayout {
         animate color { duration: Tokens.anim-very-short * 1ms; }
     }
 
-    if root.tab.badge != "": VerticalLayout {
+    if !root.icon-only && root.tab.badge != "": VerticalLayout {
         alignment: center;
 
         Rectangle {

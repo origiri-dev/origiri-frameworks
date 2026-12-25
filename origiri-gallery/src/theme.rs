@@ -1,6 +1,7 @@
 // The gallery's binding to `origiri-appearance` and its starting theme.
 
-use origiri_theme::{Look, Mode, ThemeSettings};
+use origiri_theme::palette::presets::origiri;
+use origiri_theme::{ColorScheme, Look, ThemeSettings};
 
 use crate::Tokens;
 
@@ -13,8 +14,7 @@ pub type Appearance = origiri_appearance::Appearance<Theme>;
 /// than following the system, so snapshots look the same on every host.
 pub fn gallery_default() -> ThemeSettings {
     ThemeSettings {
-        look: Look::scheme(origiri_theme::palette::presets::ORIGIRI),
-        mode: Mode::Dark,
+        look: Look::Fixed(origiri(ColorScheme::Dark).into()),
         ..ThemeSettings::default()
     }
 }

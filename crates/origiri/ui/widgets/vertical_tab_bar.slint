@@ -3,6 +3,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { TabItem, TabLabel } from "@origiri/paint/tab_label.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
+import { ToolTip } from "tool_tip.slint";
 
 // A column of tabs beside the content it switches (a settings sidebar):
 // the `TabBar` turned on its side. Each tab is a row as wide as the
@@ -12,7 +13,10 @@ export component VerticalTabBar inherits NavigableFrame {
     // What it sits on.
     in property <Ground> ground: Ground.surface;
     in property <[TabItem]> tabs: [];
+    // -1: none of them.
     in-out property <int> current-index: 0;
+    // Only the icons, each named by a tooltip: for a narrow column.
+    in property <bool> icon-only: false;
     callback tab-selected(int, string);
 
     accessible-role: tab-list;
@@ -78,7 +82,8 @@ export component VerticalTabBar inherits NavigableFrame {
             TabLabel {
                 padding-left: Tokens.spacing-medium;
                 padding-right: Tokens.spacing-medium;
-                alignment: start;
+                alignment: root.icon-only ? center : start;
+                icon-only: root.icon-only;
                 ground: root.ground;
                 tab: tab;
                 current: i == root.current-index;
@@ -91,6 +96,10 @@ export component VerticalTabBar inherits NavigableFrame {
                     root.focus-by-pointer();
                     root.select(i);
                 }
+            }
+
+            if root.icon-only: Tooltip {
+                ToolTip { text: tab.title; }
             }
         }
     }

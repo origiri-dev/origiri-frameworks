@@ -5,10 +5,11 @@
 
 use crate::environment::{ColorScheme, Environment, Platform, WindowMaterial};
 use crate::palette::material::MaterialLook;
-use crate::palette::presets::{self, LookShape, SchemeInfo};
+use crate::palette::presets::{self, LookShape, SchemeVariant};
 use crate::palette::{self, RgbColor, contrast_ratio};
 use crate::settings::{
-    Accent, AnimationSpeed, BorderWidth, CornerRadius, Look, MaterialChoice, Mode, ThemeSettings,
+    Accent, AnimationSpeed, BorderWidth, Coloring, CornerRadius, Look, MaterialChoice,
+    ThemeSettings,
 };
 
 /// 8-bit RGBA, straight (not premultiplied) alpha, as Slint's `Color`.
@@ -471,7 +472,7 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
 /// Corner-radius/border-width presets in px -- ported from `Units.qml`'s
 /// `_cornerRadiusPresets`/`_borderWidthPresets`. Deliberately not scaled by
 /// `ui_scale` -- confirmed neither is upstream either.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ShapeTokens {
     pub corner_radius_px: f32,
     pub border_width_px: f32,
@@ -661,12 +662,7 @@ impl ColorTokens {
 /// into concrete token values. Pure: the same inputs always give the same
 /// tokens, cheap enough to call again on every change.
 pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
-    let color_scheme = match settings.mode {
-        Mode::Light => ColorScheme::Light,
-        Mode::Dark => ColorScheme::Dark,
-        Mode::System => system_color_scheme(&settings.look, env),
-    };
-    let look = resolve_look(&settings.look, color_scheme, settings.accent, env);
+    let look = resolve_look(&settings.look, settings.accent, env);
 
     let wanted = match settings.window_material {
         MaterialChoice::FromLook => look.material,
@@ -680,7 +676,7 @@ pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
 
     ResolvedTheme {
         colors: look.colors,
-        color_scheme,
+        color_scheme: look.color_scheme,
         window_material,
         shape: ShapeTokens {
             corner_radius_px: corner_radius_px(
@@ -705,109 +701,83 @@ pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
     }
 }
 
-/// The mode [`Mode::System`] stands for. On Linux the native look is the
-/// desktop's own palette, so it is in the mode that palette was written for,
-/// even when the portal's light/dark preference says otherwise: the two are
-/// set by different programs and can disagree.
-fn system_color_scheme(look: &Look, env: &Environment) -> ColorScheme {
-    match (look, env.platform, env.system.desktop_palette) {
-        (Look::Native, Platform::Linux, Some(desktop)) => desktop.color_scheme,
-        _ => env.system.color_scheme,
-    }
-}
-
-/// What a look contributes for one mode: its solid colors (with the accent
-/// axis applied), its shape and its preferred window material.
+/// What a look contributes: its solid colors (with the accent axis applied),
+/// whether they are light or dark, its shape and its preferred window material.
 struct ResolvedLook {
     colors: ColorTokens,
+    color_scheme: ColorScheme,
     shape: LookShape,
     material: Option<WindowMaterial>,
 }
 
-fn resolve_look(
-    look: &Look,
-    color_scheme: ColorScheme,
-    accent: Accent,
-    env: &Environment,
-) -> ResolvedLook {
+fn resolve_look(look: &Look, accent: Accent, env: &Environment) -> ResolvedLook {
     match look {
-        Look::Scheme { id, dark, light } => {
-            let scheme = presets::scheme(id).unwrap_or_else(presets::origiri);
-            let pinned = match color_scheme {
-                ColorScheme::Dark => dark.as_deref(),
-                ColorScheme::Light => light.as_deref(),
+        Look::System => resolve_system(accent, env),
+        Look::Fixed(coloring) => resolve_coloring(coloring, accent, env),
+        Look::LightDark { light, dark } => {
+            let coloring = match env.system.color_scheme {
+                ColorScheme::Light => light,
+                ColorScheme::Dark => dark,
             };
-            resolve_scheme(scheme, color_scheme, pinned, accent, env)
+            resolve_coloring(coloring, accent, env)
         }
-        Look::Material(material) => {
-            // A Material palette is generated from its seed, so the accent
-            // axis chooses the seed.
-            let seed = accent_color(accent, env, material.seed);
-            let look = MaterialLook {
-                seed,
-                ..material.clone()
-            };
+    }
+}
+
+/// What the system shows now. On Linux that is the palette the desktop
+/// publishes, light or dark as it was written, even when the portal's
+/// preference says otherwise: the two are set by different programs and can
+/// disagree. Linux desktops that publish none, and platforms without a design
+/// of their own, show Origiri's ([`Environment::has_own_colors`]).
+fn resolve_system(accent: Accent, env: &Environment) -> ResolvedLook {
+    let color_scheme = env.system.color_scheme;
+    match (env.platform, env.system.desktop_palette) {
+        (Platform::Windows, _) => resolve_scheme(presets::fluent(color_scheme), accent, env),
+        (Platform::MacOS, _) => resolve_scheme(presets::cupertino(color_scheme), accent, env),
+        (Platform::Linux, Some(desktop)) => {
+            let own = desktop
+                .accent
+                .unwrap_or(presets::origiri(desktop.color_scheme).info().default_accent);
             ResolvedLook {
-                colors: palette::material::resolve_material_colors(
-                    &look,
-                    color_scheme.is_dark(),
-                    ground_tokens,
-                ),
+                colors: resolve_colors(desktop.palette, accent_color(accent, env, own)),
+                color_scheme: desktop.color_scheme,
                 shape: presets::ORIGIRI_SHAPE,
                 material: None,
             }
         }
-        Look::Native => resolve_native(color_scheme, accent, env),
+        (Platform::Linux | Platform::Other, _) => {
+            resolve_scheme(presets::origiri(color_scheme), accent, env)
+        }
     }
 }
 
-/// The look [`Look::Native`] stands for on `env.platform`.
-fn resolve_native(color_scheme: ColorScheme, accent: Accent, env: &Environment) -> ResolvedLook {
-    let scheme_look = |id: &str| {
-        let scheme = presets::scheme(id).unwrap_or_else(presets::origiri);
-        resolve_scheme(scheme, color_scheme, None, accent, env)
-    };
-    match env.platform {
-        Platform::Windows => scheme_look(presets::FLUENT),
-        Platform::MacOS => scheme_look(presets::CUPERTINO),
-        Platform::Linux => match env
-            .system
-            .desktop_palette
-            .filter(|desktop| desktop.color_scheme == color_scheme)
-        {
-            Some(desktop) => {
-                let own = desktop.accent.unwrap_or_else(|| {
-                    presets::origiri()
-                        .variant_for(color_scheme, None)
-                        .default_accent
-                });
-                ResolvedLook {
-                    colors: resolve_colors(desktop.palette, accent_color(accent, env, own)),
-                    shape: presets::ORIGIRI_SHAPE,
-                    material: None,
-                }
+fn resolve_coloring(coloring: &Coloring, accent: Accent, env: &Environment) -> ResolvedLook {
+    match coloring {
+        Coloring::Scheme(variant) => resolve_scheme(*variant, accent, env),
+        Coloring::Material(material) => {
+            // A Material palette is generated from its seed, so the accent
+            // axis chooses the seed.
+            let look = MaterialLook {
+                seed: accent_color(accent, env, material.seed),
+                ..material.clone()
+            };
+            ResolvedLook {
+                colors: palette::material::resolve_material_colors(&look, ground_tokens),
+                color_scheme: look.color_scheme,
+                shape: presets::ORIGIRI_SHAPE,
+                material: None,
             }
-            None => scheme_look(presets::ORIGIRI),
-        },
-        Platform::Other => scheme_look(presets::ORIGIRI),
+        }
     }
 }
 
-fn resolve_scheme(
-    scheme: &SchemeInfo,
-    color_scheme: ColorScheme,
-    pinned: Option<&str>,
-    accent: Accent,
-    env: &Environment,
-) -> ResolvedLook {
-    let variant = scheme.variant_for(color_scheme, pinned);
+fn resolve_scheme(variant: SchemeVariant, accent: Accent, env: &Environment) -> ResolvedLook {
+    let info = variant.info();
     ResolvedLook {
-        colors: resolve_colors(
-            variant.preset,
-            accent_color(accent, env, variant.default_accent),
-        ),
-        shape: scheme.shape,
-        material: scheme.material,
+        colors: resolve_colors(info.preset, accent_color(accent, env, info.default_accent)),
+        color_scheme: info.color_scheme,
+        shape: variant.scheme().shape,
+        material: variant.scheme().material,
     }
 }
 
@@ -826,12 +796,23 @@ mod tests {
     use crate::environment::{DesktopPalette, MaterialSupport, SystemAppearance};
     use crate::palette::material::MaterialVariant;
 
-    fn dark(look: Look) -> ThemeSettings {
+    fn with_look(look: Look) -> ThemeSettings {
         ThemeSettings {
             look,
-            mode: Mode::Dark,
             ..ThemeSettings::default()
         }
+    }
+
+    fn fixed(coloring: impl Into<Coloring>) -> ThemeSettings {
+        with_look(Look::Fixed(coloring.into()))
+    }
+
+    fn origiri_dark() -> ThemeSettings {
+        fixed(presets::origiri(ColorScheme::Dark))
+    }
+
+    fn material(look: MaterialLook) -> ThemeSettings {
+        with_look(Look::Fixed(Coloring::Material(look)))
     }
 
     fn on(platform: Platform) -> Environment {
@@ -841,50 +822,18 @@ mod tests {
         }
     }
 
-    /// Every scheme variant, pinned in its own mode.
     fn every_variant() -> Vec<ThemeSettings> {
-        presets::SCHEMES
-            .iter()
-            .flat_map(|scheme| {
-                scheme.variants.iter().map(|v| {
-                    let pin = Some(v.id.to_string());
-                    let (mode, look) = match v.color_scheme {
-                        ColorScheme::Dark => (
-                            Mode::Dark,
-                            Look::Scheme {
-                                id: scheme.id.into(),
-                                dark: pin,
-                                light: None,
-                            },
-                        ),
-                        ColorScheme::Light => (
-                            Mode::Light,
-                            Look::Scheme {
-                                id: scheme.id.into(),
-                                dark: None,
-                                light: pin,
-                            },
-                        ),
-                    };
-                    ThemeSettings {
-                        look,
-                        mode,
-                        ..ThemeSettings::default()
-                    }
-                })
-            })
-            .collect()
+        SchemeVariant::all().map(fixed).collect()
     }
 
-    /// Every scheme variant plus a Material look in both modes.
+    /// Every scheme variant plus a light and a dark Material look.
     fn every_look() -> Vec<ThemeSettings> {
         let mut all = every_variant();
-        for mode in [Mode::Light, Mode::Dark] {
-            all.push(ThemeSettings {
-                look: Look::Material(MaterialLook::default()),
-                mode,
-                ..ThemeSettings::default()
-            });
+        for color_scheme in [ColorScheme::Light, ColorScheme::Dark] {
+            all.push(material(MaterialLook {
+                color_scheme,
+                ..MaterialLook::default()
+            }));
         }
         all
     }
@@ -1003,50 +952,36 @@ mod tests {
     }
 
     #[test]
-    fn system_mode_follows_the_reported_scheme() {
+    fn a_light_and_dark_look_follows_the_system() {
+        let variant = |id| Coloring::from(SchemeVariant::from_id(id).unwrap());
+        // Of two schemes: neither has to have the other half.
+        let look = with_look(Look::LightDark {
+            light: variant("flexoki/light"),
+            dark: variant("origiri/rice-card"),
+        });
         let mut env = Environment::default();
-        for scheme in [ColorScheme::Light, ColorScheme::Dark] {
-            env.system.color_scheme = scheme;
-            let theme = resolve(&ThemeSettings::default(), &env);
-            assert_eq!(theme.color_scheme, scheme);
-            let want = presets::origiri().variant_for(scheme, None).preset.base;
-            assert_eq!(theme.colors.background, Rgba::opaque(want));
+        for (reported, id) in [
+            (ColorScheme::Light, "flexoki/light"),
+            (ColorScheme::Dark, "origiri/rice-card"),
+        ] {
+            env.system.color_scheme = reported;
+            let theme = resolve(&look, &env);
+            assert_eq!(theme.color_scheme, reported);
+            assert_eq!(theme.colors, resolve(&with_look(Look::Fixed(variant(id))), &env).colors);
         }
     }
 
     #[test]
-    fn forced_mode_ignores_the_reported_scheme() {
-        let mut env = Environment::default();
-        env.system.color_scheme = ColorScheme::Light;
-        let theme = resolve(&dark(Look::scheme(presets::ORIGIRI)), &env);
-        assert_eq!(theme.color_scheme, ColorScheme::Dark);
-        assert_eq!(
-            theme.colors.background,
-            Rgba::opaque(palette::DARK_PRESET.base)
-        );
-    }
-
-    #[test]
-    fn a_scheme_resolves_its_default_variant_and_accent() {
-        let theme = resolve(&dark(Look::scheme("catppuccin")), &Environment::default());
-        let mocha = presets::scheme("catppuccin")
-            .unwrap()
-            .variant("mocha")
-            .unwrap();
-        assert_eq!(theme.colors.background, Rgba::opaque(mocha.preset.base));
-        assert_eq!(theme.colors.accent, Rgba::opaque(mocha.default_accent));
-    }
-
-    #[test]
-    fn an_unknown_scheme_resolves_as_origiri() {
-        let theme = resolve(
-            &dark(Look::scheme("no-such-scheme")),
-            &Environment::default(),
-        );
-        assert_eq!(
-            theme.colors.background,
-            Rgba::opaque(palette::DARK_PRESET.base)
-        );
+    fn a_fixed_look_ignores_the_system() {
+        let mocha = SchemeVariant::from_id("catppuccin/mocha").unwrap();
+        let mut env = on(Platform::Windows);
+        for reported in [ColorScheme::Light, ColorScheme::Dark] {
+            env.system.color_scheme = reported;
+            let theme = resolve(&fixed(mocha), &env);
+            assert_eq!(theme.color_scheme, ColorScheme::Dark);
+            assert_eq!(theme.colors.background, Rgba::opaque(mocha.info().preset.base));
+            assert_eq!(theme.colors.accent, Rgba::opaque(mocha.info().default_accent));
+        }
     }
 
     #[test]
@@ -1058,7 +993,7 @@ mod tests {
         let with = |accent| {
             let settings = ThemeSettings {
                 accent,
-                ..dark(Look::scheme(presets::ORIGIRI))
+                ..origiri_dark()
             };
             resolve(&settings, &env).colors.accent
         };
@@ -1069,7 +1004,7 @@ mod tests {
         env.system.accent = None;
         let settings = ThemeSettings {
             accent: Accent::System,
-            ..dark(Look::scheme(presets::ORIGIRI))
+            ..origiri_dark()
         };
         assert_eq!(
             resolve(&settings, &env).colors.accent,
@@ -1081,15 +1016,14 @@ mod tests {
     #[test]
     fn a_material_look_takes_the_accent_as_its_seed() {
         let seed = RgbColor::new(0x42, 0x85, 0xf4);
-        let look = Look::Material(MaterialLook::default());
         let custom = ThemeSettings {
             accent: Accent::Custom(seed),
-            ..dark(look.clone())
+            ..material(MaterialLook::default())
         };
-        let seeded = dark(Look::Material(MaterialLook {
+        let seeded = material(MaterialLook {
             seed,
             ..MaterialLook::default()
-        }));
+        });
         let env = Environment::default();
         assert_eq!(resolve(&custom, &env).colors, resolve(&seeded, &env).colors);
     }
@@ -1106,12 +1040,12 @@ mod tests {
             MaterialVariant::Monochrome,
             MaterialVariant::Content,
         ] {
-            let look = Look::Material(MaterialLook {
+            let look = material(MaterialLook {
                 seed: RgbColor::new(0x42, 0x85, 0xf4),
                 variant,
                 ..MaterialLook::default()
             });
-            let c = resolve(&dark(look), &Environment::default()).colors;
+            let c = resolve(&look, &Environment::default()).colors;
             for role in [
                 c.primary,
                 c.on_primary,
@@ -1128,111 +1062,77 @@ mod tests {
     }
 
     #[test]
-    fn native_stands_for_the_platform_look() {
-        let scheme_base = |id: &str| {
-            let scheme = presets::scheme(id).unwrap();
-            Rgba::opaque(scheme.variant_for(ColorScheme::Dark, None).preset.base)
-        };
-        for (platform, id) in [
-            (Platform::Windows, presets::FLUENT),
-            (Platform::MacOS, presets::CUPERTINO),
-            (Platform::Linux, presets::ORIGIRI),
-            (Platform::Other, presets::ORIGIRI),
+    fn the_system_look_is_the_platform_s_in_the_system_s_mode() {
+        for (platform, of, own) in [
+            (Platform::Windows, presets::fluent as fn(_) -> _, true),
+            (Platform::MacOS, presets::cupertino, true),
+            (Platform::Linux, presets::origiri, false),
+            (Platform::Other, presets::origiri, false),
         ] {
-            let theme = resolve(&dark(Look::Native), &on(platform));
-            assert_eq!(theme.colors.background, scheme_base(id), "{platform:?}");
-            let shape = presets::scheme(id).unwrap().shape;
-            assert_eq!(
-                theme.shape.corner_radius_px,
-                corner_radius_px(shape.corner_radius)
-            );
+            for reported in [ColorScheme::Light, ColorScheme::Dark] {
+                let mut env = on(platform);
+                env.system.color_scheme = reported;
+                assert_eq!(env.has_own_colors(), own, "{platform:?}");
+                let (theme, want) = (
+                    resolve(&with_look(Look::System), &env),
+                    resolve(&fixed(of(reported)), &env),
+                );
+                assert_eq!(theme.colors, want.colors, "{platform:?}");
+                assert_eq!(theme.color_scheme, reported);
+                assert_eq!(theme.shape, want.shape);
+            }
         }
     }
 
     #[test]
-    fn native_on_linux_uses_the_desktop_palette_only_for_its_own_mode() {
-        let palette = palette::presets::SCHEMES[0].variants[0].preset; // any palette
-        let desktop_accent = RgbColor::new(0x3d, 0xae, 0xe9);
-        let mut env = on(Platform::Linux);
-        env.system.desktop_palette = Some(DesktopPalette {
-            color_scheme: ColorScheme::Light,
-            palette,
-            accent: Some(desktop_accent),
-        });
-        let light = ThemeSettings {
-            look: Look::Native,
-            mode: Mode::Light,
-            ..ThemeSettings::default()
-        };
-        let theme = resolve(&light, &env);
-        assert_eq!(theme.colors.background, Rgba::opaque(palette.base));
-        assert_eq!(theme.colors.accent, Rgba::opaque(desktop_accent));
-
-        let theme = resolve(&dark(Look::Native), &env);
-        assert_eq!(
-            theme.colors.background,
-            Rgba::opaque(palette::DARK_PRESET.base),
-            "no desktop palette for the other mode: Origiri's"
-        );
-    }
-
-    #[test]
-    fn native_following_the_system_takes_the_desktop_palettes_mode() {
-        let palette = palette::DARK_PRESET;
+    fn the_system_look_on_linux_is_the_desktop_s_palette() {
+        let accent = RgbColor::new(0x3d, 0xae, 0xe9);
+        let base = RgbColor::new(12, 12, 12);
         let mut env = on(Platform::Linux);
         env.system.color_scheme = ColorScheme::Light; // the portal disagrees
         env.system.desktop_palette = Some(DesktopPalette {
             color_scheme: ColorScheme::Dark,
             palette: palette::PalettePreset {
-                base: RgbColor::new(12, 12, 12),
-                ..palette
+                base,
+                ..palette::DARK_PRESET
             },
-            accent: None,
+            accent: Some(accent),
         });
-        let native = ThemeSettings {
-            look: Look::Native,
-            mode: Mode::System,
-            ..ThemeSettings::default()
-        };
-        let theme = resolve(&native, &env);
-        assert_eq!(
-            theme.colors.background,
-            Rgba::opaque(RgbColor::new(12, 12, 12))
-        );
+        assert!(env.has_own_colors());
+        let theme = resolve(&with_look(Look::System), &env);
+        assert_eq!(theme.colors.background, Rgba::opaque(base));
+        assert_eq!(theme.colors.accent, Rgba::opaque(accent));
         assert_eq!(theme.color_scheme, ColorScheme::Dark);
 
-        // Every other look follows the reported preference.
-        let origiri = ThemeSettings {
-            look: Look::scheme(presets::ORIGIRI),
-            ..native
-        };
-        assert_eq!(resolve(&origiri, &env).color_scheme, ColorScheme::Light);
+        // A look with a coloring for either follows the reported preference.
+        let own = resolve(&ThemeSettings::default(), &env);
+        assert_eq!(own.color_scheme, ColorScheme::Light);
     }
 
     #[test]
     fn a_window_material_is_shown_only_where_supported() {
-        let native = dark(Look::Native);
+        let system = with_look(Look::System);
         let unsupported = on(Platform::Windows);
-        assert_eq!(resolve(&native, &unsupported).window_material, None);
+        assert_eq!(resolve(&system, &unsupported).window_material, None);
 
         let supported = Environment {
             materials: MaterialSupport::NONE.with(WindowMaterial::Mica),
             ..on(Platform::Windows)
         };
         assert_eq!(
-            resolve(&native, &supported).window_material,
+            resolve(&system, &supported).window_material,
             Some(WindowMaterial::Mica)
         );
 
         let none = ThemeSettings {
             window_material: MaterialChoice::None,
-            ..native.clone()
+            ..system.clone()
         };
         assert_eq!(resolve(&none, &supported).window_material, None);
 
         let acrylic = ThemeSettings {
             window_material: MaterialChoice::Use(WindowMaterial::Acrylic),
-            ..native
+            ..system
         };
         assert_eq!(resolve(&acrylic, &supported).window_material, None);
         let all = Environment {
@@ -1250,7 +1150,7 @@ mod tests {
         let settings = ThemeSettings {
             corner_radius: Some(CornerRadius::Large),
             border_width: Some(BorderWidth::Thick),
-            ..dark(Look::Native)
+            ..with_look(Look::System)
         };
         let theme = resolve(&settings, &on(Platform::MacOS));
         assert_eq!(theme.shape.corner_radius_px, 14.0);
@@ -1461,7 +1361,7 @@ mod tests {
 
     #[test]
     fn the_fills_of_blender_dark_are_blenders() {
-        let settings = dark(Look::scheme("blender"));
+        let settings = fixed(SchemeVariant::from_id("blender/dark").unwrap());
         let g = resolve(&settings, &Environment::default()).colors.on_surface;
         // Its default theme: numbers and toggles 54, menus 28, text fields 1d.
         for (ours, theirs) in [(g.value, 0x54_u8), (g.action, 0x28), (g.entry, 0x1d)] {
@@ -1472,7 +1372,7 @@ mod tests {
     /// The Origiri dark look, which `ui/tokens.slint`'s literal defaults are.
     fn tokens_slint_theme() -> ColorTokens {
         resolve(
-            &dark(Look::scheme(presets::ORIGIRI)),
+            &origiri_dark(),
             &Environment::default(),
         )
         .colors

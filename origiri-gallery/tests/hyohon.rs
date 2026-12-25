@@ -18,7 +18,8 @@ use origiri_hyohon::{
     Condition, EdgeCases, Hyohon, Interaction, Keys, Matrix, Only, Scale, Size, Stage, Value,
     observe,
 };
-use origiri_theme::{Environment, Mode, ThemeSettings};
+use origiri_theme::palette::presets::origiri;
+use origiri_theme::{ColorScheme, Environment, Look, ThemeSettings};
 use slint::platform::Key;
 use slint::{Brush, Color};
 
@@ -34,29 +35,29 @@ mod compiled {
     }
 }
 
-/// The default Origiri look in one mode, pushed onto the specimen's exported
+/// The default Origiri look, light or dark, pushed onto the specimen's exported
 /// `Tokens`.
 struct OrigiriTheme {
-    mode: Mode,
+    color_scheme: ColorScheme,
 }
 
 impl OrigiriTheme {
     fn light_and_dark() -> [OrigiriTheme; 2] {
         [
-            OrigiriTheme { mode: Mode::Dark },
-            OrigiriTheme { mode: Mode::Light },
+            OrigiriTheme { color_scheme: ColorScheme::Dark },
+            OrigiriTheme { color_scheme: ColorScheme::Light },
         ]
     }
 }
 
 impl Condition for OrigiriTheme {
     fn label(&self) -> String {
-        mode_label(self.mode).to_string()
+        scheme_label(self.color_scheme).to_string()
     }
 
     fn prepare(&self, stage: &mut Stage) -> Result<(), String> {
         let settings = ThemeSettings {
-            mode: self.mode,
+            look: Look::Fixed(origiri(self.color_scheme).into()),
             ..ThemeSettings::default()
         };
         let resolved = origiri_theme::resolve(&settings, &Environment::default());
@@ -67,19 +68,19 @@ impl Condition for OrigiriTheme {
     }
 }
 
-/// An origiri-mobile theme: the default Origiri look in one mode pushed onto the
+/// An origiri-mobile theme: the default Origiri look, light or dark pushed onto the
 /// specimen's exported `ThemeColors` (with `Theme.use-custom` on), or the
 /// OS palette the widgets follow by default.
 enum MobileTheme {
-    Custom(Mode),
+    Custom(ColorScheme),
     System,
 }
 
 impl MobileTheme {
     fn all() -> [MobileTheme; 3] {
         [
-            MobileTheme::Custom(Mode::Dark),
-            MobileTheme::Custom(Mode::Light),
+            MobileTheme::Custom(ColorScheme::Dark),
+            MobileTheme::Custom(ColorScheme::Light),
             MobileTheme::System,
         ]
     }
@@ -88,17 +89,17 @@ impl MobileTheme {
 impl Condition for MobileTheme {
     fn label(&self) -> String {
         match self {
-            MobileTheme::Custom(mode) => mode_label(*mode).to_string(),
+            MobileTheme::Custom(scheme) => scheme_label(*scheme).to_string(),
             MobileTheme::System => "system".to_string(),
         }
     }
 
     fn prepare(&self, stage: &mut Stage) -> Result<(), String> {
-        let MobileTheme::Custom(mode) = self else {
+        let MobileTheme::Custom(scheme) = self else {
             return stage.set_global("Theme", "use-custom", Value::Bool(false));
         };
         let settings = ThemeSettings {
-            mode: *mode,
+            look: Look::Fixed(origiri(*scheme).into()),
             ..ThemeSettings::default()
         };
         let resolved = origiri_theme::resolve(&settings, &Environment::default());
@@ -815,11 +816,10 @@ fn installer_specimens() {
 }
 
 /// A theme condition's label, which names its golden files (`@dark`, `@light`).
-fn mode_label(mode: Mode) -> &'static str {
-    match mode {
-        Mode::Dark => "dark",
-        Mode::Light => "light",
-        Mode::System => "system",
+fn scheme_label(scheme: ColorScheme) -> &'static str {
+    match scheme {
+        ColorScheme::Dark => "dark",
+        ColorScheme::Light => "light",
     }
 }
 

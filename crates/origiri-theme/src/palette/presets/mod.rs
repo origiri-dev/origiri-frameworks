@@ -1,10 +1,11 @@
-//! The scheme catalogue: Origiri's own scheme, the platform schemes Native
-//! stands for (Fluent, Cupertino), and well-known editor color schemes
-//! (Blender, TokyoNight, Catppuccin, Flexoki).
+//! The scheme catalogue: Origiri's own scheme, the platform schemes
+//! [`Look::System`](crate::Look::System) stands for (Fluent, Cupertino), and
+//! well-known editor color schemes (Blender, TokyoNight, Catppuccin, Flexoki).
 //!
-//! A scheme is chosen as a whole ([`Look::Scheme`](crate::Look::Scheme));
-//! each declares the variant it shows in each mode, its shape, and the
-//! window material it prefers. Variant ids are local to their scheme.
+//! A scheme is a family of variants that share a shape and a window material.
+//! What is chosen is one variant ([`SchemeVariant`]), light or dark or neither
+//! quite; a family has as many of either as it likes. Variant ids are local to
+//! their scheme.
 //!
 //! Every non-Origiri variant's base colors and `default_accent` are taken
 //! from that design's own published or rendered palette (see each file)
@@ -40,12 +41,11 @@ use fluent::FLUENT_VARIANTS;
 use origiri::ORIGIRI_VARIANTS;
 use tokyonight::TOKYONIGHT_VARIANTS;
 
-/// The Origiri scheme's id: the default look, and the fallback for an
-/// unknown scheme id.
+/// The Origiri scheme's id.
 pub const ORIGIRI: &str = "origiri";
-/// The scheme [`Look::Native`](crate::Look::Native) stands for on Windows.
+/// The scheme [`Look::System`](crate::Look::System) stands for on Windows.
 pub const FLUENT: &str = "fluent";
-/// The scheme [`Look::Native`](crate::Look::Native) stands for on macOS.
+/// The scheme [`Look::System`](crate::Look::System) stands for on macOS.
 pub const CUPERTINO: &str = "cupertino";
 
 /// One selectable palette within a [`SchemeInfo`], e.g. Catppuccin's Mocha.
@@ -53,7 +53,7 @@ pub struct VariantInfo {
     /// Unique within its scheme.
     pub id: &'static str,
     pub name: &'static str,
-    /// The mode this variant is for.
+    /// Whether it is light or dark.
     pub color_scheme: ColorScheme,
     pub preset: PalettePreset,
     pub default_accent: RgbColor,
@@ -76,40 +76,83 @@ pub struct SchemeInfo {
     pub id: &'static str,
     pub name: &'static str,
     pub variants: &'static [VariantInfo],
-    /// The variant shown in dark mode unless the look pins another.
-    pub dark: &'static str,
-    /// The variant shown in light mode unless the look pins another.
-    pub light: &'static str,
     pub shape: LookShape,
     /// The window material this scheme prefers, if any.
     pub material: Option<WindowMaterial>,
 }
 
-impl SchemeInfo {
-    pub fn variant(&self, id: &str) -> Option<&'static VariantInfo> {
-        self.variants.iter().find(|variant| variant.id == id)
+/// One variant of one scheme: what the user chooses.
+#[derive(Clone, Copy)]
+pub struct SchemeVariant {
+    scheme: &'static SchemeInfo,
+    variant: &'static VariantInfo,
+}
+
+impl SchemeVariant {
+    /// `scheme/variant`, e.g. `catppuccin/mocha`: the name to store it under.
+    pub fn id(self) -> String {
+        format!("{}/{}", self.scheme.id, self.variant.id)
     }
 
-    /// The variant this scheme shows for `color_scheme`: `pinned` when it
-    /// names one of this scheme's variants made for that mode, else the
-    /// scheme's own default for it.
-    pub fn variant_for(
-        &self,
-        color_scheme: ColorScheme,
-        pinned: Option<&str>,
-    ) -> &'static VariantInfo {
-        pinned
-            .and_then(|id| self.variant(id))
-            .filter(|variant| variant.color_scheme == color_scheme)
-            .unwrap_or_else(|| {
-                let default = match color_scheme {
-                    ColorScheme::Dark => self.dark,
-                    ColorScheme::Light => self.light,
-                };
-                self.variant(default)
-                    .expect("every scheme's default variants exist (catalogue test)")
-            })
+    /// The variant [`Self::id`] names.
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::all().find(|variant| variant.id() == id)
     }
+
+    /// Every variant there is, scheme by scheme.
+    pub fn all() -> impl Iterator<Item = Self> {
+        SCHEMES.iter().flat_map(|scheme| {
+            scheme
+                .variants
+                .iter()
+                .map(move |variant| Self { scheme, variant })
+        })
+    }
+
+    pub fn scheme(self) -> &'static SchemeInfo {
+        self.scheme
+    }
+
+    pub fn info(self) -> &'static VariantInfo {
+        self.variant
+    }
+}
+
+impl PartialEq for SchemeVariant {
+    fn eq(&self, other: &Self) -> bool {
+        (self.scheme.id, self.variant.id) == (other.scheme.id, other.variant.id)
+    }
+}
+
+impl Eq for SchemeVariant {}
+
+impl std::fmt::Debug for SchemeVariant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.id())
+    }
+}
+
+/// The variant a scheme that has both shows in a light or dark system: the
+/// first it lists for it.
+fn of_system(scheme: &str, color_scheme: ColorScheme) -> SchemeVariant {
+    SchemeVariant::all()
+        .find(|v| v.scheme.id == scheme && v.variant.color_scheme == color_scheme)
+        .expect("the schemes a system stands for are light and dark (catalogue test)")
+}
+
+/// Origiri's own light or dark.
+pub fn origiri(color_scheme: ColorScheme) -> SchemeVariant {
+    of_system(ORIGIRI, color_scheme)
+}
+
+/// Windows' light or dark.
+pub fn fluent(color_scheme: ColorScheme) -> SchemeVariant {
+    of_system(FLUENT, color_scheme)
+}
+
+/// macOS' light or dark.
+pub fn cupertino(color_scheme: ColorScheme) -> SchemeVariant {
+    of_system(CUPERTINO, color_scheme)
 }
 
 pub const SCHEMES: &[SchemeInfo] = &[
@@ -117,8 +160,6 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: ORIGIRI,
         name: "Origiri",
         variants: ORIGIRI_VARIANTS,
-        dark: "dark",
-        light: "light",
         shape: ORIGIRI_SHAPE,
         material: None,
     },
@@ -126,8 +167,6 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: FLUENT,
         name: "Fluent",
         variants: FLUENT_VARIANTS,
-        dark: "dark",
-        light: "light",
         shape: LookShape {
             corner_radius: CornerRadius::Small,
             border_width: BorderWidth::Default,
@@ -138,8 +177,6 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: CUPERTINO,
         name: "Cupertino",
         variants: CUPERTINO_VARIANTS,
-        dark: "dark",
-        light: "light",
         shape: LookShape {
             corner_radius: CornerRadius::Medium,
             border_width: BorderWidth::Default,
@@ -150,8 +187,6 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: "blender",
         name: "Blender",
         variants: BLENDER_VARIANTS,
-        dark: "dark",
-        light: "light",
         shape: ORIGIRI_SHAPE,
         material: None,
     },
@@ -159,8 +194,6 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: "tokyonight",
         name: "TokyoNight",
         variants: TOKYONIGHT_VARIANTS,
-        dark: "night",
-        light: "day",
         shape: ORIGIRI_SHAPE,
         material: None,
     },
@@ -168,8 +201,6 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: "catppuccin",
         name: "Catppuccin",
         variants: CATPPUCCIN_VARIANTS,
-        dark: "mocha",
-        light: "latte",
         shape: ORIGIRI_SHAPE,
         material: None,
     },
@@ -177,65 +208,38 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: "flexoki",
         name: "Flexoki",
         variants: FLEXOKI_VARIANTS,
-        dark: "dark",
-        light: "light",
         shape: ORIGIRI_SHAPE,
         material: None,
     },
 ];
 
 /// The scheme with this id, or `None` when the catalogue has no such scheme.
-pub fn scheme(id: &str) -> Option<&'static SchemeInfo> {
-    SCHEMES.iter().find(|scheme| scheme.id == id)
-}
-
-/// The Origiri scheme.
-pub fn origiri() -> &'static SchemeInfo {
-    scheme(ORIGIRI).expect("the Origiri scheme is in the catalogue")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::palette::contrast_ratio;
 
     #[test]
-    fn scheme_ids_are_unique_and_findable() {
-        for (i, a) in SCHEMES.iter().enumerate() {
-            assert_eq!(scheme(a.id).map(|s| s.id), Some(a.id));
-            for b in &SCHEMES[i + 1..] {
-                assert_ne!(a.id, b.id);
+    fn every_variant_is_found_by_its_own_id() {
+        for variant in SchemeVariant::all() {
+            let found = SchemeVariant::from_id(&variant.id()).unwrap();
+            assert!(std::ptr::eq(found.info(), variant.info()), "{variant:?}");
+        }
+        assert_eq!(SchemeVariant::from_id("catppuccin/noon"), None);
+    }
+
+    #[test]
+    fn the_schemes_a_system_stands_for_are_light_and_dark() {
+        for of in [origiri, fluent, cupertino] {
+            for color_scheme in [ColorScheme::Light, ColorScheme::Dark] {
+                assert_eq!(of(color_scheme).info().color_scheme, color_scheme);
             }
         }
+        assert_eq!(origiri(ColorScheme::Dark).id(), "origiri/dark");
     }
 
     #[test]
-    fn variant_ids_are_unique_within_their_scheme() {
-        for scheme in SCHEMES {
-            for (i, a) in scheme.variants.iter().enumerate() {
-                for b in &scheme.variants[i + 1..] {
-                    assert_ne!(a.id, b.id, "duplicate variant id in {}", scheme.id);
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn every_scheme_has_a_default_variant_for_both_modes() {
-        for scheme in SCHEMES {
-            let dark = scheme
-                .variant(scheme.dark)
-                .unwrap_or_else(|| panic!("{}", scheme.id));
-            let light = scheme
-                .variant(scheme.light)
-                .unwrap_or_else(|| panic!("{}", scheme.id));
-            assert_eq!(dark.color_scheme, ColorScheme::Dark, "{}", scheme.id);
-            assert_eq!(light.color_scheme, ColorScheme::Light, "{}", scheme.id);
-        }
-    }
-
-    #[test]
-    fn every_variant_is_tagged_with_the_mode_its_colors_are_for() {
+    fn every_variant_is_tagged_as_its_colors_are() {
         let black = RgbColor::new(0, 0, 0);
         let white = RgbColor::new(0xff, 0xff, 0xff);
         for scheme in SCHEMES {
@@ -251,25 +255,5 @@ mod tests {
                 );
             }
         }
-    }
-
-    #[test]
-    fn a_pinned_variant_applies_only_to_its_own_mode() {
-        let catppuccin = scheme("catppuccin").unwrap();
-        assert_eq!(
-            catppuccin.variant_for(ColorScheme::Dark, Some("frappe")).id,
-            "frappe"
-        );
-        assert_eq!(
-            catppuccin.variant_for(ColorScheme::Dark, Some("latte")).id,
-            "mocha"
-        );
-        assert_eq!(
-            catppuccin
-                .variant_for(ColorScheme::Light, Some("unknown"))
-                .id,
-            "latte"
-        );
-        assert_eq!(catppuccin.variant_for(ColorScheme::Light, None).id, "latte");
     }
 }

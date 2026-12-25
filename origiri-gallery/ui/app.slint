@@ -11,6 +11,7 @@ import {
     OverflowTabBar,
     TabBar,
     TabItem,
+    ToggleItem,
     VerticalTabBar,
 } from "@origiri/widgets.slint";
 import { OrigiriPage } from "pages/origiri.slint";
@@ -51,6 +52,7 @@ export {
     PaneOutlineRow,
     PaneStatus,
     PaneIcons,
+    ToggleItem,
     EditableListEntry,
     KeyboardKey,
     RadialItemData,
@@ -129,6 +131,7 @@ export component AppWindow inherits Window {
     // SettingsPage property forwardings
     in-out property <string> settings-scheme: "origiri";
     in-out property <string> settings-variant: "dark";
+    in property <[ToggleItem]> settings-variants: [];
     // "system", "default" (the theme's own) or "custom" (a swatch).
     in-out property <string> settings-accent-mode: "default";
     in-out property <color> settings-accent-color;
@@ -544,6 +547,7 @@ export component AppWindow inherits Window {
             min-width: 0px;
             current-scheme <=> root.settings-scheme;
             current-variant <=> root.settings-variant;
+            variants: root.settings-variants;
             current-accent-mode <=> root.settings-accent-mode;
             current-accent-color: root.settings-accent-color;
             current-corner-radius <=> root.settings-corner-radius;
