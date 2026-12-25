@@ -8,4 +8,3 @@ Text#1 Text (36, 16) 67x28 role=Text label="Sync failed"
 Rectangle#2 Rectangle (111, 16) 266x28
 #1  (111, 16) 266x28
 Text#2 Text (385, 16) 71x28 role=Text label="Ln 12, Col 4"
-Separator#1 Separator (16, 16) 448x1

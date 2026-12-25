@@ -4,7 +4,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 // system backdrop tints), the surface ground's `border` frame and rounded
 // corners that clip what is inside. Content drawn on a card sits on
 // `Ground.surface`. Floating things (menus, popups, dialogs) are not
-// cards: they paint the opaque `surface` / `surface-raised`.
+// cards: they are an `Overlay`.
 //
 // The children are stacked top to bottom, flush with the frame (a header's
 // hover or selection fill runs edge to edge); their insets are the

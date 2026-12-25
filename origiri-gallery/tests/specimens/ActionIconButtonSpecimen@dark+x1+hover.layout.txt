@@ -9,7 +9,7 @@ ToolTipImpl::root Rectangle (30, 38) 58x26
 VerticalLayout#2 VerticalLayout (30, 38) 58x26 layout=VerticalLayout
 StyledText#1 StyledText (39, 44) 40x14
 ToolTip#1 ToolTip (30, 38) 58x26
-ToolTip::frame Raised (30, 38) 58x26
+ToolTip::frame Overlay (30, 38) 58x26
 VerticalLayout#3 VerticalLayout (30, 38) 58x26 layout=VerticalLayout
 ToolTip::label Text (38, 42) 42x18 role=Text label="Search"
 #1  (16, 16) 28x28

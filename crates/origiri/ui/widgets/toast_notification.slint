@@ -1,5 +1,5 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { ActionIconButton } from "action_icon_button.slint";
 
@@ -46,7 +46,7 @@ export component ToastNotification {
         triggered => { root.showing = false; }
     }
 
-    banner := Raised {
+    banner := Overlay {
         border-color: root.toast-type == "success" ? Tokens.success : root.toast-type == "warning" ? Tokens.warning : root.toast-type == "negative" ? Tokens.destructive : Tokens.accent;
 
         opacity: root.showing ? 1.0 : 0.0;
@@ -77,7 +77,7 @@ export component ToastNotification {
                     size: Tokens.target-min;
                     icon-size: 12px;
                     icon: TablerIcons.x;
-                    ground: Ground.raised;
+                    ground: Ground.overlay;
                     text: "Dismiss notification";
                     clicked => { root.showing = false; }
                 }

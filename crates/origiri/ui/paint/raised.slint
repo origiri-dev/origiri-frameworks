@@ -1,15 +1,16 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 
-// The surface of something that floats over the window: a menu, a popup, a
-// dialog, a tooltip, a toast, a floating window, or the chosen segment of
-// a segmented control, raised above its group. The opaque `surface-raised`
-// with the raised ground's border and rounded corners; content drawn on it
-// sits on `Ground.raised`. A group inside the window is a `Card`, not this.
+// A surface raised above what is around it: a floating window, a panel over
+// the edge of a canvas, or the chosen segment of a segmented control, above
+// its group. The opaque `surface-raised` with the raised ground's border and
+// rounded corners; content drawn on it sits on `Ground.raised`. What opens over
+// the window for a moment (a menu, a dialog) is an `Overlay`, a group inside
+// the window a `Card`.
 //
 // The children are placed as in a Rectangle; the content's insets are the
 // composer's. It does not clip (clipping costs an item): a part whose
 // content reaches its edge sets `clip: true`. A part that marks a state on
-// its edge (an active window, a focused field, a toast's kind) overrides
+// its edge (an active window, a focused field) overrides
 // `border-color`.
 export component Raised inherits Rectangle {
     background: Tokens.surface-raised;

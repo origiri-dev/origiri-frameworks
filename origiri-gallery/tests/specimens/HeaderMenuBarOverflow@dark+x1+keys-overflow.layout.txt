@@ -1,6 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 420x180 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 388x28 layout=HorizontalLayout
-Raised#1 Raised (164, 44) 160x64 role=List
+Overlay#1 Overlay (164, 44) 160x64 role=List
 HeaderMenuBar::titles VerticalLayout (164, 44) 160x64 layout=VerticalLayout
 #1  (168, 48) 0x0
 #2  (168, 48) 0x0

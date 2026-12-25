@@ -2,7 +2,7 @@ import { PopoverBody } from "@origiri/assembly/popover_body.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { ButtonFace } from "@origiri/paint/button_face.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -153,7 +153,7 @@ export component OptionToggleButton inherits Rectangle {
         width: root.popover-width;
         close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Raised {
+        Overlay {
             PopoverBody {
                 on: root.checked;
                 enabled: root.enabled;

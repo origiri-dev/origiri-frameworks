@@ -9,10 +9,10 @@ Wash#2 Wash (20, 54) 30x30 role=Button label="Search"
 Icon#2 Icon (25, 59) 20x20 role=Image
 SideTitleBar::bar-touch PressArea (16, 16) 38x72 pressed
 #1  (58, 22) 0x0
-Raised#1 Raised (58, 22) 54x26
+Overlay#1 Overlay (58, 22) 54x26
 SideTitleBar::label Text (74, 26) 22x18 role=Text label="File"
 #2  (58, 56) 0x0
-Raised#2 Raised (58, 56) 74x26
+Overlay#2 Overlay (58, 56) 74x26
 SideTitleBar::label Text (74, 60) 42x18 role=Text label="Search"
 #3  (16, 16) 0x0
 Rectangle#1 Rectangle (54, 16) 170x72

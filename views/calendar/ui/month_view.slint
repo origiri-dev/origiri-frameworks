@@ -3,7 +3,7 @@
 // rescheduling, and an overflow "+n more" popover.
 
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import {
     CalendarEventData,
     CalendarMonthCell,
@@ -271,7 +271,7 @@ export component CalendarMonthView inherits VerticalLayout {
             width: 240px;
             height: min(320px, 44px + root.overflow-events.length * 24px);
 
-            Raised {
+            Overlay {
                 width: 100%;
                 height: 100%;
 

@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 import { ToggleGroup, ToggleItem } from "@origiri/widgets/toggle_group.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -115,13 +115,13 @@ export component AdaptiveToggleGroup inherits Rectangle {
         y: root.height + 4px;
         width: min(root.width, max(160px, root.dropdown-width));
 
-        Raised {
+        Overlay {
             VerticalLayout {
                 padding: Tokens.spacing-small;
                 spacing: Tokens.spacing-small / 2;
 
                 for item[i] in root.items: Wash {
-                    ground: Ground.raised;
+                    ground: Ground.overlay;
                     selected: item.id == root.selected-id;
                     highlighted: itemArea.has-hover;
                     height: 28px;

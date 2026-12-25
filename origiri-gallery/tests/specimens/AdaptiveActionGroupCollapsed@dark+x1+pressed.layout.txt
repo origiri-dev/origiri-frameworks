@@ -15,7 +15,7 @@ ToolTipImpl::root Rectangle (37, 34) 37x26
 VerticalLayout#3 VerticalLayout (37, 34) 37x26 layout=VerticalLayout
 StyledText#1 StyledText (46, 40) 19x14
 ToolTip#1 ToolTip (37, 34) 37x26
-ToolTip::frame Raised (37, 34) 37x26
+ToolTip::frame Overlay (37, 34) 37x26
 VerticalLayout#4 VerticalLayout (37, 34) 37x26 layout=VerticalLayout
 ToolTip::label Text (45, 38) 21x18 role=Text label="Cut"
 #3  (17, 17) 40x26

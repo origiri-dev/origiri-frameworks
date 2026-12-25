@@ -4,7 +4,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Calendar, CalendarMath } from "@origiri/widgets/calendar.slint";
 import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
@@ -398,7 +398,7 @@ export component DatePicker inherits FieldFace {
             + (root.has-today ? Tokens.control-height : 0px)
             + Tokens.spacing-small * (root.has-today ? 5 : 4);
 
-        Raised {
+        Overlay {
             width: 100%;
             height: 100%;
 

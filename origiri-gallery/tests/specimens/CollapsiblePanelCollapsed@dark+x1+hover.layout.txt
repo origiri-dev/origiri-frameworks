@@ -12,7 +12,7 @@ ToolTipImpl::root Rectangle (261, 39) 99x26
 VerticalLayout#2 VerticalLayout (261, 39) 99x26 layout=VerticalLayout
 StyledText#1 StyledText (270, 45) 81x14
 ToolTip#1 ToolTip (261, 39) 99x26
-ToolTip::frame Raised (261, 39) 99x26
+ToolTip::frame Overlay (261, 39) 99x26
 VerticalLayout#3 VerticalLayout (261, 39) 99x26 layout=VerticalLayout
 ToolTip::label Text (269, 43) 83x18 role=Text label="Expand panel"
 #2  (315, 17) 28x28

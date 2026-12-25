@@ -17,6 +17,8 @@ pub const FLUENT_DARK: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x2c, 0x2c, 0x2c),
     tooltip_text: RgbColor::new(0xff, 0xff, 0xff),
     light: RgbColor::new(0x36, 0x36, 0x36),
+    overlay: RgbColor::new(0x36, 0x36, 0x36),
+    control_ground: None,
 };
 
 // Light: SolidBackgroundFillColorBase (#f3f3f3), CardBackgroundFillColorDefault (#fbfbfb),
@@ -32,6 +34,8 @@ pub const FLUENT_LIGHT: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0xff, 0xff, 0xff),
     tooltip_text: RgbColor::new(0x1a, 0x1a, 0x1a),
     light: RgbColor::new(0xff, 0xff, 0xff),
+    overlay: RgbColor::new(0xff, 0xff, 0xff),
+    control_ground: None,
 };
 
 pub const FLUENT_VARIANTS: &[VariantInfo] = &[

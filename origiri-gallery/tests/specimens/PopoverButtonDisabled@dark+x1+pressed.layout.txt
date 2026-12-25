@@ -1,6 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 300x120 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 268x28 layout=HorizontalLayout
-Raised#1 Raised (16, 48) 240x40
+Overlay#1 Overlay (16, 48) 240x40
 #1  (16, 48) 240x40 opacity=0.5
 PopoverBody#1 PopoverBody (16, 48) 240x40 opacity=0.5
 VerticalLayout#2 VerticalLayout (16, 48) 240x40 layout=VerticalLayout opacity=0.5

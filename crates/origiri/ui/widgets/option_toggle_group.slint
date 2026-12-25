@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { ToggleItem, ToggleGroup } from "@origiri/widgets/toggle_group.slint";
@@ -91,7 +91,7 @@ export component OptionToggleGroup inherits Rectangle {
         width: root.popover-width;
         close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Raised {
+        Overlay {
             VerticalLayout {
                 padding: Tokens.spacing-medium;
                 spacing: Tokens.spacing-small;

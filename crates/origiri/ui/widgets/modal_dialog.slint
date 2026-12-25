@@ -1,5 +1,5 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 
 // Shared chrome for a modal prompt/dialog popup: a `dialog-width` card, a
 // bold title, and a content slot (`@children`) for everything below it
@@ -54,7 +54,7 @@ export component ModalDialog inherits PopupWindow {
             reject
         }
 
-        Raised {
+        Overlay {
 
             VerticalLayout {
                 padding: Tokens.spacing-large;

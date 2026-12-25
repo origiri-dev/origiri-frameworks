@@ -1,5 +1,5 @@
 import { Tokens } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 
 // What a tooltip looks like. Slint's own `Tooltip` element shows it (after a
 // delay, near the pointer) over the element it is put in:
@@ -13,7 +13,7 @@ export component ToolTip {
     preferred-width: min(320px, label.preferred-width + Tokens.spacing-medium * 2);
     max-width: 320px;
 
-    frame := Raised {
+    frame := Overlay {
     }
 
     VerticalLayout {

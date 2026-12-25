@@ -44,7 +44,7 @@ export component ConfirmDialog inherits ModalDialog {
     }
 
     Separator {
-        ground: Ground.raised;
+        ground: Ground.overlay;
     }
 
     HorizontalLayout {
@@ -54,7 +54,7 @@ export component ConfirmDialog inherits ModalDialog {
         if root.show-cancel: VerticalLayout {
             alignment: center;
             ActionButton {
-                ground: Ground.raised;
+                ground: Ground.overlay;
                 text: root.cancel-text;
                 property <int> focus-requests: root.cancel-focus-requests;
                 changed focus-requests => { self.focus(); }
@@ -65,7 +65,7 @@ export component ConfirmDialog inherits ModalDialog {
         VerticalLayout {
             alignment: center;
             ActionButton {
-                ground: Ground.raised;
+                ground: Ground.overlay;
                 text: root.confirm-text;
                 emphasis: root.is-destructive ? ButtonEmphasis.destructive : ButtonEmphasis.primary;
                 // Elements inside a popup are created on each `show()`.

@@ -14,7 +14,7 @@ ToolTipImpl::root Rectangle (18, 26) 46x26
 VerticalLayout#3 VerticalLayout (18, 26) 46x26 layout=VerticalLayout
 StyledText#1 StyledText (27, 32) 28x14
 ToolTip#1 ToolTip (18, 26) 46x26
-ToolTip::frame Raised (18, 26) 46x26
+ToolTip::frame Overlay (18, 26) 46x26
 VerticalLayout#4 VerticalLayout (18, 26) 46x26 layout=VerticalLayout
 ToolTip::label Text (26, 30) 30x18 role=Text label="Back"
 #2  (4, 4) 28x28

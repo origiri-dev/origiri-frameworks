@@ -274,7 +274,7 @@ export component ShortcutsView inherits Rectangle {
 
                 Text {
                     text: "Status";
-                    color: Tokens.on(Ground.raised).text-secondary;
+                    color: Tokens.on(Ground.overlay).text-secondary;
                     font-size: Tokens.font-size-small;
                     font-weight: 600;
                 }
@@ -288,7 +288,7 @@ export component ShortcutsView inherits Rectangle {
                         alignment: start;
 
                         LabeledCheckBox {
-                            ground: Ground.raised;
+                            ground: Ground.overlay;
                             text: "Modified";
                             checked <=> root.filter-modified;
                             toggled(c) => {
@@ -297,7 +297,7 @@ export component ShortcutsView inherits Rectangle {
                         }
 
                         LabeledCheckBox {
-                            ground: Ground.raised;
+                            ground: Ground.overlay;
                             text: "Unbound";
                             checked <=> root.filter-unbound;
                             toggled(c) => {
@@ -312,7 +312,7 @@ export component ShortcutsView inherits Rectangle {
                         alignment: start;
 
                         LabeledCheckBox {
-                            ground: Ground.raised;
+                            ground: Ground.overlay;
                             text: "Conflicts";
                             checked <=> root.filter-conflicts;
                             toggled(c) => {
@@ -322,11 +322,11 @@ export component ShortcutsView inherits Rectangle {
                     }
                 }
 
-                Separator { ground: Ground.raised; }
+                Separator { ground: Ground.overlay; }
 
                 Text {
                     text: "Categories";
-                    color: Tokens.on(Ground.raised).text-secondary;
+                    color: Tokens.on(Ground.overlay).text-secondary;
                     font-size: Tokens.font-size-small;
                     font-weight: 600;
                 }
@@ -343,7 +343,7 @@ export component ShortcutsView inherits Rectangle {
                             if Math.mod(idx, 2) == 0: VerticalLayout {
                                 padding-bottom: 2px;
                                 LabeledCheckBox {
-                                    ground: Ground.raised;
+                                    ground: Ground.overlay;
                                     width: 100%;
                                     text: cat.label;
                                     checked: cat.selected;
@@ -362,7 +362,7 @@ export component ShortcutsView inherits Rectangle {
                             if Math.mod(idx, 2) == 1: VerticalLayout {
                                 padding-bottom: 2px;
                                 LabeledCheckBox {
-                                    ground: Ground.raised;
+                                    ground: Ground.overlay;
                                     width: 100%;
                                     text: cat.label;
                                     checked: cat.selected;
@@ -373,7 +373,7 @@ export component ShortcutsView inherits Rectangle {
                     }
                 }
 
-                if root.active-filter-count > 0: Separator { ground: Ground.raised; }
+                if root.active-filter-count > 0: Separator { ground: Ground.overlay; }
 
                 if root.active-filter-count > 0: ActionButton {
                     text: "Clear Filters";

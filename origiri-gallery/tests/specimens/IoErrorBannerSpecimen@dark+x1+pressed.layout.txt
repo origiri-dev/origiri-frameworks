@@ -18,7 +18,7 @@ ToolTipImpl::root Rectangle (264, 57) 96x26
 VerticalLayout#2 VerticalLayout (264, 57) 96x26 layout=VerticalLayout
 StyledText#1 StyledText (273, 63) 78x14
 ToolTip#1 ToolTip (264, 57) 96x26
-ToolTip::frame Raised (264, 57) 96x26
+ToolTip::frame Overlay (264, 57) 96x26
 VerticalLayout#3 VerticalLayout (264, 57) 96x26 layout=VerticalLayout
 ToolTip::label Text (272, 61) 80x18 role=Text label="Dismiss error"
 #3  (312, 37) 24x24

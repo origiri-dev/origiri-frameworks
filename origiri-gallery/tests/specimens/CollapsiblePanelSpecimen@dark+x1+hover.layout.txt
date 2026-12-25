@@ -16,7 +16,7 @@ ToolTipImpl::root Rectangle (254, 46) 106x26
 VerticalLayout#3 VerticalLayout (254, 46) 106x26 layout=VerticalLayout
 StyledText#1 StyledText (263, 52) 88x14
 ToolTip#1 ToolTip (254, 46) 106x26
-ToolTip::frame Raised (254, 46) 106x26
+ToolTip::frame Overlay (254, 46) 106x26
 VerticalLayout#4 VerticalLayout (254, 46) 106x26 layout=VerticalLayout
 ToolTip::label Text (262, 50) 90x18 role=Text label="Collapse panel"
 #3  (308, 24) 28x28

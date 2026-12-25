@@ -120,12 +120,13 @@ pub struct ColorTokens {
     pub window_background: Rgba,
     pub surface: Rgba,
     pub surface_raised: Rgba,
+    /// What floats over the window: menus, popups, dialogs, tooltips, toasts.
+    /// Always opaque.
+    pub overlay: Rgba,
     /// An in-window layer on the window's ground (a card, a section): the
     /// `surface` color, or over a window material its translucent
-    /// equivalent over `background`, so the backdrop tints it. Floating
-    /// things (menus, popups, dialogs, toasts) stay on the opaque `surface` /
-    /// `surface_raised`: they sit over content, not over the backdrop. Both
-    /// use `on_surface` for what is drawn on them.
+    /// equivalent over `background`, so the backdrop tints it. Both use
+    /// `on_surface` for what is drawn on them.
     pub layer: Rgba,
     pub accent: Rgba,
     /// Text drawn on a solid `accent` / `destructive` fill.
@@ -151,6 +152,8 @@ pub struct ColorTokens {
     pub on_surface: GroundTokens,
     /// What to draw on `surface_raised`.
     pub on_raised: GroundTokens,
+    /// What to draw on `overlay`.
+    pub on_overlay: GroundTokens,
 }
 
 /// The colors that are drawn on top of one solid ground, each already
@@ -312,8 +315,16 @@ fn on_fill(ground: RgbColor, accent: RgbColor, value: RgbColor) -> RgbColor {
 }
 
 fn ground_tokens(ground: RgbColor, text: RgbColor, accent: RgbColor) -> GroundTokens {
+    ground_tokens_with(ground, text, accent, control_fills(ground, text))
+}
+
+fn ground_tokens_with(
+    ground: RgbColor,
+    text: RgbColor,
+    accent: RgbColor,
+    fills: ControlFills,
+) -> GroundTokens {
     let o = Rgba::opaque;
-    let fills = control_fills(ground, text);
     let on = on_fill(ground, accent, fills.value);
     // Quiet text is drawn over the ground, over what it turns into under the
     // pointer / when selected, and on controls that hold a value.
@@ -367,7 +378,8 @@ fn ground_tokens(ground: RgbColor, text: RgbColor, accent: RgbColor) -> GroundTo
 /// - `surface`/`surface-raised` = the header/chrome color set's background
 ///   (`button`) / the `light` role (a bevel-highlight shade).
 /// - Everything drawn over a ground is blended against that ground, once
-///   per ground (`on_background`, `on_surface`, `on_raised`), all opaque.
+///   per ground (`on_background`, `on_surface`, `on_raised`, `on_overlay`),
+///   all opaque.
 fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorTokens {
     let text_on_accent = palette::contrasting_text_color(accent);
     let bg_text = if contrast_ratio(preset.base, preset.text) >= 4.5 {
@@ -385,9 +397,19 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
     } else {
         preset.text
     };
-    let on_bg = ground_tokens(preset.base, bg_text, accent);
-    let on_surf = ground_tokens(preset.button, surf_text, accent);
-    let on_raised = ground_tokens(preset.light, raised_text, accent);
+    let overlay_text = if contrast_ratio(preset.overlay, preset.button_text) >= 4.5 {
+        preset.button_text
+    } else {
+        preset.text
+    };
+    let on = |ground: RgbColor, text: RgbColor| {
+        let fills = control_fills(preset.control_ground.unwrap_or(ground), text);
+        ground_tokens_with(ground, text, accent, fills)
+    };
+    let on_bg = on(preset.base, bg_text);
+    let on_surf = on(preset.button, surf_text);
+    let on_raised = on(preset.light, raised_text);
+    let on_overlay = on(preset.overlay, overlay_text);
 
     let primary = Rgba::opaque(accent);
     let on_primary = Rgba::opaque(text_on_accent);
@@ -454,6 +476,7 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
         window_background: Rgba::opaque(preset.base),
         surface: Rgba::opaque(preset.button),
         surface_raised: Rgba::opaque(preset.light),
+        overlay: Rgba::opaque(preset.overlay),
         layer: Rgba::opaque(preset.button),
         accent: Rgba::opaque(accent),
         text_on_accent: Rgba::opaque(text_on_accent),
@@ -470,6 +493,7 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
         on_background: on_bg,
         on_surface: on_surf,
         on_raised,
+        on_overlay,
     }
 }
 
@@ -879,6 +903,7 @@ mod tests {
             ("window-background".into(), c.window_background),
             ("surface".into(), c.surface),
             ("surface-raised".into(), c.surface_raised),
+            ("overlay".into(), c.overlay),
             ("layer".into(), c.layer),
             ("accent".into(), c.accent),
             ("text-on-accent".into(), c.text_on_accent),
@@ -897,6 +922,7 @@ mod tests {
             ("on-background", &c.on_background),
             ("on-surface", &c.on_surface),
             ("on-raised", &c.on_raised),
+            ("on-overlay", &c.on_overlay),
         ] {
             for (name, color) in [
                 ("border", g.border),
@@ -1313,6 +1339,8 @@ mod tests {
             assert_eq!(shown.surface, solid.surface);
             assert_eq!(shown.surface_raised, solid.surface_raised);
             assert_eq!(shown.on_raised, solid.on_raised);
+            assert_eq!(shown.overlay, solid.overlay);
+            assert_eq!(shown.on_overlay, solid.on_overlay);
             assert_eq!(solid.layer, solid.surface);
             let layer = over(shown.layer, solid.background);
             for (g, w) in layer
@@ -1346,6 +1374,7 @@ mod tests {
                 ("background", c.background, c.on_background),
                 ("surface", c.surface, c.on_surface),
                 ("raised", c.surface_raised, c.on_raised),
+                ("overlay", c.overlay, c.on_overlay),
             ] {
                 // On the ground itself the floors are absolute; under the
                 // pointer or when selected they are as high as the body text
@@ -1377,14 +1406,18 @@ mod tests {
     #[test]
     fn controls_are_told_apart_by_their_fill_on_every_ground_of_every_variant() {
         let rgb = |t: Rgba| RgbColor::new(t.r, t.g, t.b);
-        for settings in every_variant() {
+        for variant in SchemeVariant::all() {
+            let settings = fixed(variant);
+            let made_for = variant.info().preset.control_ground;
             let c = resolve(&settings, &Environment::default()).colors;
             for (name, ground, g) in [
                 ("background", c.background, c.on_background),
                 ("surface", c.surface, c.on_surface),
                 ("raised", c.surface_raised, c.on_raised),
+                ("overlay", c.overlay, c.on_overlay),
             ] {
-                let (ground, value, action) = (rgb(ground), rgb(g.value), rgb(g.action));
+                let ground = made_for.unwrap_or(rgb(ground));
+                let (value, action) = (rgb(g.value), rgb(g.action));
                 let lum = palette::relative_luminance;
                 let to_text = lum(rgb(g.text_secondary)) > lum(ground);
                 let what = format!("{name} in {settings:?}");
@@ -1405,7 +1438,7 @@ mod tests {
         let rgb = |t: Rgba| RgbColor::new(t.r, t.g, t.b);
         for settings in every_variant() {
             let c = resolve(&settings, &Environment::default()).colors;
-            for g in [c.on_background, c.on_surface, c.on_raised] {
+            for g in [c.on_background, c.on_surface, c.on_raised, c.on_overlay] {
                 let on = rgb(g.value_on);
                 let apart = palette::oklab_distance(on, rgb(g.value)) >= ON_MIN_DISTANCE;
                 let text = contrast_ratio(rgb(g.value_on_text), on);
@@ -1420,10 +1453,12 @@ mod tests {
     #[test]
     fn the_fills_of_blender_dark_are_blenders() {
         let settings = fixed(SchemeVariant::from_id("blender/dark").unwrap());
-        let g = resolve(&settings, &Environment::default()).colors.on_raised;
-        // Its default theme, on a panel (3d): numbers and toggles 54, menus 28, text fields 1d.
-        for (ours, theirs) in [(g.value, 0x54_u8), (g.action, 0x28), (g.entry, 0x1d)] {
-            assert!(ours.r.abs_diff(theirs) <= 4, "{ours:?} is not {theirs:#x}");
+        let c = resolve(&settings, &Environment::default()).colors;
+        // Its default theme, wherever they are: numbers and toggles 54, menus 28, text fields 1d.
+        for g in [c.on_background, c.on_surface, c.on_raised, c.on_overlay] {
+            for (ours, theirs) in [(g.value, 0x54_u8), (g.action, 0x28), (g.entry, 0x1d)] {
+                assert!(ours.r.abs_diff(theirs) <= 4, "{ours:?} is not {theirs:#x}");
+            }
         }
     }
 

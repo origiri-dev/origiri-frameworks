@@ -1,7 +1,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { MenuState } from "menu_state.slint";
@@ -53,7 +53,7 @@ export struct MenuBarMenu {
 // One column of a menu popover: the entries nested under `parent` (0 = the top level, else 1 + the
 // index of the parent entry). Scrolls when taller than `column-max-height`. Not recursive: the popover
 // stacks up to four of these side by side.
-component MenuColumn inherits Raised {
+component MenuColumn inherits Overlay {
     in property <[MenuEntry]> items;
     in property <int> parent: 0;
     // The menu's `choice`.
@@ -126,7 +126,7 @@ component MenuColumn inherits Raised {
                 }
 
                 if row.separator: Separator {
-                    ground: Ground.raised;
+                    ground: Ground.overlay;
                     y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                 }
 
@@ -190,7 +190,7 @@ component MenuColumn inherits Raised {
                         alignment: center;
                         KeyCombo {
                             keys: entry.shortcut;
-                            ground: Ground.raised;
+                            ground: Ground.overlay;
                             compact: true;
                         }
                     }
@@ -199,7 +199,7 @@ component MenuColumn inherits Raised {
                         width: 10px;
                         Icon {
                             source: TablerIcons.chevron-right;
-                            colorize: Tokens.on(Ground.raised).text-secondary;
+                            colorize: Tokens.on(Ground.overlay).text-secondary;
                             width: Tokens.mark-size;
                             height: Tokens.mark-size;
                             x: round(((parent.width - self.width) / 2) / 1px) * 1px;
@@ -214,7 +214,7 @@ component MenuColumn inherits Raised {
 
 // The overflow ("...") menu's first column: the bar's menus that did not fit, from `first` on. Each
 // opens its entries in the next column.
-component OverflowColumn inherits Raised {
+component OverflowColumn inherits Overlay {
     in property <[MenuBarMenu]> menus;
     in property <int> first;
     // The menu whose column is open (drawn as pressed), or -1.
@@ -233,7 +233,7 @@ component OverflowColumn inherits Raised {
         alignment: start;
 
         for menu[i] in root.menus: row := Wash {
-            ground: Ground.raised;
+            ground: Ground.overlay;
             highlighted: touch.has-hover || root.open-child == i || root.cursor == i;
             property <bool> hidden-menu: i >= root.first;
             visible: row.hidden-menu;
@@ -276,7 +276,7 @@ component OverflowColumn inherits Raised {
                     width: 10px;
                     Icon {
                         source: TablerIcons.chevron-right;
-                        colorize: Tokens.on(Ground.raised).text-secondary;
+                        colorize: Tokens.on(Ground.overlay).text-secondary;
                         width: Tokens.mark-size;
                         height: Tokens.mark-size;
                         x: round(((parent.width - self.width) / 2) / 1px) * 1px;

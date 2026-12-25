@@ -74,6 +74,8 @@ pub(crate) fn detect() -> Option<DesktopPalette> {
         // `[Colors:View] BackgroundAlternate` doubles as the raised-surface
         // shade -- `kdeglobals` has no separate role for it.
         light: alternate_base?,
+        overlay: alternate_base?,
+        control_ground: None,
     };
     Some(DesktopPalette {
         color_scheme: scheme_of(palette.base),

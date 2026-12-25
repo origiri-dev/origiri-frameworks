@@ -2,7 +2,7 @@ VerticalLayout#1 VerticalLayout (0, 0) 320x72 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 288x40 layout=HorizontalLayout
 ToastNotification#1 ToastNotification (16, 16) 200x40
 #1  (16, 16) 200x40
-ToastNotification::banner Raised (16, 16) 200x40
+ToastNotification::banner Overlay (16, 16) 200x40
 ToastNotification::layout HorizontalLayout (16, 16) 200x40 layout=HorizontalLayout
 ToastNotification::label Text (32, 17) 144x38 role=Text label="Disk almost full"
 VerticalLayout#2 VerticalLayout (184, 17) 24x38 layout=VerticalLayout

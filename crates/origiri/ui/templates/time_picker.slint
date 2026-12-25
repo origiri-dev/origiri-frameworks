@@ -4,7 +4,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
@@ -68,7 +68,7 @@ component TimeColumn inherits Flickable {
         width: root.width;
         height: root.content-height;
         border-radius: Tokens.corner-radius;
-        background: root.active ? Tokens.on(Ground.raised).hover : transparent;
+        background: root.active ? Tokens.on(Ground.overlay).hover : transparent;
     }
 
     for i in root.count: Wash {
@@ -76,7 +76,7 @@ component TimeColumn inherits Flickable {
         y: i * root.row-height;
         width: root.width;
         height: root.row-height;
-        ground: Ground.raised;
+        ground: Ground.overlay;
         selected: self.item-val == root.value;
         highlighted: touch.has-hover;
         border-radius: Tokens.corner-radius;
@@ -471,7 +471,7 @@ export component TimePicker inherits FieldFace {
             + root.footer-height
             + Tokens.spacing-small * 3;
 
-        Raised {
+        Overlay {
             width: 100%;
             height: 100%;
 
@@ -529,7 +529,7 @@ export component TimePicker inherits FieldFace {
                     Text {
                         width: root.colon-width;
                         text: ":";
-                        color: Tokens.on(Ground.raised).text-secondary;
+                        color: Tokens.on(Ground.overlay).text-secondary;
                         font-size: Tokens.font-size-normal;
                         font-weight: 600;
                         horizontal-alignment: center;
@@ -560,7 +560,7 @@ export component TimePicker inherits FieldFace {
 
                         for period[idx] in ["AM", "PM"]: Wash {
                             height: root.row-height;
-                            ground: Ground.raised;
+                            ground: Ground.overlay;
                             selected: (idx == 1) == root.is-pm;
                             highlighted: p-touch.has-hover;
                             border-radius: Tokens.corner-radius;
@@ -595,7 +595,7 @@ export component TimePicker inherits FieldFace {
 
                     if root.has-now: Wash {
                         horizontal-stretch: 1;
-                        ground: Ground.raised;
+                        ground: Ground.overlay;
                         highlighted: now-touch.has-hover;
                         border-radius: Tokens.corner-radius;
                         accessible-role: button;
@@ -603,7 +603,7 @@ export component TimePicker inherits FieldFace {
 
                         Text {
                             text: "Now";
-                            color: Tokens.on(Ground.raised).text-secondary;
+                            color: Tokens.on(Ground.overlay).text-secondary;
                             font-size: Tokens.font-size-normal;
                             horizontal-alignment: center;
                             vertical-alignment: center;
@@ -621,7 +621,7 @@ export component TimePicker inherits FieldFace {
 
                     Wash {
                         horizontal-stretch: 1;
-                        ground: Ground.raised;
+                        ground: Ground.overlay;
                         highlighted: done-touch.has-hover;
                         border-radius: Tokens.corner-radius;
                         accessible-role: button;

@@ -50,6 +50,12 @@ pub struct PalettePreset {
     pub tooltip_base: RgbColor,
     pub tooltip_text: RgbColor,
     pub light: RgbColor,
+    /// What floats over the window: menus, popups, dialogs, tooltips, toasts.
+    pub overlay: RgbColor,
+    /// The ground the fills of controls are made for, in a scheme whose
+    /// controls look the same wherever they are. `None`: each ground has its
+    /// own.
+    pub control_ground: Option<RgbColor>,
 }
 
 /// Origiri Shiomusubi Light Preset (warm rice whites with deep sesame-charcoal text).
@@ -64,6 +70,8 @@ pub const LIGHT_PRESET: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0xff, 0xff, 0xff),
     tooltip_text: RgbColor::new(0x23, 0x22, 0x20),
     light: RgbColor::new(0xff, 0xff, 0xff),
+    overlay: RgbColor::new(0xff, 0xff, 0xff),
+    control_ground: None,
 };
 
 /// Origiri Norimusubi Dark Preset (deepest roasted nori black base, nori-slate chrome,
@@ -79,6 +87,8 @@ pub const DARK_PRESET: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x16, 0x1a, 0x17),
     tooltip_text: RgbColor::new(0xf4, 0xf5, 0xf3),
     light: RgbColor::new(0x2a, 0x32, 0x2c),
+    overlay: RgbColor::new(0x2a, 0x32, 0x2c),
+    control_ground: None,
 };
 
 /// Origiri Norimusubi White Rice Card Preset (bicolor onigiri: deepest roasted nori
@@ -94,6 +104,8 @@ pub const RICE_CARD_PRESET: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x16, 0x1a, 0x17),
     tooltip_text: RgbColor::new(0xf4, 0xf5, 0xf3),
     light: RgbColor::new(0xff, 0xff, 0xff),
+    overlay: RgbColor::new(0xff, 0xff, 0xff),
+    control_ground: None,
 };
 
 /// Origiri's signature umeboshi (pickled plum) red accent, evoking the center of an onigiri.

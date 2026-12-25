@@ -34,8 +34,8 @@ export global MenuLook {
 
     // The color of a row's icon and label.
     public pure function ink(filled: bool, enabled: bool) -> color {
-        !enabled ? Tokens.on(Ground.raised).text-disabled
-            : filled ? Tokens.on(Ground.raised).value-on-text
+        !enabled ? Tokens.on(Ground.overlay).text-disabled
+            : filled ? Tokens.on(Ground.overlay).value-on-text
             : Tokens.text-primary
     }
 }
@@ -45,7 +45,7 @@ export global MenuLook {
 export component MenuRow inherits Wash {
     in property <bool> filled: false;
 
-    ground: Ground.raised;
+    ground: Ground.overlay;
     background: root.filled ? (root.highlighted ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
         : root.highlighted ? Tokens.on(root.ground).hover
         : transparent;
@@ -67,14 +67,14 @@ export component MenuLead inherits Rectangle {
     height: 18px;
 
     if root.kind == MenuItemKind.toggle: CheckFace {
-        ground: Ground.raised;
+        ground: Ground.overlay;
         checked: root.checked;
         enabled: root.enabled;
         hovered: root.hovered;
     }
 
     if root.kind == MenuItemKind.radio && !root.has-icon: RadioFace {
-        ground: Ground.raised;
+        ground: Ground.overlay;
         checked: root.checked;
         enabled: root.enabled;
         hovered: root.hovered;

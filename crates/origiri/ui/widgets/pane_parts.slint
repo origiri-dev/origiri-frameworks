@@ -3,7 +3,7 @@
 
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { Bar, BarStart, BarEnd } from "bar.slint";
 import { MenuBar, MenuBarMenu, MenuEntry } from "menu_bar.slint";
@@ -360,7 +360,7 @@ export component PaneMenu inherits Rectangle {
 }
 
 // A drag in progress: what it is called, under the pointer.
-export component PaneDragLabel inherits Raised {
+export component PaneDragLabel inherits Overlay {
     in property <string> text;
 
     width: 120px;

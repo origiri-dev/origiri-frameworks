@@ -8,4 +8,3 @@ Text#1 Text (36, 16) 63x28 role=Text label="Indexing..."
 Rectangle#2 Rectangle (107, 16) 270x28
 #1  (107, 16) 270x28
 Text#2 Text (385, 16) 71x28 role=Text label="Ln 12, Col 4"
-Separator#1 Separator (16, 16) 448x1

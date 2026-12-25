@@ -18,6 +18,8 @@ pub const FLEXOKI_LIGHT: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0xf2, 0xf0, 0xe5), // bg-2
     tooltip_text: RgbColor::new(0x10, 0x0f, 0x0f),
     light: RgbColor::new(0xff, 0xff, 0xff),
+    overlay: RgbColor::new(0xff, 0xff, 0xff),
+    control_ground: None,
 };
 
 pub const FLEXOKI_DARK: PalettePreset = PalettePreset {
@@ -31,6 +33,8 @@ pub const FLEXOKI_DARK: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x1c, 0x1b, 0x1a), // bg-2
     tooltip_text: RgbColor::new(0xf2, 0xf0, 0xe5),
     light: RgbColor::new(0x28, 0x27, 0x26), // ui (tx-2 is a text color)
+    overlay: RgbColor::new(0x28, 0x27, 0x26),
+    control_ground: None,
 };
 
 pub const FLEXOKI_VARIANTS: &[VariantInfo] = &[

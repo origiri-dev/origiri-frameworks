@@ -52,6 +52,7 @@ macro_rules! color_token_table {
                 set_window_background => window_background;
                 set_surface => surface;
                 set_surface_raised => surface_raised;
+                set_overlay => overlay;
                 set_layer => layer;
                 set_accent => accent;
                 set_text_on_accent => text_on_accent;
@@ -70,6 +71,7 @@ macro_rules! color_token_table {
                 get_on_background set_on_background => on_background;
                 get_on_surface set_on_surface => on_surface;
                 get_on_raised set_on_raised => on_raised;
+                get_on_overlay set_on_overlay => on_overlay;
             ]
             ground_colors: [
                 border, border_hover, divider, hover, selected,

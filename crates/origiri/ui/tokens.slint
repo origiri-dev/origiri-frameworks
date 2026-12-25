@@ -8,11 +8,12 @@
 // sane compile-time fallback so a UI still renders sensibly before that push
 // happens -- they mirror `origiri-theme`'s `ColorTokens`/`ShapeTokens`/
 // `SpacingTokens` 1:1; keep both in sync by hand if either changes.
-// The three grounds a widget can sit on. `background` is the window's own
+// The four grounds a widget can sit on. `background` is the window's own
 // ground; `surface` is an in-window `layer` (a pane, a card, a section) and
-// the opaque `surface`; `raised` is `surface-raised` (menus, popups,
+// the opaque `surface`; `raised` is `surface-raised` (a floating window, the
+// chosen segment); `overlay` is what floats over the window (menus, popups,
 // dialogs, tooltips, toasts).
-export enum Ground { background, surface, raised }
+export enum Ground { background, surface, raised, overlay }
 
 // What is drawn on one ground (borders, hover, selection, quiet text, accent
 // washes), each color already blended against that ground: a widget picks
@@ -64,8 +65,8 @@ export global Tokens {
     // `on-background` are translucent, while `background` stays opaque.
     //
     // `layer` is an in-window layer on the window's ground (a pane, a card,
-    // a section); floating things (menus, popups, dialogs, toasts, tooltips)
-    // paint `surface` / `surface-raised`, which always stay opaque. `layer`
+    // a section); what is above the window's own layers paints `surface`,
+    // `surface-raised` or `overlay`, which always stay opaque. `layer`
     // and `surface` are both the `surface` ground. With a backdrop `layer`
     // turns translucent so the backdrop tints it, and the washes of
     // `on-surface` turn translucent too (identical on the opaque `surface`).
@@ -73,6 +74,7 @@ export global Tokens {
     in-out property <color> window-background: #070908;
     in-out property <color> surface: #1c221e;
     in-out property <color> surface-raised: #2a322c;
+    in-out property <color> overlay: #2a322c;
     in-out property <color> layer: #1c221e;
     in-out property <color> accent: #d43838;
     in-out property <color> text-on-accent: #f4f5f3;
@@ -157,12 +159,38 @@ export global Tokens {
         action-hover: #2a2d2a,
         entry: #090a09,
     };
+    in-out property <GroundColors> on-overlay: {
+        border: #424944,
+        border-hover: #6b706c,
+        divider: #525954,
+        hover: #44332e,
+        selected: #55342f,
+        text-secondary: #b5b9b5,
+        text-disabled: #959995,
+        accent-soft: #663430,
+        accent-strong: #903633,
+        destructive-soft: #4d3634,
+        destructive-border: #823b40,
+        success-soft: #254d3d,
+        success-border: #1d7657,
+        value: #444b46,
+        value-hover: #505752,
+        value-on: #973634,
+        value-on-hover: #a75452,
+        value-on-text: #f4f5f3,
+        action: #181c19,
+        action-hover: #2a2d2a,
+        entry: #090a09,
+    };
 
     // The colors drawn on `ground`. The only way to read a ground's colors:
     // a widget passes the ground it sits on (`Tokens.on(root.ground).hover`).
     public pure function on(ground: Ground) -> GroundColors {
         if (ground == Ground.raised) {
             return self.on-raised;
+        }
+        if (ground == Ground.overlay) {
+            return self.on-overlay;
         }
         if (ground == Ground.surface) {
             return self.on-surface;

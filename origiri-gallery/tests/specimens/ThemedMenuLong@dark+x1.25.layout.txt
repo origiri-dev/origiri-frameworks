@@ -1,5 +1,5 @@
 VerticalLayout#1 VerticalLayout (0, 0) 260x152 layout=VerticalLayout
-ThemedMenu::col0 Raised (16, 16) 180x120 role=List
+ThemedMenu::col0 Overlay (16, 16) 180x120 role=List
 #1  (16, 16) 0x0
 ThemedMenu::flick Flickable (16, 16) 180x120
 #2  (16, 16) 180x269

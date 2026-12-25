@@ -1,5 +1,5 @@
 VerticalLayout#1 VerticalLayout (0, 0) 200x180 layout=VerticalLayout
-Raised#1 Raised (16, 48) 168x96
+Overlay#1 Overlay (16, 48) 168x96
 VerticalLayout#2 VerticalLayout (16, 48) 168x96 layout=VerticalLayout
 Wash#1 Wash (20, 52) 160x28
 #1  (20, 52) 0x0

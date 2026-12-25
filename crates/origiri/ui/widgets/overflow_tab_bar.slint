@@ -1,7 +1,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { TabItem, TabLabel } from "@origiri/paint/tab_label.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
@@ -178,7 +178,7 @@ export component OverflowTabBar inherits NavigableFrame {
         width: max(180px, popup-layout.preferred-width + Tokens.spacing-small * 2);
         close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Raised {
+        Overlay {
             popup-layout := VerticalLayout {
                 padding: Tokens.spacing-small;
                 spacing: 0px;
@@ -188,7 +188,7 @@ export component OverflowTabBar inherits NavigableFrame {
                     height: i >= root.hidden-from ? (i == root.hidden-from ? 28px : 28px + round((Tokens.spacing-small / 2) / 1px) * 1px) : 0px;
 
                     if i >= root.hidden-from: Wash {
-                        ground: Ground.raised;
+                        ground: Ground.overlay;
                         selected: i == root.current-index;
                         highlighted: item-touch.has-hover;
                         x: 0px;

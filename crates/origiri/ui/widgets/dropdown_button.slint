@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 
@@ -66,14 +66,14 @@ export component DropdownButton inherits PressableFace {
         y: root.height + 4px;
         width: root.width;
 
-        Raised {
+        Overlay {
 
             VerticalLayout {
                 padding: Tokens.spacing-small;
                 spacing: Tokens.spacing-small / 2;
 
                 for opt[i] in root.options: Wash {
-                    ground: Ground.raised;
+                    ground: Ground.overlay;
                     highlighted: itemArea.has-hover;
                     height: 28px;
 

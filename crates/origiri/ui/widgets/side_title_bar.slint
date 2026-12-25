@@ -1,7 +1,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Icon } from "@origiri-icons/icons.slint";
 import { ThemedMenu, MenuItemEntry } from "themed_menu.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
@@ -114,7 +114,7 @@ export component SideTitleBar inherits NavigableFrame {
     }
 
     // Names of all entries, shown together while the bar is hovered.
-    for entry[i] in root.menus: Raised {
+    for entry[i] in root.menus: Overlay {
         visible: bar-touch.has-hover;
         x: root.width + Tokens.spacing-small;
         y: round((root.pad + i * root.step + (root.button-size - self.height) / 2) / 1px) * 1px;

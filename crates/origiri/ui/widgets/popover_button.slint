@@ -1,6 +1,6 @@
 import { PopoverBody } from "@origiri/assembly/popover_body.slint";
 import { Tokens } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
@@ -78,7 +78,7 @@ export component PopoverButton inherits PressableFace {
         width: root.popover-width;
         close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Raised {
+        Overlay {
             width: 100%;
             PopoverBody {
                 width: 100%;

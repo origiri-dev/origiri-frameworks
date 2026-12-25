@@ -1,0 +1,17 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+
+// The surface of something that floats over the window: a menu, a popup, a
+// dialog, a tooltip, a toast. The opaque `overlay` with that ground's border
+// and rounded corners; content drawn on it sits on `Ground.overlay`. What is
+// raised but part of the window is `Raised`, a group in it a `Card`.
+//
+// The children are placed as in a Rectangle; the content's insets are the
+// composer's. It does not clip (clipping costs an item): a part whose
+// content reaches its edge sets `clip: true`. A part that marks a state on
+// its edge (a toast's kind) overrides `border-color`.
+export component Overlay inherits Rectangle {
+    background: Tokens.overlay;
+    border-width: Tokens.border-width;
+    border-color: Tokens.on(Ground.overlay).border;
+    border-radius: Tokens.corner-radius;
+}

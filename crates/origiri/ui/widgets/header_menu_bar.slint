@@ -1,7 +1,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
@@ -212,7 +212,7 @@ export component HeaderMenuBar inherits Rectangle {
         height: titles.preferred-height;
         close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Raised {
+        Overlay {
             x: 0px;
             y: 0px;
             width: parent.width;
@@ -223,7 +223,7 @@ export component HeaderMenuBar inherits Rectangle {
                 padding: Tokens.spacing-small;
 
                 for item[i] in root.items: entry := Wash {
-                    ground: Ground.raised;
+                    ground: Ground.overlay;
                     highlighted: (entry-touch.has-hover || root.list-cursor == i) && item.enabled;
                     property <bool> listed: i >= root.hidden-from;
                     visible: entry.listed;
@@ -239,7 +239,7 @@ export component HeaderMenuBar inherits Rectangle {
 
                         Text {
                             text: item.label;
-                            color: item.enabled ? Tokens.text-primary : Tokens.on(Ground.raised).text-disabled;
+                            color: item.enabled ? Tokens.text-primary : Tokens.on(Ground.overlay).text-disabled;
                             font-size: Tokens.font-size-normal;
                             vertical-alignment: center;
                         }

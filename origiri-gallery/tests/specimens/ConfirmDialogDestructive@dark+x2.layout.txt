@@ -1,6 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 320x252 layout=VerticalLayout
 ModalDialog::keys FocusScope (16, 16) 260x154 role=Groupbox label="Confirm"
-Raised#1 Raised (16, 16) 260x154
+Overlay#1 Overlay (16, 16) 260x154
 VerticalLayout#2 VerticalLayout (16, 16) 260x154 layout=VerticalLayout
 Text#1 Text (32, 32) 228x24 role=Text label="Confirm"
 VerticalLayout#3 VerticalLayout (32, 72) 228x82 layout=VerticalLayout

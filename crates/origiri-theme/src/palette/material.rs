@@ -194,6 +194,8 @@ pub fn resolve_material_colors(
         g
     };
 
+    let on_raised = with_m3_tokens(ground_tokens_fn(raised_rgb, on_surface_rgb, primary_rgb));
+
     ColorTokens {
         // M3 Semantic Roles
         primary,
@@ -232,6 +234,7 @@ pub fn resolve_material_colors(
         background,
         window_background: background,
         surface_raised,
+        overlay: surface_raised,
         layer: surface_role,
         accent: primary,
         text_on_accent: on_primary,
@@ -251,7 +254,8 @@ pub fn resolve_material_colors(
             primary_rgb,
         )),
         on_surface: with_m3_tokens(ground_tokens_fn(surface_rgb, on_surface_rgb, primary_rgb)),
-        on_raised: with_m3_tokens(ground_tokens_fn(raised_rgb, on_surface_rgb, primary_rgb)),
+        on_raised,
+        on_overlay: on_raised,
     }
 }
 

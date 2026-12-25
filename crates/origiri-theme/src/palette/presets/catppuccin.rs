@@ -18,6 +18,8 @@ pub const CATPPUCCIN_LATTE: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0xe6, 0xe9, 0xef), // mantle
     tooltip_text: RgbColor::new(0x4c, 0x4f, 0x69),
     light: RgbColor::new(0xff, 0xff, 0xff), // light-mode variant convention
+    overlay: RgbColor::new(0xff, 0xff, 0xff),
+    control_ground: None,
 };
 
 pub const CATPPUCCIN_FRAPPE: PalettePreset = PalettePreset {
@@ -31,6 +33,8 @@ pub const CATPPUCCIN_FRAPPE: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x29, 0x2c, 0x3c),
     tooltip_text: RgbColor::new(0xc6, 0xd0, 0xf5),
     light: RgbColor::new(0x51, 0x57, 0x6d), // surface1
+    overlay: RgbColor::new(0x51, 0x57, 0x6d),
+    control_ground: None,
 };
 
 pub const CATPPUCCIN_MACCHIATO: PalettePreset = PalettePreset {
@@ -44,6 +48,8 @@ pub const CATPPUCCIN_MACCHIATO: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x1e, 0x20, 0x30),
     tooltip_text: RgbColor::new(0xca, 0xd3, 0xf5),
     light: RgbColor::new(0x49, 0x4d, 0x64), // surface1
+    overlay: RgbColor::new(0x49, 0x4d, 0x64),
+    control_ground: None,
 };
 
 pub const CATPPUCCIN_MOCHA: PalettePreset = PalettePreset {
@@ -57,6 +63,8 @@ pub const CATPPUCCIN_MOCHA: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x18, 0x18, 0x25),
     tooltip_text: RgbColor::new(0xcd, 0xd6, 0xf4),
     light: RgbColor::new(0x45, 0x47, 0x5a), // surface1
+    overlay: RgbColor::new(0x45, 0x47, 0x5a),
+    control_ground: None,
 };
 
 pub const CATPPUCCIN_VARIANTS: &[VariantInfo] = &[

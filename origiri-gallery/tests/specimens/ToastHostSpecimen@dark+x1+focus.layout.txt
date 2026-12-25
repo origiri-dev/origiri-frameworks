@@ -3,7 +3,7 @@ Rectangle#1 Rectangle (16, 16) 328x120
 ToastHost#1 ToastHost (114, 56) 132x40
 ToastHost::toast ToastNotification (114, 56) 132x40
 #1  (114, 56) 132x40
-ToastNotification::banner Raised (114, 56) 132x40
+ToastNotification::banner Overlay (114, 56) 132x40
 ToastNotification::layout HorizontalLayout (114, 56) 132x40 layout=HorizontalLayout
 ToastNotification::label Text (130, 57) 76x38 role=Text label="Saved"
 VerticalLayout#2 VerticalLayout (214, 57) 24x38 layout=VerticalLayout

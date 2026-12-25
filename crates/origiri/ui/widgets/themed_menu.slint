@@ -1,5 +1,5 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { MenuItemKind, MenuLead, MenuLeadRoom, MenuLook, MenuRow } from "@origiri/paint/menu_lead.slint";
 import { Separator } from "@origiri/paint/separator.slint";
@@ -136,7 +136,7 @@ export component ThemedMenu inherits PopupWindow {
         clicked => { root.close(); }
     }
 
-    col0 := Raised {
+    col0 := Overlay {
         // Explicit x/y: a PopupWindow has no size of its own, and a child
         // without them is centered in it, which would center the menu on the
         // popup's (x, y) instead of hanging it from there.
@@ -189,7 +189,7 @@ export component ThemedMenu inherits PopupWindow {
                     }
 
                     if row.kind == MenuItemKind.separator: Separator {
-                        ground: Ground.raised;
+                        ground: Ground.overlay;
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                     }
 
@@ -236,7 +236,7 @@ export component ThemedMenu inherits PopupWindow {
                                 alignment: center;
                                 Icon {
                                     source: TablerIcons.chevron-right;
-                                    colorize: Tokens.on(Ground.raised).text-secondary;
+                                    colorize: Tokens.on(Ground.overlay).text-secondary;
                                     width: Tokens.mark-size;
                                     height: Tokens.mark-size;
                                 }
@@ -335,7 +335,7 @@ export component ThemedMenu inherits PopupWindow {
         }
     }
 
-    sub-panel := Raised {
+    sub-panel := Overlay {
         visible: root.open-submenu-index >= 0;
         x: root.col0-width - Tokens.spacing-small;
         y: root.open-submenu-y;

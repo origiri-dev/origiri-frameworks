@@ -20,6 +20,8 @@
 //! - `tooltip_base`/`tooltip_text` = same as `window`/`text`.
 //! - `light` = a raised-surface shade: white for light-mode variants, or
 //!   the scheme's own lighter secondary surface for dark-mode variants.
+//! - `overlay` = the scheme's own menu background where it has one apart
+//!   from its raised surface, else `light`.
 
 mod blender;
 mod catppuccin;

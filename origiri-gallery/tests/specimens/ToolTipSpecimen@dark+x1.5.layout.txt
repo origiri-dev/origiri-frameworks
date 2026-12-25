@@ -1,6 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 209.33333x58 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 177.33333x26 layout=HorizontalLayout
 ToolTip#1 ToolTip (16, 16) 177x26
-ToolTip::frame Raised (16, 16) 177x26
+ToolTip::frame Overlay (16, 16) 177x26
 VerticalLayout#2 VerticalLayout (16, 16) 177x26 layout=VerticalLayout
 ToolTip::label Text (24, 20) 161x18 role=Text label="Split the pane horizontally"

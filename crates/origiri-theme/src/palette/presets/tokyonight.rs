@@ -21,6 +21,8 @@ pub const TOKYONIGHT_STORM: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x1f, 0x23, 0x35),   // bg_dark
     tooltip_text: RgbColor::new(0xc0, 0xca, 0xf5),   // fg
     light: RgbColor::new(0x3b, 0x42, 0x61), // fg_gutter (one step above bg_highlight; fg_dark is a text color)
+    overlay: RgbColor::new(0x3b, 0x42, 0x61),
+    control_ground: None,
 };
 
 pub const TOKYONIGHT_NIGHT: PalettePreset = PalettePreset {
@@ -45,6 +47,8 @@ pub const TOKYONIGHT_DAY: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0xe1, 0xe2, 0xe7),   // bg
     tooltip_text: RgbColor::new(0x37, 0x60, 0xbf),   // fg
     light: RgbColor::new(0xff, 0xff, 0xff),
+    overlay: RgbColor::new(0xff, 0xff, 0xff),
+    control_ground: None,
 };
 
 pub const TOKYONIGHT_VARIANTS: &[VariantInfo] = &[

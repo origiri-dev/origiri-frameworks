@@ -21,6 +21,8 @@ pub const CUPERTINO_LIGHT: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0xff, 0xff, 0xff),
     tooltip_text: RgbColor::new(0x26, 0x26, 0x26),
     light: RgbColor::new(0xff, 0xff, 0xff), // light-mode variant convention
+    overlay: RgbColor::new(0xff, 0xff, 0xff),
+    control_ground: None,
 };
 
 pub const CUPERTINO_DARK: PalettePreset = PalettePreset {
@@ -34,6 +36,8 @@ pub const CUPERTINO_DARK: PalettePreset = PalettePreset {
     tooltip_base: RgbColor::new(0x32, 0x32, 0x32),
     tooltip_text: RgbColor::new(0xe0, 0xe0, 0xe0),
     light: RgbColor::new(0x46, 0x46, 0x46), // raised: one step up from `button`
+    overlay: RgbColor::new(0x46, 0x46, 0x46),
+    control_ground: None,
 };
 
 const SYSTEM_BLUE_LIGHT: RgbColor = RgbColor::new(0x00, 0x7a, 0xff);

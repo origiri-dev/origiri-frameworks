@@ -1,5 +1,5 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Raised } from "@origiri/paint/raised.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
 import { ActionButton } from "@origiri/widgets/action_button.slint";
 import { TextField } from "@origiri/widgets/text_field.slint";
 import { ColorSwatchRow } from "@origiri/widgets/color_swatch_row.slint";
@@ -45,7 +45,7 @@ export component ColorPickerPopup inherits PopupWindow {
     // a content-sized popup was centered on it and hung off its left edge.
     width: 220px;
 
-    Raised {
+    Overlay {
         clip: true;
 
         VerticalLayout {
@@ -62,7 +62,7 @@ export component ColorPickerPopup inherits PopupWindow {
                 border-radius: Tokens.corner-radius;
                 background: root.selected-color;
                 border-width: Tokens.border-width;
-                border-color: Tokens.on(Ground.raised).border;
+                border-color: Tokens.on(Ground.overlay).border;
             }
 
             // Five to a row, centered: the fifteen presets fill three rows.
@@ -70,7 +70,7 @@ export component ColorPickerPopup inherits PopupWindow {
                 alignment: center;
 
                 ColorSwatchRow { // lint-allow: the only child: the row is exactly its height
-                    ground: Ground.raised;
+                    ground: Ground.overlay;
                     swatches: root.preset-colors;
                     columns: 5;
                     selected-color: root.selected-color;
@@ -83,7 +83,7 @@ export component ColorPickerPopup inherits PopupWindow {
 
                 Text {
                     text: "Hex";
-                    color: Tokens.on(Ground.raised).text-secondary;
+                    color: Tokens.on(Ground.overlay).text-secondary;
                     font-size: Tokens.font-size-small;
                     font-weight: 600;
                     vertical-alignment: center;
@@ -93,7 +93,7 @@ export component ColorPickerPopup inherits PopupWindow {
                     alignment: center;
                     horizontal-stretch: 1;
                     hex-input := TextField {
-                        ground: Ground.raised;
+                        ground: Ground.overlay;
                         text: root.hex-text;
                         placeholder-text: "#rrggbb";
                         edited(text) => { root.hex-edited(text); }
@@ -108,7 +108,7 @@ export component ColorPickerPopup inherits PopupWindow {
                 VerticalLayout {
                     alignment: center;
                     ActionButton {
-                        ground: Ground.raised;
+                        ground: Ground.overlay;
                         text: "Cancel";
                         clicked => { root.close(); }
                     }
@@ -117,7 +117,7 @@ export component ColorPickerPopup inherits PopupWindow {
                 VerticalLayout {
                     alignment: center;
                     ActionButton {
-                        ground: Ground.raised;
+                        ground: Ground.overlay;
                         text: "OK";
                         emphasis: primary;
                         clicked => {

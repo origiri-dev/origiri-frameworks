@@ -1,5 +1,5 @@
 VerticalLayout#1 VerticalLayout (0, 0) 320x467 layout=VerticalLayout
-Raised#1 Raised (0, 0) 220x414
+Overlay#1 Overlay (0, 0) 220x414
 #1  (0, 0) 220x414
 VerticalLayout#2 VerticalLayout (0, 0) 220x414 layout=VerticalLayout
 ColorWheel#1 ColorWheel (8, 8) 204x204

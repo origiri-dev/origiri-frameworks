@@ -1,6 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 220x180 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 188x28 layout=HorizontalLayout
-ThemedMenu::col0 Raised (16, 44) 180x101 role=List
+ThemedMenu::col0 Overlay (16, 44) 180x101 role=List
 #1  (16, 44) 0x0
 ThemedMenu::flick Flickable (16, 44) 180x101
 #2  (16, 44) 180x101
@@ -34,7 +34,7 @@ ToolTipImpl::root Rectangle (30, 38) 95x26
 VerticalLayout#2 VerticalLayout (30, 38) 95x26 layout=VerticalLayout
 StyledText#1 StyledText (39, 44) 77x14
 ToolTip#1 ToolTip (30, 38) 95x26
-ToolTip::frame Raised (30, 38) 95x26
+ToolTip::frame Overlay (30, 38) 95x26
 VerticalLayout#3 VerticalLayout (30, 38) 95x26 layout=VerticalLayout
 ToolTip::label Text (38, 42) 79x18 role=Text label="More actions"
 #4  (16, 16) 28x28
