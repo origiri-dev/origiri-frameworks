@@ -3,7 +3,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 import {
-    ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, TabItem, ToolTip, VerticalTabBar,
+    ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, TabItem, VerticalTabBar,
 } from "@origiri/widgets.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
@@ -146,9 +146,6 @@ export component SettingsFrame inherits Rectangle {
 
 // The scrolling column the pages of a `SettingsFrame` sit in.
 export component SettingsPages inherits Rectangle {
-    // Lines longer than this are hard to follow from the label to the control.
-    property <length> readable-width: 640px;
-
     width: 100%;
     height: 100%;
 
@@ -163,7 +160,7 @@ export component SettingsPages inherits Rectangle {
         column := VerticalLayout {
             x: 0px;
             y: 0px;
-            width: min(root.width, root.readable-width);
+            width: root.width;
             padding: Tokens.spacing-large;
             alignment: start;
 
@@ -256,7 +253,8 @@ export component SettingRow inherits Rectangle {
     content := HorizontalLayout {
         x: 0px;
         y: Tokens.spacing-small;
-        width: parent.width;
+        // A longer line is hard to follow from the label to the control.
+        width: min(parent.width, 600px);
         height: self.preferred-height;
         spacing: Tokens.spacing-large;
 
@@ -297,136 +295,276 @@ export component SettingRow inherits Rectangle {
     }
 }
 
+// What takes the whole width of a page, for which `SettingRow`'s column of
+// controls is too narrow. It is found by its `keywords`.
+export component SettingBlock inherits Rectangle {
+    in property <string> keywords;
+
+    property <bool> shown: !SettingsSearch.active || SettingsSearch.matches(root.keywords, SettingsSearch.text);
+
+    visible: root.shown;
+    height: root.shown ? content.preferred-height + Tokens.spacing-medium : 0px;
+    clip: !root.shown;
+
+    content := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: self.preferred-height;
+
+        @children
+    }
+}
+
 // A look the user can choose, with the colors its picture is drawn in.
 export struct LookOption {
     id: string,
     name: string,
-    // The family it is of, under its name.
-    scheme: string,
     background: color,
     surface: color,
     text: color,
     accent: color,
+    // What reads on the accent.
+    on-accent: color,
 }
 
-// Picks a look by its picture: a card per look, as many to a row as fit.
+// The looks of one family.
+export struct LookFamily {
+    name: string,
+    // How many there are in the families before it.
+    first: int,
+    looks: [LookOption],
+}
+
+// A small sign beside a look's name.
+component Mark inherits Rectangle {
+    in property <image> icon <=> face.source;
+
+    width: 14px;
+    height: 100%;
+
+    face := Icon {
+        y: round((parent.height - self.height) / 2 / 1px) * 1px;
+        width: 14px;
+        height: 14px;
+        colorize: Tokens.text-primary;
+    }
+}
+
+// Picks a look by its picture, family by family. The pictures share the width,
+// up to four side by side, and the columns run through all families.
+//
+// Keyboard: one Tab stop; Left/Right go from look to look, Up/Down from family
+// to family.
 export component LookPicker inherits NavigableFrame {
-    in property <[LookOption]> looks: [];
+    in property <[LookFamily]> families: [];
     in-out property <string> selected-id;
+    // Where the look follows the system: what is chosen for a light one, and
+    // for a dark one. Each shows a mark.
+    in property <string> light-id;
+    in property <string> dark-id;
     callback selected(string);
 
-    property <length> card-width: 116px;
-    property <length> card-height: 104px;
-    property <length> gap: Tokens.spacing-medium;
-    property <int> per-row: max(1, floor((root.width + root.gap) / (root.card-width + root.gap)));
+    property <length> gap: Tokens.spacing-large;
+    property <int> per-row: clamp(floor((root.width + root.gap) / (128px + root.gap)), 1, 4);
+    property <length> card-width: floor(((min(root.width, 800px) + root.gap) / root.per-row - root.gap) / 1px) * 1px;
+    property <length> picture-height: 76px;
+    // The chosen look, and its family.
     property <int> selected-index: -1;
+    property <int> selected-family: -1;
 
-    accessible-role: radio-group;
-    count: root.looks.length;
-    columns: root.per-row;
-    current: root.selected-index;
-    moved(index) => { root.pick(root.looks[index].id); }
+    pure function family-of(index: int, from: int) -> int {
+        // Families are few: unrolled, for Slint functions cannot loop.
+        holds(index, from) ? from : holds(index, from + 1) ? from + 1 : holds(index, from + 2) ? from + 2
+            : holds(index, from + 3) ? from + 3 : -1
+    }
 
-    horizontal-stretch: 1;
-    min-width: root.card-width;
-    preferred-width: 4 * root.card-width + 3 * root.gap;
-    height: ceil(root.looks.length / root.per-row) * (root.card-height + root.gap) - root.gap;
+    pure function holds(index: int, family: int) -> bool {
+        family < root.families.length && index >= root.families[family].first
+            && index < root.families[family].first + root.families[family].looks.length
+    }
+
+    function pick-at(index: int) {
+        let near = root.family-of(index, 0);
+        let family = near >= 0 ? near : root.family-of(index, 4);
+        let at = family >= 0 ? family : root.family-of(index, 8);
+        if (at >= 0) {
+            root.pick(root.families[at].looks[index - root.families[at].first].id);
+        }
+    }
 
     function pick(id: string) {
         root.selected-id = id;
         root.selected(id);
     }
 
-    for look[i] in root.looks: card := Rectangle {
-        property <bool> chosen: look.id == root.selected-id;
-        x: Math.mod(i, root.per-row) * (root.card-width + root.gap);
-        y: floor(i / root.per-row) * (root.card-height + root.gap);
-        width: root.card-width;
-        height: root.card-height;
-        border-radius: Tokens.corner-radius-large;
-        border-width: self.chosen ? 2px : Tokens.border-width; // lint-allow: the chosen one is ringed at any border width
-        border-color: self.chosen ? Tokens.accent
-            : touch.has-hover ? Tokens.on(Ground.surface).border-hover
-            : Tokens.on(Ground.surface).border;
-        clip: true;
-        accessible-role: radio-button;
-        accessible-label: look.name;
-        accessible-checkable: true;
-        accessible-checked: self.chosen;
-        accessible-action-default => { root.pick(look.id); }
-
-        init => {
-            if (self.chosen) {
-                root.selected-index = i;
-            }
+    accessible-role: radio-group;
+    count: root.families.length > 0 ? root.families[root.families.length - 1].first + root.families[root.families.length - 1].looks.length : 0;
+    current: root.selected-index;
+    moved(index) => { root.pick-at(index); }
+    key-pressed(event) => {
+        let to = root.selected-family + (event.text == Key.DownArrow ? 1 : event.text == Key.UpArrow ? -1 : 0);
+        if (to != root.selected-family && to >= 0 && to < root.families.length) {
+            root.pick(root.families[to].looks[0].id);
+            return accept;
         }
-        changed chosen => {
-            if (self.chosen) {
-                root.selected-index = i;
-            } else if (root.selected-index == i) {
-                root.selected-index = -1;
-            }
-        }
+        reject
+    }
 
-        touch := PressArea {
-            mouse-cursor: pointer;
-            chosen => {
-                root.focus-by-pointer();
-                root.pick(look.id);
-            }
-        }
+    horizontal-stretch: 1;
+    min-width: 128px;
+    height: column.preferred-height;
 
-        // The picture: a window with one pane, two lines and a button.
-        Rectangle {
-            x: 4px;
-            y: 4px;
-            width: parent.width - 8px;
-            height: 54px;
-            border-radius: Tokens.corner-radius;
-            background: look.background;
+    column := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        spacing: Tokens.spacing-medium;
+        alignment: start;
+
+        for family[f] in root.families: VerticalLayout {
+            spacing: Tokens.spacing-small;
+
+            Text {
+                height: Tokens.target-min;
+                text: family.name;
+                color: Tokens.text-primary;
+                font-size: Tokens.font-size-normal;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
 
             Rectangle {
-                x: 8px;
-                y: 8px;
-                width: parent.width - 16px;
-                height: parent.height - 8px;
-                background: look.surface;
+                property <length> row-height: root.picture-height + Tokens.target-min + Tokens.spacing-small;
+                height: ceil(family.looks.length / root.per-row) * self.row-height;
 
-                Rectangle { x: 8px; y: 8px; width: 48px; height: 4px; background: look.text; }
-                Rectangle { x: 8px; y: 18px; width: 32px; height: 4px; background: look.text; opacity: 0.5; }
-                Rectangle { x: 8px; y: 30px; width: 24px; height: 8px; border-radius: 2px; background: look.accent; }
+                for look[i] in family.looks: card := Rectangle {
+                    property <bool> chosen: look.id == root.selected-id;
+                    property <int> index: family.first + i;
+                    x: Math.mod(i, root.per-row) * (root.card-width + root.gap);
+                    y: floor(i / root.per-row) * parent.row-height;
+                    width: root.card-width;
+                    height: root.picture-height + Tokens.target-min;
+                    accessible-role: radio-button;
+                    accessible-label: family.name + " " + look.name;
+                    accessible-checkable: true;
+                    accessible-checked: self.chosen;
+                    accessible-action-default => { root.pick(look.id); }
+
+                    function report() {
+                        if (self.chosen) {
+                            root.selected-index = self.index;
+                            root.selected-family = f;
+                        } else if (root.selected-index == self.index) {
+                            root.selected-index = -1;
+                            root.selected-family = -1;
+                        }
+                    }
+
+                    init => { self.report(); }
+                    changed chosen => { self.report(); }
+
+                    touch := PressArea {
+                        mouse-cursor: pointer;
+                        chosen => {
+                            root.focus-by-pointer();
+                            root.pick(look.id);
+                        }
+                    }
+
+                    // The picture: a window with a pane, text in it and a
+                    // button. A ring keeps it apart from the page.
+                    Rectangle {
+                        y: 0px;
+                        width: parent.width;
+                        height: root.picture-height;
+                        border-radius: Tokens.corner-radius-large;
+                        border-width: card.chosen ? 2px : Tokens.border-width; // lint-allow: the chosen one is ringed at any border width
+                        border-color: card.chosen ? Tokens.accent
+                            : touch.has-hover ? Tokens.on(Ground.surface).border-hover
+                            : Tokens.on(Ground.surface).border;
+
+                        Rectangle {
+                            x: 3px;
+                            y: 3px;
+                            width: parent.width - 6px;
+                            height: parent.height - 6px;
+                            border-radius: Tokens.corner-radius;
+                            background: look.background;
+                            clip: true;
+
+                            Rectangle {
+                                x: 12px;
+                                y: 12px;
+                                width: parent.width - self.x;
+                                height: parent.height - self.y;
+                                border-top-left-radius: Tokens.corner-radius;
+                                background: look.surface;
+
+                                Text {
+                                    x: 10px;
+                                    y: 8px;
+                                    height: 24px;
+                                    text: "Aa";
+                                    color: look.text;
+                                    font-size: 18px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+
+                                Rectangle { x: 44px; y: 14px; width: max(0px, parent.width - 56px); height: 4px; border-radius: 2px; background: look.text; opacity: 0.7; }
+                                Rectangle { x: 44px; y: 23px; width: max(0px, (parent.width - 56px) * 0.6); height: 4px; border-radius: 2px; background: look.text; opacity: 0.4; }
+
+                                Rectangle {
+                                    x: 10px;
+                                    y: 36px;
+                                    width: 40px;
+                                    height: 14px;
+                                    border-radius: 3px;
+                                    background: look.accent;
+
+                                    Rectangle {
+                                        width: 20px;
+                                        height: 3px;
+                                        x: 10px;
+                                        y: round((parent.height - self.height) / 2 / 1px) * 1px;
+                                        border-radius: 1px;
+                                        background: look.on-accent;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Its name, and whether it is chosen for a light or a dark
+                    // system.
+                    HorizontalLayout {
+                        y: root.picture-height;
+                        width: parent.width;
+                        height: Tokens.target-min;
+                        padding-left: Tokens.spacing-small;
+                        padding-right: Tokens.spacing-small;
+                        spacing: Tokens.spacing-small;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            text: look.name;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-small;
+                            font-weight: card.chosen ? 700 : 400;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if look.id == root.light-id: Mark { icon: TablerIcons.sun; }
+
+                        if look.id == root.dark-id: Mark { icon: TablerIcons.moon; }
+
+                        if card.chosen && root.light-id == "" && root.dark-id == "": Mark { icon: TablerIcons.check; }
+                    }
+                }
             }
-        }
-
-        Text {
-            x: Tokens.spacing-small;
-            y: 60px;
-            width: parent.width - Tokens.spacing-small * 2;
-            height: 22px;
-            text: look.name;
-            color: card.chosen ? Tokens.accent : Tokens.text-primary;
-            font-size: Tokens.font-size-small;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-            overflow: elide;
-        }
-
-        Text {
-            x: Tokens.spacing-small;
-            y: 80px;
-            width: parent.width - Tokens.spacing-small * 2;
-            height: 18px;
-            text: look.scheme;
-            color: Tokens.on(Ground.surface).text-secondary;
-            font-size: Tokens.font-size-small;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-            overflow: elide;
-        }
-
-        // A long name is elided.
-        Tooltip {
-            ToolTip { text: look.name; }
         }
     }
 }
@@ -434,8 +572,8 @@ export component LookPicker inherits NavigableFrame {
 // The rows of the look: the system's, one for good, or one for a light system
 // and one for a dark one. The names are those of `origiri_settings::ThemeChoice`.
 export component LookSettings inherits VerticalLayout {
-    // Every one there is (`origiri_settings::look_previews`).
-    in property <[LookOption]> looks: [];
+    // Every one there is (`origiri_settings::look_families`).
+    in property <[LookFamily]> families: [];
     // The system has colors of its own (`Environment::has_own_colors`).
     in property <bool> system-has-colors: true;
     in-out property <string> look;
@@ -443,6 +581,9 @@ export component LookSettings inherits VerticalLayout {
     in-out property <string> light;
     in-out property <string> dark;
     callback changed-by-user();
+
+    // Which of the two is being chosen.
+    property <string> half: "light";
 
     alignment: start;
 
@@ -462,36 +603,40 @@ export component LookSettings inherits VerticalLayout {
         }
     }
 
-    if root.look == "fixed": SettingRow {
-        label: "Colors";
-        keywords: "theme look scheme palette";
+    if root.look == "light-dark": SettingRow {
+        label: "Choose for";
+        keywords: "theme look color scheme palette mode light dark";
 
-        LookPicker {
-            looks: root.looks;
+        AdaptiveToggleGroup {
+            items: [
+                { id: "light", label: "Light system", icon: TablerIcons.sun, has-icon: true },
+                { id: "dark", label: "Dark system", icon: TablerIcons.moon, has-icon: true },
+            ];
+            selected-id <=> root.half;
+        }
+    }
+
+    if root.look == "fixed" || root.look == "light-dark": SettingBlock {
+        keywords: "theme look color scheme palette mode light dark brightness";
+
+        if root.look == "fixed": LookPicker {
+            families: root.families;
             selected-id <=> root.fixed;
             selected => { root.changed-by-user(); }
         }
-    }
 
-    if root.look == "light-dark": SettingRow {
-        label: "While light";
-        description: "The colors while the system is light.";
-        keywords: "theme look scheme palette mode";
-
-        LookPicker {
-            looks: root.looks;
+        if root.look == "light-dark" && root.half == "light": LookPicker {
+            families: root.families;
+            light-id: root.light;
+            dark-id: root.dark;
             selected-id <=> root.light;
             selected => { root.changed-by-user(); }
         }
-    }
 
-    if root.look == "light-dark": SettingRow {
-        label: "While dark";
-        description: "The colors while the system is dark.";
-        keywords: "theme look scheme palette mode";
-
-        LookPicker {
-            looks: root.looks;
+        if root.look == "light-dark" && root.half == "dark": LookPicker {
+            families: root.families;
+            light-id: root.light;
+            dark-id: root.dark;
             selected-id <=> root.dark;
             selected => { root.changed-by-user(); }
         }

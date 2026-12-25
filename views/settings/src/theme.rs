@@ -1,7 +1,7 @@
 //! The theme the user chose, by names: what a settings file stores and what
 //! the choices on a settings screen are called.
 
-use origiri_theme::palette::RgbColor;
+use origiri_theme::palette::{RgbColor, contrasting_text_color};
 use origiri_theme::palette::presets::SchemeVariant;
 use origiri_theme::{Accent, AnimationSpeed, BorderWidth, CornerRadius, Look, ThemeSettings};
 use serde::{Deserialize, Serialize};
@@ -126,29 +126,43 @@ pub struct LookPreview {
     /// As [`ThemeChoice`] stores it.
     pub id: String,
     pub name: &'static str,
-    pub scheme: &'static str,
     pub background: RgbColor,
     pub surface: RgbColor,
     pub text: RgbColor,
     pub accent: RgbColor,
+    /// What reads on the accent.
+    pub on_accent: RgbColor,
+}
+
+/// The variants of one scheme.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LookFamily {
+    pub name: &'static str,
+    /// How many there are in the families before it.
+    pub first: usize,
+    pub looks: Vec<LookPreview>,
 }
 
 /// Every variant of every scheme, Origiri's first.
-pub fn look_previews() -> Vec<LookPreview> {
-    SchemeVariant::all()
-        .map(|variant| {
-            let info = variant.info();
-            LookPreview {
-                id: variant.id(),
-                name: info.name,
-                scheme: variant.scheme().name,
-                background: info.preset.base,
-                surface: info.preset.button,
-                text: info.preset.text,
-                accent: info.default_accent,
-            }
-        })
-        .collect()
+pub fn look_families() -> Vec<LookFamily> {
+    let mut families: Vec<LookFamily> = Vec::new();
+    for (index, variant) in SchemeVariant::all().enumerate() {
+        let (scheme, info) = (variant.scheme().name, variant.info());
+        if families.last().is_none_or(|family| family.name != scheme) {
+            families.push(LookFamily { name: scheme, first: index, looks: Vec::new() });
+        }
+        let look = LookPreview {
+            id: variant.id(),
+            name: info.name,
+            background: info.preset.base,
+            surface: info.preset.button,
+            text: info.preset.text,
+            accent: info.default_accent,
+            on_accent: contrasting_text_color(info.default_accent),
+        };
+        families.last_mut().expect("one was just made").looks.push(look);
+    }
+    families
 }
 
 #[cfg(test)]
@@ -213,7 +227,9 @@ mod tests {
 
     #[test]
     fn every_picture_is_of_a_look_that_can_be_chosen() {
-        for look in look_previews() {
+        let families = look_families();
+        assert!(families.windows(2).all(|f| f[0].first + f[0].looks.len() == f[1].first));
+        for look in families.into_iter().flat_map(|family| family.looks) {
             let choice = ThemeChoice {
                 look: "fixed".into(),
                 fixed: look.id.clone(),

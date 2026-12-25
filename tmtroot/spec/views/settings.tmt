@@ -21,4 +21,4 @@ Searching shows the matching rows of all pages, whatever section is chosen, and 
 
 ==[ The theme ]
 
-`ThemeChoice` is the user's theme in names, to store as it is and to bind to controls. Unknown names mean the default, so a file from another version loads. `LookSettings` is the rows that choose a look: the system's, one variant for good, or one for a light system and one for a dark one. Each variant is a picture in its own colors (`LookPicker`), and every one in the catalogue can be chosen for either. Where the system has no colors of its own the row says that Origiri's are shown.
+`ThemeChoice` is the user's theme in names, to store as it is and to bind to controls. Unknown names mean the default, so a file from another version loads. `LookSettings` is the rows that choose a look: the system's, one variant for good, or one for a light system and one for a dark one. Each variant is a picture in its own colors, family by family, across the whole width of the page (`LookPicker`), and every one in the catalogue can be chosen for either; a sun and a moon mark the two that are. Where the system has no colors of its own the row says that Origiri's are shown.

@@ -37,11 +37,23 @@ export component SettingsFrameSpecimen inherits Window {
                     fixed: "b";
                     light: "d";
                     dark: "c";
-                    looks: [
-                        { id: "a", name: "Mocha", scheme: "Catppuccin", background: #1e1e2e, surface: #313244, text: #cdd6f4, accent: #cba6f7 },
-                        { id: "b", name: "Nori-musubi", scheme: "Origiri", background: #070908, surface: #1c221e, text: #f4f5f3, accent: #d43838 },
-                        { id: "c", name: "Dark", scheme: "Blender", background: #181818, surface: #303030, text: #e6e6e6, accent: #4772b3 },
-                        { id: "d", name: "Light", scheme: "Paper", background: #e8e8e8, surface: #ffffff, text: #222222, accent: #4772b3 },
+                    families: [
+                        {
+                            name: "Origiri",
+                            looks: [
+                                { id: "a", name: "Shio-musubi", background: #fcfbf9, surface: #f3f0e8, text: #232220, accent: #d43838, on-accent: #f4f5f3 },
+                                { id: "b", name: "Nori-musubi", background: #070908, surface: #1c221e, text: #f4f5f3, accent: #d43838, on-accent: #f4f5f3 },
+                                { id: "e", name: "Nori-musubi (rice card)", background: #070908, surface: #fcfbf9, text: #232220, accent: #d43838, on-accent: #f4f5f3 },
+                            ],
+                        },
+                        {
+                            name: "Blender",
+                            first: 3,
+                            looks: [
+                                { id: "c", name: "Dark", background: #181818, surface: #303030, text: #e6e6e6, accent: #4772b3, on-accent: #f4f5f3 },
+                                { id: "d", name: "Light", background: #e8e8e8, surface: #ffffff, text: #222222, accent: #4772b3, on-accent: #f4f5f3 },
+                            ],
+                        },
                     ];
                 }
 
