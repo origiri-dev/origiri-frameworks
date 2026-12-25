@@ -78,6 +78,8 @@ export global Tokens {
     in-out property <color> text-on-accent: #f4f5f3;
     in-out property <color> text-on-destructive: #f4f5f3;
     in-out property <color> text-primary: #f4f5f3;
+    // The ring around the control that has the keyboard focus.
+    in-out property <color> focus-ring: #f4f5f3;
     in-out property <color> destructive: #da4453;
     in-out property <color> accent-hover: #d95050;
     in-out property <color> accent-pressed: #aa2d2d;
@@ -179,6 +181,18 @@ export global Tokens {
     // segmented track): a step rounder than a control's.
     out property <length> corner-radius-large: self.corner-radius + 2px;
     in-out property <length> border-width: 1px;
+    // The box of a check, the circle of a radio button.
+    in-out property <length> check-size: 18px;
+    in-out property <length> check-corner-radius: 4px;
+    in-out property <length> switch-width: 38px;
+    in-out property <length> switch-height: 22px;
+    in-out property <length> switch-knob-size: 16px;
+    in-out property <length> slider-track-height: 6px;
+    // At rest; it grows a little under the pointer.
+    in-out property <length> slider-knob-size: 16px;
+    in-out property <length> focus-ring-width: 2px;
+    // Between a control and its focus ring.
+    in-out property <length> focus-ring-gap: 0px;
 
     // -- Interaction --
     // Minimum pointer target (WCAG 2.5.8). Fixed, not scaled by ui_scale:

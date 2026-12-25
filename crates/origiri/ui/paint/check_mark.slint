@@ -1,14 +1,14 @@
 import { Tokens } from "@origiri/tokens.slint";
 
-// The tick of a check, drawn for its 18px box: bold, and as wide as the box
-// allows while its ends stay clear of the box's edge and corners.
+// The tick of a check, drawn on an 18px box and scaled to its own: bold, and
+// as wide as the box allows while its ends stay clear of the edge and corners.
 export component CheckMark inherits Path {
-    width: 18px;
-    height: 18px;
+    width: Tokens.check-size;
+    height: Tokens.check-size;
     viewbox-width: 18;
     viewbox-height: 18;
     stroke: Tokens.text-on-accent;
-    stroke-width: 2.5px; // lint-allow: a slanted stroke has no pixel edge to keep; 2px is thin, 3px closes the angle
+    stroke-width: 2.5px * (Tokens.check-size / 18px); // lint-allow: a slanted stroke has no pixel edge to keep; 2px is thin, 3px closes the angle
     stroke-line-cap: round;
     stroke-line-join: round;
     commands: "M 3.25 9.25 L 7 13 L 14.75 5.25";

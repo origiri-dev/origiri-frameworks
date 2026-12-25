@@ -59,17 +59,89 @@ pub struct VariantInfo {
     pub default_accent: RgbColor,
 }
 
-/// A look's shape: how round and how outlined its controls are.
+/// A look's shape: how round and how outlined its controls are, how large
+/// their parts, and how keyboard focus is shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LookShape {
     pub corner_radius: CornerRadius,
     pub border_width: BorderWidth,
+    pub controls: ControlShape,
+    pub focus: FocusShape,
+}
+
+/// The measures of the controls that have parts, in whole pixels so that
+/// their edges stay sharp. Drawn sizes only: what the pointer can hit keeps
+/// its own minimum (`Tokens.target-min`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ControlShape {
+    /// The box of a check and the circle of a radio button.
+    pub check_size: u8,
+    /// The corners of a check's box, unless the user chose a corner radius.
+    pub check_corner_radius: u8,
+    pub switch_width: u8,
+    pub switch_height: u8,
+    pub switch_knob_size: u8,
+    pub slider_track_height: u8,
+    pub slider_knob_size: u8,
+}
+
+/// The ring around the control that has the keyboard focus.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FocusShape {
+    pub width: u8,
+    /// Between the control and its ring. An accent ring needs one, or it
+    /// melts into a control that is itself filled with the accent.
+    pub gap: u8,
+    pub color: FocusColor,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FocusColor {
+    /// The color of the text.
+    Text,
+    Accent,
 }
 
 /// Origiri's own shape, also used by looks that have none of their own.
 pub const ORIGIRI_SHAPE: LookShape = LookShape {
     corner_radius: CornerRadius::Small,
     border_width: BorderWidth::Default,
+    controls: ControlShape {
+        check_size: 18,
+        check_corner_radius: 4,
+        switch_width: 38,
+        switch_height: 22,
+        switch_knob_size: 16,
+        slider_track_height: 6,
+        slider_knob_size: 16,
+    },
+    focus: FocusShape {
+        width: 2,
+        gap: 0,
+        color: FocusColor::Text,
+    },
+};
+
+/// macOS' regular control size, before Liquid Glass. The check, the radio
+/// button and the switch are the sizes AppKit draws them at; the parts of the
+/// switch and the slider, which it does not name, are read off the screen.
+const CUPERTINO_SHAPE: LookShape = LookShape {
+    corner_radius: CornerRadius::Medium,
+    border_width: BorderWidth::Default,
+    controls: ControlShape {
+        check_size: 14,
+        check_corner_radius: 3,
+        switch_width: 38,
+        switch_height: 22,
+        switch_knob_size: 18,
+        slider_track_height: 4,
+        slider_knob_size: 20,
+    },
+    focus: FocusShape {
+        width: 3,
+        gap: 1,
+        color: FocusColor::Accent,
+    },
 };
 
 pub struct SchemeInfo {
@@ -167,20 +239,14 @@ pub const SCHEMES: &[SchemeInfo] = &[
         id: FLUENT,
         name: "Fluent",
         variants: FLUENT_VARIANTS,
-        shape: LookShape {
-            corner_radius: CornerRadius::Small,
-            border_width: BorderWidth::Default,
-        },
+        shape: ORIGIRI_SHAPE,
         material: Some(WindowMaterial::Mica),
     },
     SchemeInfo {
         id: CUPERTINO,
         name: "Cupertino",
         variants: CUPERTINO_VARIANTS,
-        shape: LookShape {
-            corner_radius: CornerRadius::Medium,
-            border_width: BorderWidth::Default,
-        },
+        shape: CUPERTINO_SHAPE,
         material: None,
     },
     SchemeInfo {

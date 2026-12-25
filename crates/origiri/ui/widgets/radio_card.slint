@@ -58,13 +58,13 @@ export component RadioCard inherits Rectangle {
 
             // Radio circle
             Rectangle {
-                width: 18px;
+                width: Tokens.check-size;
 
                 Rectangle {
                     x: 0px;
                     y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                    width: 18px;
-                    height: 18px;
+                    width: Tokens.check-size;
+                    height: Tokens.check-size;
                     border-radius: self.height / 2;
                     border-width: Tokens.border-width;
                     border-color: !root.enabled
@@ -75,8 +75,8 @@ export component RadioCard inherits Rectangle {
                     background: transparent;
 
                     if root.selected: Rectangle {
-                        width: 8px;
-                        height: 8px;
+                        width: round(Tokens.check-size / 18px * 8) * 1px;
+                        height: round(Tokens.check-size / 18px * 8) * 1px;
                         x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         border-radius: self.height / 2;

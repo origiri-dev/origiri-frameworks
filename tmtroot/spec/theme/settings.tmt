@@ -74,14 +74,14 @@ The two colorings of `LightDark` are free: they need not be of one scheme, nor t
 
 ==[ Looks ]
 
-A look decides four things: the palette, the default accent, the shape (corner radius, border width) and the window material it prefers. Shape is part of the look: a look whose controls are rounder or flatter than Origiri's changes the shape tokens, not only the colors.
+A look decides four things: the palette, the default accent, the shape (corner radius, border width, the measures of checks, switches and sliders, the focus ring) and the window material it prefers. Shape is part of the look: a look whose controls are rounder or flatter than Origiri's changes the shape tokens, not only the colors.
 
 ===[ Schemes ]
 
 A scheme is a family. Every scheme in the catalogue declares:
 
 - its variants, each tagged with whether it is light or dark (`ColorScheme`), which window decorations follow. A family has as many of either as it likes;
-- its shape (a `CornerRadius` and a `BorderWidth` step);
+- its shape, a `LookShape`: a `CornerRadius` and a `BorderWidth` step, which the user can replace, the drawn sizes of the controls that have parts (`ControlShape`), and the width, gap and color of the focus ring (`FocusShape`). What the pointer can hit is no part of it;
 - its preferred window material, or none.
 
 What is chosen is one variant, a `SchemeVariant`. It is stored by its id, `scheme/variant` (`catppuccin/mocha`), and only `SchemeVariant::from_id` can fail: a look that exists always resolves, with nothing to fall back to.

@@ -93,12 +93,12 @@ export component CheckCard inherits ButtonFace {
             }
 
             Rectangle {
-                width: 18px;
+                width: Tokens.check-size;
 
                 check-circle := Rectangle {
                     y: round((parent.height - self.height) / 2 / 1px) * 1px;
-                    width: 18px;
-                    height: 18px;
+                    width: Tokens.check-size;
+                    height: Tokens.check-size;
                     border-radius: self.height / 2;
                     border-width: Tokens.border-width;
                     border-color: root.checked ? Tokens.accent : Tokens.on(Ground.surface).border;

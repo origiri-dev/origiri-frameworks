@@ -5,7 +5,7 @@
 
 use crate::environment::{ColorScheme, Environment, Platform, WindowMaterial};
 use crate::palette::material::MaterialLook;
-use crate::palette::presets::{self, LookShape, SchemeVariant};
+use crate::palette::presets::{self, FocusColor, LookShape, SchemeVariant};
 use crate::palette::{self, RgbColor, contrast_ratio};
 use crate::settings::{
     Accent, AnimationSpeed, BorderWidth, Coloring, CornerRadius, Look, MaterialChoice,
@@ -132,6 +132,9 @@ pub struct ColorTokens {
     pub text_on_accent: Rgba,
     pub text_on_destructive: Rgba,
     pub text_primary: Rgba,
+    /// The ring around the control that has the keyboard focus: the text's
+    /// color or the accent, as the look's shape says.
+    pub focus_ring: Rgba,
     pub destructive: Rgba,
     /// A solid `accent` fill under the pointer / pressed.
     pub accent_hover: Rgba,
@@ -456,6 +459,7 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
         text_on_accent: Rgba::opaque(text_on_accent),
         text_on_destructive: Rgba::opaque(palette::contrasting_text_color(DESTRUCTIVE)),
         text_primary: Rgba::opaque(preset.text),
+        focus_ring: Rgba::opaque(preset.text),
         destructive: Rgba::opaque(DESTRUCTIVE),
         accent_hover: Rgba::opaque(opaque_blend(WHITE, accent, 0.12)),
         accent_pressed: Rgba::opaque(opaque_blend(BLACK, accent, 0.2)),
@@ -469,13 +473,23 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
     }
 }
 
-/// Corner-radius/border-width presets in px -- ported from `Units.qml`'s
+/// The look's shape in px, with the user's own corner radius and border
+/// width in place of its. Those two's presets are ported from `Units.qml`'s
 /// `_cornerRadiusPresets`/`_borderWidthPresets`. Deliberately not scaled by
 /// `ui_scale` -- confirmed neither is upstream either.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ShapeTokens {
     pub corner_radius_px: f32,
     pub border_width_px: f32,
+    pub check_size_px: f32,
+    pub check_corner_radius_px: f32,
+    pub switch_width_px: f32,
+    pub switch_height_px: f32,
+    pub switch_knob_size_px: f32,
+    pub slider_track_height_px: f32,
+    pub slider_knob_size_px: f32,
+    pub focus_ring_width_px: f32,
+    pub focus_ring_gap_px: f32,
 }
 
 fn corner_radius_px(preset: CornerRadius) -> f32 {
@@ -494,6 +508,25 @@ fn border_width_px(preset: BorderWidth) -> f32 {
         BorderWidth::Thin => 0.5,
         BorderWidth::Default => 1.0,
         BorderWidth::Thick => 2.0,
+    }
+}
+
+fn shape_tokens(shape: &LookShape, settings: &ThemeSettings) -> ShapeTokens {
+    let (controls, focus) = (&shape.controls, &shape.focus);
+    ShapeTokens {
+        corner_radius_px: corner_radius_px(settings.corner_radius.unwrap_or(shape.corner_radius)),
+        border_width_px: border_width_px(settings.border_width.unwrap_or(shape.border_width)),
+        check_size_px: controls.check_size.into(),
+        check_corner_radius_px: settings
+            .corner_radius
+            .map_or(controls.check_corner_radius.into(), corner_radius_px),
+        switch_width_px: controls.switch_width.into(),
+        switch_height_px: controls.switch_height.into(),
+        switch_knob_size_px: controls.switch_knob_size.into(),
+        slider_track_height_px: controls.slider_track_height.into(),
+        slider_knob_size_px: controls.slider_knob_size.into(),
+        focus_ring_width_px: focus.width.into(),
+        focus_ring_gap_px: focus.gap.into(),
     }
 }
 
@@ -675,17 +708,16 @@ pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
     let duration = |base_ms: f32| scaled_duration(base_ms, multiplier, settings.animations_enabled);
 
     ResolvedTheme {
-        colors: look.colors,
+        colors: ColorTokens {
+            focus_ring: match look.shape.focus.color {
+                FocusColor::Text => look.colors.text_primary,
+                FocusColor::Accent => look.colors.accent,
+            },
+            ..look.colors
+        },
         color_scheme: look.color_scheme,
         window_material,
-        shape: ShapeTokens {
-            corner_radius_px: corner_radius_px(
-                settings.corner_radius.unwrap_or(look.shape.corner_radius),
-            ),
-            border_width_px: border_width_px(
-                settings.border_width.unwrap_or(look.shape.border_width),
-            ),
-        },
+        shape: shape_tokens(&look.shape, settings),
         spacing: SpacingTokens {
             small_px: BASE_SPACING_SMALL_PX * settings.ui_scale,
             medium_px: BASE_SPACING_MEDIUM_PX * settings.ui_scale,
@@ -852,6 +884,7 @@ mod tests {
             ("text-on-accent".into(), c.text_on_accent),
             ("text-on-destructive".into(), c.text_on_destructive),
             ("text-primary".into(), c.text_primary),
+            ("focus-ring".into(), c.focus_ring),
             ("destructive".into(), c.destructive),
             ("accent-hover".into(), c.accent_hover),
             ("accent-pressed".into(), c.accent_pressed),
@@ -1158,6 +1191,31 @@ mod tests {
     }
 
     #[test]
+    fn a_chosen_corner_radius_is_the_check_s_too() {
+        let look = fixed(presets::cupertino(ColorScheme::Light));
+        let of = |settings: &ThemeSettings| resolve(settings, &Environment::default()).shape;
+        assert_eq!(of(&look).check_corner_radius_px, 3.0);
+        let chosen = ThemeSettings {
+            corner_radius: Some(CornerRadius::Disabled),
+            ..look
+        };
+        assert_eq!(of(&chosen).check_corner_radius_px, 0.0);
+    }
+
+    #[test]
+    fn the_focus_ring_is_in_the_color_the_look_names() {
+        for color_scheme in [ColorScheme::Light, ColorScheme::Dark] {
+            let of = |variant: SchemeVariant| {
+                resolve(&fixed(variant), &Environment::default()).colors
+            };
+            let origiri = of(presets::origiri(color_scheme));
+            assert_eq!(origiri.focus_ring, origiri.text_primary);
+            let cupertino = of(presets::cupertino(color_scheme));
+            assert_eq!(cupertino.focus_ring, cupertino.accent);
+        }
+    }
+
+    #[test]
     fn every_solid_token_is_opaque() {
         for settings in every_look() {
             let c = resolve(&settings, &Environment::default()).colors;
@@ -1420,6 +1478,29 @@ mod tests {
             "tokens.slint is out of date:\n{}",
             wrong.join("\n")
         );
+    }
+
+    /// The same for the shape.
+    #[test]
+    fn tokens_slint_shape_defaults_match_origiri_s() {
+        let slint = include_str!("../../origiri/ui/tokens.slint");
+        let s = resolve(&origiri_dark(), &Environment::default()).shape;
+        for (name, px) in [
+            ("corner-radius", s.corner_radius_px),
+            ("border-width", s.border_width_px),
+            ("check-size", s.check_size_px),
+            ("check-corner-radius", s.check_corner_radius_px),
+            ("switch-width", s.switch_width_px),
+            ("switch-height", s.switch_height_px),
+            ("switch-knob-size", s.switch_knob_size_px),
+            ("slider-track-height", s.slider_track_height_px),
+            ("slider-knob-size", s.slider_knob_size_px),
+            ("focus-ring-width", s.focus_ring_width_px),
+            ("focus-ring-gap", s.focus_ring_gap_px),
+        ] {
+            let line = format!("in-out property <length> {name}: {px}px;");
+            assert!(slint.lines().any(|l| l.trim() == line), "missing: {line}");
+        }
     }
 
     /// Same check for `origiri-mobile`'s `ThemeColors` global -- its roles

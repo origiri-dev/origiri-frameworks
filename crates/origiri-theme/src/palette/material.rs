@@ -237,6 +237,7 @@ pub fn resolve_material_colors(
         text_on_accent: on_primary,
         text_on_destructive: on_error,
         text_primary: on_surface,
+        focus_ring: on_surface,
         destructive: error,
         accent_hover: primary,
         accent_pressed: primary,

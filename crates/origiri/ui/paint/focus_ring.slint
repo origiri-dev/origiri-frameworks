@@ -1,16 +1,18 @@
 import { Tokens } from "@origiri/tokens.slint";
 
-// Keyboard-focus indicator shared by button-like widgets: a 2px outline in
-// the text color drawn outside the widget's own border (matching
-// origiri-mobile's FocusRing). Drawing outside keeps the widget's border
-// width and color untouched, works identically when `Tokens.border-width`
-// is 0px or 2px, and never participates in layout.
+// Keyboard-focus indicator shared by button-like widgets: an outline drawn
+// outside the widget's own border, as wide, as far out and in the color the
+// look says (`Tokens.focus-ring*`). Drawing outside keeps the widget's border
+// width and color untouched, works identically whatever `Tokens.border-width`
+// is, and never participates in layout.
 //
 // Place it after the widget's content, bind `shown` to the focus scope's
 // `focus-visible` (a press focuses without showing it), and pass the
 // widget's corner radius via `border-radius`.
 // Set `inset: true` only when the widget sits flush inside a clipping
-// parent (e.g. a segment inside AdaptiveActionGroup or Section::header).
+// parent (e.g. a segment inside AdaptiveActionGroup or Section::header). It
+// is then drawn on the widget's own fill, which may be the accent, so it is
+// always in the text color.
 export component FocusRing inherits Rectangle {
     in property <bool> shown;
     in property <bool> inset: false;
@@ -25,13 +27,14 @@ export component FocusRing inherits Rectangle {
     visible: root.shown;
 
     if !root.inset: Rectangle {
-        x: -2px;
-        y: -2px;
-        width: root.width + 4px;
-        height: root.height + 4px;
-        border-radius: root.border-radius > 0px ? root.border-radius + 2px : 0px;
-        border-width: 2px; // lint-allow: fixed 2px focus outline independent of theme border-width
-        border-color: Tokens.text-primary;
+        property <length> reach: Tokens.focus-ring-gap + Tokens.focus-ring-width;
+        x: -self.reach;
+        y: -self.reach;
+        width: root.width + self.reach * 2;
+        height: root.height + self.reach * 2;
+        border-radius: root.border-radius > 0px ? root.border-radius + self.reach : 0px;
+        border-width: Tokens.focus-ring-width;
+        border-color: Tokens.focus-ring;
     }
 
     if root.inset: Rectangle {
@@ -40,7 +43,7 @@ export component FocusRing inherits Rectangle {
         width: root.width;
         height: root.height;
         border-radius: root.border-radius;
-        border-width: 2px; // lint-allow: fixed 2px focus outline independent of theme border-width
+        border-width: Tokens.focus-ring-width;
         border-color: Tokens.text-primary;
     }
 }

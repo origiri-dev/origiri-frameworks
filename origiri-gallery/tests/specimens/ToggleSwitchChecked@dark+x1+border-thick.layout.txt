@@ -1,11 +1,11 @@
-VerticalLayout#1 VerticalLayout (0, 0) 269x56 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 237x24 layout=HorizontalLayout
-ToggleSwitch#1 ToggleSwitch (16, 16) 237x24 role=Switch label="Enable high contrast mode"
-ToggleSwitch::control Pressable (16, 16) 237x24
-Pressable::touch TouchArea (16, 16) 237x24
-ToggleSwitch::layout HorizontalLayout (16, 16) 237x24 layout=HorizontalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 267x56 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 235x24 layout=HorizontalLayout
+ToggleSwitch#1 ToggleSwitch (16, 16) 235x24 role=Switch label="Enable high contrast mode"
+ToggleSwitch::control Pressable (16, 16) 235x24
+Pressable::touch TouchArea (16, 16) 235x24
+ToggleSwitch::layout HorizontalLayout (16, 16) 235x24 layout=HorizontalLayout
 Text#1 Text (16, 16) 189x24 role=Text label="Enable high contrast mode"
-VerticalLayout#2 VerticalLayout (213, 16) 40x24 layout=VerticalLayout
-ToggleSwitch::track Track (213, 16) 40x24
-ToggleSwitch::knob Rectangle (233, 20) 16x16
+VerticalLayout#2 VerticalLayout (213, 16) 38x24 layout=VerticalLayout
+ToggleSwitch::track Track (213, 17) 38x22
+ToggleSwitch::knob Rectangle (232, 20) 16x16
 #1  (16, 16) 0x0

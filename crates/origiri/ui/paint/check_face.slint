@@ -11,9 +11,9 @@ export component CheckFace inherits Rectangle {
     in property <bool> enabled: true;
     in property <bool> hovered: false;
 
-    width: 18px;
-    height: 18px;
-    border-radius: Tokens.corner-radius;
+    width: Tokens.check-size;
+    height: Tokens.check-size;
+    border-radius: Tokens.check-corner-radius;
     border-width: Tokens.border-width;
     border-color: !root.enabled ? Tokens.on(root.ground).border
         : root.checked ? Tokens.accent

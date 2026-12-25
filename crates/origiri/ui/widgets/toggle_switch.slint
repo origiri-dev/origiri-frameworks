@@ -52,10 +52,10 @@ export component ToggleSwitch {
                 alignment: center;
                 // On, the whole groove fills with the accent.
                 track := Track {
-                    property <length> pad: Tokens.spacing-small / 2 + Tokens.border-width;
+                    property <length> pad: (self.height - Tokens.switch-knob-size) / 2;
                     ground: root.ground;
-                    width: 32px + self.pad * 2;
-                    height: 16px + self.pad * 2;
+                    width: Tokens.switch-width;
+                    height: Tokens.switch-height;
                     background: root.checked ? (control.has-hover ? Tokens.accent-hover : Tokens.accent)
                         : control.has-hover ? Tokens.on(root.ground).border-hover
                         : Tokens.on(root.ground).divider;
@@ -63,8 +63,8 @@ export component ToggleSwitch {
                     animate background { duration: Tokens.anim-short * 1ms; }
 
                     knob := Rectangle {
-                        width: 16px;
-                        height: 16px;
+                        width: Tokens.switch-knob-size;
+                        height: Tokens.switch-knob-size;
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         x: root.checked ? parent.width - self.width - track.pad : track.pad;
                         border-radius: self.height / 2;

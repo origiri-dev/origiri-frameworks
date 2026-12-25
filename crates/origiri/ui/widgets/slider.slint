@@ -85,23 +85,23 @@ export component Slider inherits Rectangle {
             Track {
                 ground: root.ground;
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                height: 6px;
+                height: Tokens.slider-track-height;
             }
 
             // Filled active track from left edge to handle center
             Rectangle {
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                height: 6px;
+                height: Tokens.slider-track-height;
                 x: 0px;
                 width: handle.x + handle.width / 2;
-                border-radius: 3px;
+                border-radius: self.height / 2;
                 background: Tokens.accent;
             }
 
             // Draggable handle knob
             handle := Rectangle {
-                width: slider-touch.pressed ? 20px : (slider-touch.has-hover ? 18px : 16px);
-                height: slider-touch.pressed ? 20px : (slider-touch.has-hover ? 18px : 16px);
+                width: Tokens.slider-knob-size + (slider-touch.pressed ? 4px : slider-touch.has-hover ? 2px : 0px);
+                height: Tokens.slider-knob-size + (slider-touch.pressed ? 4px : slider-touch.has-hover ? 2px : 0px);
                 border-radius: self.height / 2;
                 background: slider-touch.pressed ? Tokens.accent-hover : white;
                 border-width: Tokens.border-width;

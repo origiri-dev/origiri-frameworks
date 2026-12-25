@@ -10,16 +10,18 @@ export component RadioFace inherits Rectangle {
     in property <bool> enabled: true;
     in property <bool> hovered: false;
 
-    width: 18px;
-    height: 18px;
+    property <length> dot: round(Tokens.check-size / 18px * 8) * 1px;
+
+    width: Tokens.check-size;
+    height: Tokens.check-size;
     border-radius: self.height / 2;
     border-width: Tokens.border-width;
     border-color: !root.enabled ? Tokens.on(root.ground).border : root.checked ? Tokens.accent : (root.hovered ? Tokens.on(root.ground).border-hover : Tokens.on(root.ground).border);
     background: !root.enabled ? transparent : root.hovered ? Tokens.on(root.ground).value-hover : Tokens.on(root.ground).value;
 
     if root.checked: Rectangle {
-        width: 8px;
-        height: 8px;
+        width: root.dot;
+        height: root.dot;
         x: round(((parent.width - self.width) / 2) / 1px) * 1px;
         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
         border-radius: self.height / 2;

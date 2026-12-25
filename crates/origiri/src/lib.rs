@@ -57,6 +57,7 @@ macro_rules! color_token_table {
                 set_text_on_accent => text_on_accent;
                 set_text_on_destructive => text_on_destructive;
                 set_text_primary => text_primary;
+                set_focus_ring => focus_ring;
                 set_destructive => destructive;
                 set_accent_hover => accent_hover;
                 set_accent_pressed => accent_pressed;
@@ -142,6 +143,15 @@ macro_rules! scalar_token_table {
         $crate::$callback! { $($prefix)* ;
             set_corner_radius corner_radius => shape.corner_radius_px;
             set_border_width border_width => shape.border_width_px;
+            set_check_size check_size => shape.check_size_px;
+            set_check_corner_radius check_corner_radius => shape.check_corner_radius_px;
+            set_switch_width switch_width => shape.switch_width_px;
+            set_switch_height switch_height => shape.switch_height_px;
+            set_switch_knob_size switch_knob_size => shape.switch_knob_size_px;
+            set_slider_track_height slider_track_height => shape.slider_track_height_px;
+            set_slider_knob_size slider_knob_size => shape.slider_knob_size_px;
+            set_focus_ring_width focus_ring_width => shape.focus_ring_width_px;
+            set_focus_ring_gap focus_ring_gap => shape.focus_ring_gap_px;
             set_spacing_small spacing_small => spacing.small_px;
             set_spacing_medium spacing_medium => spacing.medium_px;
             set_spacing_large spacing_large => spacing.large_px;
