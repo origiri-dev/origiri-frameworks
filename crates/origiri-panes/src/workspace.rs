@@ -24,7 +24,7 @@ use crate::edit::DividerDragBaseline;
 use crate::layout::{CellKind, LayoutMetrics, LayoutView, PaneRect, Rect, layout_tree};
 use crate::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
 use crate::registry::{ViewDef, ViewRegistry, ViewRole};
-use crate::toolbar::{ToolbarDirection, fair_share, is_column, pair, settle};
+use crate::toolbar::{ToolbarDirection, ToolbarMetrics, ToolbarSize, fair_share, is_column, pair, settle};
 
 /// A window: [`MAIN`], or one a pane was moved to.
 pub type WindowId = i32;
@@ -40,8 +40,8 @@ const NEW_WINDOW: (f32, f32) = (480.0, 640.0);
 #[derive(Debug, Clone, PartialEq)]
 pub enum PaneEvent {
     /// The part of the window the panes fill, in the window's coordinates, and
-    /// how thick a toolbar is there.
-    Resized { area: Rect, toolbar: f32 },
+    /// how thick toolbars are there.
+    Resized { area: Rect, toolbars: ToolbarMetrics },
     /// In a folded drawer it shows the pane over the others, and puts it away
     /// when it is the one shown.
     SelectTab { group: i32, index: usize },
@@ -60,6 +60,10 @@ pub enum PaneEvent {
     ResizeOverlay { drawer: i32, size: f32, done: bool },
     /// Shows only this pane or group, or all of them again.
     ToggleMaximize { leaf: i32 },
+    /// Hides the header of a pane, or shows it again.
+    ToggleHeader { pane: i32 },
+    SetToolbarSize { toolbar: i32, size: ToolbarSize },
+    SetToolbarLines { toolbar: i32, lines: u8 },
     Activate { leaf: i32 },
     /// To a window of its own; from there, back to the main window.
     MoveToWindow { pane: i32, group: Option<i32> },
@@ -99,6 +103,10 @@ pub struct Cell {
     pub locked: bool,
     /// It belongs to the pane shown over the others.
     pub overlay: bool,
+    /// The parts of a toolbar: how it is set, and in how many lines it may be.
+    pub size: ToolbarSize,
+    pub lines: u8,
+    pub max_lines: u8,
 }
 
 /// What of the layout is fixed.
@@ -134,7 +142,11 @@ impl PaneEvent {
     fn changes_sizes(&self) -> bool {
         matches!(
             self,
-            Self::DividerStart { .. } | Self::DividerMove { .. } | Self::ResizeOverlay { .. }
+            Self::DividerStart { .. }
+                | Self::DividerMove { .. }
+                | Self::ResizeOverlay { .. }
+                | Self::SetToolbarSize { .. }
+                | Self::SetToolbarLines { .. }
         )
     }
 }
@@ -527,6 +539,9 @@ impl Panes {
                     index: r.index,
                     extra: r.extra,
                     locked: self.registry.is_locked(&r.view_type),
+                    size: r.size,
+                    lines: r.lines,
+                    max_lines: self.registry.get(&r.view_type).map_or(1, |v| v.max_lines),
                     view_type: r.view_type,
                     title: r.title,
                     active: r.active,
@@ -572,8 +587,8 @@ impl Panes {
         if let PaneEvent::InsertToolbar { split, index, view } = event {
             return self.insert_toolbar(window, split, index, &view);
         }
-        if let PaneEvent::Resized { toolbar, .. } = event {
-            self.metrics.toolbar = toolbar;
+        if let PaneEvent::Resized { toolbars, .. } = event {
+            self.metrics.toolbars = toolbars;
         }
         let metrics = self.metrics;
         let Some(at) = self.windows.iter().position(|w| w.id == window) else {
@@ -615,6 +630,31 @@ impl Panes {
             PaneEvent::ToggleMaximize { leaf } => {
                 w.maximized = if w.maximized == Some(leaf) { None } else { Some(leaf) };
                 false
+            }
+            PaneEvent::ToggleHeader { pane } => {
+                let node = w.tree.root.as_mut().and_then(|root| root.find_node_mut(pane));
+                let Some(PaneNode::Pane { header_hidden, .. }) = node else {
+                    return false;
+                };
+                *header_hidden = !*header_hidden;
+                true
+            }
+            PaneEvent::SetToolbarSize { toolbar, size: new } => {
+                let node = w.tree.root.as_mut().and_then(|root| root.find_node_mut(toolbar));
+                let Some(PaneNode::Toolbar { size, .. }) = node else {
+                    return false;
+                };
+                *size = new;
+                true
+            }
+            PaneEvent::SetToolbarLines { toolbar, lines: new } => {
+                let node = w.tree.root.as_mut().and_then(|root| root.find_node_mut(toolbar));
+                let Some(PaneNode::Toolbar { lines, view_type, .. }) = node else {
+                    return false;
+                };
+                let most = self.registry.get(view_type).map_or(1, |v| v.max_lines);
+                *lines = new.clamp(1, most);
+                true
             }
             PaneEvent::Activate { leaf } => {
                 w.active = Some(leaf);
@@ -686,7 +726,7 @@ impl Panes {
         if index >= children.len() || !registry.toolbar_fits(view, is_column(orientation)) {
             return false;
         }
-        let node = PaneNode::Toolbar { id, title, view_type: view.into() };
+        let node = PaneNode::toolbar(id, title, view);
         children.insert(index + 1, SplitChild { size: 0.0, node });
         true
     }
@@ -804,7 +844,7 @@ impl Panes {
             return w.id;
         }
         let title = self.registry.get(view).map_or(view, |v| &v.title).to_string();
-        let node = PaneNode::Pane { id: 1, title, view_type: view.into(), props: serde_json::json!({}) };
+        let node = PaneNode::pane(1, title, view);
         let id = self.next_window;
         self.next_window += 1;
         self.windows.push(WindowPanes::new(id, node, size, None));
@@ -997,10 +1037,9 @@ fn renumber(node: &mut PaneNode, tree: &mut PaneTree) {
 mod tests {
     use super::*;
     use crate::registry::ViewDef;
-    use serde_json::json;
 
     fn pane(id: i32, view: &str) -> PaneNode {
-        PaneNode::Pane { id, title: view.into(), view_type: view.into(), props: json!({}) }
+        PaneNode::pane(id, view, view)
     }
 
     /// The canvas (2) beside a column of tabs (10: colors 3, brushes 4) over
@@ -1025,7 +1064,7 @@ mod tests {
         };
         let column = split(1, "vertical", (0.4, tabs), (0.6, pane(5, "layers")));
         let mut panes = Panes::new(registry.unwrap(), split(0, "horizontal", (0.7, pane(2, "canvas")), (0.3, column)));
-        panes.apply(MAIN, PaneEvent::Resized { toolbar: 36.0, area: Rect::new(0.0, 0.0, 1000.0, 800.0) });
+        panes.apply(MAIN, PaneEvent::Resized { toolbars: ToolbarMetrics { medium: 36.0, step: 4.0 }, area: Rect::new(0.0, 0.0, 1000.0, 800.0) });
         panes
     }
 
@@ -1179,7 +1218,7 @@ mod tests {
         let mut panes = panes();
         panes.apply(MAIN, PaneEvent::MoveToWindow { pane: 5, group: None });
         let window = panes.detached().next().unwrap();
-        panes.apply(window, PaneEvent::Resized { toolbar: 36.0, area: Rect::new(0.0, 0.0, 300.0, 500.0) });
+        panes.apply(window, PaneEvent::Resized { toolbars: ToolbarMetrics { medium: 36.0, step: 4.0 }, area: Rect::new(0.0, 0.0, 300.0, 500.0) });
         panes.save(&path).unwrap();
 
         let mut loaded = self::panes().load(&path);
@@ -1291,9 +1330,9 @@ mod tests {
             ViewDef::new("layers", "Layers"),
             ViewDef::new("settings", "Settings"),
             ViewDef::toolbar("options", "Options", ToolbarDirection::Row),
-            ViewDef::toolbar("tools", "Tools", ToolbarDirection::Both),
+            ViewDef::toolbar("tools", "Tools", ToolbarDirection::Both).with_lines(2),
         ]);
-        let bar = |id, view: &str| (0.0, PaneNode::Toolbar { id, title: view.into(), view_type: view.into() });
+        let bar = |id, view: &str| (0.0, PaneNode::toolbar(id, view, view));
         let split = |id, orientation: &str, children: Vec<(f64, PaneNode)>| PaneNode::Split {
             id: Some(id),
             orientation: orientation.into(),
@@ -1305,7 +1344,7 @@ mod tests {
         let registry = registry.unwrap();
         registry.validate_tree(&root).unwrap();
         let mut panes = Panes::new(registry, root);
-        panes.apply(MAIN, PaneEvent::Resized { toolbar: 40.0, area: Rect::new(0.0, 0.0, 1000.0, 800.0) });
+        panes.apply(MAIN, PaneEvent::Resized { toolbars: ToolbarMetrics { medium: 40.0, step: 4.0 }, area: Rect::new(0.0, 0.0, 1000.0, 800.0) });
         panes
     }
 
@@ -1317,9 +1356,9 @@ mod tests {
     #[test]
     fn toolbars_lie_across_their_split_and_take_no_share_of_it() {
         let mut panes = with_toolbars();
-        assert_eq!(bar(&panes, "options"), (Rect::new(0.0, 0.0, 1000.0, 38.0), false));
+        assert_eq!(bar(&panes, "options"), (Rect::new(0.0, 0.0, 1000.0, 40.0), false));
         let (tools, column) = bar(&panes, "tools");
-        assert!(column && tools.w == 38.0 && tools.y == 42.0, "{tools:?}");
+        assert!(column && tools.w == 40.0 && tools.y == 44.0, "{tools:?}");
         let sizes = |panes: &Panes| ["canvas", "colors"].map(|v| cell(panes, CellKind::Content, v).rect.w);
         let [canvas, colors] = sizes(&panes);
         assert!((canvas / colors - 7.0 / 3.0).abs() < 0.1, "{canvas} {colors}");
@@ -1410,13 +1449,14 @@ mod tests {
         assert!(!drag(&mut panes, 21, None, 500.0, 780.0));
         let grips = panes.cells(MAIN).into_iter().filter(|c| c.kind == CellKind::ToolbarGrip).count();
         assert_eq!(grips, 0);
-        assert_eq!(cell(&panes, CellKind::Content, "tools").rect, bar(&panes, "tools").0);
+        let menu = cell(&panes, CellKind::ToolbarMenu, "tools").rect;
+        assert_eq!((menu.y, menu.h), (bar(&panes, "tools").0.y, 24.0));
     }
 
     #[test]
     fn a_layout_with_a_view_in_the_wrong_place_is_not_valid() {
         let panes = with_toolbars();
-        let bar = PaneNode::Toolbar { id: 1, title: String::new(), view_type: "options".into() };
+        let bar = PaneNode::toolbar(1, String::new(), "options");
         let split = |orientation: &str, node| PaneNode::Split {
             id: None,
             orientation: orientation.into(),
@@ -1427,5 +1467,53 @@ mod tests {
         assert!(!valid(&split("horizontal", bar.clone())));
         assert!(!valid(&bar));
         assert!(!valid(&pane(1, "options")));
+    }
+
+    #[test]
+    fn a_toolbar_has_a_size_and_lines() {
+        let mut panes = with_toolbars();
+        let width = |panes: &Panes| bar(panes, "tools").0.w;
+        let set = |size| PaneEvent::SetToolbarSize { toolbar: 21, size };
+        assert!(panes.apply(MAIN, set(ToolbarSize::Small)));
+        assert_eq!(width(&panes), 36.0);
+        assert!(panes.apply(MAIN, set(ToolbarSize::Large)));
+        assert_eq!(width(&panes), 48.0);
+        // Two columns of large controls, and no third one.
+        panes.apply(MAIN, PaneEvent::SetToolbarLines { toolbar: 21, lines: 3 });
+        assert_eq!((width(&panes), cell(&panes, CellKind::Content, "tools").lines), (84.0, 2));
+        panes.apply(MAIN, PaneEvent::SetToolbarLines { toolbar: 20, lines: 2 });
+        assert_eq!(bar(&panes, "options").0.h, 40.0);
+
+        // It is the sizes that are locked, not only the layout.
+        panes.set_lock(PaneLock::Layout);
+        assert!(panes.apply(MAIN, set(ToolbarSize::Medium)));
+        panes.set_lock(PaneLock::LayoutAndSize);
+        assert!(!panes.apply(MAIN, set(ToolbarSize::Small)));
+    }
+
+    #[test]
+    fn a_hidden_header_leaves_its_room_and_a_mark() {
+        let mut panes = panes();
+        let before = cell(&panes, CellKind::Content, "layers").rect;
+        assert!(panes.apply(MAIN, PaneEvent::ToggleHeader { pane: 5 }));
+        let after = cell(&panes, CellKind::Content, "layers").rect;
+        assert_eq!((after.y, after.h), (before.y - 32.0, before.h + 32.0));
+        let mark = cell(&panes, CellKind::HeaderMark, "layers");
+        assert_eq!((mark.rect.x + mark.rect.w, mark.rect.y), (after.x + after.w, after.y));
+        // Of the panes of a group only this one's; their tabs stay.
+        panes.apply(MAIN, PaneEvent::ToggleHeader { pane: 3 });
+        let kinds = |panes: &Panes, kind| panes.cells(MAIN).iter().filter(|c| c.kind == kind).count();
+        assert_eq!((kinds(&panes, CellKind::Header), kinds(&panes, CellKind::TabLabel)), (1, 2));
+        panes.apply(MAIN, PaneEvent::SelectTab { group: 10, index: 1 });
+        assert_eq!(kinds(&panes, CellKind::Header), 2);
+
+        panes.apply(MAIN, PaneEvent::ToggleHeader { pane: 5 });
+        assert_eq!(cell(&panes, CellKind::Content, "layers").rect, before);
+
+        // Shown over the others it has its header all the same.
+        panes.apply(MAIN, PaneEvent::ConvertGroup { group: 10 });
+        panes.apply(MAIN, PaneEvent::ToggleDrawer { drawer: 10 });
+        panes.apply(MAIN, PaneEvent::SelectTab { group: 10, index: 0 });
+        assert!(panes.cells(MAIN).iter().any(|c| c.kind == CellKind::Header && c.overlay));
     }
 }

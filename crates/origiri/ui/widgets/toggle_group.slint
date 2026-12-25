@@ -137,7 +137,7 @@ export component ToggleGroup inherits NavigableFrame {
             // the group.
             HorizontalLayout {
                 padding-left: !root.icon-only ? Tokens.spacing-medium : root.vertical ? 0px
-                    : max(0px, round((root.segment - root.icon-size) / 2 / 1px) * 1px);
+                    : max(0px, round((root.segment - root.icon-size) / 2 / 1px) * 1px); // lint-allow: the icon in the middle of a square
                 padding-right: self.padding-left;
                 alignment: center;
                 spacing: Tokens.spacing-small;

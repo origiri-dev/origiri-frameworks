@@ -78,6 +78,7 @@ fn push_rows(
             id,
             title,
             view_type,
+            ..
         } => rows.push(OutlineRow {
             depth,
             kind: if node.is_toolbar() { OutlineKind::Toolbar } else { OutlineKind::Pane },
@@ -173,15 +174,9 @@ fn group_row(
 mod tests {
     use super::*;
     use crate::pane_tree::{GroupChild, SplitChild};
-    use serde_json::json;
 
     fn pane(id: i32, title: &str) -> PaneNode {
-        PaneNode::Pane {
-            id,
-            title: title.to_string(),
-            view_type: "text".to_string(),
-            props: json!({}),
-        }
+        PaneNode::pane(id, title.to_string(), "text")
     }
 
     #[test]

@@ -30,6 +30,8 @@ pub struct ViewDef {
     /// Human-readable title shown in pane headers and view pickers.
     pub title: String,
     pub role: ViewRole,
+    /// For a toolbar: in how many columns or rows the user may put its controls.
+    pub max_lines: u8,
 }
 
 impl ViewDef {
@@ -39,6 +41,7 @@ impl ViewDef {
             id: id.into(),
             title: title.into(),
             role: ViewRole::Switchable,
+            max_lines: 1,
         }
     }
 
@@ -55,6 +58,11 @@ impl ViewDef {
             role: ViewRole::Toolbar(direction),
             ..Self::new(id, title)
         }
+    }
+
+    /// A toolbar whose controls can be in up to `lines` columns or rows.
+    pub fn with_lines(self, lines: u8) -> Self {
+        Self { max_lines: lines, ..self }
     }
 
     pub fn is_switchable(&self) -> bool {

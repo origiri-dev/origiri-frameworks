@@ -6,6 +6,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::toolbar::ToolbarSize;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SplitChild {
@@ -57,6 +59,9 @@ pub enum PaneNode {
         view_type: String,
         #[serde(default = "default_props")]
         props: Value,
+        /// The user hid its header; a mark in its corner is left.
+        #[serde(default, rename = "headerHidden", skip_serializing_if = "std::ops::Not::not")]
+        header_hidden: bool,
     },
     /// A bar of a fixed thickness, across the split it is in
     /// ([`crate::toolbar`]).
@@ -65,7 +70,16 @@ pub enum PaneNode {
         title: String,
         #[serde(rename = "viewType")]
         view_type: String,
+        #[serde(default)]
+        size: ToolbarSize,
+        /// How many columns or rows its controls are in.
+        #[serde(default = "one")]
+        lines: u8,
     },
+}
+
+fn one() -> u8 {
+    1
 }
 
 fn default_props() -> Value {
@@ -73,6 +87,26 @@ fn default_props() -> Value {
 }
 
 impl PaneNode {
+    pub fn pane(id: i32, title: impl Into<String>, view_type: impl Into<String>) -> Self {
+        Self::Pane {
+            id,
+            title: title.into(),
+            view_type: view_type.into(),
+            props: default_props(),
+            header_hidden: false,
+        }
+    }
+
+    pub fn toolbar(id: i32, title: impl Into<String>, view_type: impl Into<String>) -> Self {
+        Self::Toolbar {
+            id,
+            title: title.into(),
+            view_type: view_type.into(),
+            size: ToolbarSize::default(),
+            lines: 1,
+        }
+    }
+
     pub fn id(&self) -> Option<i32> {
         match self {
             PaneNode::Split { id, .. } => *id,
@@ -258,12 +292,7 @@ impl PaneTree {
     /// Add a new tab to an existing group
     pub fn add_tab(&mut self, group_id: i32, view_type: &str, title: &str) -> Option<i32> {
         let new_id = self.gen_id();
-        let new_pane = PaneNode::Pane {
-            id: new_id,
-            title: title.to_string(),
-            view_type: view_type.to_string(),
-            props: json!({}),
-        };
+        let new_pane = PaneNode::pane(new_id, title.to_string(), view_type.to_string());
 
         if let Some(root) = &mut self.root {
             if let Some(group) = root.find_node_mut(group_id) {
@@ -377,12 +406,7 @@ impl PaneTree {
         new_title: &str,
     ) -> Option<i32> {
         let new_id = self.gen_id();
-        let new_pane = PaneNode::Pane {
-            id: new_id,
-            title: new_title.to_string(),
-            view_type: new_view_type.to_string(),
-            props: json!({}),
-        };
+        let new_pane = PaneNode::pane(new_id, new_title.to_string(), new_view_type.to_string());
 
         if let Some(root) = &mut self.root {
             if split_node_rec(root, target_id, orientation, new_pane) {
@@ -414,12 +438,7 @@ impl PaneTree {
         new_title: &str,
     ) -> Option<i32> {
         let new_id = self.gen_id();
-        let new_pane = PaneNode::Pane {
-            id: new_id,
-            title: new_title.to_string(),
-            view_type: new_view_type.to_string(),
-            props: json!({}),
-        };
+        let new_pane = PaneNode::pane(new_id, new_title.to_string(), new_view_type.to_string());
 
         if let Some(root_node) = self.root.take() {
             if let PaneNode::Split {
@@ -753,12 +772,7 @@ fn split_node_rec(
     if node.id() == Some(target_id) {
         let old_node = std::mem::replace(
             node,
-            PaneNode::Pane {
-                id: -1,
-                title: String::new(),
-                view_type: String::new(),
-                props: json!({}),
-            },
+            PaneNode::pane(-1, String::new(), String::new()),
         );
         *node = PaneNode::Split {
             id: None,
@@ -826,12 +840,7 @@ mod tests {
             id: 1,
             current_index: 0,
             children: vec![GroupChild {
-                node: PaneNode::Pane {
-                    id: 2,
-                    title: "Explorer".to_string(),
-                    view_type: "explorer".to_string(),
-                    props: json!({}),
-                },
+                node: PaneNode::pane(2, "Explorer", "explorer"),
             }],
         }));
 
@@ -849,12 +858,7 @@ mod tests {
             id: 1,
             current_index: 0,
             children: vec![GroupChild {
-                node: PaneNode::Pane {
-                    id: 2,
-                    title: "Initial Pane".to_string(),
-                    view_type: "board".to_string(),
-                    props: json!({}),
-                },
+                node: PaneNode::pane(2, "Initial Pane", "board"),
             }],
         }));
 
@@ -889,12 +893,7 @@ mod tests {
 
     #[test]
     fn test_split_pane() {
-        let mut tree = PaneTree::new(Some(PaneNode::Pane {
-            id: 1,
-            title: "Board".to_string(),
-            view_type: "board".to_string(),
-            props: json!({}),
-        }));
+        let mut tree = PaneTree::new(Some(PaneNode::pane(1, "Board", "board")));
 
         let new_id = tree
             .split_pane(1, "horizontal", "calendar", "Calendar")
@@ -924,21 +923,11 @@ mod tests {
             children: vec![
                 SplitChild {
                     size: 0.5,
-                    node: PaneNode::Pane {
-                        id: 1,
-                        title: "A".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(1, "A", "board"),
                 },
                 SplitChild {
                     size: 0.5,
-                    node: PaneNode::Pane {
-                        id: 2,
-                        title: "B".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(2, "B", "board"),
                 },
             ],
         }));
@@ -975,12 +964,7 @@ mod tests {
             orientation: "horizontal".to_string(),
             children: vec![SplitChild {
                 size: 1.0,
-                node: PaneNode::Pane {
-                    id: 1,
-                    title: "A".to_string(),
-                    view_type: "board".to_string(),
-                    props: json!({}),
-                },
+                node: PaneNode::pane(1, "A", "board"),
             }],
         }));
 
@@ -1021,20 +1005,10 @@ mod tests {
                         current_index: 0,
                         children: vec![
                             GroupChild {
-                                node: PaneNode::Pane {
-                                    id: 1,
-                                    title: "Tab 1".to_string(),
-                                    view_type: "board".to_string(),
-                                    props: json!({}),
-                                },
+                                node: PaneNode::pane(1, "Tab 1", "board"),
                             },
                             GroupChild {
-                                node: PaneNode::Pane {
-                                    id: 2,
-                                    title: "Tab 2".to_string(),
-                                    view_type: "calendar".to_string(),
-                                    props: json!({}),
-                                },
+                                node: PaneNode::pane(2, "Tab 2", "calendar"),
                             },
                         ],
                     },
@@ -1045,12 +1019,7 @@ mod tests {
                         id: 20,
                         current_index: 0,
                         children: vec![GroupChild {
-                            node: PaneNode::Pane {
-                                id: 3,
-                                title: "Tab 3".to_string(),
-                                view_type: "table".to_string(),
-                                props: json!({}),
-                            },
+                            node: PaneNode::pane(3, "Tab 3", "table"),
                         }],
                     },
                 },
@@ -1086,21 +1055,11 @@ mod tests {
             children: vec![
                 SplitChild {
                     size: 0.5,
-                    node: PaneNode::Pane {
-                        id: 1,
-                        title: "A".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(1, "A", "board"),
                 },
                 SplitChild {
                     size: 0.5,
-                    node: PaneNode::Pane {
-                        id: 2,
-                        title: "B".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(2, "B", "board"),
                 },
             ],
         }));
@@ -1124,30 +1083,15 @@ mod tests {
             children: vec![
                 SplitChild {
                     size: 0.25,
-                    node: PaneNode::Pane {
-                        id: 1,
-                        title: "A".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(1, "A", "board"),
                 },
                 SplitChild {
                     size: 0.25,
-                    node: PaneNode::Pane {
-                        id: 2,
-                        title: "B".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(2, "B", "board"),
                 },
                 SplitChild {
                     size: 0.5,
-                    node: PaneNode::Pane {
-                        id: 3,
-                        title: "C".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(3, "C", "board"),
                 },
             ],
         }));
@@ -1174,20 +1118,10 @@ mod tests {
             expanded: true,
             children: vec![
                 GroupChild {
-                    node: PaneNode::Pane {
-                        id: 1,
-                        title: "A".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(1, "A", "board"),
                 },
                 GroupChild {
-                    node: PaneNode::Pane {
-                        id: 2,
-                        title: "B".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(2, "B", "board"),
                 },
             ],
             horizontal: false,
@@ -1226,33 +1160,18 @@ mod tests {
                         children: vec![
                             SplitChild {
                                 size: 0.5,
-                                node: PaneNode::Pane {
-                                    id: 1,
-                                    title: "A".to_string(),
-                                    view_type: "board".to_string(),
-                                    props: json!({}),
-                                },
+                                node: PaneNode::pane(1, "A", "board"),
                             },
                             SplitChild {
                                 size: 0.5,
-                                node: PaneNode::Pane {
-                                    id: 2,
-                                    title: "B".to_string(),
-                                    view_type: "board".to_string(),
-                                    props: json!({}),
-                                },
+                                node: PaneNode::pane(2, "B", "board"),
                             },
                         ],
                     },
                 },
                 SplitChild {
                     size: 0.5,
-                    node: PaneNode::Pane {
-                        id: 3,
-                        title: "C".to_string(),
-                        view_type: "board".to_string(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(3, "C", "board"),
                 },
             ],
         }));
@@ -1271,12 +1190,7 @@ mod tests {
 
     #[test]
     fn splits_created_by_split_pane_and_split_root_get_ids() {
-        let mut tree = PaneTree::new(Some(PaneNode::Pane {
-            id: 1,
-            title: "a".into(),
-            view_type: "text".into(),
-            props: json!({}),
-        }));
+        let mut tree = PaneTree::new(Some(PaneNode::pane(1, "a", "text")));
         assert!(tree.split_pane(1, "horizontal", "text", "b").is_some());
         let Some(PaneNode::Split {
             id: Some(first), ..
@@ -1310,12 +1224,7 @@ mod tests {
             children: vec![
                 SplitChild {
                     size: 0.5,
-                    node: PaneNode::Pane {
-                        id: 1,
-                        title: "a".into(),
-                        view_type: "text".into(),
-                        props: json!({}),
-                    },
+                    node: PaneNode::pane(1, "a", "text"),
                 },
                 SplitChild {
                     size: 0.5,
@@ -1337,12 +1246,7 @@ mod tests {
 
     #[test]
     fn test_split_root() {
-        let mut tree = PaneTree::new(Some(PaneNode::Pane {
-            id: 1,
-            title: "Board".to_string(),
-            view_type: "board".to_string(),
-            props: json!({}),
-        }));
+        let mut tree = PaneTree::new(Some(PaneNode::pane(1, "Board", "board")));
 
         let new_id = tree
             .split_root("horizontal", true, "calendar", "Calendar")

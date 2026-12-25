@@ -13,7 +13,6 @@ use origiri_theme::{
     ThemeSettings, WindowMaterial,
 };
 use origiri_workspace::Workspace;
-use serde_json::json;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
@@ -60,11 +59,7 @@ fn create_demo_tree() -> PaneNode {
         children: vec![
             SplitChild {
                 size: 0.0,
-                node: PaneNode::Toolbar {
-                    id: 7,
-                    title: "Tools".into(),
-                    view_type: "tools".into(),
-                },
+                node: PaneNode::toolbar(7, "Tools", "tools"),
             },
             SplitChild {
                 size: 0.25,
@@ -73,12 +68,7 @@ fn create_demo_tree() -> PaneNode {
                     current_index: 0,
                     expanded: true,
                     children: vec![GroupChild {
-                        node: PaneNode::Pane {
-                            id: 2,
-                            title: "Explorer".into(),
-                            view_type: "notes".into(),
-                            props: json!({}),
-                        },
+                        node: PaneNode::pane(2, "Explorer", "notes"),
                     }],
                     horizontal: false,
                     overlay_size: None,
@@ -91,32 +81,17 @@ fn create_demo_tree() -> PaneNode {
                     current_index: 0,
                     children: vec![
                         GroupChild {
-                            node: PaneNode::Pane {
-                                id: 4,
-                                title: "Kanban Board".into(),
-                                view_type: "board".into(),
-                                props: json!({}),
-                            },
+                            node: PaneNode::pane(4, "Kanban Board", "board"),
                         },
                         GroupChild {
-                            node: PaneNode::Pane {
-                                id: 5,
-                                title: "Schedule".into(),
-                                view_type: "calendar".into(),
-                                props: json!({}),
-                            },
+                            node: PaneNode::pane(5, "Schedule", "calendar"),
                         },
                     ],
                 },
             },
             SplitChild {
                 size: 0.30,
-                node: PaneNode::Pane {
-                    id: 6,
-                    title: "Notes".into(),
-                    view_type: "notes".into(),
-                    props: json!({}),
-                },
+                node: PaneNode::pane(6, "Notes", "notes"),
             },
         ],
     }
@@ -151,7 +126,7 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
         ViewDef::new("board", "Kanban Board"),
         ViewDef::new("calendar", "Schedule"),
         ViewDef::new("notes", "Notes"),
-        ViewDef::toolbar("tools", "Tools", ToolbarDirection::Both),
+        ViewDef::toolbar("tools", "Tools", ToolbarDirection::Both).with_lines(2),
     ])
     .expect("the gallery's views");
     let appearance = appearance.clone();

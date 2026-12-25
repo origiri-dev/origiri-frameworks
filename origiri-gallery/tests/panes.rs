@@ -270,8 +270,21 @@ fn a_toolbar_is_moved_closed_and_put_in_at_a_divider() {
     let row = part(app, "toolbar").unwrap();
     assert!(row.extra == 0.0 && row.width < 400.0 && row.y > 400.0, "{row:?}");
 
-    // Its menu has one entry.
-    choose(app, page.at(&part(app, "toolbar-grip").unwrap(), 12.0, 10.0), 0);
+    // Its menu: three sizes, one row or two, and closing it.
+    let menu = |app: &AppWindow, y: f32| {
+        let button = part(app, "toolbar-menu").unwrap();
+        click(app, page.at(&button, 12.0, button.height / 2.0));
+        picture(app, "toolbar-menu");
+        // At the bottom of the window the menu ends with it.
+        click(app, (page.at(&button, 60.0, 0.0).0, HEIGHT as f32 - 194.0 + y));
+        settle(app);
+    };
+    menu(app, 4.0 + 28.0 * 2.5);
+    assert_eq!(part(app, "toolbar").unwrap().height, 44.0);
+    menu(app, 4.0 + 28.0 * 4.5 + 9.0);
+    picture(app, "toolbar-two-rows");
+    assert_eq!((part(app, "toolbar").unwrap().lines, part(app, "toolbar").unwrap().height), (2, 76.0));
+    menu(app, 4.0 + 28.0 * 5.5 + 18.0);
     assert!(part(app, "toolbar").is_none());
 
     // At the divider before the notes.
@@ -284,4 +297,27 @@ fn a_toolbar_is_moved_closed_and_put_in_at_a_divider() {
     settle(app);
     let tools = part(app, "toolbar").unwrap();
     assert!(tools.extra > 0.0 && tools.x > 500.0, "{tools:?}");
+}
+
+#[test]
+fn a_header_is_hidden_and_its_mark_brings_it_back() {
+    let page = page();
+    let app = &page.app;
+    let header = cell(app, "header", "Notes").unwrap();
+    choose(app, page.at(&header, 160.0, 10.0), 2);
+    picture(app, "header-hidden");
+    assert!(cell(app, "header", "Notes").is_none());
+    let mark = cell(app, "header-mark", "Notes").unwrap();
+
+    // The right button has the pane's menu there too; the left one shows it.
+    let at = page.at(&mark, 12.0, 12.0);
+    press(app, at, PointerEventButton::Right, true);
+    press(app, at, PointerEventButton::Right, false);
+    settle(app);
+    click(app, (at.0 - 60.0, at.1 + 18.0));
+    settle(app);
+    assert!(app.get_pane_status().maximized >= 0);
+    let mark = cell(app, "header-mark", "Notes").unwrap();
+    click(app, page.at(&mark, 12.0, 12.0));
+    assert!(cell(app, "header", "Notes").is_some());
 }

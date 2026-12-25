@@ -10,8 +10,6 @@
 //
 // Not ported from origiri: root-drawer-* zones.
 
-use serde_json::json;
-
 use crate::layout::{CellKind, PaneRect, Rect};
 use crate::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
 use crate::toolbar::{ToolbarDirection, fair_share, pair};
@@ -311,12 +309,7 @@ fn apply_index_drop_inner(
 }
 
 fn placeholder() -> PaneNode {
-    PaneNode::Pane {
-        id: -1,
-        title: String::new(),
-        view_type: String::new(),
-        props: json!({}),
-    }
+    PaneNode::pane(-1, String::new(), String::new())
 }
 
 fn find_node(node: &PaneNode, target_id: i32) -> Option<&PaneNode> {
@@ -808,12 +801,7 @@ mod tests {
     use super::*;
 
     fn pane(id: i32, view_type: &str) -> PaneNode {
-        PaneNode::Pane {
-            id,
-            title: view_type.to_string(),
-            view_type: view_type.to_string(),
-            props: json!({}),
-        }
+        PaneNode::pane(id, view_type.to_string(), view_type.to_string())
     }
 
     #[test]
@@ -1240,6 +1228,8 @@ mod tests {
             title: String::new(),
             active: false,
             overlay: false,
+            size: Default::default(),
+            lines: 1,
         }
     }
 

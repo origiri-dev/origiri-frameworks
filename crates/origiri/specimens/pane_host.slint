@@ -1,7 +1,8 @@
 // Specimens for PaneHost and PaneOverlay (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
-import { PaneCell, PaneGrounds, PaneHost, PaneOverlay, PaneStatus } from "@origiri/widgets/pane_host.slint";
+import { PaneCell, PaneGrounds, PaneHost, PaneOptions, PaneOverlay, PaneStatus } from "@origiri/widgets/pane_host.slint";
+import { ToggleGroup } from "@origiri/widgets.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
 export { Tokens }
@@ -85,17 +86,22 @@ export component PaneGroupsSpecimen inherits PaneOverlaySpecimen {
     overlaid: false;
 }
 
-// A row of a toolbar over a column of one, with a pane beside it.
+// A row of a toolbar over a column of one, with two panes beside it: one with
+// its header hidden, one with options in it.
 export component PaneToolbarsSpecimen inherits Window {
     property <[PaneCell]> cells: [
         { id: 1, kind: "toolbar", title: "Options", view-type: "options", x: 0px, y: 0px, width: 400px, height: 36px },
         { id: 1, kind: "toolbar-grip", title: "Options", view-type: "options", x: 0px, y: 0px, width: 24px, height: 36px },
+        { id: 1, kind: "toolbar-menu", title: "Options", view-type: "options", x: 24px, y: 0px, width: 24px, height: 36px },
         { id: 9, kind: "divider", x: 0px, y: 36px, width: 400px, height: 4px },
         { id: 2, kind: "toolbar", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 36px, height: 160px },
         { id: 2, kind: "toolbar-grip", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 36px, height: 24px },
+        { id: 2, kind: "toolbar-menu", extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 64px, width: 36px, height: 24px },
         { id: 8, kind: "divider", x: 36px, y: 40px, width: 4px, height: 160px },
-        { id: 3, child-id: -1, kind: "group-frame", title: "Canvas", view-type: "canvas", x: 40px, y: 40px, width: 360px, height: 160px },
-        { id: 3, child-id: -1, kind: "header", title: "Canvas", view-type: "canvas", locked: true, x: 42px, y: 42px, width: 356px, height: 32px },
+        { id: 3, child-id: -1, kind: "group-frame", title: "Canvas", view-type: "canvas", x: 40px, y: 40px, width: 178px, height: 160px },
+        { id: 3, child-id: -1, kind: "header-mark", title: "Canvas", view-type: "canvas", locked: true, x: 192px, y: 42px, width: 24px, height: 24px },
+        { id: 4, child-id: -1, kind: "group-frame", title: "Color", view-type: "color", x: 222px, y: 40px, width: 178px, height: 160px },
+        { id: 4, child-id: -1, kind: "header", title: "Color", view-type: "color", x: 224px, y: 42px, width: 174px, height: 32px },
     ];
 
     preferred-width: 432px;
@@ -114,6 +120,28 @@ export component PaneToolbarsSpecimen inherits Window {
 
             PaneHost {
                 cells: root.cells;
+                options-width(view) => { view == "color" ? 2 * Tokens.target-min + Tokens.spacing-small : 0px }
+            }
+
+            PaneOverlay {
+                cells: root.cells;
+            }
+
+            PaneOptions {
+                cell: root.cells[11];
+                x: self.cell.x;
+                y: self.cell.y;
+                width: self.cell.width;
+                height: self.cell.height;
+
+                ToggleGroup {
+                    icon-only: true;
+                    selected-id: "wheel";
+                    items: [
+                        { id: "wheel", label: "Wheel", icon: TablerIcons.circle, has-icon: true },
+                        { id: "square", label: "Square", icon: TablerIcons.square, has-icon: true },
+                    ];
+                }
             }
         }
     }

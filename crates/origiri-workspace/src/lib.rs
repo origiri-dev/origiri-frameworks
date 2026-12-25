@@ -117,6 +117,8 @@ macro_rules! pane_window {
                     CellKind::GroupMenu => "group-menu",
                     CellKind::Toolbar => "toolbar",
                     CellKind::ToolbarGrip => "toolbar-grip",
+                    CellKind::ToolbarMenu => "toolbar-menu",
+                    CellKind::HeaderMark => "header-mark",
                     CellKind::Empty => "empty",
                     CellKind::RailToggle => "rail-toggle",
                     CellKind::RailTab => "rail-tab",
@@ -149,6 +151,9 @@ macro_rules! pane_window {
                         locked: c.locked,
                         menus: ModelRc::default(),
                         overlay: c.overlay,
+                        size: c.size as i32,
+                        lines: i32::from(c.lines),
+                        max_lines: i32::from(c.max_lines),
                         has_icon: icon.size().width > 0,
                         icon,
                         }
@@ -201,6 +206,7 @@ macro_rules! pane_window {
                 &self,
                 event: impl Fn($crate::__private::origiri_panes::workspace::PaneEvent) + 'static,
             ) {
+                use $crate::__private::origiri_panes::toolbar::{ToolbarMetrics, ToolbarSize};
                 use $crate::__private::origiri_panes::{layout::Rect, workspace::PaneEvent as Event};
                 self.on_pane_event(move |e| {
                     let id = e.id;
@@ -210,13 +216,23 @@ macro_rules! pane_window {
                     event(match e.kind {
                         PaneEventKind::Resized => Event::Resized {
                             area: Rect::new(e.x, e.y, e.width, e.height),
-                            toolbar: e.toolbar,
+                            toolbars: ToolbarMetrics { medium: e.toolbar, step: e.toolbar_step },
                         },
                         PaneEventKind::SelectTab => Event::SelectTab { group: id, index },
                         PaneEventKind::ClosePane => Event::ClosePane { pane: id, group },
                         PaneEventKind::ToggleDrawer => Event::ToggleDrawer { drawer: id },
                         PaneEventKind::ConvertGroup => Event::ConvertGroup { group: id },
                         PaneEventKind::ToggleMaximize => Event::ToggleMaximize { leaf: id },
+                        PaneEventKind::ToggleHeader => Event::ToggleHeader { pane: id },
+                        PaneEventKind::SetToolbarSize => Event::SetToolbarSize {
+                            toolbar: id,
+                            size: match e.size {
+                                0 => ToolbarSize::Small,
+                                2 => ToolbarSize::Large,
+                                _ => ToolbarSize::Medium,
+                            },
+                        },
+                        PaneEventKind::SetToolbarLines => Event::SetToolbarLines { toolbar: id, lines: e.lines.clamp(1, 9) as u8 },
                         PaneEventKind::Activate => Event::Activate { leaf: id },
                         PaneEventKind::MoveToWindow => Event::MoveToWindow { pane: id, group },
                         PaneEventKind::SwitchView => Event::SwitchView { pane: id, view },

@@ -14,6 +14,7 @@ import {
     CollapsiblePanel,
     StatusBar,
     ToggleGroup,
+    ToolbarSizes,
 } from "@origiri/widgets.slint";
 
 // The icon of each view.
@@ -25,6 +26,8 @@ export global PaneIcons {
 
 component Toolbar inherits HorizontalLayout {
     in property <bool> column;
+    in property <int> size;
+    in property <int> lines;
 
     alignment: root.column ? center : start;
 
@@ -34,6 +37,9 @@ component Toolbar inherits HorizontalLayout {
         ToggleGroup {
             orientation: root.column ? Orientation.vertical : Orientation.horizontal;
             icon-only: true;
+            size: ToolbarSizes.control(root.size);
+            icon-size: ToolbarSizes.icon(root.size);
+            lines: root.lines;
             selected-id: "select";
             items: [
                 { id: "select", label: "Select", icon: TablerIcons.pointer, has-icon: true },
@@ -70,6 +76,8 @@ export component PaneArea inherits Rectangle {
 
         if cell.kind == "content" && cell.view-type == "tools": Toolbar {
             column: cell.extra > 0;
+            size: cell.size;
+            lines: cell.lines;
         }
 
         if cell.kind == "content" && cell.view-type != "tools": Rectangle {

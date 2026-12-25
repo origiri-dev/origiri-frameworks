@@ -7,7 +7,8 @@ import { Raised } from "@origiri/paint/raised.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { Bar, BarStart, BarEnd } from "bar.slint";
 import { MenuBar, MenuBarMenu, MenuEntry } from "menu_bar.slint";
-import { ThemedMenu, MenuItemEntry } from "themed_menu.slint";
+import { ThemedMenu, MenuItemEntry, SubmenuEntry } from "themed_menu.slint";
+import { MenuItemKind } from "@origiri/paint/menu_lead.slint";
 import { Separator } from "@origiri/paint/separator.slint";
 import { ActionIconButton } from "action_icon_button.slint";
 import { Grip } from "@origiri/paint/grip.slint";
@@ -41,6 +42,11 @@ export struct PaneCell {
     // and the view menu. Choosing an entry reports
     // `header-menu-action(view-type, entry id, pane id)`.
     menus: [MenuBarMenu],
+    // The parts of a toolbar: 0, 1 or 2 for small, medium and large controls
+    // (`ToolbarSizes`), in how many columns or rows they are, and may be.
+    size: int,
+    lines: int,
+    max-lines: int,
 }
 
 // Where a dragged pane would land.
@@ -103,6 +109,9 @@ export enum PaneEventKind {
     close-overlay,
     resize-overlay,
     insert-toolbar,
+    toggle-header,
+    set-toolbar-size,
+    set-toolbar-lines,
 }
 
 // `id` is the pane, group, drawer or split it is about; the other fields are
@@ -118,8 +127,12 @@ export struct PaneEvent {
     y: length,
     width: length,
     height: length,
-    // How thick a toolbar is.
+    // How thick a toolbar of medium size is, and the small spacing.
     toolbar: length,
+    toolbar-step: length,
+    // How a toolbar is set (`PaneCell`).
+    size: int,
+    lines: int,
     // The extent of the two panes a divider resizes, and how far it was dragged.
     pair: length,
     delta: length,
@@ -188,10 +201,18 @@ export struct PaneMenuTarget {
     // The pane: it is pinned, or all there is to see.
     locked: bool,
     maximized: bool,
+    header-hidden: bool,
+    // Its view, where it has options of its own.
+    view: string,
+    // The toolbar, as in `PaneCell`.
+    size: int,
+    lines: int,
+    max-lines: int,
     // The group: it has children, and its rail can be turned.
     filled: bool,
     turns: bool,
-    // The divider: what comes in there is a column, after child `index`.
+    // The toolbar is a column. The divider: what comes in there is one, after
+    // child `index`.
     column: bool,
     index: int,
 }
@@ -200,8 +221,22 @@ global PaneCommands {
     pure public function maximize(maximized: bool) -> {label: string, icon: image} {
         maximized ? { label: "Restore Layout", icon: TablerIcons.minimize } : { label: "Maximize Pane", icon: TablerIcons.maximize }
     }
+    pure public function header(hidden: bool) -> {label: string, icon: image} {
+        hidden ? { label: "Show Header", icon: TablerIcons.layout-navbar-expand } : { label: "Hide Header", icon: TablerIcons.layout-navbar-collapse }
+    }
     pure public function move(detached: bool) -> {label: string, icon: image} {
         detached ? { label: "Move to Main Window", icon: TablerIcons.window-minimize } : { label: "Move to Window", icon: TablerIcons.external-link }
+    }
+}
+
+// How large the controls of a toolbar are, for its content to follow
+// (`PaneCell.size`).
+export global ToolbarSizes {
+    public pure function control(size: int) -> length {
+        size == 0 ? Tokens.target-min : size == 2 ? Tokens.control-height + Tokens.spacing-small * 2 : Tokens.control-height
+    }
+    public pure function icon(size: int) -> length {
+        size == 0 ? 14px : size == 2 ? 20px : 16px
     }
 }
 
@@ -212,6 +247,9 @@ export component PaneMenu inherits Rectangle {
     property <PaneMenuTarget> target;
     property <length> at-x;
     property <length> at-y;
+    // See `PaneHost`.
+    pure callback options(string) -> [SubmenuEntry];
+    callback option-chosen(string, int);
     callback event(PaneEvent);
 
     x: 0px;
@@ -223,19 +261,52 @@ export component PaneMenu inherits Rectangle {
         return { label: label, icon: icon, has-icon: true, enabled: enabled };
     }
 
-    property <[MenuItemEntry]> items: root.target.kind == PaneMenuKind.pane ? [
-        entry(PaneCommands.maximize(root.target.maximized).label, PaneCommands.maximize(root.target.maximized).icon, true),
-        entry(PaneCommands.move(root.status.detached).label, PaneCommands.move(root.status.detached).icon, !root.target.locked && !root.status.layout-locked && root.has-windows),
-        entry("Close Pane", TablerIcons.x, !root.target.locked && !root.status.layout-locked),
-    ] : root.target.kind == PaneMenuKind.tab ? [
+    pure function radio(label: string, checked: bool, enabled: bool) -> MenuItemEntry {
+        return { kind: MenuItemKind.radio, label: label, checked: checked, enabled: enabled };
+    }
+
+    property <[SubmenuEntry]> pane-options: root.target.view != "" ? root.options(root.target.view) : [];
+    property <bool> is-free: !root.target.locked && !root.status.layout-locked;
+
+    property <MenuItemEntry> maximize-entry: entry(PaneCommands.maximize(root.target.maximized).label, PaneCommands.maximize(root.target.maximized).icon, true);
+    property <MenuItemEntry> move-entry: entry(PaneCommands.move(root.status.detached).label, PaneCommands.move(root.status.detached).icon, root.is-free && root.has-windows);
+    property <MenuItemEntry> header-entry: entry(PaneCommands.header(root.target.header-hidden).label, PaneCommands.header(root.target.header-hidden).icon, true);
+    property <MenuItemEntry> close-entry: entry("Close Pane", TablerIcons.x, root.is-free);
+
+    // Slint cannot concatenate arrays, hence a branch for each.
+    property <[MenuItemEntry]> toolbar-items: root.target.max-lines > 1 ? [
+        radio("Small", root.target.size == 0, !root.status.size-locked),
+        radio("Medium", root.target.size == 1, !root.status.size-locked),
+        radio("Large", root.target.size == 2, !root.status.size-locked),
+        { kind: MenuItemKind.separator },
+        radio(root.target.column ? "One Column" : "One Row", root.target.lines == 1, !root.status.size-locked),
+        radio(root.target.column ? "Two Columns" : "Two Rows", root.target.lines == 2, !root.status.size-locked),
+        { kind: MenuItemKind.separator },
+        entry("Close Toolbar", TablerIcons.x, !root.status.layout-locked),
+    ] : [
+        radio("Small", root.target.size == 0, !root.status.size-locked),
+        radio("Medium", root.target.size == 1, !root.status.size-locked),
+        radio("Large", root.target.size == 2, !root.status.size-locked),
+        { kind: MenuItemKind.separator },
+        entry("Close Toolbar", TablerIcons.x, !root.status.layout-locked),
+    ];
+
+    property <[MenuItemEntry]> items: root.target.kind == PaneMenuKind.pane ? (
+        root.pane-options.length > 0 ? [
+            root.maximize-entry,
+            root.move-entry,
+            root.header-entry,
+            root.close-entry,
+            { kind: MenuItemKind.separator },
+            { kind: MenuItemKind.submenu, label: "Options", enabled: true, submenu: root.pane-options },
+        ] : [root.maximize-entry, root.move-entry, root.header-entry, root.close-entry]
+    ) : root.target.kind == PaneMenuKind.tab ? [
         entry("Close Tab", TablerIcons.x, !root.target.locked && !root.status.layout-locked),
     ] : root.target.kind == PaneMenuKind.tabs ? [
         entry("Convert to Drawer", TablerIcons.layout-sidebar, true),
         entry("Close All Tabs", TablerIcons.clear-all, root.target.filled),
         entry("Close Tab Group", TablerIcons.x, true),
-    ] : root.target.kind == PaneMenuKind.toolbar ? [
-        entry("Close Toolbar", TablerIcons.x, true),
-    ] : root.target.kind == PaneMenuKind.divider ? (
+    ] : root.target.kind == PaneMenuKind.toolbar ? root.toolbar-items : root.target.kind == PaneMenuKind.divider ? (
         root.target.column ? root.status.toolbar-columns : root.status.toolbar-rows
     ) : [
         entry("Convert to Tabs", TablerIcons.layout-navbar, true),
@@ -250,9 +321,15 @@ export component PaneMenu inherits Rectangle {
         if (root.target.kind == PaneMenuKind.pane) {
             if (i == 0) {
                 root.event({ kind: PaneEventKind.toggle-maximize, id: group >= 0 ? group : id });
+            } else if (i == 2) {
+                root.event({ kind: PaneEventKind.toggle-header, id: id });
             } else {
                 root.event({ kind: i == 1 ? PaneEventKind.move-to-window : PaneEventKind.close-pane, id: id, group: group });
             }
+        } else if (root.target.kind == PaneMenuKind.toolbar && i < 3) {
+            root.event({ kind: PaneEventKind.set-toolbar-size, id: id, size: i });
+        } else if (root.target.kind == PaneMenuKind.toolbar && i < root.items.length - 1) {
+            root.event({ kind: PaneEventKind.set-toolbar-lines, id: id, lines: i - 3 });
         } else if (root.target.kind == PaneMenuKind.divider) {
             root.event({ kind: PaneEventKind.insert-toolbar, id: id, index: root.target.index, view: root.status.toolbars[i] });
         } else if (root.target.kind == PaneMenuKind.tab || root.target.kind == PaneMenuKind.toolbar) {
@@ -278,6 +355,7 @@ export component PaneMenu inherits Rectangle {
         y: root.at-y;
         items: root.items;
         triggered(i) => { root.run(i); }
+        submenu-triggered(_i, j) => { root.option-chosen(root.target.view, j); }
     }
 }
 
@@ -313,6 +391,8 @@ export component PaneHeader inherits Rectangle {
     // The top left corner of the panes, and their right edge, in the window.
     in property <Point> origin;
     in property <length> container-right;
+    // What the view's own options take at the right end (`PaneOptions`).
+    in property <length> options-width;
 
     callback event(PaneEvent);
     callback header-menu-action(string, string, int);
@@ -329,7 +409,7 @@ export component PaneHeader inherits Rectangle {
 
     function open-menu(x: length, y: length) {
         root.event({ kind: PaneEventKind.activate, id: root.leaf });
-        root.context-menu({ kind: PaneMenuKind.pane, id: root.cell.id, group: root.cell.child-id, locked: root.cell.locked, maximized: root.maximized }, x, y);
+        root.context-menu({ kind: PaneMenuKind.pane, id: root.cell.id, group: root.cell.child-id, locked: root.cell.locked, maximized: root.maximized, view: root.cell.view-type }, x, y);
     }
 
     pure function entry(id: string, label: string, icon: image, enabled: bool) -> MenuEntry {
@@ -358,6 +438,7 @@ export component PaneHeader inherits Rectangle {
             items: [
                 entry("view-maximize", PaneCommands.maximize(root.maximized).label, PaneCommands.maximize(root.maximized).icon, true),
                 entry("view-move", PaneCommands.move(root.status.detached).label, PaneCommands.move(root.status.detached).icon, root.has-grip && root.has-windows),
+                entry("view-header", PaneCommands.header(false).label, PaneCommands.header(false).icon, true),
                 entry("view-close", "Close Pane", TablerIcons.x, root.has-grip),
             ]
         };
@@ -427,6 +508,7 @@ export component PaneHeader inherits Rectangle {
                 // Bar slots overlap: stop short of the grip and the button at
                 // the end (the menus that do not fit collapse into "...").
                 max-width: max(0px, root.width - Tokens.spacing-small * 2
+                    - (root.options-width > 0px ? root.options-width + Tokens.spacing-small : 0px)
                     - ((root.has-grip ? 1 : 0) + (root.maximized ? 1 : 0)) * (Tokens.target-min + Tokens.spacing-small));
 
                 MenuBar {
@@ -442,6 +524,8 @@ export component PaneHeader inherits Rectangle {
                             root.event({ kind: PaneEventKind.toggle-maximize, id: root.leaf });
                         } else if item-id == "view-move" {
                             root.event({ kind: PaneEventKind.move-to-window, id: root.cell.id, group: root.cell.child-id });
+                        } else if item-id == "view-header" {
+                            root.event({ kind: PaneEventKind.toggle-header, id: root.cell.id });
                         } else if item-id == "view-close" {
                             root.event({ kind: PaneEventKind.close-pane, id: root.cell.id, group: root.cell.child-id });
                         } else {
@@ -471,5 +555,33 @@ export component PaneHeader inherits Rectangle {
         width: parent.width;
         height: 2px;
         background: Tokens.accent;
+    }
+}
+
+// What a view lets the user choose about how it shows its content, at the right
+// end of its header. The app puts it in the view's `header` cell, with a small
+// control of icons as its child, and tells `PaneHost` how wide that is
+// (`options-width`). Nothing belongs here that the work itself needs: the user
+// can hide the header.
+export component PaneOptions inherits Rectangle {
+    in property <PaneCell> cell;
+    in property <PaneStatus> status;
+
+    property <int> leaf: root.cell.child-id >= 0 ? root.cell.child-id : root.cell.id;
+
+    width: 100%;
+    height: 100%;
+
+    HorizontalLayout {
+        padding-right: Tokens.spacing-small
+            // Beside the way back from a maximized pane.
+            + (root.status.maximized == root.leaf ? Tokens.target-min + Tokens.spacing-small : 0px);
+        alignment: end;
+
+        VerticalLayout {
+            alignment: center;
+
+            @children
+        }
     }
 }

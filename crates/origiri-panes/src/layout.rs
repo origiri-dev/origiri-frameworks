@@ -34,20 +34,22 @@
 
 use crate::edit::resized_by;
 use crate::pane_tree::{GroupChild, PaneNode, SplitChild};
-use crate::toolbar::is_column;
+use crate::toolbar::{ToolbarMetrics, ToolbarSize, is_column};
 
 pub const DEFAULT_GRID_UNIT: f32 = 20.0;
 
 #[derive(Debug, Clone, Copy)]
 pub struct LayoutMetrics {
     pub grid_unit: f32,
-    /// How thick a toolbar is.
-    pub toolbar: f32,
+    pub toolbars: ToolbarMetrics,
 }
 
 impl LayoutMetrics {
     pub fn new(grid_unit: f32) -> Self {
-        Self { grid_unit, toolbar: (grid_unit * 1.8).round() }
+        Self {
+            grid_unit,
+            toolbars: ToolbarMetrics { medium: (grid_unit * 1.8).round(), step: (grid_unit / 5.0).round() },
+        }
     }
 
     pub fn small_spacing(&self) -> f32 {
@@ -163,6 +165,10 @@ pub enum CellKind {
     Toolbar,
     /// What a toolbar is dragged by. `extra` as for `Toolbar`.
     ToolbarGrip,
+    /// Opens the menu of a toolbar. `extra` as for `Toolbar`.
+    ToolbarMenu,
+    /// What a hidden header leaves in the corner of its pane; as `Header`.
+    HeaderMark,
     GroupFrame,
     // Not rendered by a plain flat cell loop (no "leaf" kind branch, so it
     // paints as an invisible positioned rect if a consumer iterates blindly)
@@ -201,6 +207,9 @@ pub struct PaneRect {
     pub active: bool,
     /// It belongs to the pane shown over the others.
     pub overlay: bool,
+    /// The parts of a toolbar: how it is set.
+    pub size: ToolbarSize,
+    pub lines: u8,
 }
 
 impl PaneRect {
@@ -217,6 +226,8 @@ impl PaneRect {
             title: String::new(),
             active: false,
             overlay: false,
+            size: ToolbarSize::default(),
+            lines: 1,
         }
     }
 }
@@ -337,14 +348,32 @@ fn layout_overlay(
     cell.index = i32::from(flipped);
     cell.extra = f32::from(column);
     out.push(cell);
-    layout_child(drawer, *current_index, &current.node, frame, metrics, view, out);
+    layout_child(drawer, *current_index, &current.node, frame, metrics, view, true, out);
     for cell in &mut out[first..] {
         cell.overlay = true;
     }
 }
 
+/// How large the mark of a hidden header is.
+const HEADER_MARK: f32 = 24.0;
+
+fn header_hidden(node: &PaneNode) -> bool {
+    matches!(node, PaneNode::Pane { header_hidden: true, .. })
+}
+
+/// A pane's header at the top of `body`, or its mark in the corner.
+fn header_cell(id: i32, body: Rect, hidden: bool, metrics: &LayoutMetrics) -> PaneRect {
+    if hidden {
+        let (w, h) = (HEADER_MARK.min(body.w), HEADER_MARK.min(body.h));
+        return PaneRect::new(id, Rect::new(body.x + body.w - w, body.y, w, h), 2, CellKind::HeaderMark);
+    }
+    let h = metrics.header_height().min(body.h);
+    PaneRect::new(id, Rect::new(body.x, body.y, body.w, h), 1, CellKind::Header)
+}
+
 /// The current child of a group in the group's frame: its header, and below it
 /// what it shows.
+#[allow(clippy::too_many_arguments)]
 fn layout_child(
     group: i32,
     index: usize,
@@ -352,17 +381,15 @@ fn layout_child(
     frame: Rect,
     metrics: &LayoutMetrics,
     view: LayoutView,
+    // Over the others: its header is all it is handled by, and stays.
+    shown_over: bool,
     out: &mut Vec<PaneRect>,
 ) {
     let margin = metrics.group_content_margin();
     let body = frame.inset(margin, margin, margin, margin);
-    let header_h = metrics.header_height().min(body.h);
-    let mut header = PaneRect::new(
-        child.id().unwrap_or(-1),
-        Rect::new(body.x, body.y, body.w, header_h),
-        1,
-        CellKind::Header,
-    );
+    let hidden = !shown_over && header_hidden(child);
+    let header_h = if hidden { 0.0 } else { metrics.header_height().min(body.h) };
+    let mut header = header_cell(child.id().unwrap_or(-1), body, hidden, metrics);
     header.child_id = group;
     header.index = index as i32;
     header.title = pane_title(child);
@@ -441,6 +468,7 @@ fn layout_node(
             id,
             title,
             view_type,
+            header_hidden,
             ..
         } => {
             let content_rect = if is_group_content {
@@ -455,13 +483,8 @@ fn layout_node(
                 let margin = metrics.group_content_margin();
                 let inner = rect.inset(margin, margin, margin, margin);
 
-                let header_h = metrics.header_height().min(inner.h);
-                let mut header = PaneRect::new(
-                    *id,
-                    Rect::new(inner.x, inner.y, inner.w, header_h),
-                    1,
-                    CellKind::Header,
-                );
+                let header_h = if *header_hidden { 0.0 } else { metrics.header_height().min(inner.h) };
+                let mut header = header_cell(*id, inner, *header_hidden, metrics);
                 header.child_id = -1; // no owning group -- a bare standalone pane
                 header.title = title.clone();
                 header.view_type = view_type.clone();
@@ -482,27 +505,34 @@ fn layout_node(
             r.active = true;
             out.push(r);
         }
-        PaneNode::Toolbar { id, title, view_type } => {
+        PaneNode::Toolbar { id, title, view_type, size, lines } => {
             let column = parent_split_orientation.is_some_and(is_column);
-            let grip = if view.editable { GROUP_GRIP } else { 0.0 };
-            let (grip, content) = if column {
-                (Rect::new(rect.x, rect.y, rect.w, grip.min(rect.h)), rect.inset(0.0, grip, 0.0, 0.0))
-            } else {
-                (Rect::new(rect.x, rect.y, grip.min(rect.w), rect.h), rect.inset(grip, 0.0, 0.0, 0.0))
-            };
             let mut place = |kind, rect, z| {
                 let mut cell = PaneRect::new(*id, rect, z, kind);
                 cell.extra = f32::from(column);
                 cell.title = title.clone();
                 cell.view_type = view_type.clone();
+                (cell.size, cell.lines) = (*size, *lines);
                 out.push(cell);
             };
             place(CellKind::Leaf, rect, 0);
             place(CellKind::Toolbar, rect, 0);
+            // At its head what it is dragged by, and its menu.
+            let mut rest = rect;
+            let mut head = |kind| {
+                let part = if column {
+                    Rect { h: GROUP_GRIP.min(rest.h), ..rest }
+                } else {
+                    Rect { w: GROUP_GRIP.min(rest.w), ..rest }
+                };
+                rest = if column { rest.inset(0.0, part.h, 0.0, 0.0) } else { rest.inset(part.w, 0.0, 0.0, 0.0) };
+                place(kind, part, 2);
+            };
             if view.editable {
-                place(CellKind::ToolbarGrip, grip, 2);
+                head(CellKind::ToolbarGrip);
             }
-            place(CellKind::Content, content, 0);
+            head(CellKind::ToolbarMenu);
+            place(CellKind::Content, rest, 0);
         }
     }
 }
@@ -513,7 +543,7 @@ fn fixed_size_px(node: &PaneNode, metrics: &LayoutMetrics) -> f32 {
         PaneNode::Drawer {
             expanded: false, ..
         } => metrics.collapsed_drawer_size(),
-        PaneNode::Toolbar { .. } => metrics.toolbar,
+        PaneNode::Toolbar { size, lines, .. } => metrics.toolbars.thickness(*size, *lines),
         _ => 0.0,
     }
 }
@@ -564,14 +594,18 @@ fn layout_split(
 ) {
     let horizontal = orientation == "horizontal";
     let total = if horizontal { rect.w } else { rect.h };
-    let fixed: Vec<f32> = children
-        .iter()
-        .map(|c| fixed_size_px(&c.node, metrics))
+    let gap = metrics.split_gap();
+    let last = children.len().saturating_sub(1);
+    let fixed: Vec<f32> = (children.iter().enumerate())
+        .map(|(i, c)| {
+            let size = fixed_size_px(&c.node, metrics);
+            // A toolbar has its thickness for itself, beside the gaps.
+            let gaps = f32::from(u8::from(i > 0) + u8::from(i < last)) * gap / 2.0;
+            if c.node.is_toolbar() { size + gaps } else { size }
+        })
         .collect();
     let sizes = effective_sizes(children, &fixed, total);
 
-    let gap = metrics.split_gap();
-    let last = children.len().saturating_sub(1);
     let mut offset = 0.0f32;
     for (i, (child, size)) in children.iter().zip(&sizes).enumerate() {
         // Pull back by half the gap on each edge shared with a sibling. This
@@ -692,7 +726,7 @@ fn layout_tabs(
     let body = Rect::new(rect.x, rect.y + bar_h, rect.w, (rect.h - bar_h).max(0.0));
     out.push(PaneRect::new(id, body, 0, CellKind::GroupFrame));
     match children.get(current_index) {
-        Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, out),
+        Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, false, out),
         None => out.push(PaneRect::new(id, body, 0, CellKind::Empty)),
     }
 }
@@ -777,7 +811,7 @@ fn layout_drawer(
     if expanded {
         out.push(PaneRect::new(id, body, 0, CellKind::GroupFrame));
         match children.get(current_index) {
-            Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, out),
+            Some(current) => layout_child(id, current_index, &current.node, body, metrics, view, false, out),
             None => out.push(PaneRect::new(id, body, 0, CellKind::Empty)),
         }
     }
@@ -786,7 +820,6 @@ fn layout_drawer(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn metrics_derive_from_grid_unit() {
@@ -810,12 +843,7 @@ mod tests {
     }
 
     fn pane(id: i32, view_type: &str) -> PaneNode {
-        PaneNode::Pane {
-            id,
-            title: view_type.to_string(),
-            view_type: view_type.to_string(),
-            props: json!({}),
-        }
+        PaneNode::pane(id, view_type.to_string(), view_type.to_string())
     }
 
     #[test]

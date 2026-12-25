@@ -293,15 +293,9 @@ impl PaneTree {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     fn pane(id: i32) -> PaneNode {
-        PaneNode::Pane {
-            id,
-            title: format!("p{id}"),
-            view_type: "text".into(),
-            props: json!({}),
-        }
+        PaneNode::pane(id, format!("p{id}"), "text")
     }
 
     fn group(id: i32, panes: &[i32]) -> PaneNode {
