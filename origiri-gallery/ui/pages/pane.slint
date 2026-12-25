@@ -1,36 +1,96 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
     ActionButton,
     PaneGrounds,
     PaneHost,
     PaneCell,
+    PaneEvent,
     PaneManager,
     PaneOutlineRow,
+    PaneStatus,
     CollapsiblePanel,
     StatusBar,
 } from "@origiri/widgets.slint";
+
+// The panes: their grounds, contents and chrome. All there is in a window a
+// pane was moved to.
+export component PaneArea inherits Rectangle {
+    in property <[PaneCell]> cells: [];
+    in property <PaneStatus> status;
+    out property <bool> menu-open: pane-host.menu-open;
+    callback event(PaneEvent);
+
+    background: Tokens.background;
+
+    PaneGrounds {
+        width: 100%;
+        height: 100%;
+        cells: root.cells;
+    }
+
+    // Content cells rendering under PaneHost
+    for cell in root.cells: Rectangle {
+        x: cell.x;
+        y: cell.y;
+        width: cell.width;
+        height: cell.height;
+
+        if cell.kind == "content": Rectangle {
+            background: cell.view-type == "board" ? #1e3a2f :
+                cell.view-type == "calendar" ? #1e2f3a :
+                cell.view-type == "notes" ? #3a2e1e : #252830;
+            border-radius: Tokens.corner-radius;
+            border-width: Tokens.border-width;
+            border-color: Tokens.on(Ground.background).border;
+
+            VerticalLayout {
+                padding: Tokens.spacing-large;
+                spacing: Tokens.spacing-small;
+                alignment: center;
+
+                Text {
+                    text: cell.title != "" ? cell.title : "Pane Content (" + cell.view-type + ")";
+                    color: Tokens.text-primary;
+                    font-weight: 700;
+                    font-size: Tokens.font-size-large;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: "Type: " + cell.kind + " | ID: " + cell.id;
+                    color: Tokens.on(Ground.background).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+    }
+
+    pane-host := PaneHost {
+        z: self.menu-open ? 100 : 0;
+        width: 100%;
+        height: 100%;
+        cells: root.cells;
+        status: root.status;
+        picker-items: [
+            { id: "board", label: "Kanban Board", icon: TablerIcons.layout-grid, has-icon: true, enabled: true },
+            { id: "calendar", label: "Schedule", icon: TablerIcons.calendar, has-icon: true, enabled: true },
+            { id: "notes", label: "Notes", icon: TablerIcons.file, has-icon: true, enabled: true },
+        ];
+        event(e) => { root.event(e); }
+    }
+}
 
 // Live showcase of Origiri Pane Layout System (PaneHost, split panes, tabs, drawer).
 export component PanePage inherits Rectangle {
     in-out property <[PaneCell]> cells: [];
     in property <[PaneOutlineRow]> outline: [];
-    in-out property <int> maximized-leaf-id: -1;
+    in property <PaneStatus> panes;
     in-out property <string> status: "Drag dividers or switch tabs to interact with PaneHost.";
 
-    callback relayout(length, length);
-    callback select-tab(int, int);
-    callback close-tab(int, int);
-    callback toggle-drawer(int);
-    callback convert-group(int);
-    callback toggle-maximize(int);
-    callback close-leaf(int, int);
-    callback detach-leaf(int, int);
-    callback resize-divider-start(int, int);
-    callback resize-divider(int, int, float, float);
-    callback resize-divider-end();
-    callback tab-drag-ended(int, int, length, length);
-    callback drag-hover(length, length);
-    callback set-active-leaf(int);
+    callback pane-event(PaneEvent);
+    callback reset();
     callback manager-action(int, int, string);
 
     VerticalLayout {
@@ -71,7 +131,7 @@ export component PanePage inherits Rectangle {
                     ActionButton {
                         text: "Reset Layout";
                         clicked => {
-                            root.relayout(pane-area.width, pane-area.height);
+                            root.reset();
                         }
                     }
                 }
@@ -80,76 +140,15 @@ export component PanePage inherits Rectangle {
 
         // Pane Host Work Area
         pane-area := Rectangle {
-            z: pane-host.menu-open ? 100 : 0;
+            z: panes.menu-open ? 100 : 0;
             vertical-stretch: 1;
-            background: Tokens.background;
 
-            // The panes' grounds, under the content cells
-            PaneGrounds {
+            panes := PaneArea {
                 width: 100%;
                 height: 100%;
                 cells: root.cells;
-            }
-
-            // Content cells rendering under PaneHost
-            for cell in root.cells: Rectangle {
-                x: cell.x;
-                y: cell.y;
-                width: cell.width;
-                height: cell.height;
-
-                if cell.kind == "content": Rectangle {
-                    background: cell.view-type == "board" ? #1e3a2f :
-                        cell.view-type == "calendar" ? #1e2f3a :
-                        cell.view-type == "notes" ? #3a2e1e : #252830;
-                    border-radius: Tokens.corner-radius;
-                    border-width: Tokens.border-width;
-                    border-color: Tokens.on(Ground.background).border;
-
-                    VerticalLayout {
-                        padding: Tokens.spacing-large;
-                        spacing: Tokens.spacing-small;
-                        alignment: center;
-
-                        Text {
-                            text: cell.title != "" ? cell.title : "Pane Content (" + cell.view-type + ")";
-                            color: Tokens.text-primary;
-                            font-weight: 700;
-                            font-size: Tokens.font-size-large;
-                            horizontal-alignment: center;
-                        }
-
-                        Text {
-                            text: "Type: " + cell.kind + " | ID: " + cell.id;
-                            color: Tokens.on(Ground.background).text-secondary;
-                            font-size: Tokens.font-size-small;
-                            horizontal-alignment: center;
-                        }
-                    }
-                }
-            }
-
-            pane-host := PaneHost {
-                z: self.menu-open ? 100 : 0;
-                width: 100%;
-                height: 100%;
-                cells: root.cells;
-                maximized-leaf-id: root.maximized-leaf-id;
-
-                relayout(w, h) => { root.relayout(w, h); }
-                select-tab(id, index) => { root.select-tab(id, index); }
-                close-tab(id, child) => { root.close-tab(id, child); }
-                toggle-drawer(id) => { root.toggle-drawer(id); }
-                convert-group(id) => { root.convert-group(id); }
-                toggle-maximize(id) => { root.toggle-maximize(id); }
-                close-leaf(id, child) => { root.close-leaf(id, child); }
-                detach-leaf(id, child) => { root.detach-leaf(id, child); }
-                resize-divider-start(id, index) => { root.resize-divider-start(id, index); }
-                resize-divider(id, index, extra, delta) => { root.resize-divider(id, index, extra, delta); }
-                resize-divider-end() => { root.resize-divider-end(); }
-                tab-drag-ended(group, child, x, y) => { root.tab-drag-ended(group, child, x, y); }
-                drag-hover(x, y) => { root.drag-hover(x, y); }
-                set-active-leaf(id) => { root.set-active-leaf(id); }
+                status: root.panes;
+                event(e) => { root.pane-event(e); }
             }
 
             // Structure viewer: flat outline of the pane tree

@@ -1,21 +1,22 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use origiri_panes::edit::DividerDragBaseline;
-use origiri_panes::layout::{CellKind, LayoutMetrics, PaneRect, Rect, layout_tree};
 use origiri_panes::outline::{OutlineKind, OutlineRow, outline};
-use origiri_panes::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
+use origiri_panes::pane_tree::{GroupChild, PaneNode, SplitChild};
+use origiri_panes::registry::{ViewDef, ViewRegistry};
+use origiri_panes::workspace::{MAIN, PaneEvent, Panes};
 use origiri_theme::palette::RgbColor;
 use origiri_theme::{
     Accent, AnimationSpeed, BorderWidth, ColorScheme, CornerRadius, Look, MaterialChoice, Mode,
     ThemeSettings, WindowMaterial,
 };
+use origiri_workspace::Workspace;
 use serde_json::json;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
     AppWindow, BreadcrumbSegment, EditableListEntry, ExplorerPlace, ExplorerTreeRow, FileGridCell,
-    KeyboardKey, OverlayDemoIcons, PaletteSlotData, PaneCell, PaneOutlineRow, PieItemData,
+    KeyboardKey, OverlayDemoIcons, PaletteSlotData, PaneOutlineRow, PieItemData,
     PlacedElement, RadialItemData, RichTextActionChip, RichTextTagChip, RichTextTallCard, Tokens,
     theme, viewport_demo,
 };
@@ -25,6 +26,7 @@ use crate::{
 pub struct GalleryContext {
     _redraw_timer: slint::Timer,
     _appearance: theme::Appearance,
+    pub workspace: Workspace<AppWindow>,
 }
 
 /// Wires all themes, models, and callbacks on `app` for both interactive and
@@ -32,7 +34,7 @@ pub struct GalleryContext {
 pub fn setup_app(app: &AppWindow) -> GalleryContext {
     let appearance = theme::Appearance::new(theme::gallery_default());
     appearance.attach(app);
-    setup_pane_tree(app);
+    let workspace = setup_panes(app, &appearance);
     setup_editable_list(app);
     let redraw_timer = setup_viewport_demo(app);
     let richtext_refresh = setup_richtext(app);
@@ -45,6 +47,7 @@ pub fn setup_app(app: &AppWindow) -> GalleryContext {
     GalleryContext {
         _redraw_timer: redraw_timer,
         _appearance: appearance,
+        workspace,
     }
 }
 
@@ -107,39 +110,6 @@ fn create_demo_tree() -> PaneNode {
     }
 }
 
-fn kind_str(kind: CellKind) -> &'static str {
-    match kind {
-        CellKind::Content => "content",
-        CellKind::TabLabel => "tab-label",
-        CellKind::TabAdd => "tab-add",
-        CellKind::DrawerRail => "drawer-rail",
-        CellKind::Divider => "divider",
-        CellKind::GroupFrame => "group-frame",
-        CellKind::Leaf => "leaf",
-        CellKind::Header => "header",
-    }
-}
-
-fn to_cell(r: &PaneRect) -> PaneCell {
-    PaneCell {
-        x: r.rect.x,
-        y: r.rect.y,
-        width: r.rect.w,
-        height: r.rect.h,
-        z: r.z,
-        kind: SharedString::from(kind_str(r.kind)),
-        id: r.id,
-        child_id: r.child_id,
-        index: r.index,
-        extra: r.extra,
-        view_type: SharedString::from(r.view_type.as_str()),
-        title: SharedString::from(r.title.as_str()),
-        active: r.active,
-        locked: false,
-        menus: slint::ModelRc::default(),
-    }
-}
-
 fn to_outline_row(r: &OutlineRow) -> PaneOutlineRow {
     PaneOutlineRow {
         depth: r.depth as i32,
@@ -162,211 +132,54 @@ fn to_outline_row(r: &OutlineRow) -> PaneOutlineRow {
     }
 }
 
-struct AppState {
-    tree: PaneTree,
-    viewport: Rect,
-    metrics: LayoutMetrics,
-    maximized_leaf_id: Option<i32>,
-    cells_model: Rc<VecModel<PaneCell>>,
-    divider_drag: Option<DividerDragBaseline>,
-}
+/// The gallery's panes. They are not saved.
+fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<AppWindow> {
+    let registry = ViewRegistry::new(vec![
+        ViewDef::new("board", "Kanban Board"),
+        ViewDef::new("calendar", "Schedule"),
+        ViewDef::new("notes", "Notes"),
+    ])
+    .expect("the gallery's views");
+    let appearance = appearance.clone();
+    let workspace = Workspace::new(app, Panes::new(registry, create_demo_tree()), None, move |window| {
+        appearance.attach(window);
+    });
 
-fn relayout(state: &Rc<RefCell<AppState>>, app: &AppWindow) {
-    let st = state.borrow();
-    let rects = match &st.tree.root {
-        Some(root) => layout_tree(root, st.viewport, &st.metrics, None, st.maximized_leaf_id),
-        None => Vec::new(),
-    };
-    let cells: Vec<PaneCell> = rects.iter().map(to_cell).collect();
-    let model = st.cells_model.clone();
-    app.set_maximized_leaf_id(st.maximized_leaf_id.unwrap_or(-1));
-    let outline_rows: Vec<PaneOutlineRow> = outline(st.tree.root.as_ref())
-        .iter()
-        .map(to_outline_row)
-        .collect();
-    drop(st);
-    app.set_pane_outline(ModelRc::from(Rc::new(VecModel::from(outline_rows))));
-
-    let new_len = cells.len();
-    for (i, cell) in cells.into_iter().enumerate() {
-        if i < model.row_count() {
-            model.set_row_data(i, cell);
-        } else {
-            model.push(cell);
-        }
-    }
-    while model.row_count() > new_len {
-        model.remove(model.row_count() - 1);
-    }
-}
-
-fn setup_pane_tree(app: &AppWindow) {
-    let cells_model = Rc::new(VecModel::default());
-    let state = Rc::new(RefCell::new(AppState {
-        tree: PaneTree::new(Some(create_demo_tree())),
-        viewport: Rect::new(0.0, 0.0, 1040.0, 660.0),
-        metrics: LayoutMetrics::default(),
-        maximized_leaf_id: None,
-        cells_model: cells_model.clone(),
-        divider_drag: None,
-    }));
-
-    app.set_pane_cells(ModelRc::from(cells_model));
-
-    // Initial layout
-    relayout(&state, app);
-
-    // Relayout on size change
     {
-        let state = state.clone();
-        let app_weak = app.as_weak();
-        app.on_relayout(move |w, h| {
-            if let Some(app) = app_weak.upgrade() {
-                {
-                    let mut st = state.borrow_mut();
-                    st.viewport = Rect::new(0.0, 0.0, w, h);
-                }
-                relayout(&state, &app);
+        let app = app.as_weak();
+        workspace.on_shown(move |panes| {
+            if let Some(app) = app.upgrade() {
+                let rows: Vec<PaneOutlineRow> = outline(panes.root(MAIN)).iter().map(to_outline_row).collect();
+                app.set_pane_outline(ModelRc::new(VecModel::from(rows)));
             }
         });
     }
-
-    // Tab selection
     {
-        let state = state.clone();
+        let workspace = workspace.clone();
+        app.on_pane_reset(move || workspace.update(Panes::reset));
+    }
+    // The structure viewer.
+    {
+        let workspace = workspace.clone();
         let app_weak = app.as_weak();
-        app.on_select_tab(move |group_id, index| {
-            if let Some(app) = app_weak.upgrade() {
-                {
-                    let mut st = state.borrow_mut();
-                    if let Some(root) = st.tree.root.as_mut() {
-                        if let Some(PaneNode::Tabs { current_index, .. }) =
-                            root.find_node_mut(group_id)
-                        {
-                            *current_index = index as usize;
-                        }
-                    }
+        app.on_manager_action(move |node, leaf, name| {
+            match name.as_str() {
+                "activate" => workspace.apply(PaneEvent::Activate { leaf }),
+                "toggle-expanded" => workspace.apply(PaneEvent::ToggleDrawer { drawer: node }),
+                "convert-to-drawer" | "convert-to-tabs" => workspace.apply(PaneEvent::ConvertGroup { group: node }),
+                // A pane in a group closes as a tab; one of its own is its leaf.
+                "close" => workspace.apply(PaneEvent::ClosePane { pane: node, group: (leaf != node).then_some(leaf) }),
+                "close-all-tabs" | "close-group" => {
+                    workspace.update(|panes| panes.close_group(node));
                 }
-                app.set_pane_status(
-                    format!("Switched to tab index {} in group {}", index, group_id).into(),
-                );
-                relayout(&state, &app);
+                _ => {}
+            }
+            if let Some(app) = app_weak.upgrade() {
+                app.set_pane_message(format!("Manager: {name} (node {node}, leaf {leaf})").into());
             }
         });
     }
-
-    // Toggle drawer
-    {
-        let state = state.clone();
-        let app_weak = app.as_weak();
-        app.on_toggle_drawer(move |drawer_id| {
-            if let Some(app) = app_weak.upgrade() {
-                {
-                    state.borrow_mut().tree.toggle_drawer_expanded(drawer_id);
-                }
-                app.set_pane_status(format!("Toggled drawer {}", drawer_id).into());
-                relayout(&state, &app);
-            }
-        });
-    }
-
-    // Structure viewer actions, applied with origiri-panes' own tree edits.
-    // "activate" only reports: the gallery keeps no active-leaf state.
-    {
-        let state = state.clone();
-        let app_weak = app.as_weak();
-        app.on_manager_action(move |node_id, leaf_id, name| {
-            if let Some(app) = app_weak.upgrade() {
-                {
-                    let mut st = state.borrow_mut();
-                    let tree = &mut st.tree;
-                    match name.as_str() {
-                        "toggle-expanded" => {
-                            tree.toggle_drawer_expanded(node_id);
-                        }
-                        "convert-to-drawer" | "convert-to-tabs" => {
-                            tree.convert_group(node_id);
-                        }
-                        "close-all-tabs" => {
-                            tree.close_all_tabs(node_id);
-                        }
-                        "close-group" => {
-                            tree.close_group(node_id);
-                        }
-                        "close" => {
-                            // A pane inside a group closes as a tab; a
-                            // standalone pane is its own leaf.
-                            if leaf_id == node_id {
-                                tree.remove_standalone(node_id);
-                            } else {
-                                tree.close_tab(leaf_id, node_id);
-                            }
-                        }
-                        _ => {}
-                    }
-                    tree.prune_empty_groups(&[]);
-                }
-                app.set_pane_status(
-                    format!("Manager: {} (node {}, leaf {})", name, node_id, leaf_id).into(),
-                );
-                relayout(&state, &app);
-            }
-        });
-    }
-
-    // Resize divider start
-    {
-        let state = state.clone();
-        app.on_resize_divider_start(move |split_id, index| {
-            let mut st = state.borrow_mut();
-            st.divider_drag = st.tree.divider_baseline(split_id, index as usize);
-        });
-    }
-
-    // Resize divider moving
-    {
-        let state = state.clone();
-        let app_weak = app.as_weak();
-        app.on_resize_divider(move |split_id, _index, pair_px, total_delta_px| {
-            if let Some(app) = app_weak.upgrade() {
-                let mut st = state.borrow_mut();
-                let baseline = st.divider_drag.filter(|b| b.split_id == split_id);
-                if let Some(baseline) = baseline {
-                    st.tree.resize_pair(baseline, pair_px, total_delta_px);
-                }
-                drop(st);
-                relayout(&state, &app);
-            }
-        });
-    }
-
-    // Resize divider end
-    {
-        let state = state.clone();
-        app.on_resize_divider_end(move || {
-            let mut st = state.borrow_mut();
-            st.divider_drag = None;
-        });
-    }
-
-    // Toggle maximize
-    {
-        let state = state.clone();
-        let app_weak = app.as_weak();
-        app.on_toggle_maximize(move |leaf_id| {
-            if let Some(app) = app_weak.upgrade() {
-                {
-                    let mut st = state.borrow_mut();
-                    st.maximized_leaf_id = if st.maximized_leaf_id == Some(leaf_id) {
-                        None
-                    } else {
-                        Some(leaf_id)
-                    };
-                }
-                relayout(&state, &app);
-            }
-        });
-    }
+    workspace
 }
 
 fn setup_editable_list(app: &AppWindow) {

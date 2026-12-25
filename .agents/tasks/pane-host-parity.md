@@ -25,6 +25,11 @@ drawer overlay, maximize, detach) have been exercised by hand yet.
       pushed first (mumeum depends on it by git). Note mumeum's `convert_group`
       had no "drawer children must all be panes" check; the library adds it.
       mumeum passes `&[EDITOR_GROUP_ID]` to `prune_empty_groups`.
+- [x] G1 part 3: `origiri-panes::workspace` (`Panes`, `PaneEvent`) and
+      `origiri-workspace` hold and connect everything, including windows for
+      detached panes; the gallery, orie and ilo-paint use them and have no pane
+      state of their own. The drawer overlay is gone from `pane_host.slint` (no
+      app ever drew it): a rail folds and unfolds in place.
 - [ ] Decide which gaps to close and in what order (see "Gaps")
 - [ ] Manual pass over the present-but-unexercised interactions
 

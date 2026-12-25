@@ -2,7 +2,11 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import {
     ActionButton,
     PaneCell,
+    PaneDrop,
+    PaneEvent,
+    PaneEventKind,
     PaneOutlineRow,
+    PaneStatus,
     EditableListEntry,
     OverflowTabBar,
     TabBar,
@@ -11,7 +15,7 @@ import {
 } from "@origiri/widgets.slint";
 import { OrigiriPage } from "pages/origiri.slint";
 import { RegionsPage } from "pages/regions.slint";
-import { PanePage } from "pages/pane.slint";
+import { PaneArea, PanePage } from "pages/pane.slint";
 import { FoundationPage } from "pages/foundation.slint";
 import { ViewportPage } from "pages/viewport.slint";
 import { MobilePage } from "pages/mobile.slint";
@@ -41,7 +45,11 @@ export {
     KeyframeValueTick,
     TimeTick,
     PaneCell,
+    PaneDrop,
+    PaneEvent,
+    PaneEventKind,
     PaneOutlineRow,
+    PaneStatus,
     EditableListEntry,
     KeyboardKey,
     RadialItemData,
@@ -61,7 +69,7 @@ export {
 
 // Slint Component Gallery showcasing Origiri widget libraries.
 export component AppWindow inherits Window {
-    title: "Origiri Slint Component Showcase";
+    title: root.pane-status.detached ? root.pane-status.title : "Origiri Slint Component Showcase";
     preferred-width: 1040px;
     preferred-height: 760px;
     background: Tokens.window-background;
@@ -97,23 +105,11 @@ export component AppWindow inherits Window {
     // PanePage property forwardings
     in-out property <[PaneCell]> pane-cells: [];
     in-out property <[PaneOutlineRow]> pane-outline: [];
-    in-out property <int> maximized-leaf-id: -1;
-    in-out property <string> pane-status: "Ready";
+    in-out property <PaneStatus> pane-status: { maximized: -1 };
+    in-out property <string> pane-message: "Ready";
 
-    callback relayout(length, length);
-    callback select-tab(int, int);
-    callback close-tab(int, int);
-    callback toggle-drawer(int);
-    callback convert-group(int);
-    callback toggle-maximize(int);
-    callback close-leaf(int, int);
-    callback detach-leaf(int, int);
-    callback resize-divider-start(int, int);
-    callback resize-divider(int, int, float, float);
-    callback resize-divider-end();
-    callback tab-drag-ended(int, int, length, length);
-    callback drag-hover(length, length);
-    callback set-active-leaf(int);
+    callback pane-event(PaneEvent);
+    callback pane-reset();
     callback manager-action(int, int, string);
 
     // ViewportPage property forwardings
@@ -379,7 +375,15 @@ export component AppWindow inherits Window {
         }
     }
 
-    VerticalLayout {
+    if root.pane-status.detached: PaneArea {
+        width: 100%;
+        height: 100%;
+        cells: root.pane-cells;
+        status: root.pane-status;
+        event(e) => { root.pane-event(e); }
+    }
+
+    if !root.pane-status.detached: VerticalLayout {
         x: 0px;
         y: 0px;
         width: 100%;
@@ -501,22 +505,10 @@ export component AppWindow inherits Window {
             min-width: 0px;
             cells: root.pane-cells;
             outline: root.pane-outline;
-            maximized-leaf-id: root.maximized-leaf-id;
-            status: root.pane-status;
-            relayout(w, h) => { root.relayout(w, h); }
-            select-tab(id, idx) => { root.select-tab(id, idx); }
-            close-tab(id, child) => { root.close-tab(id, child); }
-            toggle-drawer(id) => { root.toggle-drawer(id); }
-            convert-group(id) => { root.convert-group(id); }
-            toggle-maximize(id) => { root.toggle-maximize(id); }
-            close-leaf(id, child) => { root.close-leaf(id, child); }
-            detach-leaf(id, child) => { root.detach-leaf(id, child); }
-            resize-divider-start(id, idx) => { root.resize-divider-start(id, idx); }
-            resize-divider(id, idx, extra, delta) => { root.resize-divider(id, idx, extra, delta); }
-            resize-divider-end() => { root.resize-divider-end(); }
-            tab-drag-ended(g, c, x, y) => { root.tab-drag-ended(g, c, x, y); }
-            drag-hover(x, y) => { root.drag-hover(x, y); }
-            set-active-leaf(id) => { root.set-active-leaf(id); }
+            panes: root.pane-status;
+            status: root.pane-message;
+            pane-event(e) => { root.pane-event(e); }
+            reset => { root.pane-reset(); }
             manager-action(n, l, a) => { root.manager-action(n, l, a); }
         }
         if root.current-tab == 3: FoundationPage {

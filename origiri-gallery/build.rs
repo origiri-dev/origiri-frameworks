@@ -22,7 +22,7 @@ fn enable_component_container() {
 fn main() {
     enable_component_container();
     let config = origiri_build::configure(slint_build::CompilerConfiguration::new());
-    slint_build::compile_with_config("ui/app.slint", config).unwrap();
+    origiri_build::compile_mirrored("ui/app.slint", "AppWindow", &[], config).unwrap();
 
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").unwrap());

@@ -5,9 +5,11 @@
 //! Vulkan / Ash interop utilities.
 
 pub mod bridge;
+pub mod gpu;
 pub mod vulkan;
 
-pub use bridge::{ViewportBridge, ViewportFrame, recommended_wgpu_settings};
+pub use bridge::{ViewportBridge, ViewportFrame};
+pub use gpu::shared_wgpu;
 pub use vulkan::{
     OffscreenPass, VulkanContext, VulkanDeviceContext, buffer::find_memory_type_index,
 };

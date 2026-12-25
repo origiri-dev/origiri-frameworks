@@ -1,0 +1,398 @@
+//! Connects an app's windows to its panes ([`origiri_panes::workspace`]): draws
+//! them with `PaneHost`, applies what the user does, saves the layout, and opens
+//! and closes the windows panes are moved to.
+//!
+//! The app's root component has, by these names,
+//!
+//! ```slint
+//! in property <[PaneCell]> pane-cells;
+//! in property <PaneStatus> pane-status;
+//! callback pane-event(PaneEvent);
+//! ```
+//!
+//! passes them to its `PaneHost`, and exports `PaneCell`, `PaneStatus`,
+//! `PaneDrop`, `PaneEvent` and `PaneEventKind`. While `pane-status.detached` is
+//! set it shows nothing but its panes: a window a pane is moved to is another
+//! instance of the same component, kept equal to the main one by a [`Mirror`].
+//!
+//! ```ignore
+//! // build.rs
+//! origiri_build::compile_mirrored("ui/app.slint", "AppWindow", &[], config);
+//!
+//! // next to `slint::include_modules!()`
+//! origiri_workspace::pane_window!(AppWindow);
+//!
+//! // at startup
+//! let panes = Panes::new(registry, default_layout).load(&path);
+//! let workspace = Workspace::new(&app, panes, Some(path), move |window| appearance.attach(window));
+//! ```
+
+mod mirror;
+
+use std::cell::{Ref, RefCell};
+use std::path::PathBuf;
+use std::rc::{Rc, Weak as RcWeak};
+use std::time::Duration;
+
+use origiri_panes::workspace::{Cell, DropMark, MAIN, PaneEvent, Panes, WindowId};
+use slint::{CloseRequestResponse, ComponentHandle, LogicalSize, Weak};
+
+pub use mirror::Mirror;
+
+#[doc(hidden)]
+pub mod __private {
+    pub use origiri;
+    pub use origiri_panes;
+    pub use slint;
+}
+
+/// What a window shows of its panes, beside their cells.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Status {
+    pub maximized: Option<i32>,
+    pub detached: bool,
+    pub title: String,
+    pub drop: Option<DropMark>,
+}
+
+/// A component that shows panes. Implemented by [`pane_window!`].
+pub trait PaneWindow: ComponentHandle + Sized + 'static {
+    fn create() -> Result<Self, slint::PlatformError>;
+    fn show_panes(&self, cells: Vec<Cell>, status: Status);
+    fn on_pane_event(&self, event: impl Fn(PaneEvent) + 'static);
+    /// Makes `self` show and do what `main` does.
+    fn follow(&self, main: &Self) -> Mirror<Self>;
+}
+
+/// Implements [`PaneWindow`] for an app's component, where the types Slint
+/// generated for it are in scope.
+#[macro_export]
+macro_rules! pane_window {
+    ($window:ident) => {
+        include!(concat!(env!("OUT_DIR"), "/mirror.rs"));
+
+        impl $crate::PaneWindow for $window {
+            fn create() -> ::core::result::Result<Self, $crate::__private::slint::PlatformError> {
+                Self::new()
+            }
+
+            fn show_panes(
+                &self,
+                cells: ::std::vec::Vec<$crate::__private::origiri_panes::workspace::Cell>,
+                status: $crate::Status,
+            ) {
+                use $crate::__private::origiri_panes::layout::CellKind;
+                use $crate::__private::slint::{Model as _, ModelRc, VecModel};
+                let kind = |kind| match kind {
+                    CellKind::Content => "content",
+                    CellKind::TabLabel => "tab-label",
+                    CellKind::TabAdd => "tab-add",
+                    CellKind::DrawerRail => "drawer-rail",
+                    CellKind::Divider => "divider",
+                    CellKind::GroupFrame => "group-frame",
+                    CellKind::Leaf => "leaf",
+                    CellKind::Header => "header",
+                };
+                let rows: ::std::vec::Vec<PaneCell> = cells
+                    .into_iter()
+                    .map(|c| PaneCell {
+                        x: c.rect.x,
+                        y: c.rect.y,
+                        width: c.rect.w,
+                        height: c.rect.h,
+                        z: c.z,
+                        kind: kind(c.kind).into(),
+                        id: c.id,
+                        child_id: c.child_id,
+                        index: c.index,
+                        extra: c.extra,
+                        view_type: c.view_type.into(),
+                        title: c.title.into(),
+                        active: c.active,
+                        locked: c.locked,
+                        menus: ModelRc::default(),
+                    })
+                    .collect();
+                // Rows are updated where they are: a part being dragged stays
+                // the part under the pointer.
+                let model = self.get_pane_cells();
+                match model.as_any().downcast_ref::<VecModel<PaneCell>>() {
+                    Some(model) => $crate::__private::origiri::sync_vec_model!(model, rows),
+                    None => self.set_pane_cells(ModelRc::new(VecModel::from(rows))),
+                }
+                let drop = status.drop.map_or_else(PaneDrop::default, |mark| PaneDrop {
+                    shown: true,
+                    joins: mark.joins,
+                    x: mark.rect.x,
+                    y: mark.rect.y,
+                    width: mark.rect.w,
+                    height: mark.rect.h,
+                });
+                self.set_pane_status(PaneStatus {
+                    maximized: status.maximized.unwrap_or(-1),
+                    detached: status.detached,
+                    title: status.title.into(),
+                    drop,
+                });
+            }
+
+            fn on_pane_event(
+                &self,
+                event: impl Fn($crate::__private::origiri_panes::workspace::PaneEvent) + 'static,
+            ) {
+                use $crate::__private::origiri_panes::{layout::Rect, workspace::PaneEvent as Event};
+                self.on_pane_event(move |e| {
+                    let id = e.id;
+                    let group = (e.group >= 0).then_some(e.group);
+                    let index = e.index.max(0) as usize;
+                    let view = e.view.to_string();
+                    event(match e.kind {
+                        PaneEventKind::Resized => Event::Resized(Rect::new(e.x, e.y, e.width, e.height)),
+                        PaneEventKind::SelectTab => Event::SelectTab { group: id, index },
+                        PaneEventKind::ClosePane => Event::ClosePane { pane: id, group },
+                        PaneEventKind::ToggleDrawer => Event::ToggleDrawer { drawer: id },
+                        PaneEventKind::ConvertGroup => Event::ConvertGroup { group: id },
+                        PaneEventKind::ToggleMaximize => Event::ToggleMaximize { leaf: id },
+                        PaneEventKind::Activate => Event::Activate { leaf: id },
+                        PaneEventKind::MoveToWindow => Event::MoveToWindow { pane: id, group },
+                        PaneEventKind::SwitchView => Event::SwitchView { pane: id, view },
+                        PaneEventKind::AddTab => Event::AddTab { group: id, view },
+                        PaneEventKind::DividerStart => Event::DividerStart { split: id, index },
+                        PaneEventKind::DividerMove => Event::DividerMove { split: id, pair: e.pair, delta: e.delta },
+                        PaneEventKind::DividerEnd => Event::DividerEnd,
+                        PaneEventKind::DragMove => Event::DragMove { node: id, group, x: e.x, y: e.y },
+                        PaneEventKind::DragEnd => Event::DragEnd,
+                        PaneEventKind::DragCancel => Event::DragCancel,
+                    });
+                });
+            }
+
+            fn follow(&self, main: &Self) -> $crate::Mirror<Self> {
+                mirror(main, self)
+            }
+        }
+    };
+}
+
+/// An app's panes and the windows that show them. Lives on the UI thread;
+/// clones share the same state.
+pub struct Workspace<C: PaneWindow> {
+    inner: Rc<Inner<C>>,
+}
+
+impl<C: PaneWindow> Clone for Workspace<C> {
+    fn clone(&self) -> Self {
+        Self {
+            inner: self.inner.clone(),
+        }
+    }
+}
+
+struct Inner<C: PaneWindow> {
+    main: Weak<C>,
+    panes: RefCell<Panes>,
+    /// Where the layout is saved.
+    path: Option<PathBuf>,
+    windows: RefCell<Vec<Detached<C>>>,
+    /// Sets up a new window.
+    created: Box<dyn Fn(&C)>,
+    /// Told after every change.
+    shown: RefCell<Rc<dyn Fn(&Panes)>>,
+}
+
+struct Detached<C: PaneWindow> {
+    id: WindowId,
+    window: C,
+    _mirror: Mirror<C>,
+}
+
+impl<C: PaneWindow> Workspace<C> {
+    /// Shows `panes` in `main`, and in windows of their own those that were
+    /// moved there. The layout is saved to `path` when it changes. `created`
+    /// sets up each new window (its theme).
+    pub fn new(main: &C, panes: Panes, path: Option<PathBuf>, created: impl Fn(&C) + 'static) -> Self {
+        let inner = Rc::new(Inner {
+            main: main.as_weak(),
+            panes: RefCell::new(panes),
+            path,
+            windows: RefCell::default(),
+            created: Box::new(created),
+            shown: RefCell::new(Rc::new(|_| ())),
+        });
+        inner.connect(main, MAIN);
+        inner.show();
+        Self { inner }
+    }
+
+    /// Calls `shown` now and after every change of the panes.
+    pub fn on_shown(&self, shown: impl Fn(&Panes) + 'static) {
+        shown(&self.inner.panes.borrow());
+        *self.inner.shown.borrow_mut() = Rc::new(shown);
+    }
+
+    pub fn panes(&self) -> Ref<'_, Panes> {
+        self.inner.panes.borrow()
+    }
+
+    /// Changes the panes, shows the result and saves it.
+    pub fn update<R>(&self, change: impl FnOnce(&mut Panes) -> R) -> R {
+        let result = change(&mut self.inner.panes.borrow_mut());
+        self.inner.save();
+        self.inner.show();
+        result
+    }
+
+    /// Does what the user would do in the main window.
+    pub fn apply(&self, event: PaneEvent) {
+        self.inner.apply(MAIN, event);
+    }
+
+    /// Saves the layout. False when there is no place to.
+    pub fn save(&self) -> std::io::Result<bool> {
+        match &self.inner.path {
+            Some(path) => self.inner.panes.borrow().save(path).map(|()| true),
+            None => Ok(false),
+        }
+    }
+
+    /// The windows panes were moved to.
+    pub fn windows(&self) -> Vec<C> {
+        self.inner.windows.borrow().iter().map(|w| w.window.clone_strong()).collect()
+    }
+
+    /// Closes the windows panes were moved to, for the app is about to end.
+    /// They open again with it.
+    pub fn close_windows(&self) {
+        self.inner.save();
+        for detached in self.inner.windows.borrow_mut().drain(..) {
+            let _ = detached.window.hide();
+        }
+    }
+}
+
+impl<C: PaneWindow> Inner<C> {
+    fn connect(self: &Rc<Self>, window: &C, id: WindowId) {
+        let inner = Rc::downgrade(self);
+        PaneWindow::on_pane_event(window, move |event| {
+            if let Some(inner) = inner.upgrade() {
+                inner.apply(id, event);
+            }
+        });
+    }
+
+    fn apply(self: &Rc<Self>, window: WindowId, event: PaneEvent) {
+        let changed = self.panes.borrow_mut().apply(window, event);
+        if changed {
+            self.save();
+        }
+        self.show();
+    }
+
+    fn save(&self) {
+        if let Some(path) = &self.path
+            && let Err(err) = self.panes.borrow().save(path)
+        {
+            eprintln!("cannot save the pane layout: {err}");
+        }
+    }
+
+    fn show(self: &Rc<Self>) {
+        let Some(main) = self.main.upgrade() else {
+            return;
+        };
+        self.show_in(&main, MAIN);
+        for detached in &*self.windows.borrow() {
+            self.show_in(&detached.window, detached.id);
+        }
+        let shown = self.shown.borrow().clone();
+        shown(&self.panes.borrow());
+
+        let same = {
+            let (panes, windows) = (self.panes.borrow(), self.windows.borrow());
+            panes.detached().eq(windows.iter().map(|w| w.id))
+        };
+        if !same {
+            // Later: this may run in a callback of a window that is to go.
+            let inner = Rc::downgrade(self);
+            slint::Timer::single_shot(Duration::ZERO, move || {
+                if let Some(inner) = RcWeak::upgrade(&inner) {
+                    inner.open_and_close();
+                }
+            });
+        }
+    }
+
+    fn show_in(&self, window: &C, id: WindowId) {
+        let (cells, status) = {
+            let panes = self.panes.borrow();
+            let cells = panes.cells(id);
+            let title = if id == MAIN { None } else { cells.iter().find(|c| c.view_type != "").map(|c| c.title.clone()) };
+            let status = Status {
+                maximized: panes.maximized(id),
+                detached: id != MAIN,
+                title: title.unwrap_or_default(),
+                drop: panes.drop_mark(id),
+            };
+            (cells, status)
+        };
+        window.show_panes(cells, status);
+    }
+
+    /// Opens and closes windows until they are those the panes are in.
+    fn open_and_close(self: &Rc<Self>) {
+        let wanted: Vec<_> = {
+            let panes = self.panes.borrow();
+            panes.detached().filter_map(|id| Some((id, panes.area(id)?))).collect()
+        };
+        let gone: Vec<_> = {
+            let mut windows = self.windows.borrow_mut();
+            let (stay, gone) = std::mem::take(&mut *windows)
+                .into_iter()
+                .partition(|w| wanted.iter().any(|(id, _)| *id == w.id));
+            *windows = stay;
+            gone
+        };
+        for detached in gone {
+            let _ = detached.window.hide();
+        }
+        for (id, area) in wanted {
+            if self.windows.borrow().iter().any(|w| w.id == id) {
+                continue;
+            }
+            match self.open(id, LogicalSize::new(area.w, area.h)) {
+                Ok(Some(detached)) => self.windows.borrow_mut().push(detached),
+                Ok(None) => return,
+                Err(err) => {
+                    eprintln!("cannot open a window for a pane: {err}");
+                    self.panes.borrow_mut().dock(id);
+                    self.show();
+                    return;
+                }
+            }
+        }
+    }
+
+    fn open(self: &Rc<Self>, id: WindowId, size: LogicalSize) -> Result<Option<Detached<C>>, slint::PlatformError> {
+        let Some(main) = self.main.upgrade() else {
+            return Ok(None);
+        };
+        let window = C::create()?;
+        let mirror = window.follow(&main);
+        (self.created)(&window);
+        self.show_in(&window, id);
+        self.connect(&window, id);
+        let inner = Rc::downgrade(self);
+        // Closed, it gives its panes back to the main window.
+        window.window().on_close_requested(move || {
+            if let Some(inner) = inner.upgrade() {
+                inner.panes.borrow_mut().dock(id);
+                inner.save();
+                inner.show();
+            }
+            CloseRequestResponse::HideWindow
+        });
+        window.window().set_size(size);
+        window.show()?;
+        Ok(Some(Detached { id, window, _mirror: mirror }))
+    }
+}

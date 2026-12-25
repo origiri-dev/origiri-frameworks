@@ -1,0 +1,10 @@
+[package]
+name              = "origiri-workspace"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+origiri       = { workspace = true }
+origiri-panes = { workspace = true }
+# --- Crates.io ---
+slint = { version = "1.19", default-features = false, features = ["compat-1-2", "std"] }

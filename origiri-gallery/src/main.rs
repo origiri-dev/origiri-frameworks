@@ -47,14 +47,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn run_interactive() -> Result<(), Box<dyn std::error::Error>> {
-    let settings = origiri_viewport::recommended_wgpu_settings();
     let _ = slint::BackendSelector::new()
-        .require_wgpu_30(slint::wgpu_30::WGPUConfiguration::Automatic(settings))
+        .require_wgpu_30(origiri_viewport::shared_wgpu())
         .with_winit_window_attributes_hook(origiri_appearance::window_attributes)
         .select();
 
     let app = AppWindow::new()?;
-    let _ctx = gallery::setup_app(&app);
+    let context = gallery::setup_app(&app);
+    let workspace = context.workspace.clone();
+    app.window().on_close_requested(move || {
+        workspace.close_windows();
+        slint::CloseRequestResponse::HideWindow
+    });
     app.run()?;
     Ok(())
 }

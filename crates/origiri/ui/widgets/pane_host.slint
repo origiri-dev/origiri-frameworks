@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -30,6 +31,67 @@ export struct PaneCell {
     menus: [MenuBarMenu],
 }
 
+// Where a dragged pane would land.
+export struct PaneDrop {
+    shown: bool,
+    // It joins the tabs of the pane under it, rather than going beside it.
+    joins: bool,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+}
+
+// What a window shows of its panes, beside their cells.
+export struct PaneStatus {
+    // The pane or group that is all the window shows, or -1.
+    maximized: int,
+    // It is a window a pane was moved to, not the main one.
+    detached: bool,
+    // What it shows, for the title of such a window.
+    title: string,
+    drop: PaneDrop,
+}
+
+// What the user does to the panes. Mirrors `origiri_panes::workspace::PaneEvent`,
+// which says what each needs.
+export enum PaneEventKind {
+    resized,
+    select-tab,
+    close-pane,
+    toggle-drawer,
+    convert-group,
+    toggle-maximize,
+    activate,
+    move-to-window,
+    switch-view,
+    add-tab,
+    divider-start,
+    divider-move,
+    divider-end,
+    drag-move,
+    drag-end,
+    drag-cancel,
+}
+
+// `id` is the pane, group, drawer or split it is about; the other fields are
+// only those its kind needs.
+export struct PaneEvent {
+    kind: PaneEventKind,
+    id: int,
+    // The tabs or drawer the pane is in, or -1.
+    group: int,
+    index: int,
+    view: string,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+    // The extent of the two panes beside a divider, and how far it was dragged.
+    pair: length,
+    delta: length,
+}
+
 // The ground of every framed pane, painted once per pane: a `group-frame` cell (the body inside the
 // pane's frame, holding its header and its content). `PaneHost` draws its chrome above the app's own
 // content cells, so the ground cannot come from it; the app puts this under its content cells, and
@@ -54,65 +116,116 @@ export component PaneGrounds inherits Rectangle {
     }
 }
 
+// What a pane is dragged by. A press that moves less than a few pixels is not
+// a drag: it ends as `tapped`.
+component PaneDragArea inherits TouchArea {
+    // The top left corner of the panes, which positions are given in.
+    in property <Point> origin;
+    out property <bool> dragging: false;
+    callback pressed-down();
+    callback tapped();
+    callback dragged(length, length);
+    callback dropped();
+    callback cancelled();
+
+    property <length> press-x;
+    property <length> press-y;
+
+    pointer-event(event) => {
+        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+            root.press-x = self.mouse-x;
+            root.press-y = self.mouse-y;
+            root.pressed-down();
+        } else if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
+            if (root.dragging) {
+                root.dragging = false;
+                root.dropped();
+            } else {
+                root.tapped();
+            }
+        } else if (event.kind == PointerEventKind.cancel && root.dragging) {
+            root.dragging = false;
+            root.cancelled();
+        }
+    }
+    moved => {
+        if (!self.pressed) {
+            return;
+        }
+        if (!root.dragging && (abs(self.mouse-x - root.press-x) > 4px || abs(self.mouse-y - root.press-y) > 4px)) {
+            root.dragging = true;
+        }
+        if (root.dragging) {
+            root.dragged(self.absolute-position.x + self.mouse-x - root.origin.x, self.absolute-position.y + self.mouse-y - root.origin.y);
+        }
+    }
+}
+
 // The panes' chrome (frames, headers, tab strips, dividers, drawer rails) over the app's content cells.
 // The panes' grounds are `PaneGrounds`, under the content.
+//
+// It keeps no state of the panes: it draws `cells` and `status`, and reports
+// everything the user does as one `event`. An app connects these with
+// `origiri-workspace`.
 export component PaneHost inherits Rectangle {
     in property <[PaneCell]> cells: [];
-    in property <int> maximized-leaf-id: -1;
+    in property <PaneStatus> status: { maximized: -1 };
+    // The views a pane can show: behind a pane's view-type button and the "+"
+    // of a tab strip.
+    in property <[MenuEntry]> picker-items: [];
+    // Whether a pane can move to a window of its own.
+    in property <bool> has-windows: true;
     out property <bool> menu-open: MenuState.index >= 0;
 
-    callback relayout(length, length);
-    callback select-tab(int, int);
-    callback close-tab(int, int);
-    callback toggle-drawer(int);
-    callback convert-group(int);
-    callback toggle-maximize(int);
-    callback close-leaf(int, int);
-    callback detach-leaf(int, int);
+    callback event(PaneEvent);
+    // An entry of a pane's own menus (`PaneCell.menus`) was chosen.
     callback header-menu-action(string, string, int); // (view_type, action, pane_id)
 
-    property <bool> drawer-overlay-visible: false;
-    property <int> drawer-overlay-drawer-id: -1;
-    out property <length> drawer-overlay-x: 0px;
-    out property <length> drawer-overlay-y: 0px;
-    callback drawer-overlay-opened(int);
-    callback drawer-overlay-close-requested();
+    // Where the panes are in the window, and how large (one value, so one
+    // handler watches it).
+    property <{x: length, y: length, width: length, height: length}> place: {
+        x: self.absolute-position.x,
+        y: self.absolute-position.y,
+        width: self.width,
+        height: self.height,
+    };
 
-    callback resize-divider-start(int, int);
-    callback resize-divider(int, int, float, float);
-    callback resize-divider-end();
-    callback tab-drag-ended(int, int, length, length);
-    callback drag-hover(length, length);
-    callback set-active-leaf(int);
+    function report-place() {
+        root.event({ kind: PaneEventKind.resized, x: root.place.x, y: root.place.y, width: root.place.width, height: root.place.height });
+    }
 
-    // Entries of the menu behind a leaf's view-type button and a tab strip's
-    // "+" button. The app supplies them; choosing one reports
-    // (kind, target id, entry id) with kind "change-type" or "add-tab".
-    in property <[MenuEntry]> picker-items: [];
-    callback picker-picked(string, int, string);
+    init => { root.report-place(); }
+    changed place => { root.report-place(); }
 
-    init => { root.relayout(root.width, root.height); }
-    changed width => { root.relayout(root.width, root.height); }
-    changed height => { root.relayout(root.width, root.height); }
-
+    // The drag in progress: what it is called and where the pointer is.
     property <bool> dragging: false;
-    property <string> drag-label: "";
-    property <length> drag-x: 0px;
-    property <length> drag-y: 0px;
-    property <int> drag-armed-group: -1;
-    property <int> drag-armed-child: -1;
+    property <string> drag-label;
+    property <length> drag-x;
+    property <length> drag-y;
 
-    in property <string> drop-zone: "";
-    in property <length> drop-hl-x: 0px;
-    in property <length> drop-hl-y: 0px;
-    in property <length> drop-hl-w: 0px;
-    in property <length> drop-hl-h: 0px;
+    function drag(node: int, group: int, label: string, x: length, y: length) {
+        root.dragging = true;
+        root.drag-label = label;
+        root.drag-x = x;
+        root.drag-y = y;
+        root.event({ kind: PaneEventKind.drag-move, id: node, group: group, x: x, y: y });
+    }
+
+    function end-drag(kind: PaneEventKind) {
+        root.dragging = false;
+        root.event({ kind: kind });
+    }
 
     property <length> divider-press-x: 0px;
     property <length> divider-press-y: 0px;
 
     pure function entry(id: string, label: string, icon: image) -> MenuEntry {
         return { id: id, label: label, icon: icon, has-icon: true, enabled: true };
+    }
+
+    pure function move-entry() -> MenuEntry {
+        root.status.detached ? entry("view-move", "Move to Main Window", TablerIcons.window-minimize)
+            : entry("view-move", "Move to Window", TablerIcons.external-link)
     }
 
     pure function menu(id: string, label: string, items: [MenuEntry]) -> MenuBarMenu {
@@ -168,9 +281,11 @@ export component PaneHost inherits Rectangle {
     pure function view-menu(maximized: bool, locked: bool) -> MenuBarMenu {
         return menu("view", "View", locked
             ? [entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", maximized ? TablerIcons.minimize : TablerIcons.maximize)]
+            : !root.has-windows
+            ? [entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", maximized ? TablerIcons.minimize : TablerIcons.maximize)]
             : [
                 entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", maximized ? TablerIcons.minimize : TablerIcons.maximize),
-                entry("view-detach", "Move to Window", TablerIcons.external-link),
+                root.move-entry(),
             ]);
     }
 
@@ -203,17 +318,18 @@ export component PaneHost inherits Rectangle {
                 if (event.kind == PointerEventKind.down) {
                     root.divider-press-x = cell.x + self.mouse-x;
                     root.divider-press-y = cell.y + self.mouse-y;
-                    root.resize-divider-start(cell.id, cell.index);
+                    root.event({ kind: PaneEventKind.divider-start, id: cell.id, index: cell.index });
                 }
                 if (event.kind == PointerEventKind.move && self.pressed) {
-                    if (cell.width < cell.height) {
-                        root.resize-divider(cell.id, cell.index, cell.extra, (cell.x + self.mouse-x - root.divider-press-x) / 1px);
-                    } else {
-                        root.resize-divider(cell.id, cell.index, cell.extra, (cell.y + self.mouse-y - root.divider-press-y) / 1px);
-                    }
+                    root.event({
+                        kind: PaneEventKind.divider-move,
+                        id: cell.id,
+                        pair: cell.extra * 1px,
+                        delta: self.vertical ? cell.x + self.mouse-x - root.divider-press-x : cell.y + self.mouse-y - root.divider-press-y,
+                    });
                 }
                 if (event.kind == PointerEventKind.up) {
-                    root.resize-divider-end();
+                    root.event({ kind: PaneEventKind.divider-end });
                 }
             }
 
@@ -265,20 +381,23 @@ export component PaneHost inherits Rectangle {
 
         // QML-Faithful PaneHeader Row
         // The header sits on its pane's ground (`PaneGrounds`) and paints none of its own.
-        if cell.kind == "header": Rectangle {
+        if cell.kind == "header": header := Rectangle {
 
             // Bottom divider
             Separator {
                 y: parent.height - self.height;
             }
 
-            header-click := TouchArea {
+            property <int> leaf: cell.child-id >= 0 ? cell.child-id : cell.id;
+            property <bool> maximized: root.status.maximized == self.leaf;
+
+            header-click := PressArea {
                 width: parent.width;
                 height: parent.height;
-                clicked => { root.set-active-leaf(cell.child-id >= 0 ? cell.child-id : cell.id); }
+                chosen => { root.event({ kind: PaneEventKind.activate, id: header.leaf }); }
             }
 
-            // start: grip, view type, mode, menus. end: maximize, detach, close.
+            // start: grip, view type, mode, menus. end: maximize, move, close.
             // The row its small controls fill, in the middle of the header.
             Bar {
                 y: round((parent.height - self.height) / 2 / 1px) * 1px;
@@ -287,26 +406,14 @@ export component PaneHost inherits Rectangle {
 
                 BarStart {
                     // 1. Drag Grip (omitted for locked/pinned panes)
-                    if !cell.locked: TouchArea {
+                    if !cell.locked: grip := PaneDragArea {
                         width: Tokens.target-min;
-                        pointer-event(event) => {
-                            if (event.kind == PointerEventKind.down) {
-                                root.drag-armed-group = cell.child-id;
-                                root.drag-armed-child = cell.id;
-                                root.set-active-leaf(cell.child-id >= 0 ? cell.child-id : cell.id);
-                            }
-                            if (event.kind == PointerEventKind.move && self.pressed) {
-                                root.dragging = true;
-                                root.drag-label = cell.title;
-                                root.drag-x = cell.x + self.mouse-x;
-                                root.drag-y = cell.y + self.mouse-y;
-                                root.drag-hover(root.drag-x, root.drag-y);
-                            }
-                            if (event.kind == PointerEventKind.up && root.dragging) {
-                                root.dragging = false;
-                                root.tab-drag-ended(root.drag-armed-group, root.drag-armed-child, root.drag-x, root.drag-y);
-                            }
-                        }
+                        mouse-cursor: self.dragging ? MouseCursor.grabbing : MouseCursor.grab;
+                        origin: root.absolute-position;
+                        pressed-down => { root.event({ kind: PaneEventKind.activate, id: header.leaf }); }
+                        dragged(x, y) => { root.drag(cell.id, cell.child-id, cell.title, x, y); }
+                        dropped => { root.end-drag(PaneEventKind.drag-end); }
+                        cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
 
                         Grip {
                             color: Tokens.on(Ground.surface).text-secondary;
@@ -329,14 +436,14 @@ export component PaneHost inherits Rectangle {
                             height: Tokens.target-min;
                             owner: "pane-" + cell.id;
                             container-right: root.absolute-position.x + root.width;
-                            menus: root.header-menus(cell.view-type, cell.title, root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id), cell.locked, cell.menus);
+                            menus: root.header-menus(cell.view-type, cell.title, header.maximized, cell.locked, cell.menus);
                             triggered(menu-id, item-id) => {
                                 if menu-id == "type" {
-                                    root.picker-picked("change-type", cell.id, item-id);
+                                    root.event({ kind: PaneEventKind.switch-view, id: cell.id, view: item-id });
                                 } else if item-id == "view-maximize" {
-                                    root.toggle-maximize(cell.child-id >= 0 ? cell.child-id : cell.id);
-                                } else if item-id == "view-detach" {
-                                    root.detach-leaf(cell.id, cell.child-id);
+                                    root.event({ kind: PaneEventKind.toggle-maximize, id: header.leaf });
+                                } else if item-id == "view-move" {
+                                    root.event({ kind: PaneEventKind.move-to-window, id: cell.id, group: cell.child-id });
                                 } else {
                                     root.header-menu-action(cell.view-type, item-id, cell.id);
                                 }
@@ -346,26 +453,27 @@ export component PaneHost inherits Rectangle {
                 }
 
                 BarEnd {
-                    // 5. Header End Controls: Maximize, Detach, Close
+                    // 5. Header End Controls: Maximize, Move, Close
                     maximize-btn := ActionIconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
-                        icon: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? TablerIcons.minimize : TablerIcons.maximize;
+                        icon: header.maximized ? TablerIcons.minimize : TablerIcons.maximize;
                         icon-size: 14px;
-                        text: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? "Restore pane" : "Maximize pane";
+                        on-press: true;
+                        text: header.maximized ? "Restore pane" : "Maximize pane";
                         clicked => {
-                            root.toggle-maximize(cell.child-id >= 0 ? cell.child-id : cell.id);
+                            root.event({ kind: PaneEventKind.toggle-maximize, id: header.leaf });
                         }
                     }
 
-                    if !cell.locked: ActionIconButton {
+                    if !cell.locked && root.has-windows: ActionIconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
-                        icon: TablerIcons.external-link;
+                        icon: root.move-entry().icon;
                         icon-size: 14px;
-                        text: "Detach pane";
+                        text: root.move-entry().label;
                         clicked => {
-                            root.detach-leaf(cell.id, cell.child-id);
+                            root.event({ kind: PaneEventKind.move-to-window, id: cell.id, group: cell.child-id });
                         }
                     }
 
@@ -377,7 +485,7 @@ export component PaneHost inherits Rectangle {
                         icon-hover-color: Tokens.destructive;
                         text: "Close pane";
                         clicked => {
-                            root.close-leaf(cell.id, cell.child-id);
+                            root.event({ kind: PaneEventKind.close-pane, id: cell.id, group: cell.child-id });
                         }
                     }
                 }
@@ -402,28 +510,12 @@ export component PaneHost inherits Rectangle {
             clip: true;
             background: cell.active ? Tokens.on(Ground.surface).hover : Tokens.surface;
 
-            label-touch := TouchArea {
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        root.drag-armed-group = cell.id;
-                        root.drag-armed-child = cell.child-id;
-                    }
-                    if (event.kind == PointerEventKind.move && self.pressed) {
-                        root.dragging = true;
-                        root.drag-label = cell.title;
-                        root.drag-x = cell.x + self.mouse-x;
-                        root.drag-y = cell.y + self.mouse-y;
-                        root.drag-hover(root.drag-x, root.drag-y);
-                    }
-                    if (event.kind == PointerEventKind.up) {
-                        if (root.dragging) {
-                            root.dragging = false;
-                            root.tab-drag-ended(root.drag-armed-group, root.drag-armed-child, root.drag-x, root.drag-y);
-                        } else {
-                            root.select-tab(cell.id, cell.index);
-                        }
-                    }
-                }
+            label-touch := PaneDragArea {
+                origin: root.absolute-position;
+                pressed-down => { root.event({ kind: PaneEventKind.select-tab, id: cell.id, index: cell.index }); }
+                dragged(x, y) => { root.drag(cell.child-id, cell.id, cell.title, x, y); }
+                dropped => { root.end-drag(PaneEventKind.drag-end); }
+                cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
             }
 
             Text {
@@ -454,7 +546,7 @@ export component PaneHost inherits Rectangle {
                 }
 
                 close-touch := TouchArea {
-                    clicked => { root.close-tab(cell.id, cell.child-id); }
+                    clicked => { root.event({ kind: PaneEventKind.close-pane, id: cell.child-id, group: cell.id }); }
                 }
             }
         }
@@ -486,7 +578,7 @@ export component PaneHost inherits Rectangle {
                         items: root.picker-items
                     }
                 ];
-                triggered(menu-id, item-id) => { root.picker-picked("add-tab", cell.id, item-id); }
+                triggered(menu-id, item-id) => { root.event({ kind: PaneEventKind.add-tab, id: cell.id, view: item-id }); }
             }
 
             convert-drawer-touch := TouchArea {
@@ -494,7 +586,7 @@ export component PaneHost inherits Rectangle {
                 y: parent.height - self.height;
                 width: 12px;
                 height: 12px;
-                clicked => { root.convert-group(cell.id); }
+                clicked => { root.event({ kind: PaneEventKind.convert-group, id: cell.id }); }
                 Icon {
                     source: TablerIcons.switch-horizontal;
                     colorize: convert-drawer-touch.has-hover ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary;
@@ -530,38 +622,14 @@ export component PaneHost inherits Rectangle {
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
             }
 
-            rail-touch := TouchArea {
-                mouse-cursor: MouseCursor.move;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
-                        root.drag-armed-group = -1;
-                        root.drag-armed-child = cell.id;
-                    }
-                    if (event.kind == PointerEventKind.move && self.pressed) {
-                        root.dragging = true;
-                        root.drag-label = cell.title;
-                        root.drag-x = cell.x + self.mouse-x;
-                        root.drag-y = cell.y + self.mouse-y;
-                        root.drag-hover(root.drag-x, root.drag-y);
-                    }
-                    if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
-                        if (root.dragging) {
-                            root.dragging = false;
-                            root.tab-drag-ended(root.drag-armed-group, root.drag-armed-child, root.drag-x, root.drag-y);
-                        } else if (cell.active) {
-                            root.toggle-drawer(cell.id);
-                        } else if (root.drawer-overlay-visible && root.drawer-overlay-drawer-id == cell.id) {
-                            root.drawer-overlay-visible = false;
-                            root.drawer-overlay-close-requested();
-                        } else {
-                            root.drawer-overlay-drawer-id = cell.id;
-                            root.drawer-overlay-x = cell.width < cell.height ? cell.x + cell.width : cell.x;
-                            root.drawer-overlay-y = cell.width < cell.height ? cell.y : cell.y + cell.height;
-                            root.drawer-overlay-opened(cell.id);
-                            root.drawer-overlay-visible = true;
-                        }
-                    }
-                }
+            // Folds on the release: folding moves the rail from under a drag.
+            rail-touch := PaneDragArea {
+                mouse-cursor: self.dragging ? MouseCursor.grabbing : MouseCursor.pointer;
+                origin: root.absolute-position;
+                tapped => { root.event({ kind: PaneEventKind.toggle-drawer, id: cell.id }); }
+                dragged(x, y) => { root.drag(cell.id, -1, cell.title, x, y); }
+                dropped => { root.end-drag(PaneEventKind.drag-end); }
+                cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
             }
 
             convert-tabs-touch := TouchArea {
@@ -569,7 +637,7 @@ export component PaneHost inherits Rectangle {
                 y: 0;
                 width: 12px;
                 height: 12px;
-                clicked => { root.convert-group(cell.id); }
+                clicked => { root.event({ kind: PaneEventKind.convert-group, id: cell.id }); }
                 Icon {
                     source: TablerIcons.switch-horizontal;
                     colorize: convert-tabs-touch.has-hover ? Tokens.text-primary : Tokens.on(Ground.raised).text-secondary;
@@ -582,15 +650,14 @@ export component PaneHost inherits Rectangle {
         }
     }
 
-    if root.dragging && root.drop-zone != "": Rectangle {
-        x: root.drop-hl-x;
-        y: root.drop-hl-y;
-        width: root.drop-hl-w;
-        height: root.drop-hl-h;
+    if root.status.drop.shown: Rectangle {
+        x: root.status.drop.x;
+        y: root.status.drop.y;
+        width: root.status.drop.width;
+        height: root.status.drop.height;
         z: 998;
-        background: transparent;
         border-width: Tokens.border-width * 3;
-        border-color: root.drop-zone == "center" ? Tokens.accent-hover : Tokens.accent;
+        border-color: root.status.drop.joins ? Tokens.accent-hover : Tokens.accent;
     }
 
     if root.dragging: Raised {

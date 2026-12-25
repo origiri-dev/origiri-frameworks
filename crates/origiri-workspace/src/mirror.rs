@@ -1,0 +1,63 @@
+//! A second window of the same component that shows and does what the first
+//! one does.
+//!
+//! In Slint a component's properties and globals belong to one window. A pane
+//! in a window of its own needs the app's state all the same, so the second
+//! window's properties follow the first one's and the other way round, and what
+//! the user does in it calls the first one's callbacks. The app talks to its
+//! main window only.
+//!
+//! `origiri_build::compile_mirrored` writes the function that lists the
+//! properties and callbacks of an app's component.
+
+use slint::private_unstable_api::re_exports::ChangeTracker;
+use slint::{ComponentHandle, Weak};
+
+/// Keeps two windows the same for as long as it lives.
+pub struct Mirror<C: ComponentHandle> {
+    main: Weak<C>,
+    other: Weak<C>,
+    trackers: Vec<ChangeTracker>,
+}
+
+impl<C: ComponentHandle + 'static> Mirror<C> {
+    pub fn new(main: &C, other: &C) -> Self {
+        Self {
+            main: main.as_weak(),
+            other: other.as_weak(),
+            trackers: Vec::new(),
+        }
+    }
+
+    /// Gives the other window the main one's value of a property, and keeps the
+    /// two equal.
+    pub fn property<T: Default + PartialEq + Clone + 'static>(&mut self, get: fn(&C) -> T, set: fn(&C, T)) {
+        if let (Some(main), Some(other)) = (self.main.upgrade(), self.other.upgrade()) {
+            set(&other, get(&main));
+        }
+        self.follow(self.main.clone(), self.other.clone(), get, set);
+        self.follow(self.other.clone(), self.main.clone(), get, set);
+    }
+
+    fn follow<T: Default + PartialEq + Clone + 'static>(
+        &mut self,
+        from: Weak<C>,
+        to: Weak<C>,
+        get: fn(&C) -> T,
+        set: fn(&C, T),
+    ) {
+        let tracker = ChangeTracker::default();
+        tracker.init(
+            (from, to),
+            move |(from, _)| from.upgrade().map(|from| get(&from)).unwrap_or_default(),
+            move |(from, to), value| {
+                if let (Some(_), Some(to)) = (from.upgrade(), to.upgrade())
+                    && get(&to) != *value
+                {
+                    set(&to, value.clone());
+                }
+            },
+        );
+        self.trackers.push(tracker);
+    }
+}

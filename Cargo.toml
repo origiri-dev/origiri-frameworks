@@ -16,6 +16,7 @@ members = [
   "crates/origiri-theme",
   "crates/origiri-viewport",
   "crates/origiri-windows",
+  "crates/origiri-workspace",
   "views/calendar",
   "views/explorer",
   "views/installer",
@@ -65,6 +66,7 @@ origiri-theme         = { path = "crates/origiri-theme" }
 origiri-timeline      = { path = "views/timeline" }
 origiri-viewport      = { path = "crates/origiri-viewport" }
 origiri-windows       = { path = "crates/origiri-windows" }
+origiri-workspace     = { path = "crates/origiri-workspace" }
 
 # --- Slint ---
 slint = { version = "1.19", default-features = false, features = [

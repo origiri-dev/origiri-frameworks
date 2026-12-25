@@ -70,6 +70,25 @@ impl PaneNode {
         matches!(self, PaneNode::Tabs { .. } | PaneNode::Drawer { .. })
     }
 
+    /// How many children a tabs or drawer group has.
+    pub fn group_len(&self) -> Option<usize> {
+        match self {
+            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => Some(children.len()),
+            _ => None,
+        }
+    }
+
+    /// How many panes there are in it.
+    pub fn pane_count(&self) -> usize {
+        match self {
+            PaneNode::Split { children, .. } => children.iter().map(|c| c.node.pane_count()).sum(),
+            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+                children.iter().map(|c| c.node.pane_count()).sum()
+            }
+            PaneNode::Pane { .. } => 1,
+        }
+    }
+
     /// Recursively max ID in the tree
     pub fn max_id(&self) -> i32 {
         let current = self.id().unwrap_or(0);

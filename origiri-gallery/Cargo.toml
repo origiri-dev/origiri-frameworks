@@ -21,6 +21,7 @@ origiri-theme    = { workspace = true, features = ["system"] }
 origiri-settings = { workspace = true }
 origiri-timeline = { workspace = true }
 origiri-viewport = { workspace = true }
+origiri-workspace = { workspace = true }
 origiri-windows  = { workspace = true, features = ["backdrop"] }
 
 # --- Crates.io ---

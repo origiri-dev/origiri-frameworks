@@ -20,3 +20,4 @@ pub mod layout;
 pub mod outline;
 pub mod pane_tree;
 pub mod registry;
+pub mod workspace;
