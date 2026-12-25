@@ -185,10 +185,24 @@ pub fn richtext_ui_dir() -> Option<PathBuf> {
     )
 }
 
+/// Returns the path to the `@origiri-settings` Slint UI library directory,
+/// or `None` if unavailable.
+pub fn settings_ui_dir() -> Option<PathBuf> {
+    optional_ui_dir(
+        "DEP_ORIGIRI_SETTINGS_UI_DIR",
+        "../../views/settings/ui",
+        &[
+            "../views/settings/ui",
+            "../../views/settings/ui",
+            "../../../origiri-frameworks/views/settings/ui",
+        ],
+    )
+}
+
 /// Returns a HashMap mapping `"origiri"` and `"origiri-icons"` to their UI
 /// directory paths, plus `"origiri-mobile"`, `"origiri-keyboard"`,
-/// `"origiri-overlay"`, `"origiri-explorer"`, `"origiri-installer"`, and
-/// `"origiri-richtext"` when those are also available.
+/// `"origiri-overlay"`, `"origiri-explorer"`, `"origiri-installer"`,
+/// `"origiri-richtext"` and `"origiri-settings"` when those are also available.
 pub fn library_paths() -> HashMap<String, PathBuf> {
     let mut paths = HashMap::new();
     paths.insert("origiri".to_string(), ui_dir());
@@ -216,6 +230,9 @@ pub fn library_paths() -> HashMap<String, PathBuf> {
     }
     if let Some(richtext_dir) = richtext_ui_dir() {
         paths.insert("origiri-richtext".to_string(), richtext_dir);
+    }
+    if let Some(settings_dir) = settings_ui_dir() {
+        paths.insert("origiri-settings".to_string(), settings_dir);
     }
     paths
 }

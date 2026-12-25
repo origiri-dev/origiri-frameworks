@@ -1,0 +1,23 @@
+::id(spec-views-settings)
+::meta(
+  lang: en
+)
+
+=[ Settings parts ]
+
+`origiri-settings` (`views/settings`) holds the parts an app builds its settings screen from. It is not a screen: which settings there are, their order, and the file they are kept in differ from app to app and belong to the app.
+
+==[ The frame ]
+
+`SettingsFrame` has the search field and the list of sections on the left, and the app's pages beside them. Where it is narrow the list shows only icons, so a settings pane can be docked beside other panes.
+
+- A page is a column of `SettingRow`s, some under a `SettingGroup` heading. Labels and controls line up in two columns.
+- A section that is an editor of its own (keyboard shortcuts) is a view: it takes the place of the pages and brings its own search.
+
+==[ Search ]
+
+Searching shows the matching rows of all pages, whatever section is chosen, and choosing a section ends the search. A row is found by its label, its description and its keywords, by all the words typed, in any order. Headings without a matching row disappear.
+
+==[ The theme ]
+
+`ThemeChoice` is the user's theme in names, to store as it is and to bind to controls. Unknown names mean the default, so a file from another version loads. `LookPicker` shows each look as a picture in its own colors, for the mode in use.

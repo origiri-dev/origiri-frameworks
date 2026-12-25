@@ -1,0 +1,547 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Wash } from "@origiri/paint/wash.slint";
+import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
+import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
+import {
+    ActionIconButton, AdaptiveTextField, AdaptiveToggleGroup, ColorPickerPopup, ColorSwatchRow, SearchField, ToolTip,
+} from "@origiri/widgets.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// The parts an app builds its settings screen from. What settings there are,
+// in which order, and where they are kept is the app's own; see
+// `tmtroot/spec/views/settings.tmt`.
+
+// A page of settings, as the list on the left shows it.
+export struct SettingsSection {
+    id: string,
+    title: string,
+    icon: image,
+    // It is a view of its own (the shortcut editor), not a page of rows: it
+    // takes the place of the pages and is not searched.
+    is-view: bool,
+}
+
+// What the user searches the settings for. Every `SettingRow` looks here.
+export global SettingsSearch {
+    in-out property <string> text;
+    // Whether `words` is about what is searched for (`origiri_settings::matches`):
+    // Slint cannot look inside a string.
+    pure callback matches(words: string, text: string) -> bool;
+    out property <bool> active: root.text != "";
+}
+
+// Colors as text, written and read by the app.
+export global SettingsColor {
+    pure callback format(color) -> string;
+    // The color a text names, or the other one if it names none.
+    pure callback parse(string, color) -> color;
+}
+
+// The frame of a settings screen: the search field and the list of sections
+// on the left (only their icons where it is narrow), and the app's pages,
+// its children, beside them:
+//
+//   frame := SettingsFrame {
+//       sections: [...];
+//       if frame.shows-pages: SettingsPages {
+//           if frame.shows("look"): SettingsPage { title: "Appearance"; SettingRow { ... } }
+//       }
+//       if frame.shows-view("keys"): ShortcutsView { ... }
+//   }
+//
+// While the user searches, every page shows what matches, whatever section
+// is chosen.
+export component SettingsFrame inherits Rectangle {
+    in property <[SettingsSection]> sections: [];
+    in-out property <string> current;
+    // The user chose a section.
+    callback picked(string);
+
+    property <bool> current-is-view: root.current-index >= 0 && root.sections[root.current-index].is-view;
+    out property <bool> shows-pages: SettingsSearch.active || !root.current-is-view;
+
+    // Whether the page of a section is on show.
+    public pure function shows(id: string) -> bool {
+        SettingsSearch.active || root.current == id
+    }
+
+    // Whether a section that is a view is on show.
+    public pure function shows-view(id: string) -> bool {
+        !SettingsSearch.active && root.current == id
+    }
+
+    function pick(id: string) {
+        // Choosing a section ends the search.
+        SettingsSearch.text = "";
+        if (root.current != id) {
+            root.current = id;
+            root.picked(id);
+        }
+    }
+
+    property <bool> narrow: root.width < 560px;
+    property <length> pad: Tokens.spacing-small;
+    property <length> list-width: root.narrow ? Tokens.control-height + root.pad * 2 : 180px;
+
+    clip: true;
+
+    list := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: root.list-width;
+        height: 100%;
+        padding: root.pad;
+        spacing: Tokens.spacing-medium;
+
+        if !root.narrow: SearchField {
+            placeholder-text: "Search settings";
+            text <=> SettingsSearch.text;
+        }
+
+        if root.narrow: AdaptiveTextField {
+            icon: TablerIcons.search;
+            placeholder-text: "Search settings";
+            text <=> SettingsSearch.text;
+        }
+
+        sections-nav := NavigableFrame {
+            vertical-stretch: 1;
+            accessible-role: AccessibleRole.list;
+            count: root.sections.length;
+            current: root.current-index;
+            orientation: Orientation.vertical;
+            focus-ring-inset: true;
+            moved(index) => { root.pick(root.sections[index].id); }
+
+            VerticalLayout {
+                alignment: start;
+                spacing: Tokens.spacing-small / 2;
+
+                for section[i] in root.sections: row := Wash {
+                    property <bool> chosen: section.id == root.current && !SettingsSearch.active;
+                    ground: Ground.surface;
+                    selected: self.chosen;
+                    highlighted: touch.has-hover;
+                    height: Tokens.control-height;
+                    accessible-role: list-item;
+                    accessible-label: section.title;
+                    accessible-item-index: i;
+                    accessible-item-count: root.sections.length;
+                    accessible-item-selectable: true;
+                    accessible-item-selected: self.chosen;
+                    accessible-action-default => { root.pick(section.id); }
+
+                    property <bool> is-current: section.id == root.current;
+                    init => {
+                        if (self.is-current) {
+                            root.current-index = i;
+                        }
+                    }
+                    changed is-current => {
+                        if (self.is-current) {
+                            root.current-index = i;
+                        }
+                    }
+
+                    touch := TouchArea {
+                        mouse-cursor: pointer;
+                        pointer-event(event) => {
+                            if (event.kind == PointerEventKind.down) {
+                                sections-nav.focus-by-pointer();
+                            }
+                        }
+                        clicked => { root.pick(section.id); }
+                    }
+
+                    Icon {
+                        x: Tokens.spacing-medium;
+                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                        width: 16px;
+                        height: 16px;
+                        source: section.icon;
+                        colorize: row.chosen ? Tokens.accent : Tokens.on(Ground.surface).text-secondary;
+                    }
+
+                    if !root.narrow: Text {
+                        x: Tokens.spacing-medium + 16px + Tokens.spacing-medium;
+                        width: parent.width - self.x - Tokens.spacing-small;
+                        height: 100%;
+                        text: section.title;
+                        color: row.chosen ? Tokens.accent : Tokens.text-primary;
+                        font-size: Tokens.font-size-normal;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    if root.narrow: Tooltip {
+                        ToolTip { text: section.title; }
+                    }
+                }
+            }
+        }
+    }
+
+    property <int> current-index: -1;
+
+    VerticalSeparator {
+        x: root.list-width;
+        y: 0px;
+        height: 100%;
+    }
+
+    Rectangle {
+        x: root.list-width + Tokens.border-width;
+        y: 0px;
+        width: max(0px, root.width - self.x);
+        height: root.height;
+        clip: true;
+
+        @children
+    }
+}
+
+// The scrolling column the pages of a `SettingsFrame` sit in.
+export component SettingsPages inherits Rectangle {
+    // Lines longer than this are hard to follow from the label to the control.
+    property <length> readable-width: 640px;
+
+    width: 100%;
+    height: 100%;
+
+    Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: self.width;
+        content-height: column.preferred-height;
+
+        column := VerticalLayout {
+            x: 0px;
+            y: 0px;
+            width: min(root.width, root.readable-width);
+            padding: Tokens.spacing-large;
+            alignment: start;
+
+            pages := VerticalLayout {
+                alignment: start;
+
+                @children
+            }
+        }
+    }
+
+    if SettingsSearch.active && pages.preferred-height <= 0px: Text {
+        x: Tokens.spacing-large;
+        y: Tokens.spacing-large;
+        width: root.width - Tokens.spacing-large * 2;
+        text: "No settings match “" + SettingsSearch.text + "”.";
+        color: Tokens.on(Ground.surface).text-secondary;
+        font-size: Tokens.font-size-normal;
+        overflow: elide;
+    }
+}
+
+// Rows under a heading; gone, heading and all, when the search leaves none.
+component Headed inherits VerticalLayout {
+    in property <string> title;
+    in property <length> title-size;
+    in property <length> title-height;
+    property <bool> shown: rows.preferred-height > 0px;
+
+    alignment: start;
+
+    Rectangle {
+        height: root.shown ? root.title-height : 0px;
+        visible: root.shown;
+
+        Text {
+            x: 0px;
+            width: 100%;
+            height: 100%;
+            text: root.title;
+            color: Tokens.text-primary;
+            font-size: root.title-size;
+            font-weight: 700;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    rows := VerticalLayout {
+        alignment: start;
+
+        @children
+    }
+}
+
+// One section's settings: `SettingRow`s, and `SettingGroup`s of them.
+export component SettingsPage inherits Headed {
+    title-size: Tokens.font-size-large;
+    title-height: Tokens.control-height;
+
+    @children
+}
+
+// Settings of one kind under a heading of their own.
+export component SettingGroup inherits Headed {
+    title-size: Tokens.font-size-normal;
+    title-height: Tokens.control-height + Tokens.spacing-medium;
+
+    @children
+}
+
+// One setting: what it is on the left, its control (the children) in a
+// column of controls on the right. It is found by its label and by
+// `keywords`, other words for it that it does not show. A control lower than
+// a field (a check) sits in a `VerticalLayout { alignment: center; }`.
+export component SettingRow inherits Rectangle {
+    in property <string> label;
+    // A sentence where the label does not say enough.
+    in property <string> description: "";
+    in property <string> keywords: "";
+
+    property <bool> shown: !SettingsSearch.active
+        || SettingsSearch.matches(root.label + " " + root.description + " " + root.keywords, SettingsSearch.text);
+    property <length> label-width: min(200px, round(root.width * 0.4 / 1px) * 1px);
+
+    visible: root.shown;
+    height: root.shown ? max(Tokens.control-height, content.preferred-height) + Tokens.spacing-medium : 0px;
+    clip: !root.shown;
+
+    content := HorizontalLayout {
+        x: 0px;
+        y: Tokens.spacing-small;
+        width: parent.width;
+        height: self.preferred-height;
+        spacing: Tokens.spacing-large;
+
+        VerticalLayout {
+            width: root.label-width;
+            alignment: start;
+
+            // As high as a control, so both read as one line.
+            Text {
+                height: Tokens.control-height;
+                text: root.label;
+                color: Tokens.text-primary;
+                font-size: Tokens.font-size-normal;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            if root.description != "": Text {
+                text: root.description;
+                color: Tokens.on(Ground.surface).text-secondary;
+                font-size: Tokens.font-size-small;
+                wrap: word-wrap;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+
+            HorizontalLayout {
+                min-height: Tokens.control-height;
+                alignment: start;
+                spacing: Tokens.spacing-small;
+
+                @children
+            }
+        }
+    }
+}
+
+// A look the user can choose, with the colors its picture is drawn in.
+export struct LookOption {
+    id: string,
+    name: string,
+    background: color,
+    surface: color,
+    text: color,
+    accent: color,
+}
+
+// Picks a look by its picture: a card per look, as many to a row as fit.
+export component LookPicker inherits NavigableFrame {
+    in property <[LookOption]> looks: [];
+    in-out property <string> selected-id;
+    callback selected(string);
+
+    property <length> card-width: 116px;
+    property <length> card-height: 88px;
+    property <length> gap: Tokens.spacing-medium;
+    property <int> per-row: max(1, floor((root.width + root.gap) / (root.card-width + root.gap)));
+    property <int> selected-index: -1;
+
+    accessible-role: radio-group;
+    count: root.looks.length;
+    columns: root.per-row;
+    current: root.selected-index;
+    moved(index) => { root.pick(root.looks[index].id); }
+
+    horizontal-stretch: 1;
+    min-width: root.card-width;
+    preferred-width: 4 * root.card-width + 3 * root.gap;
+    height: ceil(root.looks.length / root.per-row) * (root.card-height + root.gap) - root.gap;
+
+    function pick(id: string) {
+        root.selected-id = id;
+        root.selected(id);
+    }
+
+    for look[i] in root.looks: card := Rectangle {
+        property <bool> chosen: look.id == root.selected-id;
+        x: Math.mod(i, root.per-row) * (root.card-width + root.gap);
+        y: floor(i / root.per-row) * (root.card-height + root.gap);
+        width: root.card-width;
+        height: root.card-height;
+        border-radius: Tokens.corner-radius-large;
+        border-width: self.chosen ? 2px : Tokens.border-width; // lint-allow: the chosen one is ringed at any border width
+        border-color: self.chosen ? Tokens.accent
+            : touch.has-hover ? Tokens.on(Ground.surface).border-hover
+            : Tokens.on(Ground.surface).border;
+        clip: true;
+        accessible-role: radio-button;
+        accessible-label: look.name;
+        accessible-checkable: true;
+        accessible-checked: self.chosen;
+        accessible-action-default => { root.pick(look.id); }
+
+        init => {
+            if (self.chosen) {
+                root.selected-index = i;
+            }
+        }
+        changed chosen => {
+            if (self.chosen) {
+                root.selected-index = i;
+            } else if (root.selected-index == i) {
+                root.selected-index = -1;
+            }
+        }
+
+        touch := TouchArea {
+            mouse-cursor: pointer;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    root.focus-by-pointer();
+                }
+            }
+            clicked => { root.pick(look.id); }
+        }
+
+        // The picture: a window with one pane, two lines and a button.
+        Rectangle {
+            x: 4px;
+            y: 4px;
+            width: parent.width - 8px;
+            height: 54px;
+            border-radius: Tokens.corner-radius;
+            background: look.background;
+
+            Rectangle {
+                x: 8px;
+                y: 8px;
+                width: parent.width - 16px;
+                height: parent.height - 8px;
+                background: look.surface;
+
+                Rectangle { x: 8px; y: 8px; width: 48px; height: 4px; background: look.text; }
+                Rectangle { x: 8px; y: 18px; width: 32px; height: 4px; background: look.text; opacity: 0.5; }
+                Rectangle { x: 8px; y: 30px; width: 24px; height: 8px; border-radius: 2px; background: look.accent; }
+            }
+        }
+
+        Text {
+            x: Tokens.spacing-small;
+            y: 60px;
+            width: parent.width - Tokens.spacing-small * 2;
+            height: parent.height - self.y;
+            text: look.name;
+            color: card.chosen ? Tokens.accent : Tokens.text-primary;
+            font-size: Tokens.font-size-small;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+// Opens the color picker below itself.
+component OtherColorButton inherits Rectangle {
+    in property <color> value;
+    callback accepted(color);
+
+    width: Tokens.control-height;
+    height: Tokens.control-height;
+
+    ActionIconButton {
+        ground: Ground.surface;
+        icon: TablerIcons.color-picker;
+        text: "Other Color...";
+        open: popup.is-open;
+        clicked => { popup.show(); }
+    }
+
+    popup := ColorPickerPopup {
+        x: 0px;
+        y: root.height;
+        selected-color: root.value;
+        hex-text: SettingsColor.format(self.selected-color);
+        hex-edited(text) => { self.selected-color = SettingsColor.parse(text, self.selected-color); }
+        color-accepted(color) => { root.accepted(color); }
+    }
+}
+
+// Picks the accent: the system's, the look's own, or a color (one of
+// `swatches`, or any from the color picker).
+export component AccentPicker inherits VerticalLayout {
+    // "system" | "look" | "custom"
+    in-out property <string> source: "look";
+    in-out property <color> color;
+    in property <[color]> swatches: [];
+    // The user chose; `source` and `color` say what.
+    callback changed-by-user();
+
+    alignment: start;
+    spacing: Tokens.spacing-medium;
+    horizontal-stretch: 1;
+
+    function use(color: color) {
+        root.source = "custom";
+        root.color = color;
+        root.changed-by-user();
+    }
+
+    HorizontalLayout {
+        alignment: start;
+
+        AdaptiveToggleGroup {
+            items: [{ id: "system", label: "System" }, { id: "look", label: "Theme" }, { id: "custom", label: "Custom" }];
+            selected-id <=> root.source;
+            selected => { root.changed-by-user(); }
+        }
+    }
+
+    if root.source == "custom": HorizontalLayout {
+        alignment: start;
+        spacing: Tokens.spacing-small;
+
+        VerticalLayout {
+            alignment: center;
+
+            ColorSwatchRow {
+                ground: Ground.surface;
+                columns: root.swatches.length;
+                swatches: root.swatches;
+                selected-color: root.color;
+                picked(i) => { root.use(root.swatches[i]); }
+            }
+        }
+
+        OtherColorButton {
+            value: root.color;
+            accepted(color) => { root.use(color); }
+        }
+    }
+}

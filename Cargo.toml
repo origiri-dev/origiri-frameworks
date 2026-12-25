@@ -24,6 +24,7 @@ members = [
   "views/overlay",
   "views/richtext",
   "views/richtext-flow",
+  "views/settings",
   "views/shortcuts",
   "origiri-gallery",
 ]
@@ -54,6 +55,7 @@ origiri-panes         = { path = "crates/origiri-panes" }
 origiri-richtext      = { path = "views/richtext" }
 origiri-richtext-flow = { path = "views/richtext-flow" }
 origiri-selection     = { path = "crates/origiri-selection" }
+origiri-settings      = { path = "views/settings" }
 origiri-shortcuts     = { path = "crates/origiri-shortcuts" }
 origiri-shortcuts-view = { path = "views/shortcuts" }
 origiri-theme         = { path = "crates/origiri-theme" }

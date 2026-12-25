@@ -1,0 +1,198 @@
+SettingsFrameSpecimen::frame SettingsFrame (0, 0) 760x520
+#1  (0, 0) 760x520
+SettingsFrame::list VerticalLayout (0, 0) 180x520 layout=VerticalLayout
+SearchField#1 SearchField (4, 4) 172x28
+SearchField::touch TouchArea (4, 4) 172x28
+HorizontalLayout#1 HorizontalLayout (4, 4) 172x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (12, 4) 16x28
+SearchField::search-icon Icon (13, 11) 14x14 role=Image
+SearchField::entry TextEntry (32, 4) 140x28
+#2  (32, 4) 0x0
+TextEntry::placeholder Text (32, 4) 140x28 role=Text label="Search settings"
+TextEntry::input TextInput (32, 4) 140x28 role=TextInput label="Search settings"
+SettingsFrame::sections-nav NavigableFrame (4, 40) 172x476 role=List
+NavigableFrame::nav Navigable (4, 40) 172x476
+VerticalLayout#1 VerticalLayout (4, 40) 172x476 layout=VerticalLayout
+SettingsFrame::row Wash (4, 40) 172x28 role=ListItem label="Appearance"
+SettingsFrame::touch TouchArea (4, 40) 172x28
+Icon#1 Icon (12, 46) 16x16 role=Image
+Text#1 Text (36, 40) 136x28 role=Text label="Appearance"
+SettingsFrame::row Wash (4, 70) 172x28 role=ListItem label="Files"
+SettingsFrame::touch TouchArea (4, 70) 172x28
+Icon#2 Icon (12, 76) 16x16 role=Image
+Text#2 Text (36, 70) 136x28 role=Text label="Files"
+SettingsFrame::row Wash (4, 100) 172x28 role=ListItem label="Shortcuts"
+SettingsFrame::touch TouchArea (4, 100) 172x28
+Icon#3 Icon (12, 106) 16x16 role=Image
+Text#3 Text (36, 100) 136x28 role=Text label="Shortcuts"
+#3  (4, 40) 0x0
+VerticalSeparator#1 VerticalSeparator (180, 0) 1x520
+Rectangle#2 Rectangle (181, 0) 579x520
+#4  (181, 0) 579x520
+SettingsPages#1 SettingsPages (181, 0) 579x520
+Flickable#1 Flickable (181, 0) 579x520
+#5  (181, 0) 579x468
+SettingsPages::column VerticalLayout (181, 0) 579x468 layout=VerticalLayout
+SettingsPages::pages VerticalLayout (197, 16) 547x436 layout=VerticalLayout
+SettingsPage#1 SettingsPage (197, 16) 547x436 layout=VerticalLayout
+#6  (197, 16) 0x0
+Rectangle#3 Rectangle (197, 16) 547x28
+Text#4 Text (197, 16) 547x28 role=Text label="Appearance"
+Headed::rows VerticalLayout (197, 44) 547x408 layout=VerticalLayout
+#7  (197, 44) 0x0
+SettingRow#1 SettingRow (197, 44) 547x192
+#8  (197, 44) 547x192
+SettingRow::content HorizontalLayout (197, 48) 547x184 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (197, 48) 200x184 layout=VerticalLayout
+Text#5 Text (197, 48) 200x28 role=Text label="Look"
+VerticalLayout#3 VerticalLayout (413, 48) 331x184 layout=VerticalLayout
+HorizontalLayout#2 HorizontalLayout (413, 48) 331x184 layout=HorizontalLayout
+LookPicker#1 LookPicker (413, 48) 331x184 role=RadioGroup
+NavigableFrame::nav Navigable (413, 48) 331x184
+LookPicker::card Rectangle (413, 48) 116x88 role=RadioButton label="System"
+#9  (413, 48) 116x88
+LookPicker::touch TouchArea (413, 48) 116x88
+Rectangle#4 Rectangle (417, 52) 108x54
+Rectangle#5 Rectangle (425, 60) 92x46
+Rectangle#6 Rectangle (433, 68) 48x4
+#10  (433, 78) 32x4 opacity=0.5
+Rectangle#7 Rectangle (433, 78) 32x4 opacity=0.5
+Rectangle#8 Rectangle (433, 90) 24x8
+Text#6 Text (417, 108) 108x28 role=Text label="System"
+LookPicker::card Rectangle (537, 48) 116x88 role=RadioButton label="Origiri"
+#11  (537, 48) 116x88
+LookPicker::touch TouchArea (537, 48) 116x88
+Rectangle#9 Rectangle (541, 52) 108x54
+Rectangle#10 Rectangle (549, 60) 92x46
+Rectangle#11 Rectangle (557, 68) 48x4
+#12  (557, 78) 32x4 opacity=0.5
+Rectangle#12 Rectangle (557, 78) 32x4 opacity=0.5
+Rectangle#13 Rectangle (557, 90) 24x8
+Text#7 Text (541, 108) 108x28 role=Text label="Origiri"
+LookPicker::card Rectangle (413, 144) 116x88 role=RadioButton label="Blender"
+#13  (413, 144) 116x88
+LookPicker::touch TouchArea (413, 144) 116x88
+Rectangle#14 Rectangle (417, 148) 108x54
+Rectangle#15 Rectangle (425, 156) 92x46
+Rectangle#16 Rectangle (433, 164) 48x4
+#14  (433, 174) 32x4 opacity=0.5
+Rectangle#17 Rectangle (433, 174) 32x4 opacity=0.5
+Rectangle#18 Rectangle (433, 186) 24x8
+Text#8 Text (417, 204) 108x28 role=Text label="Blender"
+LookPicker::card Rectangle (537, 144) 116x88 role=RadioButton label="Paper"
+#15  (537, 144) 116x88
+LookPicker::touch TouchArea (537, 144) 116x88
+Rectangle#19 Rectangle (541, 148) 108x54
+Rectangle#20 Rectangle (549, 156) 92x46
+Rectangle#21 Rectangle (557, 164) 48x4
+#16  (557, 174) 32x4 opacity=0.5
+Rectangle#22 Rectangle (557, 174) 32x4 opacity=0.5
+Rectangle#23 Rectangle (557, 186) 24x8
+Text#9 Text (541, 204) 108x28 role=Text label="Paper"
+#17  (413, 48) 0x0
+#18  (197, 44) 0x0
+SettingRow#2 SettingRow (197, 236) 547x72
+#19  (197, 236) 547x72
+SettingRow::content HorizontalLayout (197, 240) 547x64 layout=HorizontalLayout
+VerticalLayout#4 VerticalLayout (197, 240) 200x64 layout=VerticalLayout
+Text#10 Text (197, 240) 200x28 role=Text label="Accent"
+VerticalLayout#5 VerticalLayout (413, 240) 331x64 layout=VerticalLayout
+HorizontalLayout#3 HorizontalLayout (413, 240) 331x64 layout=HorizontalLayout
+AccentPicker#1 AccentPicker (413, 240) 207x64
+HorizontalLayout#4 HorizontalLayout (413, 240) 207x28 layout=HorizontalLayout
+AdaptiveToggleGroup#1 AdaptiveToggleGroup (413, 240) 207x28
+#20  (516.5, 254) 0x0
+#21  (516.5, 254) 0x0
+#22  (516.5, 254) 0x0
+#23  (413, 240) 0x0
+AdaptiveToggleGroup::toggle ToggleGroup (413, 240) 207x28 role=RadioGroup
+NavigableFrame::nav Navigable (413, 240) 207x28
+ToggleGroup::raised Raised (548, 242) 70x24
+ToggleGroup::segments GridLayout (413, 240) 207x28 layout=GridLayout
+ToggleGroup::item-btn Wash (415, 242) 68x24 role=RadioButton label="System"
+#24  (415, 242) 68x24
+HorizontalLayout#5 HorizontalLayout (415, 242) 68x24 layout=HorizontalLayout
+Text#11 Text (423, 242) 52x24 role=Text label="System"
+ToggleGroup::item-touch TouchArea (415, 242) 68x24
+ToggleGroup::item-btn Wash (483, 242) 65x24 role=RadioButton label="Theme"
+#25  (483, 242) 65x24
+HorizontalLayout#6 HorizontalLayout (483, 242) 65x24 layout=HorizontalLayout
+Text#12 Text (491, 242) 49x24 role=Text label="Theme"
+ToggleGroup::item-touch TouchArea (483, 242) 65x24
+ToggleGroup::item-btn Wash (548, 242) 70x24 role=RadioButton label="Custom"
+#26  (548, 242) 70x24
+HorizontalLayout#7 HorizontalLayout (548, 242) 70x24 layout=HorizontalLayout
+Text#13 Text (556, 242) 54x24 role=Text label="Custom"
+ToggleGroup::item-touch TouchArea (548, 242) 70x24
+#27  (413, 240) 0x0
+HorizontalLayout#8 HorizontalLayout (413, 276) 207x28 layout=HorizontalLayout
+VerticalLayout#6 VerticalLayout (413, 276) 122x28 layout=VerticalLayout
+ColorSwatchRow#1 ColorSwatchRow (413, 277) 122x26 role=RadioGroup
+ColorSwatchRow::nav Navigable (413, 277) 122x26
+ColorSwatchRow::swatch-flow FlexboxLayout (413, 277) 122x26 layout=FlexboxLayout
+Rectangle#24 Rectangle (413, 277) 26x26 role=RadioButton label="Color 1"
+ColorSwatchRow::swatch-touch TouchArea (413, 277) 26x26
+Rectangle#25 Rectangle (445, 277) 26x26 role=RadioButton label="Color 2"
+ColorSwatchRow::swatch-touch TouchArea (445, 277) 26x26
+Rectangle#26 Rectangle (477, 277) 26x26 role=RadioButton label="Color 3"
+Rectangle#27 Rectangle (474, 274) 32x32
+ColorSwatchRow::swatch-touch TouchArea (477, 277) 26x26
+Rectangle#28 Rectangle (509, 277) 26x26 role=RadioButton label="Color 4"
+ColorSwatchRow::swatch-touch TouchArea (509, 277) 26x26
+#28  (413, 277) 0x0
+OtherColorButton#1 OtherColorButton (539, 276) 28x28
+ActionIconButton#1 ActionIconButton (539, 276) 28x28 role=Button label="Other Color..."
+ActionIconButton::frame PressableWash (539, 276) 28x28
+PressableWash::press Pressable (539, 276) 28x28
+Pressable::touch TouchArea (539, 276) 28x28
+ActionIconButton::glyph Icon (545, 282) 16x16 role=Image
+#29  (539, 276) 28x28
+#30  (539, 276) 0x0
+SettingGroup#1 SettingGroup (197, 308) 547x144 layout=VerticalLayout
+#31  (197, 308) 0x0
+Rectangle#29 Rectangle (197, 308) 547x36
+Text#14 Text (197, 308) 547x36 role=Text label="Shape"
+Headed::rows VerticalLayout (197, 344) 547x108 layout=VerticalLayout
+#32  (197, 344) 0x0
+SettingRow#3 SettingRow (197, 344) 547x72
+#33  (197, 344) 547x72
+SettingRow::content HorizontalLayout (197, 348) 547x64 layout=HorizontalLayout
+VerticalLayout#7 VerticalLayout (197, 348) 200x64 layout=VerticalLayout
+Text#15 Text (197, 348) 200x28 role=Text label="Corners"
+Text#16 Text (197, 376) 200x36 role=Text label="How round buttons and panes are."
+VerticalLayout#8 VerticalLayout (413, 348) 331x64 layout=VerticalLayout
+HorizontalLayout#9 HorizontalLayout (413, 348) 331x28 layout=HorizontalLayout
+ToggleGroup#1 ToggleGroup (413, 348) 133x28 role=RadioGroup
+NavigableFrame::nav Navigable (413, 348) 133x28
+ToggleGroup::raised Raised (481, 350) 63x24
+ToggleGroup::segments GridLayout (413, 348) 133x28 layout=GridLayout
+ToggleGroup::item-btn Wash (415, 350) 66x24 role=RadioButton label="Square"
+#34  (415, 350) 66x24
+HorizontalLayout#10 HorizontalLayout (415, 350) 66x24 layout=HorizontalLayout
+Text#17 Text (423, 350) 50x24 role=Text label="Square"
+ToggleGroup::item-touch TouchArea (415, 350) 66x24
+ToggleGroup::item-btn Wash (481, 350) 63x24 role=RadioButton label="Round"
+#35  (481, 350) 63x24
+HorizontalLayout#11 HorizontalLayout (481, 350) 63x24 layout=HorizontalLayout
+Text#18 Text (489, 350) 47x24 role=Text label="Round"
+ToggleGroup::item-touch TouchArea (481, 350) 63x24
+#36  (413, 348) 0x0
+#37  (197, 344) 0x0
+SettingRow#4 SettingRow (197, 416) 547x36
+#38  (197, 416) 547x36
+SettingRow::content HorizontalLayout (197, 420) 547x28 layout=HorizontalLayout
+VerticalLayout#9 VerticalLayout (197, 420) 200x28 layout=VerticalLayout
+Text#19 Text (197, 420) 200x28 role=Text label="Motion"
+VerticalLayout#10 VerticalLayout (413, 420) 331x28 layout=VerticalLayout
+HorizontalLayout#12 HorizontalLayout (413, 420) 331x28 layout=HorizontalLayout
+VerticalLayout#11 VerticalLayout (413, 420) 85x28 layout=VerticalLayout
+LabeledCheckBox#1 LabeledCheckBox (413, 422) 85x24 role=Checkbox label="Animate"
+LabeledCheckBox::control Pressable (413, 422) 85x24
+Pressable::touch TouchArea (413, 422) 85x24
+LabeledCheckBox::layout HorizontalLayout (413, 422) 85x24 layout=HorizontalLayout
+VerticalLayout#12 VerticalLayout (413, 422) 18x24 layout=VerticalLayout
+LabeledCheckBox::box CheckFace (413, 425) 18x18
+CheckMark#1 CheckMark (413, 425) 18x18
+Text#20 Text (439, 422) 59x24 role=Text label="Animate"
+#39  (413, 422) 0x0
+focus order: TextEntry::input -> NavigableFrame::nav

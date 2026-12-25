@@ -17,6 +17,7 @@ origiri-panes    = { workspace = true }
 origiri-richtext = { workspace = true }
 origiri-richtext-flow = { workspace = true }
 origiri-theme    = { workspace = true, features = ["system"] }
+origiri-settings = { workspace = true }
 origiri-viewport = { workspace = true }
 origiri-windows  = { workspace = true, features = ["backdrop"] }
 

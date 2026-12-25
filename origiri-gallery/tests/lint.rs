@@ -23,6 +23,7 @@ fn slint_sources() {
             "views/installer/ui",
             "views/overlay/ui",
             "views/richtext/ui",
+            "views/settings/ui",
         ])
         .rule(
             rules::LengthLiterals::new(

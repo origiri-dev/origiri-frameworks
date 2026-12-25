@@ -645,6 +645,38 @@ fn explorer_specimens() {
         .assert_clean();
 }
 
+/// The origiri-settings suite: the parts of a settings screen under origiri's
+/// dark and light themes across desktop scale factors.
+#[test]
+fn settings_specimens() {
+    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let library_paths = origiri_build::library_paths();
+    let widgets = origiri_hyohon_lint::exported_components(
+        &workspace_root.join("views/settings/ui/settings.slint"),
+        &library_paths,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+
+    Hyohon::new(workspace_root)
+        .library_paths(library_paths)
+        .specimens("views/settings/specimens")
+        .conditions(
+            Matrix::new()
+                .axis(OrigiriTheme::light_and_dark())
+                .axis(Scale::of([1.0, 1.25, 1.5, 2.0])),
+        )
+        .probes(Interaction::all())
+        .observe_all(observe::Standard::default())
+        .observe(observe::Coverage::new(widgets))
+        .golden(
+            "origiri-gallery/tests/specimens-settings",
+            env!("CARGO_TARGET_TMPDIR"),
+        )
+        .baseline("origiri-gallery/tests/hyohon-settings.baseline")
+        .run()
+        .assert_clean();
+}
+
 /// The origiri-installer suite: `InstallerView` specimens under origiri's dark
 /// and light themes across desktop scale factors.
 #[test]

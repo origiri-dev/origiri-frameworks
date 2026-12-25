@@ -3354,6 +3354,7 @@ dependencies = [
  "origiri-panes",
  "origiri-richtext",
  "origiri-richtext-flow",
+ "origiri-settings",
  "origiri-theme",
  "origiri-viewport",
  "origiri-windows",
@@ -3451,6 +3452,15 @@ version = "0.1.0"
 [[package]]
 name = "origiri-selection"
 version = "0.1.0"
+
+[[package]]
+name = "origiri-settings"
+version = "0.1.0"
+dependencies = [
+ "origiri-theme",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "origiri-shortcuts"

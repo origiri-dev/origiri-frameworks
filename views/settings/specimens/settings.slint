@@ -1,0 +1,103 @@
+// Specimens for the parts of a settings screen (run by origiri-hyohon).
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { LabeledCheckBox, NumberInput, ToggleGroup } from "@origiri/widgets.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import {
+    AccentPicker, LookPicker, SettingGroup, SettingRow, SettingsFrame, SettingsPage, SettingsPages,
+} from "../ui/settings.slint";
+
+export { Tokens }
+
+export component SettingsFrameSpecimen inherits Window {
+    preferred-width: 760px;
+    preferred-height: 520px;
+    background: Tokens.layer;
+
+    frame := SettingsFrame {
+        width: 100%;
+        height: 100%;
+        current: "look";
+        sections: [
+            { id: "look", title: "Appearance", icon: TablerIcons.palette },
+            { id: "files", title: "Files", icon: TablerIcons.file },
+            { id: "keys", title: "Shortcuts", icon: TablerIcons.keyboard, is-view: true },
+        ];
+
+        if frame.shows-pages: SettingsPages {
+            if frame.shows("look"): SettingsPage {
+                title: "Appearance";
+
+                SettingRow {
+                    label: "Look";
+
+                    LookPicker {
+                        selected-id: "b";
+                        looks: [
+                            { id: "a", name: "System", background: #0c0c0c, surface: #0c0c0c, text: #e7e7e7, accent: #ffb690 },
+                            { id: "b", name: "Origiri", background: #070908, surface: #1c221e, text: #f4f5f3, accent: #d43838 },
+                            { id: "c", name: "Blender", background: #181818, surface: #303030, text: #e6e6e6, accent: #4772b3 },
+                            { id: "d", name: "Paper", background: #e8e8e8, surface: #ffffff, text: #222222, accent: #4772b3 },
+                        ];
+                    }
+                }
+
+                SettingRow {
+                    label: "Accent";
+
+                    AccentPicker {
+                        source: "custom";
+                        color: #10b981;
+                        swatches: [#d43838, #ed8e26, #10b981, #4772b3];
+                    }
+                }
+
+                SettingGroup {
+                    title: "Shape";
+
+                    SettingRow {
+                        label: "Corners";
+                        description: "How round buttons and panes are.";
+
+                        ToggleGroup {
+                            items: [{ id: "a", label: "Square" }, { id: "b", label: "Round" }];
+                            selected-id: "b";
+                        }
+                    }
+
+                    SettingRow {
+                        label: "Motion";
+
+                        VerticalLayout {
+                            alignment: center;
+
+                            LabeledCheckBox {
+                                text: "Animate";
+                                checked: true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if frame.shows("files"): SettingsPage {
+                title: "Files";
+
+                SettingRow {
+                    label: "Autosave";
+
+                    NumberInput {
+                        accessible-label: "Autosave";
+                        value: 1;
+                        suffix: "min";
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component SettingsFrameNarrow inherits SettingsFrameSpecimen {
+    preferred-width: 420px;
+    preferred-height: 640px;
+}

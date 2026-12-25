@@ -1,0 +1,16 @@
+[package]
+name                   = "origiri-settings"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+# Exposes `ui/` to the consuming app's Slint build as
+# `DEP_ORIGIRI_SETTINGS_UI_DIR` (same mechanism `origiri-explorer` uses).
+links = "origiri_settings"
+build = "build.rs"
+
+[dependencies]
+origiri-theme = { workspace = true }
+serde         = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
