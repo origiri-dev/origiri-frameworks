@@ -1,0 +1,374 @@
+// Key frames on a timeline, as a sheet of rows or as curves. It draws what
+// `origiri-keyframes`' `KeyframeEditor::view()` says and reports the
+// pointer as it happens: what a press means, what is under it and what a
+// drag does is the model's.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import {
+    Playhead,
+    TimeGrid,
+    TimeRangeBar,
+    TimeRuler,
+    TimeTick,
+    TrackHeader,
+} from "@origiri-timeline/timeline.slint";
+
+export { TimeTick }
+
+// How a key goes on: it stays, runs straight or curves. `summary` stands for
+// several tracks' keys at one time.
+export enum KeyframeShape {
+    hold,
+    linear,
+    bezier,
+    event,
+    summary,
+}
+
+// `color` is one of the track colors, -1 for a row or key that sums up
+// several tracks.
+export struct KeyframeRow {
+    index: int,
+    y: length,
+    label: string,
+    depth: int,
+    folds: bool,
+    folded: bool,
+    selected: bool,
+    color: int,
+}
+
+export struct KeyframeKey {
+    x: length,
+    y: length,
+    shape: KeyframeShape,
+    color: int,
+    selected: bool,
+}
+
+export struct KeyframeCurve {
+    // An SVG path in pixels of the lanes.
+    path: string,
+    color: int,
+}
+
+export struct KeyframeHandle {
+    x: length,
+    y: length,
+}
+
+export struct KeyframeValueTick {
+    y: length,
+    label: string,
+}
+
+export struct KeyframeData {
+    curves-mode: bool,
+    ticks: [TimeTick],
+    value-ticks: [KeyframeValueTick],
+    rows: [KeyframeRow],
+    keys: [KeyframeKey],
+    curves: [KeyframeCurve],
+    handles: [KeyframeHandle],
+    handle-lines: string,
+    content-start: length,
+    content-end: length,
+    has-playhead: bool,
+    playhead: length,
+    has-span: bool,
+    span-start: length,
+    span-end: length,
+    has-marquee: bool,
+    marquee-x: length,
+    marquee-y: length,
+    marquee-width: length,
+    marquee-height: length,
+    range-start: float,
+    range-size: float,
+}
+
+global KeyframePalette {
+    // Tracks are told apart by the theme's own colors. The accent is left to
+    // the selection and the playhead.
+    public pure function track(index: int) -> color {
+        if (index < 0) {
+            return Tokens.on(Ground.background).text-secondary;
+        }
+        let n = Math.mod(index, 4);
+        return n == 1 ? Tokens.destructive : n == 2 ? Tokens.success : n == 3 ? Tokens.warning : Tokens.text-primary;
+    }
+}
+
+component KeyMark inherits Rectangle {
+    in property <KeyframeKey> key;
+
+    property <color> fill: root.key.selected ? Tokens.accent : KeyframePalette.track(root.key.color);
+    property <color> edge: root.key.selected ? Tokens.text-primary : Tokens.background;
+
+    width: 13px;
+    height: 13px;
+    x: round(root.key.x / 1px) * 1px - 6px;
+    y: round(root.key.y / 1px) * 1px - 6px;
+
+    if root.key.shape == KeyframeShape.hold || root.key.shape == KeyframeShape.bezier: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: 11px;
+        height: 11px;
+        border-radius: root.key.shape == KeyframeShape.bezier ? 5px : 1px;
+        border-width: Tokens.border-width;
+        border-color: root.edge;
+        background: root.fill;
+    }
+
+    if root.key.shape != KeyframeShape.hold && root.key.shape != KeyframeShape.bezier: Path {
+        width: 13px;
+        height: 13px;
+        viewbox-width: 13;
+        viewbox-height: 13;
+        commands: root.key.shape == KeyframeShape.event ? "M 1.5 2 L 11.5 2 L 6.5 11.5 Z" : "M 6.5 0.5 L 12.5 6.5 L 6.5 12.5 L 0.5 6.5 Z";
+        fill: root.fill;
+        stroke: root.edge;
+        stroke-width: Tokens.border-width;
+    }
+}
+
+export component KeyframeView inherits Rectangle {
+    in property <KeyframeData> data;
+    in property <length> header-width: 180px;
+    // Shown instead of the lanes' content when there is no track.
+    in property <string> placeholder: "";
+    out property <length> row-height: Tokens.target-min;
+
+    // The lanes' size: hand it to `KeyframeEditor::set_size`.
+    callback resized(length, length);
+
+    // The pointer on the lanes; `middle` is the middle button.
+    callback pressed(length, length, bool, KeyboardModifiers);
+    callback dragged(length, length, KeyboardModifiers);
+    callback released();
+    callback double-clicked(length, length);
+    // Position, horizontal and vertical distance.
+    callback wheel(length, length, length, length, KeyboardModifiers);
+
+    callback ruler-pressed(length, KeyboardModifiers);
+    callback row-clicked(int, KeyboardModifiers);
+    callback row-toggled(int);
+    callback rows-scrolled(length);
+    callback range-changed(float, float);
+
+    background: Tokens.background;
+    clip: true;
+    accessible-role: list;
+    accessible-label: "Key frames";
+
+    // Above the headers, beside the ruler.
+    corner := Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.header-width;
+        height: ruler.height;
+        background: Tokens.surface;
+
+        Rectangle {
+            y: parent.height - self.height;
+            height: Tokens.border-width;
+            background: Tokens.on(Ground.surface).border;
+        }
+    }
+
+    ruler := TimeRuler {
+        x: root.header-width;
+        y: 0px;
+        width: parent.width - self.x;
+        ticks: root.data.ticks;
+        has-playhead: root.data.has-playhead;
+        playhead: root.data.playhead;
+        has-span: root.data.has-span;
+        span-start: root.data.span-start;
+        span-end: root.data.span-end;
+        pressed(x, modifiers) => { root.ruler-pressed(x, modifiers); }
+        dragged(x, modifiers) => { root.dragged(x, 0px, modifiers); }
+        released => { root.released(); }
+    }
+
+    headers := Rectangle {
+        x: 0px;
+        y: ruler.height;
+        width: root.header-width;
+        height: parent.height - self.y;
+        background: Tokens.surface;
+        clip: true;
+
+        headers-touch := TouchArea {
+            scroll-event(event) => {
+                root.rows-scrolled(-event.delta-y);
+                accept
+            }
+
+            for row in root.data.rows: TrackHeader {
+                y: row.y;
+                height: root.row-height;
+                label: row.label;
+                depth: row.depth;
+                folds: row.folds;
+                folded: row.folded;
+                selected: row.selected;
+                has-marker: row.color >= 0;
+                marker: KeyframePalette.track(row.color);
+                clicked(modifiers) => { root.row-clicked(row.index, modifiers); }
+                toggled => { root.row-toggled(row.index); }
+            }
+        }
+
+        Rectangle {
+            x: parent.width - self.width;
+            width: Tokens.border-width;
+            background: Tokens.on(Ground.surface).border;
+        }
+    }
+
+    lanes := Rectangle {
+        x: root.header-width;
+        y: ruler.height;
+        width: max(0px, parent.width - self.x);
+        height: max(0px, parent.height - self.y - range.height);
+        clip: true;
+
+        init => { root.resized(self.width, self.height); }
+        changed width => { root.resized(self.width, self.height); }
+        changed height => { root.resized(self.width, self.height); }
+
+        TimeGrid {
+            ticks: root.data.ticks;
+            content-start: root.data.content-start;
+            content-end: root.data.content-end;
+        }
+
+        // The sheet's rows.
+        if !root.data.curves-mode: Rectangle {
+            for row in root.data.rows: Rectangle {
+                y: row.y;
+                height: root.row-height;
+                background: row.selected ? Tokens.on(Ground.background).accent-soft.with-alpha(0.35) : transparent;
+
+                Rectangle {
+                    y: parent.height - self.height;
+                    height: Tokens.border-width;
+                    background: Tokens.on(Ground.background).border;
+                }
+            }
+        }
+
+        // The curves over their value lines.
+        if root.data.curves-mode: Rectangle {
+            for tick in root.data.value-ticks: Rectangle {
+                y: round(tick.y / 1px) * 1px;
+                height: Tokens.border-width;
+                background: Tokens.on(Ground.background).border;
+            }
+
+            for curve in root.data.curves: Path {
+                width: 100%;
+                height: 100%;
+                viewbox-width: self.width / 1px;
+                viewbox-height: self.height / 1px;
+                commands: curve.path;
+                stroke: KeyframePalette.track(curve.color);
+                stroke-width: 2px;
+                clip: true;
+            }
+
+            for tick in root.data.value-ticks: Text {
+                x: Tokens.spacing-small;
+                y: round(tick.y / 1px) * 1px - self.height;
+                text: tick.label;
+                color: Tokens.on(Ground.background).text-secondary;
+                font-size: Tokens.font-size-small;
+            }
+
+            if root.data.handle-lines != "": Path {
+                width: 100%;
+                height: 100%;
+                viewbox-width: self.width / 1px;
+                viewbox-height: self.height / 1px;
+                commands: root.data.handle-lines;
+                stroke: Tokens.accent;
+                stroke-width: Tokens.border-width;
+                clip: true;
+            }
+        }
+
+        if root.data.has-playhead: Playhead {
+            at: root.data.playhead;
+        }
+
+        for key in root.data.keys: KeyMark {
+            key: key;
+        }
+
+        for handle in root.data.handles: Rectangle {
+            x: round(handle.x / 1px) * 1px - 4px;
+            y: round(handle.y / 1px) * 1px - 4px;
+            width: 9px;
+            height: 9px;
+            border-radius: 4px;
+            border-width: 2px; // lint-allow: a handle is a ring
+            border-color: Tokens.accent;
+            background: Tokens.background;
+        }
+
+        if root.data.has-marquee: Rectangle {
+            x: root.data.marquee-x;
+            y: root.data.marquee-y;
+            width: root.data.marquee-width;
+            height: root.data.marquee-height;
+            background: Tokens.on(Ground.background).selected.with-alpha(0.5);
+            border-width: Tokens.border-width;
+            border-color: Tokens.accent;
+        }
+
+        if root.data.rows.length == 0: Text {
+            x: Tokens.spacing-large;
+            width: max(0px, parent.width - self.x * 2);
+            height: parent.height;
+            text: root.placeholder;
+            color: Tokens.on(Ground.background).text-secondary;
+            font-size: Tokens.font-size-small;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+
+        lanes-touch := TouchArea {
+            property <bool> held: false;
+
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button != PointerEventButton.right) {
+                    self.held = true;
+                    root.pressed(self.mouse-x, self.mouse-y, event.button == PointerEventButton.middle, event.modifiers);
+                } else if (event.kind == PointerEventKind.move && self.held) {
+                    root.dragged(self.mouse-x, self.mouse-y, event.modifiers);
+                } else if (self.held && (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel)) {
+                    self.held = false;
+                    root.released();
+                }
+            }
+            double-clicked => { root.double-clicked(self.mouse-x, self.mouse-y); }
+            scroll-event(event) => {
+                root.wheel(self.mouse-x, self.mouse-y, event.delta-x, event.delta-y, event.modifiers);
+                accept
+            }
+        }
+    }
+
+    range := TimeRangeBar {
+        x: root.header-width;
+        y: parent.height - self.height;
+        width: parent.width - self.x;
+        start: root.data.range-start;
+        size: root.data.range-size;
+        changed(start, end) => { root.range-changed(start, end); }
+    }
+}

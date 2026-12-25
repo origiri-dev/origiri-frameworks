@@ -21,11 +21,13 @@ members = [
   "views/installer",
   "views/installer-msi",
   "views/keyboard",
+  "views/keyframes",
   "views/overlay",
   "views/richtext",
   "views/richtext-flow",
   "views/settings",
   "views/shortcuts",
+  "views/timeline",
   "origiri-gallery",
 ]
 
@@ -49,6 +51,7 @@ origiri-icons         = { path = "crates/origiri-icons" }
 origiri-installer     = { path = "views/installer" }
 origiri-installer-msi = { path = "views/installer-msi" }
 origiri-keyboard      = { path = "views/keyboard" }
+origiri-keyframes     = { path = "views/keyframes" }
 origiri-mobile        = { path = "crates/origiri-mobile" }
 origiri-overlay       = { path = "views/overlay" }
 origiri-panes         = { path = "crates/origiri-panes" }
@@ -59,6 +62,7 @@ origiri-settings      = { path = "views/settings" }
 origiri-shortcuts     = { path = "crates/origiri-shortcuts" }
 origiri-shortcuts-view = { path = "views/shortcuts" }
 origiri-theme         = { path = "crates/origiri-theme" }
+origiri-timeline      = { path = "views/timeline" }
 origiri-viewport      = { path = "crates/origiri-viewport" }
 origiri-windows       = { path = "crates/origiri-windows" }
 

@@ -677,6 +677,98 @@ fn settings_specimens() {
         .assert_clean();
 }
 
+/// The origiri-timeline suite: the shared timeline parts under origiri's dark
+/// and light themes across desktop scale factors.
+#[test]
+fn timeline_specimens() {
+    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let library_paths = origiri_build::library_paths();
+    let widgets = origiri_hyohon_lint::exported_components(
+        &workspace_root.join("views/timeline/ui/timeline.slint"),
+        &library_paths,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+
+    Hyohon::new(workspace_root)
+        .library_paths(library_paths)
+        .specimens("views/timeline/specimens")
+        .conditions(
+            Matrix::new()
+                .axis(OrigiriTheme::light_and_dark())
+                .axis(Scale::of([1.0, 1.25, 1.5, 2.0])),
+        )
+        .probes(Interaction::all())
+        .observe_all(observe::Standard {
+            accessibility: observe::Accessibility::default().pointer_only([
+                // Positions in time; the application has keys for the playhead.
+                "TimeRuler::ruler-touch",
+                // Scrolls and zooms, like a scroll bar.
+                "TimeRangeBar::range-touch",
+                // The header itself has the role and the action.
+                "TrackHeader::header-touch",
+                // Its `accessible-action-expand` does the same.
+                "TrackHeader::fold-touch",
+            ]),
+            ..observe::Standard::default()
+        })
+        .observe(observe::Coverage::new(widgets))
+        .golden(
+            "origiri-gallery/tests/specimens-timeline",
+            env!("CARGO_TARGET_TMPDIR"),
+        )
+        .baseline("origiri-gallery/tests/hyohon-timeline.baseline")
+        .run()
+        .assert_clean();
+}
+
+/// The origiri-keyframes suite: `KeyframeView` under origiri's dark
+/// and light themes across desktop scale factors.
+#[test]
+fn keyframes_specimens() {
+    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let library_paths = origiri_build::library_paths();
+    let widgets = origiri_hyohon_lint::exported_components(
+        &workspace_root.join("views/keyframes/ui/keyframes.slint"),
+        &library_paths,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+
+    Hyohon::new(workspace_root)
+        .library_paths(library_paths)
+        .specimens("views/keyframes/specimens")
+        .conditions(
+            Matrix::new()
+                .axis(OrigiriTheme::light_and_dark())
+                .axis(Scale::of([1.0, 1.25, 1.5, 2.0])),
+        )
+        .probes(Interaction::all())
+        .observe_all(observe::Standard {
+            accessibility: observe::Accessibility::default().pointer_only([
+                // Positions in time; the application has keys for the playhead.
+                "TimeRuler::ruler-touch",
+                // Scrolls and zooms, like a scroll bar.
+                "TimeRangeBar::range-touch",
+                // The header itself has the role and the action.
+                "TrackHeader::header-touch",
+                // Its `accessible-action-expand` does the same.
+                "TrackHeader::fold-touch",
+                // The canvas; the application has keys for the selected key frames.
+                "KeyframeView::lanes-touch",
+                // Scrolls the rows.
+                "KeyframeView::headers-touch",
+            ]),
+            ..observe::Standard::default()
+        })
+        .observe(observe::Coverage::new(widgets))
+        .golden(
+            "origiri-gallery/tests/specimens-keyframes",
+            env!("CARGO_TARGET_TMPDIR"),
+        )
+        .baseline("origiri-gallery/tests/hyohon-keyframes.baseline")
+        .run()
+        .assert_clean();
+}
+
 /// The origiri-installer suite: `InstallerView` specimens under origiri's dark
 /// and light themes across desktop scale factors.
 #[test]

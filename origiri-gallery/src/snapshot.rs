@@ -24,6 +24,7 @@ const TABS: &[(i32, &str)] = &[
     (5, "mobile"),
     (6, "settings"),
     (7, "keyboard"),
+    (12, "keyframes"),
 ];
 
 const NARROW_TABS: &[(i32, &str)] = &[

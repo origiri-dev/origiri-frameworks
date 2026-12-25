@@ -12,12 +12,14 @@ origiri          = { workspace = true }
 origiri-appearance = { workspace = true, features = ["system", "winit"] }
 origiri-explorer = { workspace = true }
 origiri-keyboard = { workspace = true }
+origiri-keyframes = { workspace = true }
 origiri-overlay  = { workspace = true }
 origiri-panes    = { workspace = true }
 origiri-richtext = { workspace = true }
 origiri-richtext-flow = { workspace = true }
 origiri-theme    = { workspace = true, features = ["system"] }
 origiri-settings = { workspace = true }
+origiri-timeline = { workspace = true }
 origiri-viewport = { workspace = true }
 origiri-windows  = { workspace = true, features = ["backdrop"] }
 

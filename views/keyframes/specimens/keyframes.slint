@@ -1,0 +1,115 @@
+// Specimens for KeyframeView (run by origiri-hyohon): the same three tracks
+// as a sheet and as curves, and an empty timeline.
+
+import { Tokens } from "@origiri/tokens.slint";
+import { KeyframeData, KeyframeShape, KeyframeView } from "@origiri-keyframes/keyframes.slint";
+
+export { Tokens }
+
+component KeyframeStage inherits Window {
+    in property <KeyframeData> data;
+    in property <string> placeholder;
+    preferred-width: 640px;
+    preferred-height: 220px;
+    background: Tokens.background;
+
+    KeyframeView {
+        data: root.data;
+        placeholder: root.placeholder;
+        header-width: 160px;
+    }
+}
+
+export component KeyframeSheetSpecimen inherits KeyframeStage {
+    in property <string> label: "Position X";
+    data: {
+        ticks: [
+            { x: 16px, label: "0:00" },
+            { x: 72px, label: "" },
+            { x: 128px, label: "0:15" },
+            { x: 184px, label: "" },
+            { x: 240px, label: "1:00" },
+            { x: 296px, label: "" },
+            { x: 352px, label: "1:15" },
+            { x: 408px, label: "" },
+            { x: 464px, label: "2:00" },
+        ],
+        rows: [
+            { index: 0, y: 0px, label: "All keys", color: -1 },
+            { index: 1, y: 24px, label: "Body", folds: true, color: -1 },
+            { index: 2, y: 48px, label: root.label, depth: 1, selected: true, color: 1 },
+            { index: 3, y: 72px, label: "Shape", depth: 1, color: 3 },
+            { index: 4, y: 96px, label: "Events", folds: true, folded: true, color: -1 },
+        ],
+        keys: [
+            { x: 16px, y: 12px, shape: KeyframeShape.summary, color: -1 },
+            { x: 240px, y: 12px, shape: KeyframeShape.summary, color: -1 },
+            { x: 16px, y: 36px, shape: KeyframeShape.summary, color: -1 },
+            { x: 240px, y: 36px, shape: KeyframeShape.summary, color: -1, selected: true },
+            { x: 16px, y: 60px, shape: KeyframeShape.bezier, color: 1 },
+            { x: 464px, y: 60px, shape: KeyframeShape.linear, color: 1 },
+            { x: 240px, y: 60px, shape: KeyframeShape.bezier, color: 1, selected: true },
+            { x: 16px, y: 84px, shape: KeyframeShape.hold, color: 3 },
+            { x: 352px, y: 108px, shape: KeyframeShape.event, color: 0 },
+        ],
+        content-start: 16px,
+        content-end: 464px,
+        has-playhead: true,
+        playhead: 150px,
+        has-span: true,
+        span-start: 16px,
+        span-end: 240px,
+        has-marquee: true,
+        marquee-x: 270px,
+        marquee-y: 40px,
+        marquee-width: 120px,
+        marquee-height: 50px,
+        range-start: 0.1,
+        range-size: 0.6,
+    };
+}
+
+export component KeyframeCurvesSpecimen inherits KeyframeStage {
+    data: {
+        curves-mode: true,
+        ticks: [
+            { x: 16px, label: "0:00" },
+            { x: 240px, label: "1:00" },
+            { x: 464px, label: "2:00" },
+        ],
+        value-ticks: [
+            { y: 40px, label: "20" },
+            { y: 90px, label: "0" },
+            { y: 140px, label: "-20" },
+        ],
+        rows: [
+            { index: 0, y: 0px, label: "All keys", color: -1 },
+            { index: 1, y: 24px, label: "Body", folds: true, color: -1 },
+            { index: 2, y: 48px, label: "Position X", depth: 1, selected: true, color: 1 },
+        ],
+        curves: [
+            { path: "M 0 90 L 16 90 C 90 90 165 30 240 30 C 315 30 390 140 464 140 L 480 140", color: 1 },
+            { path: "M 0 120 L 16 120 L 240 120 L 240 60 L 480 60", color: 2 },
+        ],
+        keys: [
+            { x: 16px, y: 90px, shape: KeyframeShape.bezier, color: 1 },
+            { x: 464px, y: 140px, shape: KeyframeShape.linear, color: 1 },
+            { x: 240px, y: 30px, shape: KeyframeShape.bezier, color: 1, selected: true },
+            { x: 16px, y: 120px, shape: KeyframeShape.hold, color: 2 },
+            { x: 240px, y: 60px, shape: KeyframeShape.linear, color: 2 },
+        ],
+        handles: [{ x: 165px, y: 30px }, { x: 315px, y: 30px }],
+        handle-lines: "M 240 30 L 165 30 M 240 30 L 315 30",
+        content-start: 16px,
+        content-end: 464px,
+        has-playhead: true,
+        playhead: 128px,
+        range-start: 0,
+        range-size: 1,
+    };
+}
+
+export component KeyframeEmptySpecimen inherits KeyframeStage {
+    data: { content-start: 16px, content-end: 464px, range-start: 0, range-size: 1 };
+    placeholder: "No keys yet.";
+}

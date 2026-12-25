@@ -1,0 +1,292 @@
+// The parts every timeline editor is built from, drawn against the
+// positions `origiri-timeline`'s `TimeAxis` computes. None of them knows what
+// lies on the tracks.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// A grid line; the ones with a label are the major ones.
+export struct TimeTick {
+    x: length,
+    label: string,
+}
+
+// The grid lines behind the lanes, and the time outside the content shaded.
+export component TimeGrid inherits Rectangle {
+    in property <[TimeTick]> ticks;
+    // Where the content starts and ends.
+    in property <length> content-start;
+    in property <length> content-end;
+
+    background: Tokens.background;
+    clip: true;
+
+    Rectangle {
+        x: 0px;
+        width: max(0px, root.content-start);
+        background: Tokens.surface;
+    }
+
+    Rectangle {
+        x: max(0px, root.content-end);
+        width: max(0px, root.width - self.x);
+        background: Tokens.surface;
+    }
+
+    for tick in root.ticks: Rectangle {
+        x: round(tick.x / 1px) * 1px;
+        width: Tokens.border-width;
+        background: tick.label != "" ? Tokens.on(Ground.background).divider : Tokens.on(Ground.background).border;
+    }
+}
+
+// The line at the current time. Place it over the lanes, as high as they are.
+export component Playhead inherits Rectangle {
+    in property <length> at;
+
+    x: round(root.at / 1px) * 1px - 1px;
+    width: 2px;
+    background: Tokens.accent;
+}
+
+// An end of the span on the ruler.
+component SpanGrip inherits Rectangle {
+    in property <length> at;
+
+    x: round(root.at / 1px) * 1px - 3px;
+    width: 6px;
+    height: 12px;
+    border-radius: 2px;
+    background: Tokens.text-primary;
+}
+
+// The time scale above the lanes. Dragging on it is reported as it happens;
+// the consumer decides what it moves (the playhead, or an end of
+// `span-start` to `span-end`, a stretch of time shown with grips).
+export component TimeRuler inherits Rectangle {
+    in property <[TimeTick]> ticks;
+    in property <bool> has-playhead: false;
+    in property <length> playhead;
+    in property <bool> has-span: false;
+    in property <length> span-start;
+    in property <length> span-end;
+
+    callback pressed(length, KeyboardModifiers);
+    callback dragged(length, KeyboardModifiers);
+    callback released();
+
+    height: Tokens.target-min + Tokens.spacing-small;
+    background: Tokens.surface;
+    clip: true;
+
+    for tick in root.ticks: Rectangle {
+        x: round(tick.x / 1px) * 1px;
+        y: tick.label != "" ? 0px : parent.height - 6px;
+        width: Tokens.border-width;
+        height: parent.height - self.y;
+        background: Tokens.on(Ground.surface).divider;
+    }
+
+    for tick in root.ticks: Text {
+        x: round(tick.x / 1px) * 1px + Tokens.spacing-small;
+        y: 0px;
+        height: parent.height - 6px;
+        text: tick.label;
+        color: Tokens.on(Ground.surface).text-secondary;
+        font-size: Tokens.font-size-small;
+        vertical-alignment: center;
+    }
+
+    if root.has-span: Rectangle {
+        x: round(root.span-start / 1px) * 1px;
+        y: parent.height - self.height;
+        width: root.span-end - root.span-start;
+        height: 4px;
+        background: Tokens.on(Ground.surface).accent-strong;
+    }
+
+    if root.has-span: SpanGrip {
+        y: parent.height - self.height;
+        at: root.span-start;
+    }
+    if root.has-span: SpanGrip {
+        y: parent.height - self.height;
+        at: root.span-end;
+    }
+
+    if root.has-playhead: Path {
+        x: round(root.playhead / 1px) * 1px - 6px;
+        y: parent.height - self.height;
+        width: 12px;
+        height: 10px;
+        viewbox-width: 12;
+        viewbox-height: 10;
+        commands: "M 0 0 L 12 0 L 12 4 L 6 10 L 0 4 Z";
+        fill: Tokens.accent;
+    }
+
+    Rectangle {
+        y: parent.height - self.height;
+        height: Tokens.border-width;
+        background: Tokens.on(Ground.surface).border;
+    }
+
+    ruler-touch := TouchArea {
+        pointer-event(event) => {
+            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.down) {
+                root.pressed(self.mouse-x, event.modifiers);
+            } else if (event.kind == PointerEventKind.move && self.pressed) {
+                root.dragged(self.mouse-x, event.modifiers);
+            } else if (event.button == PointerEventButton.left && (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel)) {
+                root.released();
+            }
+        }
+    }
+}
+
+// What a row is, left of its lane. It can fold the rows under it and be
+// chosen; `marker` is the color its items are drawn in.
+export component TrackHeader inherits Rectangle {
+    in property <string> label;
+    in property <int> depth: 0;
+    in property <bool> folds: false;
+    in property <bool> folded: false;
+    in property <bool> selected: false;
+    in property <bool> has-marker: false;
+    in property <color> marker;
+
+    callback clicked(KeyboardModifiers);
+    callback toggled();
+
+    property <KeyboardModifiers> held;
+
+    height: Tokens.target-min;
+    background: Tokens.surface;
+    accessible-role: list-item;
+    accessible-label: root.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-expandable: root.folds;
+    accessible-expanded: root.folds && !root.folded;
+    accessible-action-default => { root.clicked(root.held); }
+    accessible-action-expand => { root.toggled(); }
+
+    Rectangle {
+        background: root.selected ? Tokens.on(Ground.surface).selected : header-touch.has-hover ? Tokens.on(Ground.surface).hover : transparent;
+    }
+
+    header-touch := TouchArea {
+        pointer-event(event) => {
+            root.held = event.modifiers;
+        }
+        clicked => { root.clicked(root.held); }
+        double-clicked => {
+            if (root.folds) {
+                root.toggled();
+            }
+        }
+    }
+
+    if root.folds: fold-touch := TouchArea {
+        x: 0px;
+        width: Tokens.target-min;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(); }
+
+        Icon {
+            x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            width: 14px;
+            height: 14px;
+            source: root.folded ? TablerIcons.chevron-right : TablerIcons.chevron-down;
+            colorize: Tokens.on(Ground.surface).text-secondary;
+        }
+    }
+
+    if root.has-marker: Rectangle {
+        x: root.indent - 6px - Tokens.spacing-small;
+        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: root.marker;
+    }
+
+    property <length> indent: Tokens.target-min + root.depth * Tokens.spacing-large;
+
+    Text {
+        x: root.indent;
+        width: max(0px, parent.width - self.x - Tokens.spacing-small);
+        height: parent.height;
+        text: root.label;
+        color: Tokens.text-primary;
+        font-size: Tokens.font-size-small;
+        font-weight: root.folds ? 600 : 400;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// The visible part of the time as a bar: dragging it scrolls, dragging an
+// end zooms. `start` and `size` are fractions of the whole bar.
+export component TimeRangeBar inherits Rectangle {
+    in property <float> start: 0;
+    in property <float> size: 1;
+    // The new visible part, from its start to its end.
+    callback changed(float, float);
+
+    height: Tokens.target-min;
+    background: Tokens.surface;
+
+    property <length> thumb-x: root.start * root.width;
+    property <length> thumb-width: max(24px, root.size * root.width);
+    // 0 = the bar, 1 = its start, 2 = its end.
+    property <int> part;
+    property <length> press-x;
+    property <float> press-start;
+    property <float> press-size;
+
+    thumb := Rectangle {
+        x: min(root.thumb-x, root.width - self.width);
+        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        width: root.thumb-width;
+        height: 8px;
+        border-radius: round((self.height / 2) / 1px) * 1px;
+        background: range-touch.has-hover || range-touch.pressed ? Tokens.on(Ground.surface).text-disabled : Tokens.on(Ground.surface).border-hover;
+
+        for end in 2: Rectangle {
+            x: end == 0 ? 0px : parent.width - self.width;
+            width: self.height;
+            border-radius: round((self.height / 2) / 1px) * 1px;
+            background: Tokens.on(Ground.surface).text-secondary;
+        }
+    }
+
+    range-touch := TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.press-x = self.mouse-x;
+                root.press-start = root.start;
+                root.press-size = root.size;
+                root.part = abs(self.mouse-x - thumb.x) <= 8px
+                    ? 1
+                    : abs(self.mouse-x - thumb.x - thumb.width) <= 8px ? 2 : 0;
+            }
+        }
+        moved => {
+            if (self.pressed && root.width > 0px) {
+                let by = (self.mouse-x - root.press-x) / root.width;
+                let from = root.press-start;
+                let to = root.press-start + root.press-size;
+                if (root.part == 1) {
+                    root.changed(clamp(from + by, 0, to - 0.005), to);
+                } else if (root.part == 2) {
+                    root.changed(from, clamp(to + by, from + 0.005, 1));
+                } else {
+                    let start = clamp(from + by, 0, max(0, 1 - root.press-size));
+                    root.changed(start, start + root.press-size);
+                }
+            }
+        }
+    }
+}

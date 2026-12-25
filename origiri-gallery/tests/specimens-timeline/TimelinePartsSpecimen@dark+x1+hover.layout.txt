@@ -1,0 +1,62 @@
+TimeRuler#1 TimeRuler (160, 0) 360x28
+#1  (160, 0) 360x28
+Rectangle#1 Rectangle (176, 0) 1x28
+Rectangle#2 Rectangle (216, 22) 1x6
+Rectangle#3 Rectangle (256, 0) 1x28
+Rectangle#4 Rectangle (296, 22) 1x6
+Rectangle#5 Rectangle (336, 0) 1x28
+Rectangle#6 Rectangle (376, 22) 1x6
+Rectangle#7 Rectangle (416, 0) 1x28
+Rectangle#8 Rectangle (456, 22) 1x6
+Rectangle#9 Rectangle (496, 0) 1x28
+Text#1 Text (180, 0) 26x22 role=Text label="0:00"
+Text#2 Text (220, 0) 4x22 role=Text
+Text#3 Text (260, 0) 26x22 role=Text label="0:15"
+Text#4 Text (300, 0) 4x22 role=Text
+Text#5 Text (340, 0) 26x22 role=Text label="1:00"
+Text#6 Text (380, 0) 4x22 role=Text
+Text#7 Text (420, 0) 26x22 role=Text label="1:15"
+Text#8 Text (460, 0) 4x22 role=Text
+Text#9 Text (500, 0) 26x22 role=Text label="2:00"
+Rectangle#10 Rectangle (256, 24) 160x4
+SpanGrip#1 SpanGrip (253, 16) 6x12
+SpanGrip#2 SpanGrip (413, 16) 6x12
+Path#1 Path (274, 18) 12x10
+Rectangle#11 Rectangle (160, 27) 360x1
+TimeRuler::ruler-touch TouchArea (160, 0) 360x28
+TimeGrid#1 TimeGrid (160, 28) 360x96
+#2  (160, 28) 360x96
+Rectangle#12 Rectangle (160, 28) 16x96
+Rectangle#13 Rectangle (496, 28) 24x96
+Rectangle#14 Rectangle (176, 28) 1x96
+Rectangle#15 Rectangle (216, 28) 1x96
+Rectangle#16 Rectangle (256, 28) 1x96
+Rectangle#17 Rectangle (296, 28) 1x96
+Rectangle#18 Rectangle (336, 28) 1x96
+Rectangle#19 Rectangle (376, 28) 1x96
+Rectangle#20 Rectangle (416, 28) 1x96
+Rectangle#21 Rectangle (456, 28) 1x96
+Rectangle#22 Rectangle (496, 28) 1x96
+Playhead#1 Playhead (279, 28) 2x96
+TrackHeader#1 TrackHeader (0, 28) 160x24 role=ListItem label="Body"
+Rectangle#23 Rectangle (0, 28) 160x24
+TrackHeader::header-touch TouchArea (0, 28) 160x24
+TrackHeader::fold-touch TouchArea (0, 28) 24x24
+Icon#1 Icon (5, 33) 14x14 role=Image
+Text#10 Text (24, 28) 132x24 role=Text label="Body"
+TrackHeader#2 TrackHeader (0, 52) 160x24 role=ListItem label="Position"
+Rectangle#24 Rectangle (0, 52) 160x24
+TrackHeader::header-touch TouchArea (0, 52) 160x24
+Rectangle#25 Rectangle (30, 61) 6x6
+Text#11 Text (40, 52) 116x24 role=Text label="Position"
+TrackHeader#3 TrackHeader (0, 76) 160x24 role=ListItem label="Face"
+Rectangle#26 Rectangle (0, 76) 160x24
+TrackHeader::header-touch TouchArea (0, 76) 160x24
+TrackHeader::fold-touch TouchArea (0, 76) 24x24
+Icon#2 Icon (5, 81) 14x14 role=Image
+Text#12 Text (24, 76) 132x24 role=Text label="Face"
+TimeRangeBar#1 TimeRangeBar (160, 126) 360x24
+TimeRangeBar::thumb Rectangle (232, 134) 180x8
+Rectangle#27 Rectangle (232, 134) 8x8
+Rectangle#28 Rectangle (404, 134) 8x8
+TimeRangeBar::range-touch TouchArea (160, 126) 360x24

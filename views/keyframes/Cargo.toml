@@ -1,0 +1,13 @@
+[package]
+name                   = "origiri-keyframes"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+# Exposes `ui/` to the consuming app's Slint build as
+# `DEP_ORIGIRI_KEYFRAMES_UI_DIR` (same mechanism `origiri-explorer` uses).
+links = "origiri_keyframes"
+build = "build.rs"
+
+[dependencies]
+origiri-selection = { workspace = true }
+origiri-timeline  = { workspace = true }

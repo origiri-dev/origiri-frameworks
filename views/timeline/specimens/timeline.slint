@@ -1,0 +1,93 @@
+// Specimens for the timeline parts (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import {
+    Playhead,
+    TimeGrid,
+    TimeRangeBar,
+    TimeRuler,
+    TimeTick,
+    TrackHeader,
+} from "@origiri-timeline/timeline.slint";
+
+export { Tokens }
+
+export component TimelinePartsSpecimen inherits Window {
+    in property <[TimeTick]> ticks: [
+        { x: 16px, label: "0:00" },
+        { x: 56px, label: "" },
+        { x: 96px, label: "0:15" },
+        { x: 136px, label: "" },
+        { x: 176px, label: "1:00" },
+        { x: 216px, label: "" },
+        { x: 256px, label: "1:15" },
+        { x: 296px, label: "" },
+        { x: 336px, label: "2:00" },
+    ];
+    in property <string> label: "Position";
+    preferred-width: 520px;
+    preferred-height: 150px;
+    background: Tokens.background;
+
+    TimeRuler {
+        x: 160px;
+        y: 0px;
+        width: 360px;
+        ticks: root.ticks;
+        has-playhead: true;
+        playhead: 120px;
+        has-span: true;
+        span-start: 96px;
+        span-end: 256px;
+    }
+
+    TimeGrid {
+        x: 160px;
+        y: 28px;
+        width: 360px;
+        height: 96px;
+        ticks: root.ticks;
+        content-start: 16px;
+        content-end: 336px;
+
+        Playhead {
+            at: 120px;
+        }
+    }
+
+    TrackHeader {
+        x: 0px;
+        y: 28px;
+        width: 160px;
+        label: "Body";
+        folds: true;
+    }
+
+    TrackHeader {
+        x: 0px;
+        y: 52px;
+        width: 160px;
+        label: root.label;
+        depth: 1;
+        selected: true;
+        has-marker: true;
+        marker: Tokens.success;
+    }
+
+    TrackHeader {
+        x: 0px;
+        y: 76px;
+        width: 160px;
+        label: "Face";
+        folds: true;
+        folded: true;
+    }
+
+    TimeRangeBar {
+        x: 160px;
+        y: 126px;
+        width: 360px;
+        start: 0.2;
+        size: 0.5;
+    }
+}

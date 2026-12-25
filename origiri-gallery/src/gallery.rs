@@ -40,6 +40,7 @@ pub fn setup_app(app: &AppWindow) -> GalleryContext {
     setup_keyboard(app);
     setup_overlay(app);
     setup_explorer(app);
+    crate::keyframes::setup(app);
 
     GalleryContext {
         _redraw_timer: redraw_timer,

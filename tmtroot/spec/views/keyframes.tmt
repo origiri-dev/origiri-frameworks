@@ -1,0 +1,51 @@
+::id(spec-views-keyframes)
+::meta(
+  lang: en
+)
+
+=[ Key frame editor ]
+
+`origiri-keyframes` (`views/keyframes`) edits key frames, as a sheet of rows or as curves. It is a headless model, `KeyframeEditor`, and one Slint view, `KeyframeView`, that draws the model's `View` and reports the pointer. There is no global, dialog or application wiring in the crate.
+
+==[ Data goes one way ]
+
+The application owns the key frames.
+
+- It hands them over as groups of tracks (`set_groups`), and again after every change.
+- It forwards the view's input. The model answers with a `Request` or with nothing.
+- It applies the request to its own data, with undo, and hands the result over.
+
+`Request::Edit` holds the complete keys of every track it touches, not a difference: applying it twice is the same as once, and a missing key is deleted. A drag sends one on every move, so the application can show the result live; all requests of one drag carry the same `gesture`, which makes them one undo step. Escape sends the keys as they were before.
+
+Keys are referred to by ID only. An index would point at another key as soon as one is added or removed.
+
+==[ Tracks ]
+
+- `Number`: keys have a value; keys and handles move in time and value.
+- `Progress`: something without a single number, such as an array. Each segment runs from one key to the next, and its curve is the progress between them. The keys' values count them (0, 1, 2), so the same handles describe that progress. A curve belongs to the key it starts at and stretches with its segment.
+- `Event`: moments without a value.
+
+==[ Curves ]
+
+A segment runs as the key it starts at says: `Hold`, `Linear` or `Bezier`. A Bezier segment is the cubic from the key over its out handle and the next key's in handle. Handles are offsets in seconds and in the track's unit, so a curve can overshoot between equal values and can be smooth across a key.
+
+A handle that reaches past its segment is shortened to it with its slope unchanged (`fit_handle`). Time then never runs back along a curve. Whatever evaluates the tracks applies the same rule; this crate draws curves and does not evaluate them.
+
+- `Auto` handles are computed: flat at peaks, and never so steep that the curve passes a neighboring key's value.
+- `Aligned` handles stay on one line through the key. Dragging a handle of an `Auto` key makes it `Aligned`.
+- `Free` handles move alone. Dragging with Alt frees them.
+
+An application that adds or removes keys itself calls `settle` on the track, which does this bookkeeping.
+
+==[ Pointer ]
+
+Hit testing is in the model, over one pointer area. An element per key would lose the pointer when the rows are rebuilt during its own drag, and the gestures could not be tested without a window.
+
+- A key is dragged with the whole selection and lands on frames. Alt, or `set_snaps(false)`, turns that off. In the curves, Shift keeps to one direction.
+- A dropped key replaces the ones it lands on; keys only passed over during the drag stay.
+- A row that sums up several tracks shows each time once, and moves all keys of that time.
+- Dragging on empty space selects with a box. A double click on a track's lane or curve asks for a new key.
+- On the ruler, a drag moves the playhead; the ends of the selected span stretch the selected keys.
+- The wheel scrolls, with Shift sideways, with Ctrl it zooms the time and with Ctrl and Shift the values.
+
+The curves show the tracks chosen by their headers, or all. Selecting keys never changes which curves are shown, and an edit never changes the value axis: either would move the curves under the pointer.

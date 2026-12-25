@@ -21,6 +21,8 @@ import { KeyboardPage } from "pages/keyboard.slint";
 import { KeyboardKey } from "@origiri-keyboard/keyboard_view.slint";
 import { OverlayPage, OverlayDemoIcons } from "pages/overlay.slint";
 import { ExplorerPage } from "pages/explorer.slint";
+import { KeyframesPage } from "pages/keyframes.slint";
+import { KeyframeCurve, KeyframeData, KeyframeHandle, KeyframeKey, KeyframeRow, KeyframeShape, KeyframeValueTick, TimeTick } from "@origiri-keyframes/keyframes.slint";
 import { RichTextPage, RichTextTagChip, RichTextActionChip, RichTextTallCard } from "pages/richtext.slint";
 import { ExplorerPlace, ExplorerTreeRow, FileGridCell, BreadcrumbSegment } from "@origiri-explorer/file_picker.slint";
 import { PlacedElement } from "@origiri-richtext/flow_view.slint";
@@ -30,6 +32,14 @@ import { PaletteSlotData } from "@origiri-overlay/radial_palette.slint";
 
 export {
     Tokens,
+    KeyframeCurve,
+    KeyframeData,
+    KeyframeHandle,
+    KeyframeKey,
+    KeyframeRow,
+    KeyframeShape,
+    KeyframeValueTick,
+    TimeTick,
     PaneCell,
     PaneOutlineRow,
     EditableListEntry,
@@ -70,6 +80,7 @@ export component AppWindow inherits Window {
         { id: "explorer", title: "Explorer", icon: @image-url(""), has-icon: false, badge: "" },
         { id: "platform", title: "Platform", icon: @image-url(""), has-icon: false, badge: "" },
         { id: "richtext", title: "RichText", icon: @image-url(""), has-icon: false, badge: "" },
+        { id: "keyframes", title: "Key Frames", icon: @image-url(""), has-icon: false, badge: "" },
     ];
 
     // OrigiriPage property forwardings
@@ -290,6 +301,28 @@ export component AppWindow inherits Window {
     callback explorer-select-all();
     callback explorer-confirmed();
     callback explorer-cancelled();
+
+    in property <KeyframeData> keyframes-data;
+    in property <string> keyframes-status;
+    in-out property <string> keyframes-mode-id: "sheet";
+    in-out property <string> keyframes-interpolation-id: "";
+    in-out property <string> keyframes-handles-id: "";
+    in property <bool> keyframes-has-selection: false;
+    callback keyframes-resized(length, length, length);
+    callback keyframes-pressed(length, length, bool, bool, bool, bool);
+    callback keyframes-dragged(length, length, bool, bool, bool);
+    callback keyframes-released();
+    callback keyframes-double-clicked(length, length);
+    callback keyframes-wheel(length, length, length, length, bool, bool, bool);
+    callback keyframes-ruler-pressed(length, bool, bool, bool);
+    callback keyframes-row-clicked(int, bool, bool);
+    callback keyframes-row-toggled(int);
+    callback keyframes-rows-scrolled(length);
+    callback keyframes-range-changed(float, float);
+    callback keyframes-mode-picked(string);
+    callback keyframes-interpolation-picked(string);
+    callback keyframes-handles-picked(string);
+    callback keyframes-command(string) -> bool;
 
     // RichTextPage property forwardings
     in-out property <image> richtext-text-layer;
@@ -692,6 +725,33 @@ export component AppWindow inherits Window {
             select-preset(id) => { root.richtext-select-preset(id); }
             set-wrap-width(w) => { root.richtext-set-wrap-width(w); }
             select-font-size(id) => { root.richtext-select-font-size(id); }
+        }
+        if root.current-tab == 12: KeyframesPage {
+            horizontal-stretch: 1;
+            vertical-stretch: 1;
+            min-width: 0px;
+            data: root.keyframes-data;
+            status: root.keyframes-status;
+            mode-id <=> root.keyframes-mode-id;
+            interpolation-id <=> root.keyframes-interpolation-id;
+            handles-id <=> root.keyframes-handles-id;
+            has-selection: root.keyframes-has-selection;
+
+            resized(w, h, row) => { root.keyframes-resized(w, h, row); }
+            pressed(x, y, middle, shift, ctrl, alt) => { root.keyframes-pressed(x, y, middle, shift, ctrl, alt); }
+            dragged(x, y, shift, ctrl, alt) => { root.keyframes-dragged(x, y, shift, ctrl, alt); }
+            released => { root.keyframes-released(); }
+            double-clicked(x, y) => { root.keyframes-double-clicked(x, y); }
+            wheel(x, y, dx, dy, shift, ctrl, alt) => { root.keyframes-wheel(x, y, dx, dy, shift, ctrl, alt); }
+            ruler-pressed(x, shift, ctrl, alt) => { root.keyframes-ruler-pressed(x, shift, ctrl, alt); }
+            row-clicked(row, shift, ctrl) => { root.keyframes-row-clicked(row, shift, ctrl); }
+            row-toggled(row) => { root.keyframes-row-toggled(row); }
+            rows-scrolled(dy) => { root.keyframes-rows-scrolled(dy); }
+            range-changed(start, end) => { root.keyframes-range-changed(start, end); }
+            command(name) => { root.keyframes-command(name) }
+            mode-picked(id) => { root.keyframes-mode-picked(id); }
+            interpolation-picked(id) => { root.keyframes-interpolation-picked(id); }
+            handles-picked(id) => { root.keyframes-handles-picked(id); }
         }
         }
     }

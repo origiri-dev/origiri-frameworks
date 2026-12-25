@@ -1,0 +1,119 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { ActionButton, ToggleGroup, ToolBar, ToolBarSeparator } from "@origiri/widgets.slint";
+import { KeyframeData, KeyframeView } from "@origiri-keyframes/keyframes.slint";
+
+// `KeyframeView` over a demo animation the gallery keeps in memory.
+export component KeyframesPage inherits Rectangle {
+    in property <KeyframeData> data;
+    in property <string> status;
+    in-out property <string> mode-id: "sheet";
+    // What the selected keys share; empty when they differ or none is selected.
+    in-out property <string> interpolation-id: "";
+    in-out property <string> handles-id: "";
+    in property <bool> has-selection: false;
+
+    callback resized(length, length, length);
+    callback pressed(length, length, bool, bool, bool, bool);
+    callback dragged(length, length, bool, bool, bool);
+    callback released();
+    callback double-clicked(length, length);
+    callback wheel(length, length, length, length, bool, bool, bool);
+    callback ruler-pressed(length, bool, bool, bool);
+    callback row-clicked(int, bool, bool);
+    callback row-toggled(int);
+    callback rows-scrolled(length);
+    callback range-changed(float, float);
+    // "fit", "delete", "select-all", "undo", "escape", "left", "right"
+    callback command(string) -> bool;
+    callback mode-picked(string);
+    callback interpolation-picked(string);
+    callback handles-picked(string);
+
+    background: Tokens.background;
+    border-radius: Tokens.corner-radius;
+    border-width: Tokens.border-width;
+    border-color: Tokens.on(Ground.background).border;
+    clip: true;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            let name = event.text == Key.Delete || event.text == Key.Backspace ? "delete"
+                : event.text == Key.Escape ? "escape"
+                : event.text == Key.LeftArrow ? "left"
+                : event.text == Key.RightArrow ? "right"
+                : event.modifiers.control && event.text == "a" ? "select-all"
+                : event.modifiers.control && event.text == "z" ? "undo"
+                : "";
+            if (name != "" && root.command(name)) {
+                return accept;
+            }
+            reject
+        }
+
+        VerticalLayout {
+            ToolBar {
+                ToggleGroup {
+                    items: [{ id: "sheet", label: "Sheet" }, { id: "curves", label: "Curves" }];
+                    selected-id <=> root.mode-id;
+                    selected(id) => { root.mode-picked(id); }
+                }
+
+                ToolBarSeparator { }
+
+                if root.has-selection: ToggleGroup {
+                    items: [{ id: "hold", label: "Hold" }, { id: "linear", label: "Linear" }, { id: "bezier", label: "Curve" }];
+                    selected-id <=> root.interpolation-id;
+                    selected(id) => { root.interpolation-picked(id); }
+                }
+
+                if root.has-selection: ToggleGroup {
+                    items: [{ id: "auto", label: "Auto" }, { id: "aligned", label: "Aligned" }, { id: "free", label: "Free" }];
+                    selected-id <=> root.handles-id;
+                    selected(id) => { root.handles-picked(id); }
+                }
+
+                ToolBarSeparator { }
+
+                VerticalLayout {
+                    alignment: center;
+
+                    ActionButton {
+                        text: "Fit";
+                        clicked => { root.command("fit"); }
+                    }
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.status;
+                    color: Tokens.on(Ground.surface).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+
+            view := KeyframeView {
+                vertical-stretch: 1;
+                data: root.data;
+                resized(w, h) => { root.resized(w, h, self.row-height); }
+                pressed(x, y, middle, m) => {
+                    keys.focus();
+                    root.pressed(x, y, middle, m.shift, m.control, m.alt);
+                }
+                dragged(x, y, m) => { root.dragged(x, y, m.shift, m.control, m.alt); }
+                released => { root.released(); }
+                double-clicked(x, y) => { root.double-clicked(x, y); }
+                wheel(x, y, dx, dy, m) => { root.wheel(x, y, dx, dy, m.shift, m.control, m.alt); }
+                ruler-pressed(x, m) => {
+                    keys.focus();
+                    root.ruler-pressed(x, m.shift, m.control, m.alt);
+                }
+                row-clicked(row, m) => { root.row-clicked(row, m.shift, m.control); }
+                row-toggled(row) => { root.row-toggled(row); }
+                rows-scrolled(dy) => { root.rows-scrolled(dy); }
+                range-changed(start, end) => { root.range-changed(start, end); }
+            }
+        }
+    }
+}

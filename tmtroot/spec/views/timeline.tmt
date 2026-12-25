@@ -1,0 +1,21 @@
+::id(spec-views-timeline)
+::meta(
+  lang: en
+)
+
+=[ Timeline foundation ]
+
+`origiri-timeline` (`views/timeline`) is what every timeline editor shares: the time axis, and Slint parts drawn against it. It does not know what lies on the tracks. Editors of particular items are their own crates on top of it, because editing points (key frames) and editing intervals (clips) have nothing in common but the axis.
+
+==[ The axis ]
+
+`TimeAxis` maps time (seconds) to positions (logical pixels) and holds which part is on screen.
+
+- It fits the content until the user zooms or scrolls, and again after `fit()`. So a new or longer animation is always shown whole, and a chosen zoom is never undone by an edit.
+- Zooming keeps the time under the pointer in place. One frame gets at most 96 px wide; zoomed out, the content still takes a quarter of the view.
+- `snap` lands on frames. `ticks` puts grid lines on whole frames, as close as they fit, with labels on lines far enough apart for them.
+- Times read as seconds and frames, `1:05`.
+
+==[ The parts ]
+
+`@origiri-timeline/timeline.slint` exports `TimeRuler`, `TimeGrid`, `Playhead`, `TrackHeader` and `TimeRangeBar` (scrolls by its middle, zooms by its ends). They are parts, not one view with slots: Slint has no way to fill a repeated row with a consumer's own content, so an editor builds its rows from the parts itself.

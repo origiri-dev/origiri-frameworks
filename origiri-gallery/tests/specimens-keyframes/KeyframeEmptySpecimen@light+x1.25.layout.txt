@@ -1,0 +1,26 @@
+KeyframeView#1 KeyframeView (0, 0) 640x220 role=List label="Key frames"
+#1  (0, 0) 640x220
+KeyframeView::corner Rectangle (0, 0) 160x28
+Rectangle#1 Rectangle (0, 27) 160x1
+KeyframeView::ruler TimeRuler (160, 0) 480x28
+#2  (160, 0) 480x28
+Rectangle#2 Rectangle (160, 27) 480x1
+TimeRuler::ruler-touch TouchArea (160, 0) 480x28
+KeyframeView::headers Rectangle (0, 28) 160x192
+#3  (0, 28) 160x192
+KeyframeView::headers-touch TouchArea (0, 28) 160x192
+Rectangle#3 Rectangle (159, 28) 1x192
+KeyframeView::lanes Rectangle (160, 28) 480x168
+#4  (160, 28) 480x168
+TimeGrid#1 TimeGrid (160, 28) 480x168
+#5  (160, 28) 480x168
+Rectangle#4 Rectangle (160, 28) 16x168
+Rectangle#5 Rectangle (624, 28) 16x168
+Rectangle#6 Rectangle (160, 28) 480x168
+Text#1 Text (176, 28) 448x168 role=Text label="No keys yet."
+KeyframeView::lanes-touch TouchArea (160, 28) 480x168
+KeyframeView::range TimeRangeBar (160, 196) 480x24
+TimeRangeBar::thumb Rectangle (160, 204) 480x8
+Rectangle#7 Rectangle (160, 204) 8x8
+Rectangle#8 Rectangle (632, 204) 8x8
+TimeRangeBar::range-touch TouchArea (160, 196) 480x24

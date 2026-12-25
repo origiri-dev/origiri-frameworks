@@ -199,10 +199,39 @@ pub fn settings_ui_dir() -> Option<PathBuf> {
     )
 }
 
+/// Returns the path to the `@origiri-timeline` Slint UI library directory,
+/// or `None` if unavailable.
+pub fn timeline_ui_dir() -> Option<PathBuf> {
+    optional_ui_dir(
+        "DEP_ORIGIRI_TIMELINE_UI_DIR",
+        "../../views/timeline/ui",
+        &[
+            "../views/timeline/ui",
+            "../../views/timeline/ui",
+            "../../../origiri-frameworks/views/timeline/ui",
+        ],
+    )
+}
+
+/// Returns the path to the `@origiri-keyframes` Slint UI library directory,
+/// or `None` if unavailable.
+pub fn keyframes_ui_dir() -> Option<PathBuf> {
+    optional_ui_dir(
+        "DEP_ORIGIRI_KEYFRAMES_UI_DIR",
+        "../../views/keyframes/ui",
+        &[
+            "../views/keyframes/ui",
+            "../../views/keyframes/ui",
+            "../../../origiri-frameworks/views/keyframes/ui",
+        ],
+    )
+}
+
 /// Returns a HashMap mapping `"origiri"` and `"origiri-icons"` to their UI
 /// directory paths, plus `"origiri-mobile"`, `"origiri-keyboard"`,
 /// `"origiri-overlay"`, `"origiri-explorer"`, `"origiri-installer"`,
-/// `"origiri-richtext"` and `"origiri-settings"` when those are also available.
+/// `"origiri-richtext"`, `"origiri-settings"`, `"origiri-timeline"` and `"origiri-keyframes"` when
+/// those are also available.
 pub fn library_paths() -> HashMap<String, PathBuf> {
     let mut paths = HashMap::new();
     paths.insert("origiri".to_string(), ui_dir());
@@ -233,6 +262,12 @@ pub fn library_paths() -> HashMap<String, PathBuf> {
     }
     if let Some(settings_dir) = settings_ui_dir() {
         paths.insert("origiri-settings".to_string(), settings_dir);
+    }
+    if let Some(timeline_dir) = timeline_ui_dir() {
+        paths.insert("origiri-timeline".to_string(), timeline_dir);
+    }
+    if let Some(keyframes_dir) = keyframes_ui_dir() {
+        paths.insert("origiri-keyframes".to_string(), keyframes_dir);
     }
     paths
 }

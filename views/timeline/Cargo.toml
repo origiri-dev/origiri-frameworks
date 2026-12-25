@@ -1,0 +1,9 @@
+[package]
+name                   = "origiri-timeline"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+# Exposes `ui/` to the consuming app's Slint build as
+# `DEP_ORIGIRI_TIMELINE_UI_DIR` (same mechanism `origiri-explorer` uses).
+links = "origiri_timeline"
+build = "build.rs"

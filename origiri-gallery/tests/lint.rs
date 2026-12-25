@@ -19,11 +19,13 @@ fn slint_sources() {
             "origiri-gallery/ui",
             "crates/origiri/ui",
             "views/keyboard/ui",
+            "views/keyframes/ui",
             "views/explorer/ui",
             "views/installer/ui",
             "views/overlay/ui",
             "views/richtext/ui",
             "views/settings/ui",
+            "views/timeline/ui",
         ])
         .rule(
             rules::LengthLiterals::new(

@@ -1,0 +1,112 @@
+KeyframeView#1 KeyframeView (0, 0) 640x220 role=List label="Key frames"
+#1  (0, 0) 640x220
+KeyframeView::corner Rectangle (0, 0) 160x28
+Rectangle#1 Rectangle (0, 27) 160x1
+KeyframeView::ruler TimeRuler (160, 0) 480x28
+#2  (160, 0) 480x28
+Rectangle#2 Rectangle (176, 0) 1x28
+Rectangle#3 Rectangle (232, 22) 1x6
+Rectangle#4 Rectangle (288, 0) 1x28
+Rectangle#5 Rectangle (344, 22) 1x6
+Rectangle#6 Rectangle (400, 0) 1x28
+Rectangle#7 Rectangle (456, 22) 1x6
+Rectangle#8 Rectangle (512, 0) 1x28
+Rectangle#9 Rectangle (568, 22) 1x6
+Rectangle#10 Rectangle (624, 0) 1x28
+Text#1 Text (180, 0) 26x22 role=Text label="0:00"
+Text#2 Text (236, 0) 4x22 role=Text
+Text#3 Text (292, 0) 26x22 role=Text label="0:15"
+Text#4 Text (348, 0) 4x22 role=Text
+Text#5 Text (404, 0) 26x22 role=Text label="1:00"
+Text#6 Text (460, 0) 4x22 role=Text
+Text#7 Text (516, 0) 26x22 role=Text label="1:15"
+Text#8 Text (572, 0) 4x22 role=Text
+Text#9 Text (628, 0) 26x22 role=Text label="2:00"
+Rectangle#11 Rectangle (176, 24) 224x4
+SpanGrip#1 SpanGrip (173, 16) 6x12
+SpanGrip#2 SpanGrip (397, 16) 6x12
+Path#1 Path (304, 18) 12x10
+Rectangle#12 Rectangle (160, 27) 480x1
+TimeRuler::ruler-touch TouchArea (160, 0) 480x28
+KeyframeView::headers Rectangle (0, 28) 160x192
+#3  (0, 28) 160x192
+KeyframeView::headers-touch TouchArea (0, 28) 160x192
+TrackHeader#1 TrackHeader (0, 28) 160x24 role=ListItem label="All keys"
+Rectangle#13 Rectangle (0, 28) 160x24
+TrackHeader::header-touch TouchArea (0, 28) 160x24
+Text#10 Text (24, 28) 132x24 role=Text label="All keys"
+TrackHeader#2 TrackHeader (0, 52) 160x24 role=ListItem label="Body"
+Rectangle#14 Rectangle (0, 52) 160x24
+TrackHeader::header-touch TouchArea (0, 52) 160x24
+TrackHeader::fold-touch TouchArea (0, 52) 24x24
+Icon#1 Icon (5, 57) 14x14 role=Image
+Text#11 Text (24, 52) 132x24 role=Text label="Body"
+TrackHeader#3 TrackHeader (0, 76) 160x24 role=ListItem label="Position X"
+Rectangle#15 Rectangle (0, 76) 160x24
+TrackHeader::header-touch TouchArea (0, 76) 160x24
+Rectangle#16 Rectangle (30, 85) 6x6
+Text#12 Text (40, 76) 116x24 role=Text label="Position X"
+TrackHeader#4 TrackHeader (0, 100) 160x24 role=ListItem label="Shape"
+Rectangle#17 Rectangle (0, 100) 160x24
+TrackHeader::header-touch TouchArea (0, 100) 160x24
+Rectangle#18 Rectangle (30, 109) 6x6
+Text#13 Text (40, 100) 116x24 role=Text label="Shape"
+TrackHeader#5 TrackHeader (0, 124) 160x24 role=ListItem label="Events"
+Rectangle#19 Rectangle (0, 124) 160x24
+TrackHeader::header-touch TouchArea (0, 124) 160x24
+TrackHeader::fold-touch TouchArea (0, 124) 24x24
+Icon#2 Icon (5, 129) 14x14 role=Image
+Text#14 Text (24, 124) 132x24 role=Text label="Events"
+Rectangle#20 Rectangle (159, 28) 1x192
+KeyframeView::lanes Rectangle (160, 28) 480x168
+#4  (160, 28) 480x168
+TimeGrid#1 TimeGrid (160, 28) 480x168
+#5  (160, 28) 480x168
+Rectangle#21 Rectangle (160, 28) 16x168
+Rectangle#22 Rectangle (624, 28) 16x168
+Rectangle#23 Rectangle (176, 28) 1x168
+Rectangle#24 Rectangle (232, 28) 1x168
+Rectangle#25 Rectangle (288, 28) 1x168
+Rectangle#26 Rectangle (344, 28) 1x168
+Rectangle#27 Rectangle (400, 28) 1x168
+Rectangle#28 Rectangle (456, 28) 1x168
+Rectangle#29 Rectangle (512, 28) 1x168
+Rectangle#30 Rectangle (568, 28) 1x168
+Rectangle#31 Rectangle (624, 28) 1x168
+Rectangle#32 Rectangle (160, 28) 480x168
+Rectangle#33 Rectangle (160, 28) 480x24
+Rectangle#34 Rectangle (160, 51) 480x1
+Rectangle#35 Rectangle (160, 52) 480x24
+Rectangle#36 Rectangle (160, 75) 480x1
+Rectangle#37 Rectangle (160, 76) 480x24
+Rectangle#38 Rectangle (160, 99) 480x1
+Rectangle#39 Rectangle (160, 100) 480x24
+Rectangle#40 Rectangle (160, 123) 480x1
+Rectangle#41 Rectangle (160, 124) 480x24
+Rectangle#42 Rectangle (160, 147) 480x1
+Playhead#1 Playhead (309, 28) 2x168
+KeyMark#1 KeyMark (170, 34) 13x13
+Path#2 Path (170, 34) 13x13
+KeyMark#2 KeyMark (394, 34) 13x13
+Path#3 Path (394, 34) 13x13
+KeyMark#3 KeyMark (170, 58) 13x13
+Path#4 Path (170, 58) 13x13
+KeyMark#4 KeyMark (394, 58) 13x13
+Path#5 Path (394, 58) 13x13
+KeyMark#5 KeyMark (170, 82) 13x13
+Rectangle#43 Rectangle (171, 83) 11x11
+KeyMark#6 KeyMark (618, 82) 13x13
+Path#6 Path (618, 82) 13x13
+KeyMark#7 KeyMark (394, 82) 13x13
+Rectangle#44 Rectangle (395, 83) 11x11
+KeyMark#8 KeyMark (170, 106) 13x13
+Rectangle#45 Rectangle (171, 107) 11x11
+KeyMark#9 KeyMark (506, 130) 13x13
+Path#7 Path (506, 130) 13x13
+Rectangle#46 Rectangle (430, 68) 120x50
+KeyframeView::lanes-touch TouchArea (160, 28) 480x168
+KeyframeView::range TimeRangeBar (160, 196) 480x24
+TimeRangeBar::thumb Rectangle (208, 204) 288x8
+Rectangle#47 Rectangle (208, 204) 8x8
+Rectangle#48 Rectangle (488, 204) 8x8
+TimeRangeBar::range-touch TouchArea (160, 196) 480x24
