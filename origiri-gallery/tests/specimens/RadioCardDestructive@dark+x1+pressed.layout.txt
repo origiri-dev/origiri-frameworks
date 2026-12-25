@@ -5,7 +5,7 @@ Pressable::touch TouchArea (16, 16) 388x59 pressed
 RadioCard::layout HorizontalLayout (16, 16) 388x59 layout=HorizontalLayout
 Rectangle#1 Rectangle (24, 24) 18x43
 Rectangle#2 Rectangle (24, 37) 18x18
-Rectangle#3 Rectangle (30, 43) 6x6
+Rectangle#3 Rectangle (29, 42) 8x8
 Rectangle#4 Rectangle (50, 24) 20x43
 Icon#1 Icon (50, 36) 20x20 role=Image
 VerticalLayout#2 VerticalLayout (78, 24) 215x43 layout=VerticalLayout

@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { IconButton } from "icon_button.slint";
+import { ActionIconButton } from "action_icon_button.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 
 // Slint port of origiri/qml/regions/panel/CollapsiblePanel.qml.
@@ -42,10 +42,10 @@ export component CollapsiblePanel inherits Rectangle {
         width: 30px;
         height: 30px;
 
-        IconButton {
+        ActionIconButton {
             ground: Ground.raised;
             icon: root.expand-icon;
-            accessible-label: "Expand panel";
+            text: "Expand panel";
             clicked => { root.expanded = true; }
         }
     }
@@ -63,10 +63,10 @@ export component CollapsiblePanel inherits Rectangle {
 
                 VerticalLayout {
                     alignment: center;
-                    IconButton {
+                    ActionIconButton {
             ground: Ground.raised;
                         icon: root.collapse-icon;
-                        accessible-label: "Collapse panel";
+                        text: "Collapse panel";
                         clicked => { root.expanded = false; }
                     }
                 }

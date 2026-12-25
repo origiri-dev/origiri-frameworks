@@ -12,22 +12,28 @@ Text#1 Text (44, 46) 16x16 role=Text label="W"
 FloatingWindow::title-label Text (64, 36) 93.75x36 role=Text label="Inspector"
 FloatingWindow::buttons-row HorizontalLayout (161.75, 36) 150.25x36 layout=HorizontalLayout
 VerticalLayout#4 VerticalLayout (236, 36) 24x36 layout=VerticalLayout
-FloatingWindow::min-btn IconButton (236, 42) 24x24 role=Button label="Restore"
+FloatingWindow::min-btn ActionIconButton (236, 42) 24x24 role=Button label="Restore"
+ActionIconButton::frame PressableWash (236, 42) 24x24
 PressableWash::press Pressable (236, 42) 24x24
 Pressable::touch TouchArea (236, 42) 24x24
-IconButton::glyph Icon (242, 48) 12x12 role=Image
-#3  (236, 42) 0x0
+ActionIconButton::glyph Icon (242, 48) 12x12 role=Image
+#3  (236, 42) 24x24
+#4  (236, 42) 0x0
 VerticalLayout#5 VerticalLayout (262, 36) 24x36 layout=VerticalLayout
-FloatingWindow::max-btn IconButton (262, 42) 24x24 role=Button label="Maximize"
+FloatingWindow::max-btn ActionIconButton (262, 42) 24x24 role=Button label="Maximize"
+ActionIconButton::frame PressableWash (262, 42) 24x24
 PressableWash::press Pressable (262, 42) 24x24
 Pressable::touch TouchArea (262, 42) 24x24
-IconButton::glyph Icon (268, 48) 12x12 role=Image
-#4  (262, 42) 0x0
+ActionIconButton::glyph Icon (268, 48) 12x12 role=Image
+#5  (262, 42) 24x24
+#6  (262, 42) 0x0
 VerticalLayout#6 VerticalLayout (288, 36) 24x36 layout=VerticalLayout
-FloatingWindow::close-btn IconButton (288, 42) 24x24 role=Button label="Close window"
+FloatingWindow::close-btn ActionIconButton (288, 42) 24x24 role=Button label="Close window"
+ActionIconButton::frame PressableWash (288, 42) 24x24
 PressableWash::press Pressable (288, 42) 24x24
 Pressable::touch TouchArea (288, 42) 24x24
-IconButton::glyph Icon (294, 48) 12x12 role=Image
-#5  (288, 42) 0x0
+ActionIconButton::glyph Icon (294, 48) 12x12 role=Image
+#7  (288, 42) 24x24
+#8  (288, 42) 0x0
 FloatingWindow::header-touch TouchArea (79, 36) 194x36 pressed
-#6  (36, 36) 0x0
+#9  (36, 36) 0x0

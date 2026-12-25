@@ -1,23 +1,28 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 
-// The face of a field the user types or scrubs a value into: a bordered
-// surface (it is a surface of its own, so the tints on it are the
-// surface's). The accent border shows it is taking input (`focused`: the
+// The face of a field the user types or scrubs a value into. Its fill says
+// which (see `GroundColors`): `value` for one that is dragged or stepped in
+// place (`holds-value`), `entry` for one that is typed into, and for the
+// other while its value is being typed. The accent border shows it is taking input (`focused`: the
 // caret is in it, or its value is being typed); hover only brightens the
 // border; a disabled face keeps its fill and dims its border. A field whose
 // content can outgrow it sets `clip: true` itself.
 export component FieldFace inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
+    // Its value is changed in place, by dragging or stepping.
+    in property <bool> holds-value: false;
     in property <bool> focused: false;
     in property <bool> hovered: false;
     in property <bool> enabled: true;
 
     border-radius: Tokens.corner-radius;
     border-width: Tokens.border-width;
-    border-color: !root.enabled ? Tokens.on(Ground.surface).border
+    border-color: !root.enabled ? Tokens.on(root.ground).border
         : root.focused ? Tokens.accent
-        : root.hovered ? Tokens.on(Ground.surface).border-hover
-        : Tokens.on(Ground.surface).border;
-    background: Tokens.surface;
+        : root.hovered ? Tokens.on(root.ground).border-hover
+        : Tokens.on(root.ground).border;
+    background: root.holds-value && !root.focused ? Tokens.on(root.ground).value : Tokens.on(root.ground).entry;
 
     animate border-color {
         duration: Tokens.anim-very-short * 1ms;

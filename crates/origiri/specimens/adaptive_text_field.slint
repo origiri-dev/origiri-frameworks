@@ -1,0 +1,49 @@
+// Specimens for AdaptiveTextField (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { AdaptiveTextField } from "@origiri/templates/adaptive_text_field.slint";
+
+export { Tokens }
+
+export component AdaptiveTextFieldSpecimen inherits Window {
+    in property <string> placeholder-text: "Filter";
+    in property <string> text;
+
+    preferred-width: 280px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        AdaptiveTextField {
+            icon: TablerIcons.search;
+            placeholder-text: root.placeholder-text;
+            text: root.text;
+        }
+    }
+}
+
+// Folded to its icon.
+export component AdaptiveTextFieldCollapsed inherits Window {
+    // Room for the tooltip.
+    preferred-width: 160px;
+    preferred-height: 96px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            AdaptiveTextField {
+                width: Tokens.control-height;
+                icon: TablerIcons.search;
+                placeholder-text: "Filter";
+            }
+        }
+    }
+}

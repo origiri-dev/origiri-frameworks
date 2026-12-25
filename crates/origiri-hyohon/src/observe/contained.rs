@@ -87,6 +87,7 @@ impl Observation for Contained {
                 );
                 let items = frame.elements.iter().filter(shown).filter(|e| {
                     !std::ptr::eq(*e, container)
+                        && e.in_popup == container.in_popup
                         && rule.items.iter().any(|s| e.matches(s))
                         && e.y < container.bottom()
                         && e.bottom() > container.y

@@ -5,7 +5,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
 component TimeSegmentLabel inherits Rectangle {
@@ -444,12 +444,15 @@ export component TimePicker inherits FieldFace {
         VerticalLayout {
             alignment: center;
 
-            IconButton {
+            ActionIconButton {
                 size: Tokens.target-min;
                 ground: Ground.surface;
                 icon: TablerIcons.clock;
                 enabled: root.enabled;
-                accessible-label: "Choose time";
+                text: "Choose time";
+                accessible-expandable: true;
+                accessible-expanded: popup.is-open;
+                open: popup.is-open;
                 clicked => { root.open(); }
             }
         }

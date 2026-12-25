@@ -1,8 +1,10 @@
-VerticalLayout#1 VerticalLayout (0, 0) 280x64 layout=VerticalLayout
-SearchField#1 SearchField (16, 16) 248x32
-SearchField::touch TouchArea (16, 16) 248x32
-HorizontalLayout#1 HorizontalLayout (16, 16) 248x32 layout=HorizontalLayout
-Rectangle#1 Rectangle (24, 16) 16x32
-SearchField::search-icon Icon (25, 25) 14x14 role=Image
-SearchField::input TextInput (44, 16) 216x32 role=TextInput label="Search..."
-Text#1 Text (44, 16) 216x32 role=Text label="Search..."
+VerticalLayout#1 VerticalLayout (0, 0) 280x60 layout=VerticalLayout
+SearchField#1 SearchField (16, 16) 248x28
+SearchField::touch TouchArea (16, 16) 248x28
+HorizontalLayout#1 HorizontalLayout (16, 16) 248x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (24, 16) 16x28
+SearchField::search-icon Icon (25, 23) 14x14 role=Image
+SearchField::entry TextEntry (44, 16) 216x28
+#1  (44, 16) 0x0
+TextEntry::placeholder Text (44, 16) 216x28 role=Text label="Search..."
+TextEntry::input TextInput (44, 16) 216x28 role=TextInput label="Search..."

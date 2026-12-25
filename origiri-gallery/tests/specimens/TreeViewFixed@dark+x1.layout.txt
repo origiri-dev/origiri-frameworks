@@ -1,0 +1,53 @@
+TreeView#1 TreeView (0, 0) 320x240
+#1  (0, 0) 320x240
+TreeView::frame NavigableFrame (0, 0) 320x240 role=List
+NavigableFrame::nav Navigable (0, 0) 320x240
+TreeView::flick Flickable (0, 0) 320x240
+#2  (0, 0) 320x156
+TreeView::rows VerticalLayout (0, 0) 320x156 layout=VerticalLayout
+#3  (4, 4) 312x28
+TreeView::row Wash (4, 4) 312x28 role=ListItem label="Character"
+TreeView::touch TouchArea (4, 4) 312x28
+HorizontalLayout#1 HorizontalLayout (4, 4) 312x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (8, 4) 24x28
+TreeView::chevron TouchArea (8, 4) 24x28 role=Button label="Collapse Character"
+Icon#1 Icon (14, 12) 12x12 role=Image
+Rectangle#2 Rectangle (36, 4) 14x28
+Icon#2 Icon (36, 11) 14x14 role=Image
+Text#1 Text (54, 4) 258x28 role=Text label="Character"
+#4  (4, 34) 312x28
+TreeView::row Wash (4, 34) 312x28 role=ListItem label="Head"
+TreeView::touch TouchArea (4, 34) 312x28
+HorizontalLayout#2 HorizontalLayout (4, 34) 312x28 layout=HorizontalLayout
+Rectangle#3 Rectangle (24, 34) 24x28
+TreeView::chevron TouchArea (24, 34) 24x28 role=Button label="Collapse Head"
+Icon#3 Icon (30, 42) 12x12 role=Image
+Text#2 Text (52, 34) 260x28 role=Text label="Head"
+#5  (4, 64) 312x28
+TreeView::row Wash (4, 64) 312x28 role=ListItem label="Lineart"
+TreeView::touch TouchArea (4, 64) 312x28
+HorizontalLayout#3 HorizontalLayout (4, 64) 312x28 layout=HorizontalLayout
+Rectangle#4 Rectangle (40, 64) 24x28
+Rectangle#5 Rectangle (68, 64) 14x28
+Icon#4 Icon (68, 71) 14x14 role=Image
+Text#3 Text (86, 64) 188x28 role=Text label="Lineart"
+Text#4 Text (278, 64) 34x28 role=Text label="100%"
+#6  (4, 94) 312x28
+TreeView::row Wash (4, 94) 312x28 role=ListItem label="Body"
+TreeView::touch TouchArea (4, 94) 312x28
+HorizontalLayout#4 HorizontalLayout (4, 94) 312x28 layout=HorizontalLayout
+Rectangle#6 Rectangle (24, 94) 24x28
+TreeView::chevron TouchArea (24, 94) 24x28 role=Button label="Expand Body"
+Icon#5 Icon (30, 102) 12x12 role=Image
+Text#5 Text (52, 94) 260x28 role=Text label="Body"
+#7  (4, 124) 312x28
+TreeView::row Wash (4, 124) 312x28 role=ListItem label="Background"
+TreeView::touch TouchArea (4, 124) 312x28
+HorizontalLayout#5 HorizontalLayout (4, 124) 312x28 layout=HorizontalLayout
+Rectangle#7 Rectangle (24, 124) 24x28
+Rectangle#8 Rectangle (52, 124) 14x28
+Icon#6 Icon (52, 131) 14x14 role=Image
+Text#6 Text (70, 124) 212x28 role=Text label="Background"
+Text#7 Text (286, 124) 26x28 role=Text label="80%"
+#8  (0, 0) 0x0
+focus order: NavigableFrame::nav

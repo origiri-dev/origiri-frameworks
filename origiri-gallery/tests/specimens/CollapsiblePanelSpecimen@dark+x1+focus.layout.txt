@@ -1,17 +1,19 @@
 VerticalLayout#1 VerticalLayout (0, 0) 360x192 layout=VerticalLayout
 Rectangle#1 Rectangle (16, 16) 328x160
-CollapsiblePanel#1 CollapsiblePanel (124, 16) 220x69
+CollapsiblePanel#1 CollapsiblePanel (124, 16) 220x65
 #1  (124, 16) 0x0
 #2  (124, 16) 0x0
-Raised#1 Raised (124, 16) 220x69
-CollapsiblePanel::body VerticalLayout (124, 16) 220x69 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (132, 24) 204x32 layout=HorizontalLayout
-VerticalLayout#2 VerticalLayout (304, 24) 32x32 layout=VerticalLayout
-IconButton#1 IconButton (304, 24) 32x32 role=Button label="Collapse panel"
-PressableWash::press Pressable (304, 24) 32x32 focused
-Pressable::touch TouchArea (304, 24) 32x32
-IconButton::glyph Icon (312, 32) 16x16 role=Image
-#3  (304, 24) 0x0
-FocusRing#1 FocusRing (304, 24) 32x32
-Rectangle#2 Rectangle (302, 22) 36x36
-Text#1 Text (132, 60) 204x17 role=Text label="Panel content"
+Raised#1 Raised (124, 16) 220x65
+CollapsiblePanel::body VerticalLayout (124, 16) 220x65 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (132, 24) 204x28 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (308, 24) 28x28 layout=VerticalLayout
+ActionIconButton#1 ActionIconButton (308, 24) 28x28 role=Button label="Collapse panel"
+ActionIconButton::frame PressableWash (308, 24) 28x28
+PressableWash::press Pressable (308, 24) 28x28 focused
+Pressable::touch TouchArea (308, 24) 28x28
+ActionIconButton::glyph Icon (314, 30) 16x16 role=Image
+#3  (308, 24) 28x28
+#4  (308, 24) 0x0
+FocusRing#1 FocusRing (308, 24) 28x28
+Rectangle#2 Rectangle (306, 22) 32x32
+Text#1 Text (132, 56) 204x17 role=Text label="Panel content"

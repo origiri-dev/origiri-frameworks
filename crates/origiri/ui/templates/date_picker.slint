@@ -5,7 +5,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Calendar, CalendarMath } from "@origiri/widgets/calendar.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
 component SegmentLabel inherits Rectangle {
@@ -373,12 +373,15 @@ export component DatePicker inherits FieldFace {
         VerticalLayout {
             alignment: center;
 
-            IconButton {
+            ActionIconButton {
                 size: Tokens.target-min;
                 ground: Ground.surface;
                 icon: TablerIcons.calendar;
                 enabled: root.enabled;
-                accessible-label: "Choose date";
+                text: "Choose date";
+                accessible-expandable: true;
+                accessible-expanded: popup.is-open;
+                open: popup.is-open;
                 clicked => { root.open(); }
             }
         }

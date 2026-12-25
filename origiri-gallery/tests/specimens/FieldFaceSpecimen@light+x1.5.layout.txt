@@ -1,9 +1,9 @@
-HorizontalLayout#1 HorizontalLayout (0, 0) 396x64 layout=HorizontalLayout
-FieldFace#1 FieldFace (16, 16) 88x32
-Text#1 Text (24, 21.5) 53x21 role=Text label="Normal"
-FieldFace#2 FieldFace (108, 16) 88x32
-Text#2 Text (116, 21.5) 42x21 role=Text label="Hover"
-FieldFace#3 FieldFace (200, 16) 88x32
-Text#3 Text (208, 21.5) 59x21 role=Text label="Focused"
-FieldFace#4 FieldFace (292, 16) 88x32
-Text#4 Text (300, 21.5) 62x21 role=Text label="Disabled"
+HorizontalLayout#1 HorizontalLayout (0, 0) 396x60 layout=HorizontalLayout
+FieldFace#1 FieldFace (16, 16) 88x28
+Text#1 Text (24, 19.5) 53x21 role=Text label="Normal"
+FieldFace#2 FieldFace (108, 16) 88x28
+Text#2 Text (116, 19.5) 42x21 role=Text label="Hover"
+FieldFace#3 FieldFace (200, 16) 88x28
+Text#3 Text (208, 19.5) 59x21 role=Text label="Focused"
+FieldFace#4 FieldFace (292, 16) 88x28
+Text#4 Text (300, 19.5) 62x21 role=Text label="Disabled"

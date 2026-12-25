@@ -1,19 +1,19 @@
-VerticalLayout#1 VerticalLayout (0, 0) 240x64 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 208x32 layout=HorizontalLayout
-OptionToggleButton#1 OptionToggleButton (16, 16) 87x32
-#1  (16, 16) 87x32
-OptionToggleButton::row HorizontalLayout (16, 16) 87x32 layout=HorizontalLayout
-OptionToggleButton::toggle-slot ButtonFace (16, 16) 62x32
-OptionToggleButton::toggle-press Pressable (16, 16) 62x32 role=Checkbox label="Grid"
-Pressable::touch TouchArea (16, 16) 62x32
+VerticalLayout#1 VerticalLayout (0, 0) 240x60 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 208x28 layout=HorizontalLayout
+OptionToggleButton#1 OptionToggleButton (16, 16) 87x28
+#1  (16, 16) 87x28
+OptionToggleButton::row HorizontalLayout (16, 16) 87x28 layout=HorizontalLayout
+OptionToggleButton::toggle-slot ButtonFace (16, 16) 62x28
+OptionToggleButton::toggle-press Pressable (16, 16) 62x28 role=Checkbox label="Grid"
+Pressable::touch TouchArea (16, 16) 62x28
 #2  (16, 16) 0x0
-OptionToggleButton::toggle-content HorizontalLayout (16, 16) 62x32 layout=HorizontalLayout
-Rectangle#1 Rectangle (24, 16) 16x32
-Icon#1 Icon (24, 24) 16x16 role=Image
-Text#1 Text (44, 16) 30x32 role=Text label="Grid"
-Rectangle#2 Rectangle (78, 16) 1x32
-OptionToggleButton::detail-slot Wash (79, 16) 24x32
-OptionToggleButton::detail-press Pressable (79, 16) 24x32 role=Button label="Grid options"
-Pressable::touch TouchArea (79, 16) 24x32
+OptionToggleButton::toggle-content HorizontalLayout (16, 16) 62x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (24, 16) 16x28
+Icon#1 Icon (24, 22) 16x16 role=Image
+Text#1 Text (44, 16) 30x28 role=Text label="Grid"
+Rectangle#2 Rectangle (78, 16) 1x28
+OptionToggleButton::detail-slot Wash (79, 16) 24x28
+OptionToggleButton::detail-press Pressable (79, 16) 24x28 role=Button label="Grid options"
+Pressable::touch TouchArea (79, 16) 24x28
 #3  (79, 16) 0x0
-Icon#2 Icon (85, 26) 12x12 role=Image
+Icon#2 Icon (85, 24) 12x12 role=Image

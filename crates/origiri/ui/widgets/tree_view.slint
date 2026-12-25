@@ -1,126 +1,362 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { PressableWash } from "@origiri/assembly/pressable_wash.slint";
-import { ReorderList, ReorderItem, ReorderHandle } from "@origiri/assembly/reorder.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { Wash } from "@origiri/paint/wash.slint";
+import { InsertionLine } from "@origiri/paint/insertion_line.slint";
+import { ReorderDrag } from "@origiri/behavior/reorder.slint";
+import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
+import { ReorderHandle } from "@origiri/assembly/reorder.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
-// One row in a `TreeView`: flat pre-order representation with `depth` so
-// Slint can render arbitrary nesting without recursive components.
+// One visible row of a `TreeView`. The rows are a flat list in tree order
+// (Slint has no recursive components): a node, then its children one
+// `depth` deeper. The children of a node that is not `expanded` are left out.
 export struct TreeNode {
     id: string,
     label: string,
     depth: int,
+    // The row its parent is in, or -1.
+    parent: int,
+    // It has children to show or hide.
     is-folder: bool,
     expanded: bool,
     selected: bool,
+    // Drawn quietly: hidden, disabled.
+    dimmed: bool,
     badge: string,
     icon: image,
     has-icon: bool,
 }
 
-// A scrollable, collapsible tree view with optional drag-and-drop reordering.
-// While a `ReorderHandle` drag is active, `Flickable.interactive` is disabled
-// so vertical drags are never stolen by scroll gestures.
+// Where a dragged node lands, seen from the node it is dropped on.
+export enum TreePlace { before, inside, after }
+
+// Which way Alt + an arrow key moves a node: past its previous or next
+// sibling, out of its parent, or into the sibling before it.
+export enum TreeStep { up, down, outward, inward }
+
+// Rows are all as high, so a row's place follows from its index.
+global TreeMetrics {
+    out property <length> row-gap: round(Tokens.spacing-small / 2 / 1px) * 1px;
+    out property <length> row-step: Tokens.control-height + self.row-gap;
+}
+
+// A tree whose nodes fold, and with `reorderable` also move: dragged by the
+// grip of their row onto another node (before it, inside it, after it), or
+// with Alt + the arrow keys. The caller owns the data: it lists the visible
+// rows, and applies `node-toggled`, `node-moved` and `node-stepped` to its
+// model.
+//
+// `accepts` tells where a dragged node may land. It is asked while the user
+// drags, so a place that is not allowed is never offered; it must refuse a
+// node's own descendants.
+//
+// Keyboard: one Tab stop. Up / Down move from the `current` row, Right
+// unfolds it (or goes to its first child), Left folds it (or goes to its
+// parent).
 export component TreeView inherits Rectangle {
     in property <Ground> ground: Ground.surface;
     in property <[TreeNode]> nodes: [];
+    // The row the keys start from; it is kept in view. -1: none.
+    in property <int> current: -1;
     in property <bool> reorderable: false;
-    in property <string> reorder-kind: "tree";
     in property <length> indent-step: Tokens.spacing-large;
 
     callback node-selected(int, string);
     callback node-toggled(int, string);
-    callback node-reordered(int, int);
+    // The node of row `from` was dropped at `place` of row `to`.
+    callback node-moved(from: int, to: int, place: TreePlace);
+    pure callback accepts(from: int, to: int, place: TreePlace) -> bool;
+    callback node-stepped(int, TreeStep);
 
     background: transparent;
     clip: true;
 
-    Flickable {
+    // The drag in progress, if it started in this tree: its row, and where
+    // it would land (-1: nowhere).
+    property <int> drag-from: -1;
+    property <int> drop-to: -1;
+    property <TreePlace> drop-place;
+    property <bool> dragging: ReorderDrag.active && ReorderDrag.kind == "TreeView" && root.drag-from >= 0;
+
+    // Whether a point (window coordinates) is in the visible part.
+    pure function shows(x: length, y: length) -> bool {
+        x >= root.absolute-position.x && x < root.absolute-position.x + root.width
+            && y >= root.absolute-position.y && y < root.absolute-position.y + root.height
+    }
+
+    function reveal(row: int) {
+        if (row < 0) {
+            return;
+        }
+        let top = row * TreeMetrics.row-step;
+        let bottom = top + Tokens.control-height + Tokens.spacing-small * 2;
+        if (top < -flick.content-y) {
+            flick.content-y = -top;
+        } else if (bottom > root.height - flick.content-y) {
+            flick.content-y = root.height - bottom;
+        }
+    }
+
+    changed current => { root.reveal(root.current); }
+
+    // Drops the dragged node where it is.
+    property <int> drop-serial: ReorderDrag.drop-serial;
+    changed drop-serial => {
+        if (root.drag-from >= 0) {
+            let from = root.drag-from;
+            let to = root.drop-to;
+            let lands = root.dragging && to >= 0;
+            root.drag-from = -1;
+            root.drop-to = -1;
+            ReorderDrag.clear();
+            if (lands) {
+                root.node-moved(from, to, root.drop-place);
+            }
+        }
+    }
+
+    frame := NavigableFrame {
         width: 100%;
         height: 100%;
-        interactive: !root.reorderable;
-        content-height: list.preferred-height + Tokens.spacing-small * 2;
+        focus-ring-inset: true;
+        accessible-role: AccessibleRole.list;
+        count: root.nodes.length;
+        current: root.current;
+        orientation: Orientation.vertical;
+        moved(row) => { root.node-selected(row, root.nodes[row].id); }
 
-        VerticalLayout {
-            width: parent.width;
-            padding: Tokens.spacing-small;
-            alignment: start;
+        key-pressed(event) => {
+            let row = root.current;
+            if (row < 0 || row >= root.nodes.length) {
+                return reject;
+            }
+            let node = root.nodes[row];
+            if (event.modifiers.alt) {
+                if (!root.reorderable) {
+                    return reject;
+                }
+                if (event.text == Key.UpArrow) {
+                    root.node-stepped(row, TreeStep.up);
+                } else if (event.text == Key.DownArrow) {
+                    root.node-stepped(row, TreeStep.down);
+                } else if (event.text == Key.LeftArrow) {
+                    root.node-stepped(row, TreeStep.outward);
+                } else if (event.text == Key.RightArrow) {
+                    root.node-stepped(row, TreeStep.inward);
+                } else {
+                    return reject;
+                }
+                return accept;
+            }
+            if (event.text == Key.RightArrow) {
+                if (node.is-folder && !node.expanded) {
+                    root.node-toggled(row, node.id);
+                } else if (node.is-folder && row + 1 < root.nodes.length) {
+                    root.node-selected(row + 1, root.nodes[row + 1].id);
+                }
+                return accept;
+            }
+            if (event.text == Key.LeftArrow) {
+                if (node.is-folder && node.expanded) {
+                    root.node-toggled(row, node.id);
+                } else if (node.parent >= 0) {
+                    root.node-selected(node.parent, root.nodes[node.parent].id);
+                }
+                return accept;
+            }
+            reject
+        }
 
-            list := ReorderList {
-                list: 0;
-                kind: root.reorder-kind;
-                count: root.nodes.length;
-                spacing: Tokens.spacing-small / 2;
+        flick := Flickable {
+            width: 100%;
+            height: 100%;
+            // A drag belongs to the grip, not to the list; the wheel scrolls.
+            interactive: !root.reorderable;
+            content-height: rows.preferred-height;
 
-                for node[i] in root.nodes: ReorderItem {
-                    list: 0;
-                    index: i;
-                    kind: root.reorder-kind;
+            rows := VerticalLayout {
+                width: parent.width;
+                padding: Tokens.spacing-small;
+                spacing: TreeMetrics.row-gap;
+                alignment: start;
+
+                for node[i] in root.nodes: row := Wash {
+                    ground: root.ground;
+                    selected: node.selected;
+                    highlighted: touch.has-hover && !root.dragging;
+                    opacity: root.dragging && root.drag-from == i ? 0.5 : 1.0;
+                    height: Tokens.control-height;
+                    accessible-role: list-item;
                     accessible-label: node.label;
-                    moved(_to_list, to_idx) => {
-                        if (root.reorderable && root.nodes.length > 0) {
-                            root.node-reordered(i, clamp(to_idx, 0, root.nodes.length - 1));
+                    accessible-item-index: i;
+                    accessible-item-count: root.nodes.length;
+                    accessible-item-selectable: true;
+                    accessible-item-selected: node.selected;
+                    accessible-expandable: node.is-folder;
+                    accessible-expanded: node.is-folder && node.expanded;
+                    accessible-action-default => { root.node-selected(i, node.id); }
+
+                    // Where the indented content starts; the grips are a column
+                    // of their own before it.
+                    property <length> lead: Tokens.spacing-small + (root.reorderable ? Tokens.target-min : 0px)
+                        + node.depth * root.indent-step;
+
+                    // Pressed on this row's grip: the drag is of this node.
+                    property <int> press-serial: ReorderDrag.press-serial;
+                    property <float> area: (self.width / 1px) * (self.height / 1px);
+                    changed press-serial => {
+                        let holds = ReorderDrag.press-x >= self.absolute-position.x
+                            && ReorderDrag.press-x < self.absolute-position.x + self.width
+                            && ReorderDrag.press-y >= self.absolute-position.y
+                            && ReorderDrag.press-y < self.absolute-position.y + self.height
+                            && root.shows(ReorderDrag.press-x, ReorderDrag.press-y);
+                        if (holds && (!ReorderDrag.has-source || self.area < ReorderDrag.source-area)) {
+                            ReorderDrag.has-source = true;
+                            ReorderDrag.source-area = self.area;
+                            ReorderDrag.kind = "TreeView";
+                            root.drag-from = i;
+                        } else if (root.drag-from == i) {
+                            root.drag-from = -1;
                         }
                     }
 
-                    PressableWash {
-                        ground: root.ground;
-                        selected: node.selected;
-                        focus-ring-inset: true;
-                        height: Tokens.control-height;
-                        accessible-label: node.label;
-                        clicked => { root.node-selected(i, node.id); }
+                    // Dragged over: the outer quarters are before and after
+                    // it, the middle is inside it. Where one is not allowed
+                    // its neighbor takes its part. There is no `after` over
+                    // the children it shows: that line would be inside it.
+                    property <length> over: ReorderDrag.pointer-y - self.absolute-position.y;
+                    property <bool> under-pointer: root.dragging && root.drag-from != i
+                        && root.shows(ReorderDrag.pointer-x, ReorderDrag.pointer-y)
+                        && self.over >= -TreeMetrics.row-gap / 2 && self.over < self.height + TreeMetrics.row-gap / 2;
+                    property <bool> takes-before: self.under-pointer && root.accepts(root.drag-from, i, TreePlace.before);
+                    property <bool> takes-inside: self.under-pointer && root.accepts(root.drag-from, i, TreePlace.inside);
+                    property <bool> takes-after: self.under-pointer && !(node.is-folder && node.expanded)
+                        && root.accepts(root.drag-from, i, TreePlace.after);
+                    property <length> edge: self.takes-inside ? self.height / 4 : self.height / 2;
+                    // 0 before, 1 inside, 2 after, -1 nowhere.
+                    property <int> claim: self.takes-before && self.over < self.edge ? 0
+                        : self.takes-after && self.over >= self.height - self.edge ? 2
+                        : self.takes-inside ? 1
+                        : -1;
+                    changed claim => {
+                        if (self.claim >= 0) {
+                            root.drop-to = i;
+                            root.drop-place = self.claim == 0 ? TreePlace.before
+                                : self.claim == 1 ? TreePlace.inside
+                                : TreePlace.after;
+                        } else if (root.drop-to == i) {
+                            root.drop-to = -1;
+                        }
+                    }
 
-                        HorizontalLayout {
-                            padding-left: Tokens.spacing-small + node.depth * root.indent-step;
-                            padding-right: Tokens.spacing-small;
-                            spacing: Tokens.spacing-small;
-                            alignment: start;
-
-                            if root.reorderable: VerticalLayout {
-                                alignment: center;
-                                ReorderHandle {}
-                            }
-
-                            if node.is-folder: VerticalLayout {
-                                alignment: center;
-                                IconButton {
-                                    ground: root.ground;
-                                    size: Tokens.target-min;
-                                    icon: node.expanded ? TablerIcons.chevron-down : TablerIcons.chevron-right;
-                                    icon-size: Tokens.mark-size;
-                                    accessible-label: (node.expanded ? "Collapse " : "Expand ") + node.label;
-                                    clicked => { root.node-toggled(i, node.id); }
-                                }
-                            }
-
-                            if node.has-icon: VerticalLayout {
-                                alignment: center;
-                                Icon {
-                                    source: node.icon;
-                                    colorize: Tokens.on(root.ground).text-secondary;
-                                    width: 14px;
-                                    height: 14px;
-                                }
-                            }
-
-                            Text {
-                                horizontal-stretch: 1;
-                                text: node.label;
-                                color: Tokens.text-primary;
-                                font-size: Tokens.font-size-small;
-                                font-weight: node.selected || node.is-folder ? 600 : 400;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-
-                            if node.badge != "": Text {
-                                text: node.badge;
-                                color: Tokens.on(root.ground).text-secondary;
-                                font-size: Tokens.font-size-small;
-                                vertical-alignment: center;
+                    touch := TouchArea {
+                        mouse-cursor: pointer;
+                        pointer-event(event) => {
+                            if (event.kind == PointerEventKind.down) {
+                                frame.focus-by-pointer();
                             }
                         }
+                        clicked => { root.node-selected(i, node.id); }
+                    }
+
+                    // The root of the tree has nowhere to go.
+                    if root.reorderable && node.parent >= 0: ReorderHandle {
+                        x: TreeMetrics.row-gap;
+                        height: 100%;
+                    }
+
+                    HorizontalLayout {
+                        padding-left: row.lead;
+                        padding-right: Tokens.spacing-small;
+                        spacing: Tokens.spacing-small;
+
+                        // The chevron's column: empty for a node without
+                        // children, so siblings line up.
+                        Rectangle {
+                            width: Tokens.target-min;
+                            height: 100%;
+                            horizontal-stretch: 0;
+
+                            if node.is-folder: chevron := TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                mouse-cursor: pointer;
+                                accessible-role: button;
+                                accessible-label: (node.expanded ? "Collapse " : "Expand ") + node.label;
+                                accessible-action-default => { root.node-toggled(i, node.id); }
+                                pointer-event(event) => {
+                                    if (event.kind == PointerEventKind.down) {
+                                        frame.focus-by-pointer();
+                                    }
+                                }
+                                clicked => { root.node-toggled(i, node.id); }
+
+                                Icon {
+                                    x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                                    source: node.expanded ? TablerIcons.chevron-down : TablerIcons.chevron-right;
+                                    colorize: chevron.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
+                                    width: Tokens.mark-size;
+                                    height: Tokens.mark-size;
+                                }
+                            }
+                        }
+
+                        if node.has-icon: Rectangle {
+                            width: 14px;
+                            height: 100%;
+                            horizontal-stretch: 0;
+
+                            Icon {
+                                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                                source: node.icon;
+                                colorize: node.dimmed ? Tokens.on(root.ground).text-disabled : Tokens.on(root.ground).text-secondary;
+                                width: 14px;
+                                height: 14px;
+                            }
+                        }
+
+                        Text {
+                            height: 100%;
+                            min-width: 0px;
+                            horizontal-stretch: 1;
+                            text: node.label;
+                            color: node.dimmed ? Tokens.on(root.ground).text-disabled
+                                : node.selected ? Tokens.accent
+                                : Tokens.text-primary;
+                            font-size: Tokens.font-size-normal;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if node.badge != "": Text {
+                            height: 100%;
+                            horizontal-stretch: 0;
+                            text: node.badge;
+                            color: Tokens.on(root.ground).text-secondary;
+                            font-size: Tokens.font-size-small;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    // Where the dragged node would land.
+                    if row.claim == 0: InsertionLine {
+                        x: row.lead;
+                        y: 0px;
+                        width: parent.width - self.x;
+                    }
+
+                    if row.claim == 1: Rectangle {
+                        width: 100%;
+                        height: 100%;
+                        border-radius: row.border-radius;
+                        border-width: 2px; // lint-allow: as thick as the insertion line
+                        border-color: Tokens.accent;
+                    }
+
+                    if row.claim == 2: InsertionLine {
+                        x: row.lead;
+                        y: parent.height - self.height;
+                        width: parent.width - self.x;
                     }
                 }
             }

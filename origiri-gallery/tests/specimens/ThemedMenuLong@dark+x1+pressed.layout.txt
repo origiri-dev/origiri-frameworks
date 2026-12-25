@@ -1,35 +1,32 @@
 VerticalLayout#1 VerticalLayout (0, 0) 260x152 layout=VerticalLayout
 ThemedMenu::col0 Raised (0, 0) 180x120 role=List
+#1  (0, 0) 0x0
 ThemedMenu::flick Flickable (0, 0) 180x120
-#1  (0, 0) 180x269
+#2  (0, 0) 180x269
 ThemedMenu::layout VerticalLayout (0, 0) 180x269 layout=VerticalLayout
 ThemedMenu::row-rect Rectangle (4, 4) 172x28
 Wash#1 Wash (4, 4) 172x28 role=ListItem label="One"
-Image#1 Image (12, 12) 12x12 role=Image
 HorizontalLayout#1 HorizontalLayout (4, 4) 172x28 layout=HorizontalLayout
-Text#1 Text (28, 4) 140x28 role=Text label="One"
+Text#1 Text (12, 4) 156x28 role=Text label="One"
 ThemedMenu::row-touch TouchArea (4, 4) 172x28 pressed
 ThemedMenu::row-rect Rectangle (4, 32) 172x28
 Wash#2 Wash (4, 32) 172x28 role=ListItem label="Two"
-Image#2 Image (12, 40) 12x12 role=Image
 HorizontalLayout#2 HorizontalLayout (4, 32) 172x28 layout=HorizontalLayout
-Text#2 Text (28, 32) 140x28 role=Text label="Two"
+Text#2 Text (12, 32) 156x28 role=Text label="Two"
 ThemedMenu::row-touch TouchArea (4, 32) 172x28
 ThemedMenu::row-rect Rectangle (4, 60) 172x28
 Wash#3 Wash (4, 60) 172x28 role=ListItem label="Three"
-Image#3 Image (12, 68) 12x12 role=Image
 HorizontalLayout#3 HorizontalLayout (4, 60) 172x28 layout=HorizontalLayout
-Text#3 Text (28, 60) 140x28 role=Text label="Three"
+Text#3 Text (12, 60) 156x28 role=Text label="Three"
 ThemedMenu::row-touch TouchArea (4, 60) 172x28
 ThemedMenu::row-rect Rectangle (4, 88) 172x28
 Wash#4 Wash (4, 88) 172x28 role=ListItem label="Four"
-Image#4 Image (12, 96) 12x12 role=Image
 HorizontalLayout#4 HorizontalLayout (4, 88) 172x28 layout=HorizontalLayout
-Text#4 Text (28, 88) 140x28 role=Text label="Four"
+Text#4 Text (12, 88) 156x28 role=Text label="Four"
 ThemedMenu::row-touch TouchArea (4, 88) 172x28
 ThemedMenu::row-rect Rectangle (4, 116) 172x9
 Separator#1 Separator (4, 120) 172x1
 ThemedMenu::menu-fs FocusScope (0, 0) 180x120 focused
-#2  (0, 0) 0x0
+#3  (0, 0) 0x0
 Rectangle#1 Rectangle (16, 16) 228x120
 ThemedMenuLong::menu ThemedMenu (0, 0) 180x120

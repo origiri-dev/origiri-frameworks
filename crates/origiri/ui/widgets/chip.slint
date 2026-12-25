@@ -31,6 +31,7 @@ export component Chip {
 
     frame := PressableFace {
         accessible-role: none;
+        holds-value: true;
         enabled: root.enabled;
 
         content := HorizontalLayout {
@@ -54,7 +55,7 @@ export component Chip {
                 text: root.text;
                 color: !root.enabled
                     ? Tokens.on(Ground.surface).text-disabled
-                    : (root.active ? Tokens.accent : (frame.hovered ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary));
+                    : (root.active ? Tokens.on(Ground.surface).value-on-text : (frame.hovered ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary));
                 font-size: Tokens.font-size-small;
                 horizontal-alignment: center;
                 vertical-alignment: center;

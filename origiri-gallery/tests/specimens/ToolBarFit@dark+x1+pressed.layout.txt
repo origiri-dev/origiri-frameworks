@@ -1,32 +1,32 @@
-VerticalLayout#1 VerticalLayout (0, 0) 820x40 layout=VerticalLayout
-ToolBar#1 ToolBar (0, 0) 820x40
-#1  (0, 0) 820x40
-HorizontalLayout#1 HorizontalLayout (0, 0) 820x40 layout=HorizontalLayout
-ActionButton#1 ActionButton (8, 4) 112x32 role=Button label="New Window"
-ActionButton::frame PressableFace (8, 4) 112x32
-PressableFace::press Pressable (8, 4) 112x32 focused
-Pressable::touch TouchArea (8, 4) 112x32 pressed
-ActionButton::label Text (16, 4) 96x32 role=Text label="New Window"
+VerticalLayout#1 VerticalLayout (0, 0) 820x36 layout=VerticalLayout
+ToolBar#1 ToolBar (0, 0) 820x36
+#1  (0, 0) 820x36
+HorizontalLayout#1 HorizontalLayout (0, 0) 820x36 layout=HorizontalLayout
+ActionButton#1 ActionButton (8, 4) 112x28 role=Button label="New Window"
+ActionButton::frame PressableFace (8, 4) 112x28
+PressableFace::press Pressable (8, 4) 112x28 focused
+Pressable::touch TouchArea (8, 4) 112x28 pressed
+ActionButton::label Text (16, 4) 96x28 role=Text label="New Window"
 #2  (8, 4) 0x0
-ToolBarSeparator#1 ToolBarSeparator (124, 4) 1x32
-VerticalSeparator#1 VerticalSeparator (124, 11) 1x18
-ActionButton#2 ActionButton (129, 4) 117x32 role=Button label="Normal Status"
-ActionButton::frame PressableFace (129, 4) 117x32
-PressableFace::press Pressable (129, 4) 117x32
-Pressable::touch TouchArea (129, 4) 117x32
-ActionButton::label Text (137, 4) 101x32 role=Text label="Normal Status"
+ToolBarSeparator#1 ToolBarSeparator (124, 4) 1x28
+VerticalSeparator#1 VerticalSeparator (124, 9) 1x18
+ActionButton#2 ActionButton (129, 4) 117x28 role=Button label="Normal Status"
+ActionButton::frame PressableFace (129, 4) 117x28
+PressableFace::press Pressable (129, 4) 117x28
+Pressable::touch TouchArea (129, 4) 117x28
+ActionButton::label Text (137, 4) 101x28 role=Text label="Normal Status"
 #3  (129, 4) 0x0
-ActionButton#3 ActionButton (250, 4) 98x32 role=Button label="Busy Status"
-ActionButton::frame PressableFace (250, 4) 98x32
-PressableFace::press Pressable (250, 4) 98x32
-Pressable::touch TouchArea (250, 4) 98x32
-ActionButton::label Text (258, 4) 82x32 role=Text label="Busy Status"
+ActionButton#3 ActionButton (250, 4) 98x28 role=Button label="Busy Status"
+ActionButton::frame PressableFace (250, 4) 98x28
+PressableFace::press Pressable (250, 4) 98x28
+Pressable::touch TouchArea (250, 4) 98x28
+ActionButton::label Text (258, 4) 82x28 role=Text label="Busy Status"
 #4  (250, 4) 0x0
-ActionButton#4 ActionButton (352, 4) 104x32 role=Button label="Error Status"
-ActionButton::frame PressableFace (352, 4) 104x32
-PressableFace::press Pressable (352, 4) 104x32
-Pressable::touch TouchArea (352, 4) 104x32
-ActionButton::label Text (360, 4) 88x32 role=Text label="Error Status"
+ActionButton#4 ActionButton (352, 4) 104x28 role=Button label="Error Status"
+ActionButton::frame PressableFace (352, 4) 104x28
+PressableFace::press Pressable (352, 4) 104x28
+Pressable::touch TouchArea (352, 4) 104x28
+ActionButton::label Text (360, 4) 88x28 role=Text label="Error Status"
 #5  (352, 4) 0x0
-Text#1 Text (460, 4) 199x32 role=Text label="Interactive Desktop Shell Canvas"
-Separator#1 Separator (0, 39) 820x1
+Text#1 Text (460, 4) 199x28 role=Text label="Interactive Desktop Shell Canvas"
+Separator#1 Separator (0, 35) 820x1

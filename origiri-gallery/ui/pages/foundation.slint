@@ -1,29 +1,26 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    SectionLabel,
     ActionButton,
-    ToggleSwitch,
-    DropdownButton,
-    ColorSwatchRow,
-    Slider,
-    Section,
-    VerticalTabBar,
-    OverflowTabBar,
-    ScrollableTabBar,
+    AdaptiveActionGroup,
+    Badge,
     CheckBox,
     Chip,
-    RadioButton,
-    TextField,
-    TextArea,
+    ColorSwatchRow,
+    DropdownButton,
+    LabeledCheckBox,
+    OverflowTabBar,
     ProgressBar,
-    Badge,
-    ButtonGroup,
-    ButtonGroupItem,
-    ToolTip,
-    TabBar,
-    TabItem,
+    RadioButton,
+    ScrollableTabBar,
+    Section,
+    Slider,
     StatusBar,
+    TabBar,
+    TextArea,
+    TextField,
+    ToggleSwitch,
+    VerticalTabBar,
 } from "@origiri/widgets.slint";
 import { PageHeader } from "../page_header.slint";
 
@@ -128,24 +125,24 @@ export component FoundationPage inherits Rectangle {
                         }
                     }
 
-                    // ButtonGroup & ToolTip
+                    // AdaptiveActionGroup
                     VerticalLayout {
                         spacing: Tokens.spacing-small;
                         Text {
-                            text: "ButtonGroup (Action Button Group)";
+                            text: "AdaptiveActionGroup";
                             font-weight: 600;
                             font-size: Tokens.font-size-small;
                             color: Tokens.on(Ground.background).text-secondary;
                         }
 
-                        ButtonGroup {
+                        AdaptiveActionGroup {
                             items: [
-                                { id: "open", text: "Open", icon: TablerIcons.folder, has-icon: true },
-                                { id: "new", text: "New", icon: TablerIcons.file, has-icon: true, active: true },
-                                { id: "max", text: "Maximize", icon: TablerIcons.maximize, has-icon: true },
+                                { id: "open", text: "Open", icon: TablerIcons.folder },
+                                { id: "new", text: "New", icon: TablerIcons.file },
+                                { id: "max", text: "Maximize", icon: TablerIcons.maximize },
                             ];
                             clicked(idx, id) => {
-                                root.status = "ButtonGroup: clicked " + id + " (index " + idx + ")";
+                                root.status = "AdaptiveActionGroup: clicked " + id + " (index " + idx + ")";
                             }
                         }
                     }
@@ -238,11 +235,11 @@ export component FoundationPage inherits Rectangle {
                         }
                     }
 
-                    // CheckBox & RadioButton
+                    // CheckBox, LabeledCheckBox & RadioButton
                     VerticalLayout {
                         spacing: Tokens.spacing-small;
                         Text {
-                            text: "CheckBox & RadioButton";
+                            text: "CheckBox, LabeledCheckBox & RadioButton";
                             font-weight: 600;
                             font-size: Tokens.font-size-small;
                             color: Tokens.on(Ground.background).text-secondary;
@@ -255,9 +252,17 @@ export component FoundationPage inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 CheckBox {
+                                    accessible-label: "Auto-save changes";
+                                    checked <=> root.demo-checkbox;
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+                                LabeledCheckBox {
                                     text: "Auto-save changes";
                                     checked <=> root.demo-checkbox;
-                                    toggled(v) => { root.status = "CheckBox: " + (v ? "checked" : "unchecked"); }
+                                    toggled(v) => { root.status = "LabeledCheckBox: " + (v ? "checked" : "unchecked"); }
                                 }
                             }
 

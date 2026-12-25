@@ -2,238 +2,264 @@ FilePickerView#1 FilePickerView (0, 0) 780x460
 #1  (0, 0) 0x0
 FilePickerView::keys FocusScope (0, 0) 780x460
 VerticalLayout#1 VerticalLayout (0, 0) 780x460 layout=VerticalLayout
-Rectangle#1 Rectangle (0, 0) 780x40
-HorizontalLayout#1 HorizontalLayout (0, 0) 780x40 layout=HorizontalLayout
-VerticalLayout#2 VerticalLayout (4, 4) 32x32 layout=VerticalLayout
-IconButton#1 IconButton (4, 4) 32x32 role=Button label="Back"
-PressableWash::press Pressable (4, 4) 32x32
-Pressable::touch TouchArea (4, 4) 32x32
-IconButton::glyph Icon (12, 12) 16x16 role=Image
-#2  (4, 4) 0x0
-VerticalLayout#3 VerticalLayout (40, 4) 32x32 layout=VerticalLayout
-IconButton#2 IconButton (40, 4) 32x32 role=Button label="Forward"
-PressableWash::press Pressable (40, 4) 32x32
-Pressable::touch TouchArea (40, 4) 32x32
-IconButton::glyph Icon (48, 12) 16x16 role=Image
-#3  (40, 4) 0x0
-VerticalLayout#4 VerticalLayout (76, 4) 32x32 layout=VerticalLayout
-IconButton#3 IconButton (76, 4) 32x32 role=Button label="Up"
-PressableWash::press Pressable (76, 4) 32x32
-Pressable::touch TouchArea (76, 4) 32x32
-IconButton::glyph Icon (84, 12) 16x16 role=Image
-#4  (76, 4) 0x0
-Breadcrumb#1 Breadcrumb (112, 4) 417x32 role=List
-NavigableFrame::nav Navigable (112, 4) 417x32
-Flickable#1 Flickable (112, 4) 417x32
-#5  (112, 4) 417x32
-Breadcrumb::layout HorizontalLayout (112, 4) 417x32 layout=HorizontalLayout
-HorizontalLayout#2 HorizontalLayout (112, 4) 34x32 layout=HorizontalLayout
-VerticalLayout#5 VerticalLayout (112, 4) 24x32 layout=VerticalLayout
-Breadcrumb::crumb-drop DropArea (112, 7) 24x26
-Wash#1 Wash (112, 7) 24x26 role=Button label="/"
-Breadcrumb::seg-touch TouchArea (112, 7) 24x26
-Breadcrumb::label Text (112, 7) 24x26 role=Text label="/"
-Text#1 Text (138, 4) 8x32 role=Text label="/"
-HorizontalLayout#3 HorizontalLayout (148, 4) 67x32 layout=HorizontalLayout
-VerticalLayout#6 VerticalLayout (148, 4) 57x32 layout=VerticalLayout
-Breadcrumb::crumb-drop DropArea (148, 7) 57x26
-Wash#2 Wash (148, 7) 57x26 role=Button label="home"
-Breadcrumb::seg-touch TouchArea (148, 7) 57x26
-Breadcrumb::label Text (148, 7) 57x26 role=Text label="home"
-Text#2 Text (207, 4) 8x32 role=Text label="/"
-HorizontalLayout#4 HorizontalLayout (217, 4) 39x32 layout=HorizontalLayout
-VerticalLayout#7 VerticalLayout (217, 4) 39x32 layout=VerticalLayout
-Breadcrumb::crumb-drop DropArea (217, 7) 39x26
-Wash#3 Wash (217, 7) 39x26 role=Button label="me"
-Breadcrumb::seg-touch TouchArea (217, 7) 39x26
-Breadcrumb::label Text (217, 7) 39x26 role=Text label="me"
-#6  (112, 4) 0x0
-VerticalLayout#8 VerticalLayout (533, 4) 99x32 layout=VerticalLayout
-ToggleGroup#1 ToggleGroup (533, 4) 99x32 role=RadioGroup
-NavigableFrame::nav Navigable (533, 4) 99x32
-ToggleGroup::raised Raised (536, 7) 47x26
-ToggleGroup::row HorizontalLayout (533, 4) 99x32 layout=HorizontalLayout
-ToggleGroup::item-btn Wash (536, 7) 47x26 role=RadioButton label="Tree"
-#7  (536, 7) 47x26
-HorizontalLayout#5 HorizontalLayout (536, 7) 47x26 layout=HorizontalLayout
-Text#3 Text (544, 7) 31x26 role=Text label="Tree"
-ToggleGroup::item-touch TouchArea (536, 7) 47x26
-ToggleGroup::item-btn Wash (583, 7) 46x26 role=RadioButton label="Grid"
-#8  (583, 7) 46x26
-HorizontalLayout#6 HorizontalLayout (583, 7) 46x26 layout=HorizontalLayout
-Text#4 Text (591, 7) 30x26 role=Text label="Grid"
-ToggleGroup::item-touch TouchArea (583, 7) 46x26
-#9  (533, 4) 0x0
-VerticalLayout#9 VerticalLayout (636, 4) 32x32 layout=VerticalLayout
-IconButton#4 IconButton (636, 4) 32x32 role=Button label="New folder"
-PressableWash::press Pressable (636, 4) 32x32
-Pressable::touch TouchArea (636, 4) 32x32
-IconButton::glyph Icon (644, 12) 16x16 role=Image
-#10  (636, 4) 0x0
-VerticalLayout#10 VerticalLayout (672, 4) 32x32 layout=VerticalLayout
-IconButton#5 IconButton (672, 4) 32x32 role=Button label="Refresh"
-PressableWash::press Pressable (672, 4) 32x32
-Pressable::touch TouchArea (672, 4) 32x32
-IconButton::glyph Icon (680, 12) 16x16 role=Image
-#11  (672, 4) 0x0
-VerticalLayout#11 VerticalLayout (708, 4) 32x32 layout=VerticalLayout
-IconButton#6 IconButton (708, 4) 32x32 role=Button label="Show hidden files"
-PressableWash::press Pressable (708, 4) 32x32
-Pressable::touch TouchArea (708, 4) 32x32
-IconButton::glyph Icon (716, 12) 16x16 role=Image
-#12  (708, 4) 0x0
-VerticalLayout#12 VerticalLayout (744, 4) 32x32 layout=VerticalLayout
-IconButton#7 IconButton (744, 4) 32x32 role=Button label="Places sidebar"
-PressableWash::press Pressable (744, 4) 32x32
-Pressable::touch TouchArea (744, 4) 32x32
-IconButton::glyph Icon (752, 12) 16x16 role=Image
-#13  (744, 4) 0x0
-Separator#1 Separator (0, 40) 780x1
-FilePickerView::panes Rectangle (0, 41) 780x330
-ExplorerPlacesView#1 ExplorerPlacesView (0, 41) 187x330
-VerticalLayout#13 VerticalLayout (0, 41) 187x330 layout=VerticalLayout
-ExplorerPlacesView::nav NavigableFrame (0, 41) 187x289
-NavigableFrame::nav Navigable (0, 41) 187x289
-ListView#1 ListView (0, 41) 187x289 role=List
-ScrollView::flickable Flickable (0, 41) 187x289
-#14  (0, 41) 187x0
-VerticalLayout#14 VerticalLayout (0, 41) 187x56 layout=VerticalLayout
-Rectangle#2 Rectangle (0, 41) 187x24
-Text#5 Text (8, 41) 171x24 role=Text label="Places"
-Rectangle#3 Rectangle (0, 65) 187x32
-Rectangle#4 Rectangle (0, 65) 187x32
-HorizontalLayout#7 HorizontalLayout (0, 65) 187x32 layout=HorizontalLayout
-Rectangle#5 Rectangle (4, 65) 179x32
-ExplorerPlacesView::area TouchArea (4, 65) 179x32 role=Button label="Home"
-HorizontalLayout#8 HorizontalLayout (4, 65) 179x32 layout=HorizontalLayout
-VerticalLayout#15 VerticalLayout (8, 65) 16x32 layout=VerticalLayout
-Icon#1 Icon (8, 73) 16x16 role=Image
-Text#6 Text (28, 65) 155x32 role=Text label="Home"
-VerticalLayout#16 VerticalLayout (0, 97) 187x32 layout=VerticalLayout
-Rectangle#6 Rectangle (0, 97) 187x32
-Rectangle#7 Rectangle (0, 97) 187x32
-HorizontalLayout#9 HorizontalLayout (0, 97) 187x32 layout=HorizontalLayout
-Rectangle#8 Rectangle (4, 97) 179x32
-ExplorerPlacesView::area TouchArea (4, 97) 179x32 role=Button label="Desktop"
-HorizontalLayout#10 HorizontalLayout (4, 97) 179x32 layout=HorizontalLayout
-VerticalLayout#17 VerticalLayout (8, 97) 16x32 layout=VerticalLayout
-Icon#2 Icon (8, 105) 16x16 role=Image
-Text#7 Text (28, 97) 155x32 role=Text label="Desktop"
-VerticalLayout#18 VerticalLayout (0, 129) 187x32 layout=VerticalLayout
-Rectangle#9 Rectangle (0, 129) 187x32
-Rectangle#10 Rectangle (0, 129) 187x32
-HorizontalLayout#11 HorizontalLayout (0, 129) 187x32 layout=HorizontalLayout
-Rectangle#11 Rectangle (4, 129) 179x32
-ExplorerPlacesView::area TouchArea (4, 129) 179x32 role=Button label="Documents"
-HorizontalLayout#12 HorizontalLayout (4, 129) 179x32 layout=HorizontalLayout
-VerticalLayout#19 VerticalLayout (8, 129) 16x32 layout=VerticalLayout
-Icon#3 Icon (8, 137) 16x16 role=Image
-Text#8 Text (28, 129) 155x32 role=Text label="Documents"
-VerticalLayout#20 VerticalLayout (0, 161) 187x56 layout=VerticalLayout
-Rectangle#12 Rectangle (0, 161) 187x24
-Text#9 Text (8, 161) 171x24 role=Text label="Bookmarks"
-Rectangle#13 Rectangle (0, 185) 187x32
-Rectangle#14 Rectangle (0, 185) 187x32
-HorizontalLayout#13 HorizontalLayout (0, 185) 187x32 layout=HorizontalLayout
-Rectangle#15 Rectangle (4, 185) 151x32
-ExplorerPlacesView::area TouchArea (4, 185) 151x32 role=Button label="Pictures"
-HorizontalLayout#14 HorizontalLayout (4, 185) 151x32 layout=HorizontalLayout
-VerticalLayout#21 VerticalLayout (8, 185) 16x32 layout=VerticalLayout
-Icon#4 Icon (8, 193) 16x16 role=Image
-Text#10 Text (28, 185) 127x32 role=Text label="Pictures"
-VerticalLayout#22 VerticalLayout (159, 185) 24x32 layout=VerticalLayout
-IconButton#8 IconButton (159, 189) 24x24 role=Button label="Remove bookmark Pictures"
-PressableWash::press Pressable (159, 189) 24x24
-Pressable::touch TouchArea (159, 189) 24x24
-IconButton::glyph Icon (164, 194) 14x14 role=Image
-#15  (159, 189) 0x0
-#16  (0, 41) 0x0
-#17  (0, 41) 0x0
-#18  (0, 41) 0x0
-Separator#2 Separator (0, 330) 187x1
-Rectangle#16 Rectangle (0, 331) 187x40
-HorizontalLayout#15 HorizontalLayout (0, 331) 187x40 layout=HorizontalLayout
-PressableWash#1 PressableWash (4, 335) 179x32 role=Button label="Bookmark current folder"
-PressableWash::press Pressable (4, 335) 179x32
-Pressable::touch TouchArea (4, 335) 179x32
-HorizontalLayout#16 HorizontalLayout (4, 335) 179x32 layout=HorizontalLayout
-VerticalLayout#23 VerticalLayout (51.5, 335) 16x32 layout=VerticalLayout
-Icon#5 Icon (51.5, 343) 16x16 role=Image
-Text#11 Text (71.5, 335) 64x32 role=Text label="Bookmark"
-#19  (4, 335) 0x0
-Rectangle#17 Rectangle (187, 41) 6x330
-VerticalSeparator#1 VerticalSeparator (190, 41) 1x330
-FilePickerView::splitter-area TouchArea (178, 41) 24x330
-ExplorerTreeView#1 ExplorerTreeView (193, 41) 587x330 role=Tree
-NavigableFrame::nav Navigable (193, 41) 587x330
-#20  (193, 41) 0x0
-#21  (193, 41) 0x0
-VerticalLayout#24 VerticalLayout (193, 41) 587x330 layout=VerticalLayout
-Rectangle#18 Rectangle (193, 41) 587x32
-HorizontalLayout#17 HorizontalLayout (193, 41) 587x32 layout=HorizontalLayout
-Text#12 Text (201, 41) 374x32 role=Text label="Name"
-Rectangle#19 Rectangle (579, 41) 16x32
-Rectangle#20 Rectangle (599, 41) 64x32
-Text#13 Text (599, 41) 64x32 role=Text label="Size"
-Rectangle#21 Rectangle (587, 41) 24x32
-ExplorerTreeView::size-grip TouchArea (587, 41) 24x32
-Rectangle#22 Rectangle (667, 41) 105x32
-Text#14 Text (667, 41) 105x32 role=Text label="Modified"
-Rectangle#23 Rectangle (655, 41) 24x32
-ExplorerTreeView::modified-grip TouchArea (655, 41) 24x32
-Separator#3 Separator (193, 72) 587x1
-ListView#2 ListView (193, 73) 587x298 role=List
-ScrollView::flickable Flickable (193, 73) 587x298
-#22  (193, 73) 587x0
-ExplorerTreeView::item Rectangle (193, 73) 587x32 role=ListItem label="docs"
-Rectangle#24 Rectangle (193, 73) 587x32
-ExplorerTreeView::area TouchArea (193, 73) 587x32
-HorizontalLayout#18 HorizontalLayout (193, 73) 587x32 layout=HorizontalLayout
-Rectangle#25 Rectangle (197, 73) 24x32
-Icon#6 Icon (202, 82) 14x14 role=Image
-TouchArea#1 TouchArea (197, 73) 24x32 role=Button label="Expand docs"
-VerticalLayout#25 VerticalLayout (225, 73) 16x32 layout=VerticalLayout
-Icon#7 Icon (225, 81) 16x16 role=Image
-Text#15 Text (245, 73) 330x32 role=Text label="docs"
-Rectangle#26 Rectangle (579, 73) 16x32
-Text#16 Text (599, 73) 64x32 role=Text
-Text#17 Text (667, 73) 105x32 role=Text label="2026-12-01 09:12"
-#23  (193, 73) 0x0
-#24  (193, 73) 0x0
-#25  (193, 41) 0x0
-Separator#4 Separator (0, 371) 780x1
-VerticalLayout#26 VerticalLayout (0, 372) 780x88 layout=VerticalLayout
-HorizontalLayout#19 HorizontalLayout (8, 380) 764x32 layout=HorizontalLayout
-VerticalLayout#27 VerticalLayout (8, 380) 42x32 layout=VerticalLayout
-Text#18 Text (8, 385.5) 42x21 role=Text label="Name"
-VerticalLayout#28 VerticalLayout (58, 380) 431x32 layout=VerticalLayout
-TextField#1 TextField (58, 380) 431x32
-#26  (58, 380) 431x32
-HorizontalLayout#20 HorizontalLayout (58, 380) 431x32 layout=HorizontalLayout
-TextField::input TextInput (66, 380) 415x32 role=TextInput label="Name"
-TextField::touch TouchArea (58, 380) 431x32
-VerticalLayout#29 VerticalLayout (497, 380) 275x32 layout=VerticalLayout
-DropdownButton#1 DropdownButton (497, 380) 275x32 role=Combobox label="Images (*.png, *.jpg, *.jpeg, *.svg)"
-PressableFace::press Pressable (497, 380) 275x32
-Pressable::touch TouchArea (497, 380) 275x32
-HorizontalLayout#21 HorizontalLayout (497, 380) 275x32 layout=HorizontalLayout
-Text#19 Text (505, 380) 241x32 role=Text label="Images (*.png, *.jpg, *.jpeg, *.svg)"
-Rectangle#27 Rectangle (750, 380) 14x32
-Icon#8 Icon (751, 390) 12x12 role=Image
-#27  (497, 380) 0x0
-HorizontalLayout#22 HorizontalLayout (8, 420) 764x32 layout=HorizontalLayout
-Text#20 Text (8, 420) 628x32 role=Text label="/home/me/very-long-export-filename-2026-12-13.png exists: press Save again to overwrite."
-VerticalLayout#30 VerticalLayout (640, 420) 64x32 layout=VerticalLayout
-ActionButton#1 ActionButton (640, 420) 64x32 role=Button label="Cancel"
-ActionButton::frame PressableFace (640, 420) 64x32
-PressableFace::press Pressable (640, 420) 64x32
-Pressable::touch TouchArea (640, 420) 64x32
-ActionButton::label Text (648, 420) 48x32 role=Text label="Cancel"
-#28  (640, 420) 0x0
-VerticalLayout#31 VerticalLayout (708, 420) 64x32 layout=VerticalLayout
-ActionButton#2 ActionButton (708, 420) 64x32 role=Button label="Open"
-ActionButton::frame PressableFace (708, 420) 64x32
-PressableFace::press Pressable (708, 420) 64x32
-Pressable::touch TouchArea (708, 420) 64x32
-ActionButton::label Text (716, 420) 48x32 role=Text label="Open"
-#29  (708, 420) 0x0
+Rectangle#1 Rectangle (0, 0) 780x36
+HorizontalLayout#1 HorizontalLayout (0, 0) 780x36 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (4, 4) 28x28 layout=VerticalLayout
+ActionIconButton#1 ActionIconButton (4, 4) 28x28 role=Button label="Back"
+ActionIconButton::frame PressableWash (4, 4) 28x28
+PressableWash::press Pressable (4, 4) 28x28
+Pressable::touch TouchArea (4, 4) 28x28
+ActionIconButton::glyph Icon (10, 10) 16x16 role=Image
+ToolTipImpl::root Rectangle (18, 26) 46x26
+VerticalLayout#3 VerticalLayout (18, 26) 46x26 layout=VerticalLayout
+StyledText#1 StyledText (27, 32) 28x14
+ToolTip#1 ToolTip (18, 26) 46x26
+ToolTip::frame Raised (18, 26) 46x26
+VerticalLayout#4 VerticalLayout (18, 26) 46x26 layout=VerticalLayout
+ToolTip::label Text (26, 30) 30x18 role=Text label="Back"
+#2  (4, 4) 28x28
+#3  (4, 4) 0x0
+VerticalLayout#5 VerticalLayout (36, 4) 28x28 layout=VerticalLayout
+ActionIconButton#2 ActionIconButton (36, 4) 28x28 role=Button label="Forward"
+ActionIconButton::frame PressableWash (36, 4) 28x28
+PressableWash::press Pressable (36, 4) 28x28
+Pressable::touch TouchArea (36, 4) 28x28
+ActionIconButton::glyph Icon (42, 10) 16x16 role=Image
+#4  (36, 4) 28x28
+#5  (36, 4) 0x0
+VerticalLayout#6 VerticalLayout (68, 4) 28x28 layout=VerticalLayout
+ActionIconButton#3 ActionIconButton (68, 4) 28x28 role=Button label="Up"
+ActionIconButton::frame PressableWash (68, 4) 28x28
+PressableWash::press Pressable (68, 4) 28x28
+Pressable::touch TouchArea (68, 4) 28x28
+ActionIconButton::glyph Icon (74, 10) 16x16 role=Image
+#6  (68, 4) 28x28
+#7  (68, 4) 0x0
+Breadcrumb#1 Breadcrumb (100, 4) 447x28 role=List
+NavigableFrame::nav Navigable (100, 4) 447x28
+Flickable#1 Flickable (100, 4) 447x28
+#8  (100, 4) 447x28
+Breadcrumb::layout HorizontalLayout (100, 4) 447x28 layout=HorizontalLayout
+HorizontalLayout#2 HorizontalLayout (100, 4) 34x28 layout=HorizontalLayout
+VerticalLayout#7 VerticalLayout (100, 4) 24x28 layout=VerticalLayout
+Breadcrumb::crumb-drop DropArea (100, 5) 24x26
+Wash#1 Wash (100, 5) 24x26 role=Button label="/"
+Breadcrumb::seg-touch TouchArea (100, 5) 24x26
+Breadcrumb::label Text (100, 5) 24x26 role=Text label="/"
+Text#1 Text (126, 4) 8x28 role=Text label="/"
+HorizontalLayout#3 HorizontalLayout (136, 4) 67x28 layout=HorizontalLayout
+VerticalLayout#8 VerticalLayout (136, 4) 57x28 layout=VerticalLayout
+Breadcrumb::crumb-drop DropArea (136, 5) 57x26
+Wash#2 Wash (136, 5) 57x26 role=Button label="home"
+Breadcrumb::seg-touch TouchArea (136, 5) 57x26
+Breadcrumb::label Text (136, 5) 57x26 role=Text label="home"
+Text#2 Text (195, 4) 8x28 role=Text label="/"
+HorizontalLayout#4 HorizontalLayout (205, 4) 39x28 layout=HorizontalLayout
+VerticalLayout#9 VerticalLayout (205, 4) 39x28 layout=VerticalLayout
+Breadcrumb::crumb-drop DropArea (205, 5) 39x26
+Wash#3 Wash (205, 5) 39x26 role=Button label="me"
+Breadcrumb::seg-touch TouchArea (205, 5) 39x26
+Breadcrumb::label Text (205, 5) 39x26 role=Text label="me"
+#9  (100, 4) 0x0
+VerticalLayout#10 VerticalLayout (551, 4) 97x28 layout=VerticalLayout
+ToggleGroup#1 ToggleGroup (551, 4) 97x28 role=RadioGroup
+NavigableFrame::nav Navigable (551, 4) 97x28
+ToggleGroup::raised Raised (553, 6) 47x24
+ToggleGroup::segments GridLayout (551, 4) 97x28 layout=GridLayout
+ToggleGroup::item-btn Wash (553, 6) 47x24 role=RadioButton label="Tree"
+#10  (553, 6) 47x24
+HorizontalLayout#5 HorizontalLayout (553, 6) 47x24 layout=HorizontalLayout
+Text#3 Text (561, 6) 31x24 role=Text label="Tree"
+ToggleGroup::item-touch TouchArea (553, 6) 47x24
+ToggleGroup::item-btn Wash (600, 6) 46x24 role=RadioButton label="Grid"
+#11  (600, 6) 46x24
+HorizontalLayout#6 HorizontalLayout (600, 6) 46x24 layout=HorizontalLayout
+Text#4 Text (608, 6) 30x24 role=Text label="Grid"
+ToggleGroup::item-touch TouchArea (600, 6) 46x24
+#12  (551, 4) 0x0
+VerticalLayout#11 VerticalLayout (652, 4) 28x28 layout=VerticalLayout
+ActionIconButton#4 ActionIconButton (652, 4) 28x28 role=Button label="New folder"
+ActionIconButton::frame PressableWash (652, 4) 28x28
+PressableWash::press Pressable (652, 4) 28x28
+Pressable::touch TouchArea (652, 4) 28x28
+ActionIconButton::glyph Icon (658, 10) 16x16 role=Image
+#13  (652, 4) 28x28
+#14  (652, 4) 0x0
+VerticalLayout#12 VerticalLayout (684, 4) 28x28 layout=VerticalLayout
+ActionIconButton#5 ActionIconButton (684, 4) 28x28 role=Button label="Refresh"
+ActionIconButton::frame PressableWash (684, 4) 28x28
+PressableWash::press Pressable (684, 4) 28x28
+Pressable::touch TouchArea (684, 4) 28x28
+ActionIconButton::glyph Icon (690, 10) 16x16 role=Image
+#15  (684, 4) 28x28
+#16  (684, 4) 0x0
+VerticalLayout#13 VerticalLayout (716, 4) 28x28 layout=VerticalLayout
+ToggleIconButton#1 ToggleIconButton (716, 4) 28x28 role=Button label="Show hidden files"
+ToggleIconButton::frame PressableWash (716, 4) 28x28
+PressableWash::press Pressable (716, 4) 28x28
+Pressable::touch TouchArea (716, 4) 28x28
+ToggleIconButton::glyph Icon (722, 10) 16x16 role=Image
+#17  (716, 4) 28x28
+#18  (716, 4) 0x0
+VerticalLayout#14 VerticalLayout (748, 4) 28x28 layout=VerticalLayout
+ToggleIconButton#2 ToggleIconButton (748, 4) 28x28 role=Button label="Places sidebar"
+ToggleIconButton::frame PressableWash (748, 4) 28x28
+PressableWash::press Pressable (748, 4) 28x28
+Pressable::touch TouchArea (748, 4) 28x28
+ToggleIconButton::glyph Icon (754, 10) 16x16 role=Image
+#19  (748, 4) 28x28
+#20  (748, 4) 0x0
+Separator#1 Separator (0, 36) 780x1
+FilePickerView::panes Rectangle (0, 37) 780x342
+ExplorerPlacesView#1 ExplorerPlacesView (0, 37) 187x342
+VerticalLayout#15 VerticalLayout (0, 37) 187x342 layout=VerticalLayout
+ExplorerPlacesView::nav NavigableFrame (0, 37) 187x305
+NavigableFrame::nav Navigable (0, 37) 187x305
+ListView#1 ListView (0, 37) 187x305 role=List
+ScrollView::flickable Flickable (0, 37) 187x305
+#21  (0, 37) 187x0
+VerticalLayout#16 VerticalLayout (0, 37) 187x52 layout=VerticalLayout
+Rectangle#2 Rectangle (0, 37) 187x24
+Text#5 Text (8, 37) 171x24 role=Text label="Places"
+Rectangle#3 Rectangle (0, 61) 187x28
+Rectangle#4 Rectangle (0, 61) 187x28
+HorizontalLayout#7 HorizontalLayout (0, 61) 187x28 layout=HorizontalLayout
+Rectangle#5 Rectangle (4, 61) 179x28
+ExplorerPlacesView::area TouchArea (4, 61) 179x28 role=Button label="Home"
+HorizontalLayout#8 HorizontalLayout (4, 61) 179x28 layout=HorizontalLayout
+VerticalLayout#17 VerticalLayout (8, 61) 16x28 layout=VerticalLayout
+Icon#1 Icon (8, 67) 16x16 role=Image
+Text#6 Text (28, 61) 155x28 role=Text label="Home"
+VerticalLayout#18 VerticalLayout (0, 89) 187x28 layout=VerticalLayout
+Rectangle#6 Rectangle (0, 89) 187x28
+Rectangle#7 Rectangle (0, 89) 187x28
+HorizontalLayout#9 HorizontalLayout (0, 89) 187x28 layout=HorizontalLayout
+Rectangle#8 Rectangle (4, 89) 179x28
+ExplorerPlacesView::area TouchArea (4, 89) 179x28 role=Button label="Desktop"
+HorizontalLayout#10 HorizontalLayout (4, 89) 179x28 layout=HorizontalLayout
+VerticalLayout#19 VerticalLayout (8, 89) 16x28 layout=VerticalLayout
+Icon#2 Icon (8, 95) 16x16 role=Image
+Text#7 Text (28, 89) 155x28 role=Text label="Desktop"
+VerticalLayout#20 VerticalLayout (0, 117) 187x28 layout=VerticalLayout
+Rectangle#9 Rectangle (0, 117) 187x28
+Rectangle#10 Rectangle (0, 117) 187x28
+HorizontalLayout#11 HorizontalLayout (0, 117) 187x28 layout=HorizontalLayout
+Rectangle#11 Rectangle (4, 117) 179x28
+ExplorerPlacesView::area TouchArea (4, 117) 179x28 role=Button label="Documents"
+HorizontalLayout#12 HorizontalLayout (4, 117) 179x28 layout=HorizontalLayout
+VerticalLayout#21 VerticalLayout (8, 117) 16x28 layout=VerticalLayout
+Icon#3 Icon (8, 123) 16x16 role=Image
+Text#8 Text (28, 117) 155x28 role=Text label="Documents"
+VerticalLayout#22 VerticalLayout (0, 145) 187x52 layout=VerticalLayout
+Rectangle#12 Rectangle (0, 145) 187x24
+Text#9 Text (8, 145) 171x24 role=Text label="Bookmarks"
+Rectangle#13 Rectangle (0, 169) 187x28
+Rectangle#14 Rectangle (0, 169) 187x28
+HorizontalLayout#13 HorizontalLayout (0, 169) 187x28 layout=HorizontalLayout
+Rectangle#15 Rectangle (4, 169) 151x28
+ExplorerPlacesView::area TouchArea (4, 169) 151x28 role=Button label="Pictures"
+HorizontalLayout#14 HorizontalLayout (4, 169) 151x28 layout=HorizontalLayout
+VerticalLayout#23 VerticalLayout (8, 169) 16x28 layout=VerticalLayout
+Icon#4 Icon (8, 175) 16x16 role=Image
+Text#10 Text (28, 169) 127x28 role=Text label="Pictures"
+VerticalLayout#24 VerticalLayout (159, 169) 24x28 layout=VerticalLayout
+ActionIconButton#6 ActionIconButton (159, 171) 24x24 role=Button label="Remove bookmark Pictures"
+ActionIconButton::frame PressableWash (159, 171) 24x24
+PressableWash::press Pressable (159, 171) 24x24
+Pressable::touch TouchArea (159, 171) 24x24
+ActionIconButton::glyph Icon (164, 176) 14x14 role=Image
+#22  (159, 171) 24x24
+#23  (159, 171) 0x0
+#24  (0, 37) 0x0
+#25  (0, 37) 0x0
+#26  (0, 37) 0x0
+Separator#2 Separator (0, 342) 187x1
+Rectangle#16 Rectangle (0, 343) 187x36
+HorizontalLayout#15 HorizontalLayout (0, 343) 187x36 layout=HorizontalLayout
+PressableWash#1 PressableWash (4, 347) 179x28 role=Button label="Bookmark current folder"
+PressableWash::press Pressable (4, 347) 179x28
+Pressable::touch TouchArea (4, 347) 179x28
+HorizontalLayout#16 HorizontalLayout (4, 347) 179x28 layout=HorizontalLayout
+VerticalLayout#25 VerticalLayout (51.5, 347) 16x28 layout=VerticalLayout
+Icon#5 Icon (51.5, 353) 16x16 role=Image
+Text#11 Text (71.5, 347) 64x28 role=Text label="Bookmark"
+#27  (4, 347) 0x0
+Rectangle#17 Rectangle (187, 37) 6x342
+VerticalSeparator#1 VerticalSeparator (190, 37) 1x342
+FilePickerView::splitter-area TouchArea (178, 37) 24x342
+ExplorerTreeView#1 ExplorerTreeView (193, 37) 587x342 role=Tree
+NavigableFrame::nav Navigable (193, 37) 587x342
+#28  (193, 37) 0x0
+#29  (193, 37) 0x0
+VerticalLayout#26 VerticalLayout (193, 37) 587x342 layout=VerticalLayout
+Rectangle#18 Rectangle (193, 37) 587x28
+HorizontalLayout#17 HorizontalLayout (193, 37) 587x28 layout=HorizontalLayout
+Text#12 Text (201, 37) 374x28 role=Text label="Name"
+Rectangle#19 Rectangle (579, 37) 16x28
+Rectangle#20 Rectangle (599, 37) 64x28
+Text#13 Text (599, 37) 64x28 role=Text label="Size"
+Rectangle#21 Rectangle (587, 37) 24x28
+ExplorerTreeView::size-grip TouchArea (587, 37) 24x28
+Rectangle#22 Rectangle (667, 37) 105x28
+Text#14 Text (667, 37) 105x28 role=Text label="Modified"
+Rectangle#23 Rectangle (655, 37) 24x28
+ExplorerTreeView::modified-grip TouchArea (655, 37) 24x28
+Separator#3 Separator (193, 64) 587x1
+ListView#2 ListView (193, 65) 587x314 role=List
+ScrollView::flickable Flickable (193, 65) 587x314
+#30  (193, 65) 587x0
+ExplorerTreeView::item Rectangle (193, 65) 587x28 role=ListItem label="docs"
+Rectangle#24 Rectangle (193, 65) 587x28
+ExplorerTreeView::area TouchArea (193, 65) 587x28
+HorizontalLayout#18 HorizontalLayout (193, 65) 587x28 layout=HorizontalLayout
+Rectangle#25 Rectangle (197, 65) 24x28
+Icon#6 Icon (202, 72) 14x14 role=Image
+TouchArea#1 TouchArea (197, 65) 24x28 role=Button label="Expand docs"
+VerticalLayout#27 VerticalLayout (225, 65) 16x28 layout=VerticalLayout
+Icon#7 Icon (225, 71) 16x16 role=Image
+Text#15 Text (245, 65) 330x28 role=Text label="docs"
+Rectangle#26 Rectangle (579, 65) 16x28
+Text#16 Text (599, 65) 64x28 role=Text
+Text#17 Text (667, 65) 105x28 role=Text label="2026-12-01 09:12"
+#31  (193, 65) 0x0
+#32  (193, 65) 0x0
+#33  (193, 37) 0x0
+Separator#4 Separator (0, 379) 780x1
+VerticalLayout#28 VerticalLayout (0, 380) 780x80 layout=VerticalLayout
+HorizontalLayout#19 HorizontalLayout (8, 388) 764x28 layout=HorizontalLayout
+VerticalLayout#29 VerticalLayout (8, 388) 42x28 layout=VerticalLayout
+Text#18 Text (8, 391.5) 42x21 role=Text label="Name"
+VerticalLayout#30 VerticalLayout (58, 388) 431x28 layout=VerticalLayout
+TextField#1 TextField (58, 388) 431x28
+#34  (58, 388) 431x28
+TextField::touch TouchArea (58, 388) 431x28
+HorizontalLayout#20 HorizontalLayout (58, 388) 431x28 layout=HorizontalLayout
+TextField::entry TextEntry (66, 388) 415x28
+#35  (66, 388) 0x0
+TextEntry::input TextInput (66, 388) 415x28 role=TextInput label="Name"
+VerticalLayout#31 VerticalLayout (497, 388) 275x28 layout=VerticalLayout
+DropdownButton#1 DropdownButton (497, 388) 275x28 role=Combobox label="Images (*.png, *.jpg, *.jpeg, *.svg)"
+PressableFace::press Pressable (497, 388) 275x28
+Pressable::touch TouchArea (497, 388) 275x28
+HorizontalLayout#21 HorizontalLayout (497, 388) 275x28 layout=HorizontalLayout
+Text#19 Text (505, 388) 241x28 role=Text label="Images (*.png, *.jpg, *.jpeg, *.svg)"
+Rectangle#27 Rectangle (750, 388) 14x28
+Icon#8 Icon (751, 396) 12x12 role=Image
+#36  (497, 388) 0x0
+HorizontalLayout#22 HorizontalLayout (8, 424) 764x28 layout=HorizontalLayout
+Text#20 Text (8, 424) 636x28 role=Text label="/home/me/very-long-export-filename-2026-12-13.png exists: press Save again to overwrite."
+VerticalLayout#32 VerticalLayout (648, 424) 64x28 layout=VerticalLayout
+ActionButton#1 ActionButton (648, 424) 64x28 role=Button label="Cancel"
+ActionButton::frame PressableFace (648, 424) 64x28
+PressableFace::press Pressable (648, 424) 64x28
+Pressable::touch TouchArea (648, 424) 64x28
+ActionButton::label Text (656, 424) 48x28 role=Text label="Cancel"
+#37  (648, 424) 0x0
+VerticalLayout#33 VerticalLayout (716, 424) 56x28 layout=VerticalLayout
+ActionButton#2 ActionButton (716, 424) 56x28 role=Button label="Open"
+ActionButton::frame PressableFace (716, 424) 56x28
+PressableFace::press Pressable (716, 424) 56x28
+Pressable::touch TouchArea (716, 424) 56x28
+ActionButton::label Text (724, 424) 40x28 role=Text label="Open"
+#38  (716, 424) 0x0
+Tooltip#1 Tooltip (18, 26) 46x26

@@ -9,6 +9,8 @@ import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 // fit within `width`, and collapses into a `DropdownButton`-style selector when
 // narrower so labels are never elided into "...".
 export component AdaptiveToggleGroup inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     in property <[ToggleItem]> items: [];
     in-out property <string> selected-id;
     in property <length> dropdown-width: 220px;
@@ -44,6 +46,7 @@ export component AdaptiveToggleGroup inherits Rectangle {
     }
 
     toggle := ToggleGroup {
+        ground: root.ground;
         x: 0px;
         y: 0px;
         width: min(root.width, self.preferred-width);
@@ -54,6 +57,7 @@ export component AdaptiveToggleGroup inherits Rectangle {
     }
 
     if root.collapsed: dropdown := PressableFace {
+        ground: root.ground;
         x: 0px;
         y: 0px;
         width: min(root.width, max(self.preferred-width, root.dropdown-width));
@@ -61,6 +65,8 @@ export component AdaptiveToggleGroup inherits Rectangle {
         accessible-role: combobox;
         accessible-label: root.current-label;
         accessible-expandable: true;
+        accessible-expanded: popup.is-open;
+        open: popup.is-open;
         clicked => { popup.show(); }
         key-pressed(event) => {
             if (event.text == Key.DownArrow) {
@@ -92,7 +98,7 @@ export component AdaptiveToggleGroup inherits Rectangle {
                 Icon {
                     y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                     source: TablerIcons.chevron-down;
-                    colorize: Tokens.on(Ground.surface).text-secondary;
+                    colorize: Tokens.on(root.ground).text-secondary;
                     width: Tokens.mark-size;
                     height: Tokens.mark-size;
                 }
@@ -118,7 +124,8 @@ export component AdaptiveToggleGroup inherits Rectangle {
 
                     Icon {
                         source: TablerIcons.check;
-                        colorize: item.id == root.selected-id ? Tokens.accent : transparent;
+                        visible: item.id == root.selected-id;
+                        colorize: Tokens.accent;
                         x: Tokens.spacing-medium;
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         width: Tokens.mark-size;

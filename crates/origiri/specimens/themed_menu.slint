@@ -4,10 +4,12 @@ import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import { ThemedMenu, MenuItemEntry } from "@origiri/widgets/themed_menu.slint";
 
+import { MenuItemKind } from "@origiri/paint/menu_lead.slint";
+
 export { Tokens }
 
 export component ThemedMenuSpecimen inherits Window {
-    in property <[MenuItemEntry]> items: [{ kind: "item", label: "Cut", enabled: true }, { kind: "item", label: "Copy", enabled: true, selected: true }, { kind: "separator" }, { kind: "item", label: "Paste", enabled: false }, { kind: "submenu", label: "More", enabled: true, submenu: [{ label: "Duplicate" }] }];
+    in property <[MenuItemEntry]> items: [{ label: "Cut", icon: TablerIcons.cut, has-icon: true, enabled: true }, { kind: MenuItemKind.toggle, label: "Snap", enabled: true, checked: true }, { kind: MenuItemKind.toggle, label: "Grid", enabled: true }, { kind: MenuItemKind.separator }, { label: "Paste", enabled: false }, { kind: MenuItemKind.submenu, label: "More", enabled: true, submenu: [{ kind: MenuItemKind.radio, label: "Board", enabled: true, checked: true }, { kind: MenuItemKind.radio, label: "Calendar", enabled: true }] }];
 
     preferred-width: 260px;
     background: Tokens.background;
@@ -35,7 +37,7 @@ export component ThemedMenuSpecimen inherits Window {
 // More items than the cap: the menu scrolls, and the keyboard cursor
 // stays in view.
 export component ThemedMenuLong inherits Window {
-    in property <[MenuItemEntry]> items: [{ kind: "item", label: "One", enabled: true }, { kind: "item", label: "Two", enabled: true }, { kind: "item", label: "Three", enabled: true }, { kind: "item", label: "Four", enabled: true }, { kind: "separator" }, { kind: "item", label: "Five", enabled: true }, { kind: "item", label: "Six", enabled: true }, { kind: "item", label: "Seven", enabled: true }, { kind: "item", label: "Eight", enabled: true }, { kind: "item", label: "Nine", enabled: true }];
+    in property <[MenuItemEntry]> items: [{ label: "One", enabled: true }, { label: "Two", enabled: true }, { label: "Three", enabled: true }, { label: "Four", enabled: true }, { kind: MenuItemKind.separator }, { label: "Five", enabled: true }, { label: "Six", enabled: true }, { label: "Seven", enabled: true }, { label: "Eight", enabled: true }, { label: "Nine", enabled: true }];
 
     preferred-width: 260px;
     background: Tokens.background;

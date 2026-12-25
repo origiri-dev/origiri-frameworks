@@ -5,6 +5,7 @@ import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { MenuState } from "menu_state.slint";
 import { Separator } from "@origiri/paint/separator.slint";
+import { MenuItemKind, MenuLead, MenuLeadRoom } from "@origiri/paint/menu_lead.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { KeyCombo } from "key_combo.slint";
 
@@ -13,17 +14,17 @@ export struct MenuEntry {
     id: string,
     label: string,
     enabled: bool,
-    // Drawn in the accent color (e.g. the current choice of a mode switch).
-    selected: bool,
-    // A dividing line; the other fields are ignored.
-    separator: bool,
+    kind: MenuItemKind,
+    // Whether a toggle is on, or a radio entry is the current choice.
+    checked: bool,
+    // Shown before the label; a toggle and a radio entry show their mark there.
+    icon: image,
+    has-icon: bool,
     // Cascading submenus. Entries stay a flat list: `nested-in` is 0 for a top-level entry, or
-    // 1 + the index (in the same `items`) of the entry it is nested under, and `has-submenu`
-    // marks an entry that opens a column of the entries nested under it. Up to three levels
+    // 1 + the index (in the same `items`) of the entry it is nested under, whose kind is `submenu`:
+    // it opens a column of the entries nested under it. Up to three levels
     // of nesting below the top level are shown; deeper entries are not (flatten them).
-    // Both default to "top level, no submenu", so existing menus are unchanged.
     nested-in: int,
-    has-submenu: bool,
     // Optional right-aligned keycap tokens (e.g. `["Ctrl", "S"]`).
     shortcut: [string],
 }
@@ -38,6 +39,10 @@ export struct MenuBarMenu {
     chevron: bool,
     bold: bool,
     items: [MenuEntry],
+    // For a menu that picks one of its entries: the id of the current one. Its
+    // actions are shown as radio entries, so menus that share their `items`
+    // can each have another choice.
+    choice: string,
     // Stays in the bar when menus overflow (its label elides instead of
     // moving into "..."), e.g. the menu that names what the bar belongs
     // to. Pin leading menus only.
@@ -50,6 +55,8 @@ export struct MenuBarMenu {
 component MenuColumn inherits Raised {
     in property <[MenuEntry]> items;
     in property <int> parent: 0;
+    // The menu's `choice`.
+    in property <string> choice;
     // The entry of this column whose submenu is open (drawn as pressed), or -1.
     in property <int> open-child: -1;
     // The keyboard cursor (drawn like hover), or -1.
@@ -57,13 +64,26 @@ component MenuColumn inherits Raised {
     in property <length> column-max-height: 420px;
     // What the entries need, for sizing the popover.
     out property <length> content-width: entries.preferred-width;
-    // (entry index, has-submenu): the pointer is over an entry.
+    // (entry index, whether it opens a submenu): the pointer is over an entry.
     callback hovered(int, bool);
     // (entry index): a leaf entry was clicked.
     callback chosen(int);
 
     height: min(entries.preferred-height, root.column-max-height);
     accessible-role: list;
+
+    leads := VerticalLayout {
+        visible: false;
+
+        for entry in root.items: MenuLeadRoom {
+            kind: entry.nested-in != root.parent ? MenuItemKind.separator : root.kind-of(entry);
+            has-icon: entry.has-icon;
+        }
+    }
+
+    pure function kind-of(entry: MenuEntry) -> MenuItemKind {
+        entry.kind == MenuItemKind.action && root.choice != "" ? MenuItemKind.radio : entry.kind
+    }
 
     flick := Flickable {
         x: 0px;
@@ -82,9 +102,15 @@ component MenuColumn inherits Raised {
             for entry[j] in root.items: row := Rectangle {
                 property <bool> mine: entry.nested-in == root.parent;
                 property <bool> cursor-here: root.cursor == j;
+                property <MenuItemKind> kind: root.kind-of(entry);
+                property <bool> separator: entry.kind == MenuItemKind.separator;
+                in-out property <bool> pointed: false;
+                property <bool> lit: (row.pointed || root.open-child == j || row.cursor-here) && entry.enabled;
+                property <bool> submenu: entry.kind == MenuItemKind.submenu;
+                property <bool> checked: row.kind == entry.kind ? entry.checked : entry.id == root.choice;
                 visible: row.mine;
-                height: !row.mine ? 0px : (entry.separator ? 9px : 26px);
-                preferred-width: (!row.mine || entry.separator) ? 0px : entry-content.preferred-width;
+                height: !row.mine ? 0px : (row.separator ? 9px : 26px);
+                preferred-width: (!row.mine || row.separator) ? 0px : entry-content.preferred-width;
 
                 // Keep the keyboard cursor in view (`entries` padding included).
                 changed cursor-here => {
@@ -97,55 +123,56 @@ component MenuColumn inherits Raised {
                     }
                 }
 
-                if entry.separator: Separator {
+                if row.separator: Separator {
                     ground: Ground.raised;
                     y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                 }
 
-                if !entry.separator: Wash {
+                if !row.separator: Wash {
                     ground: Ground.raised;
-                    highlighted: (entry-touch.has-hover || root.open-child == j || row.cursor-here) && entry.enabled;
+                    highlighted: row.lit;
                     accessible-role: list-item;
                     accessible-label: entry.label;
                     accessible-enabled: entry.enabled;
                     accessible-item-selected: row.cursor-here;
-                    accessible-expandable: entry.has-submenu;
+                    accessible-checkable: row.kind == MenuItemKind.toggle || row.kind == MenuItemKind.radio;
+                    accessible-checked: row.checked;
+                    accessible-expandable: row.submenu;
                     accessible-expanded: root.open-child == j;
-
-                    // The check of a checked entry (transparent otherwise), in the room the
-                    // layout leaves before its content: outside the layout, so it needs no
-                    // slot, and a plain Image, so it is no sub-component of its own.
-                    Image {
-                        source: TablerIcons.check;
-                        colorize: !entry.selected ? transparent : entry.enabled ? Tokens.accent : Tokens.on(Ground.raised).text-disabled;
-                        x: Tokens.spacing-medium;
-                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                        width: Tokens.mark-size;
-                        height: Tokens.mark-size;
-                    }
 
                     entry-touch := TouchArea {
                         enabled: entry.enabled;
                         mouse-cursor: entry.enabled ? pointer : default;
                         changed has-hover => {
+                            row.pointed = self.has-hover;
                             if self.has-hover {
-                                root.hovered(j, entry.has-submenu);
+                                root.hovered(j, row.submenu);
                             }
                         }
                         clicked => {
-                            if !entry.has-submenu {
+                            if !row.submenu {
                                 root.chosen(j);
                             }
                         }
                     }
                 }
 
+                if row.mine && !row.separator && leads.preferred-width > 0px: MenuLead {
+                    x: Tokens.spacing-medium;
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    kind: row.kind;
+                    checked: row.checked;
+                    icon: entry.icon;
+                    has-icon: entry.has-icon;
+                    enabled: entry.enabled;
+                    hovered: row.lit;
+                }
+
                 // A direct child of `row` so `row.preferred-width` propagates
                 // the widest visible entry's text width to `entries`.
                 entry-content := HorizontalLayout {
-                    visible: row.mine && !entry.separator;
-                    // Room for the check before the content.
-                    padding-left: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
+                    visible: row.mine && !row.separator;
+                    padding-left: Tokens.spacing-medium + leads.preferred-width;
                     padding-right: Tokens.spacing-medium;
                     spacing: Tokens.spacing-small * 1.5;
 
@@ -166,7 +193,7 @@ component MenuColumn inherits Raised {
                         }
                     }
 
-                    if entry.has-submenu: Rectangle {
+                    if row.submenu: Rectangle {
                         width: 10px;
                         Icon {
                             source: TablerIcons.chevron-right;
@@ -323,7 +350,7 @@ component MenuButtonFace inherits HorizontalLayout {
 // one is open, hovering another button opens that one instead. Popovers are
 // ordinary child elements, not PopupWindows -- Slint routes no pointer
 // events outside an open PopupWindow, so hover-switching would be
-// impossible, and its close is not observable.
+// impossible.
 //
 // Menus that do not fit leave the bar from the right end into an overflow
 // ("...") menu, the way app bars and toolbars collapse (Material, Fluent):
@@ -385,6 +412,7 @@ export component MenuBar inherits Rectangle {
     // The menu whose entries the popover shows (-1: none yet).
     property <int> shown-menu: !root.any-open ? -1 : (root.overflow-open ? root.pick : MenuState.index);
     property <[MenuEntry]> shown-items: root.shown-menu >= 0 ? root.menus[root.shown-menu].items : [];
+    property <string> shown-choice: root.shown-menu >= 0 ? root.menus[root.shown-menu].choice : "";
     // x of the open button (written by the buttons).
     property <length> open-x: 0px;
     // Submenu levels the popover may show: the overflow column takes one.
@@ -406,7 +434,7 @@ export component MenuBar inherits Rectangle {
     // Whether entry `k` of the shown menu is a selectable entry of the
     // column under `parent`.
     pure function selectable(k: int, parent: int) -> bool {
-        k >= 0 && k < root.shown-items.length && root.shown-items[k].nested-in == parent && !root.shown-items[k].separator
+        k >= 0 && k < root.shown-items.length && root.shown-items[k].nested-in == parent && root.shown-items[k].kind != MenuItemKind.separator
     }
 
     // The first selectable entry under `parent` at `from`, `from + step`,
@@ -641,7 +669,7 @@ export component MenuBar inherits Rectangle {
         // Out of range (no cursor) reads as an empty, disabled entry.
         let entry = root.shown-items[current];
         if (event.text == Key.RightArrow) {
-            if (current >= 0 && entry.has-submenu && entry.enabled && at-level < root.max-level) {
+            if (current >= 0 && entry.kind == MenuItemKind.submenu && entry.enabled && at-level < root.max-level) {
                 root.open-submenu(at-level, current);
             } else if (!root.overflow-open) {
                 root.open-slot(root.next-slot(MenuState.index, 1), false);
@@ -659,7 +687,7 @@ export component MenuBar inherits Rectangle {
             return accept;
         }
         if ((event.text == Key.Return || event.text == Key.Space) && current >= 0 && entry.enabled) {
-            if (entry.has-submenu) {
+            if (entry.kind == MenuItemKind.submenu) {
                 if (at-level < root.max-level) {
                     root.open-submenu(at-level, current);
                 }
@@ -723,12 +751,11 @@ export component MenuBar inherits Rectangle {
             for menu[i] in root.menus: btn := Wash {
                 ground: Ground.background;
                 property <bool> interactive: menu.items.length > 0;
-                selected: btn.open;
+                open: root.any-open && MenuState.index == i;
                 highlighted: btn.interactive && (touch.has-hover || (fs.focus-visible && i == root.cursor));
                 property <bool> fits: menu.pinned || !root.overflowing || self.x + self.width <= root.limit;
                 // The first button that does not fit: "..." takes its place.
                 property <length> cut-x: (root.overflowing && !self.fits && self.x - root.gap <= root.limit) ? self.x : -1px;
-                property <bool> open: root.any-open && MenuState.index == i;
 
                 visible: btn.fits;
                 accessible-role: button;
@@ -807,7 +834,7 @@ export component MenuBar inherits Rectangle {
         // "...": the menus that did not fit.
         if root.overflowing: more := Wash {
             ground: Ground.background;
-            selected: root.overflow-open;
+            open: root.overflow-open;
             highlighted: more-touch.has-hover || (fs.focus-visible && root.cursor == root.overflow-index);
             x: root.more-x;
             y: 0px;
@@ -935,6 +962,7 @@ export component MenuBar inherits Rectangle {
             width: popover.col0-w;
             visible: root.shown-menu >= 0;
             items: root.shown-items;
+            choice: root.shown-choice;
             parent: 0;
             open-child: MenuState.sub0;
             cursor: root.k1 < 0 ? root.k0 : -1;
@@ -951,6 +979,7 @@ export component MenuBar inherits Rectangle {
             width: popover.col1-w;
             visible: root.shown-menu >= 0 && MenuState.sub0 >= 0;
             items: root.shown-items;
+            choice: root.shown-choice;
             parent: MenuState.sub0 + 1;
             open-child: MenuState.sub1;
             cursor: root.k2 < 0 ? root.k1 : -1;
@@ -967,6 +996,7 @@ export component MenuBar inherits Rectangle {
             width: popover.col2-w;
             visible: root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0;
             items: root.shown-items;
+            choice: root.shown-choice;
             parent: MenuState.sub1 + 1;
             open-child: popover.ov ? -1 : MenuState.sub2;
             cursor: root.k3 < 0 ? root.k2 : -1;
@@ -983,6 +1013,7 @@ export component MenuBar inherits Rectangle {
             width: popover.col3-w;
             visible: !popover.ov && root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0 && MenuState.sub2 >= 0;
             items: root.shown-items;
+            choice: root.shown-choice;
             parent: MenuState.sub2 + 1;
             cursor: root.k3;
             hovered(j, sub) => { root.set-cursor(3, j); }

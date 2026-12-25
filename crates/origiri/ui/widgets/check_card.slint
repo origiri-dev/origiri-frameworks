@@ -1,8 +1,9 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { Icon } from "@origiri-icons/icons.slint";
 import { CornerBadge } from "@origiri/widgets/badge.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { ButtonFace } from "@origiri/paint/button_face.slint";
+import { CheckMark } from "@origiri/paint/check_mark.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 
 // Rich toggle button with title, subtitle/detail, selection checkmark, and optional corner badge.
@@ -36,7 +37,13 @@ export component CheckCard inherits ButtonFace {
     min-width: 180px;
 
     border-radius: Tokens.corner-radius-large;
+    holds-value: true;
     selected: root.checked;
+    // More than a word is written on it: on, it is washed rather than filled.
+    background: !root.enabled ? transparent
+        : root.checked ? Tokens.on(root.ground).selected
+        : root.hovered ? Tokens.on(root.ground).value-hover
+        : Tokens.on(root.ground).value;
     hovered: control.has-hover;
     pressed: control.pressed;
 
@@ -97,14 +104,7 @@ export component CheckCard inherits ButtonFace {
                     border-color: root.checked ? Tokens.accent : Tokens.on(Ground.surface).border;
                     background: root.checked ? Tokens.accent : transparent;
 
-                    if root.checked: Icon {
-                        source: TablerIcons.check;
-                        colorize: Tokens.text-on-accent;
-                        width: 10px;
-                        height: 10px;
-                        x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                    }
+                    if root.checked: CheckMark { }
                 }
             }
         }

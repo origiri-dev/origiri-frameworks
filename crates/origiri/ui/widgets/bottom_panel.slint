@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { IconButton } from "icon_button.slint";
+import { ActionIconButton } from "action_icon_button.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 
 // Slint port of origiri/qml/regions/panel/BottomPanel.qml.
@@ -28,10 +28,10 @@ export component BottomPanel inherits Rectangle {
         width: 30px;
         height: 30px;
 
-        IconButton {
+        ActionIconButton {
             ground: Ground.raised;
             icon: TablerIcons.chevron-up;
-            accessible-label: "Expand panel";
+            text: "Expand panel";
             clicked => { root.expanded = true; }
         }
     }
@@ -43,10 +43,10 @@ export component BottomPanel inherits Rectangle {
         width: 30px;
         height: 30px;
 
-        IconButton {
+        ActionIconButton {
             ground: Ground.raised;
             icon: TablerIcons.chevron-down;
-            accessible-label: "Collapse panel";
+            text: "Collapse panel";
             clicked => { root.expanded = false; }
         }
     }

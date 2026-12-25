@@ -1,10 +1,10 @@
-VerticalLayout#1 VerticalLayout (0, 0) 96x64 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 64x32 layout=HorizontalLayout
-ActionButton#1 ActionButton (16, 16) 64x32 role=Button label="Delete"
-ActionButton::frame PressableFace (16, 16) 64x32
-PressableFace::press Pressable (16, 16) 64x32 focused
-Pressable::touch TouchArea (16, 16) 64x32
-ActionButton::label Text (24, 16) 48x32 role=Text label="Delete"
+VerticalLayout#1 VerticalLayout (0, 0) 95x60 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 63x28 layout=HorizontalLayout
+ActionButton#1 ActionButton (16, 16) 63x28 role=Button label="Delete"
+ActionButton::frame PressableFace (16, 16) 63x28
+PressableFace::press Pressable (16, 16) 63x28 focused
+Pressable::touch TouchArea (16, 16) 63x28
+ActionButton::label Text (24, 16) 47x28 role=Text label="Delete"
 #1  (16, 16) 0x0
-FocusRing#1 FocusRing (16, 16) 64x32
-Rectangle#1 Rectangle (14, 14) 68x36
+FocusRing#1 FocusRing (16, 16) 63x28
+Rectangle#1 Rectangle (14, 14) 67x32

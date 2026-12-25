@@ -1,40 +1,40 @@
 VerticalLayout#1 VerticalLayout (0, 0) 292x192 layout=VerticalLayout
 EditableListView#1 EditableListView (16, 16) 260x160
 HorizontalLayout#1 HorizontalLayout (16, 16) 260x160 layout=HorizontalLayout
-EditableListView::list-area NavigableFrame (16, 16) 224x160 role=List label="Items"
-NavigableFrame::nav Navigable (16, 16) 224x160 focused
-Flickable#1 Flickable (16, 16) 224x160
-#1  (16, 16) 224x160
-EditableListView::list-layout VerticalLayout (16, 16) 224x160 layout=VerticalLayout
-Wash#1 Wash (20, 20) 216x28 role=ListItem label="Inbox"
-Text#1 Text (28, 20) 200x28 role=Text label="Inbox"
-EditableListView::row-touch TouchArea (20, 20) 216x28 pressed
-Wash#2 Wash (20, 50) 216x28 role=ListItem label="Projects"
-Text#2 Text (28, 50) 200x28 role=Text label="Projects"
-EditableListView::row-touch TouchArea (20, 50) 216x28
-Wash#3 Wash (20, 80) 216x28 role=ListItem label="Archive"
-Text#3 Text (28, 80) 200x28 role=Text label="Archive"
-EditableListView::row-touch TouchArea (20, 80) 216x28
+EditableListView::list-area NavigableFrame (16, 16) 228x160 role=List label="Items"
+NavigableFrame::nav Navigable (16, 16) 228x160 focused
+Flickable#1 Flickable (16, 16) 228x160
+#1  (16, 16) 228x160
+EditableListView::list-layout VerticalLayout (16, 16) 228x160 layout=VerticalLayout
+Wash#1 Wash (20, 20) 220x28 role=ListItem label="Inbox"
+Text#1 Text (28, 20) 204x28 role=Text label="Inbox"
+EditableListView::row-touch TouchArea (20, 20) 220x28 pressed
+Wash#2 Wash (20, 50) 220x28 role=ListItem label="Projects"
+Text#2 Text (28, 50) 204x28 role=Text label="Projects"
+EditableListView::row-touch TouchArea (20, 50) 220x28
+Wash#3 Wash (20, 80) 220x28 role=ListItem label="Archive"
+Text#3 Text (28, 80) 204x28 role=Text label="Archive"
+EditableListView::row-touch TouchArea (20, 80) 220x28
 #2  (16, 16) 0x0
-VerticalLayout#2 VerticalLayout (244, 16) 32x160 layout=VerticalLayout
-EditableListView::add-btn ListButton (244, 16) 32x32 role=Button label="Add item"
-PressableFace::press Pressable (244, 16) 32x32
-Pressable::touch TouchArea (244, 16) 32x32
-Icon#1 Icon (253, 25) 14x14 role=Image
-#3  (244, 16) 0x0
-EditableListView::remove-btn ListButton (244, 50) 32x32 role=Button label="Remove item"
-PressableFace::press Pressable (244, 50) 32x32
-Pressable::touch TouchArea (244, 50) 32x32
-Icon#2 Icon (253, 59) 14x14 role=Image
-#4  (244, 50) 0x0
-Separator#1 Separator (244, 84) 32x1
-EditableListView::up-btn ListButton (244, 87) 32x32 role=Button label="Move item up"
-PressableFace::press Pressable (244, 87) 32x32
-Pressable::touch TouchArea (244, 87) 32x32
-Icon#3 Icon (253, 96) 14x14 role=Image
-#5  (244, 87) 0x0
-EditableListView::down-btn ListButton (244, 121) 32x32 role=Button label="Move item down"
-PressableFace::press Pressable (244, 121) 32x32
-Pressable::touch TouchArea (244, 121) 32x32
-Icon#4 Icon (253, 130) 14x14 role=Image
-#6  (244, 121) 0x0
+VerticalLayout#2 VerticalLayout (248, 16) 28x160 layout=VerticalLayout
+EditableListView::add-btn ListButton (248, 16) 28x28 role=Button label="Add item"
+PressableFace::press Pressable (248, 16) 28x28
+Pressable::touch TouchArea (248, 16) 28x28
+Icon#1 Icon (255, 23) 14x14 role=Image
+#3  (248, 16) 0x0
+EditableListView::remove-btn ListButton (248, 46) 28x28 role=Button label="Remove item"
+PressableFace::press Pressable (248, 46) 28x28
+Pressable::touch TouchArea (248, 46) 28x28
+Icon#2 Icon (255, 53) 14x14 role=Image
+#4  (248, 46) 0x0
+Separator#1 Separator (248, 76) 28x1
+EditableListView::up-btn ListButton (248, 79) 28x28 role=Button label="Move item up"
+PressableFace::press Pressable (248, 79) 28x28
+Pressable::touch TouchArea (248, 79) 28x28
+Icon#3 Icon (255, 86) 14x14 role=Image
+#5  (248, 79) 0x0
+EditableListView::down-btn ListButton (248, 109) 28x28 role=Button label="Move item down"
+PressableFace::press Pressable (248, 109) 28x28
+Pressable::touch TouchArea (248, 109) 28x28
+Icon#4 Icon (255, 116) 14x14 role=Image
+#6  (248, 109) 0x0

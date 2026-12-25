@@ -1,0 +1,70 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon } from "@origiri-icons/icons.slint";
+import { PressableWash } from "@origiri/assembly/pressable_wash.slint";
+import { ToolTip } from "tool_tip.slint";
+
+// An `ActionButton` that has room for an icon only: a title bar's close, a
+// field's clear, a tool bar's undo. It runs something when clicked and is
+// never on or off (that is a `ToggleIconButton`). An icon says less than a
+// word: use one everybody knows, and let `text` (its tooltip and its name
+// for assistive technology) say the rest.
+//
+// Borderless on its `ground` (the window's own by default). `size` is its
+// square: a control's height, or `Tokens.target-min` for a small one inside
+// a header, a field or a notice.
+//
+// No base type: `selected` is not its to offer.
+export component ActionIconButton {
+    in property <Ground> ground: Ground.background;
+    in property <image> icon;
+    // What it does.
+    in property <string> text;
+    in property <bool> enabled: true;
+    // The menu, popup or field it opens is shown.
+    in property <bool> open <=> frame.open;
+    in property <length> size: Tokens.control-height;
+    in property <length> icon-size: 16px;
+    // The icon at rest and under the pointer, and the tint under it while
+    // hovered and pressed (a destructive action passes its own).
+    in property <brush> icon-color: Tokens.on(root.ground).text-secondary;
+    in property <brush> icon-hover-color: Tokens.text-primary;
+    in property <brush> hover-fill: Tokens.on(root.ground).hover;
+    in property <brush> pressed-fill: Tokens.on(root.ground).pressed;
+    in property <length> border-radius: Tokens.corner-radius;
+    callback clicked <=> frame.clicked;
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { frame.activate(); }
+    forward-focus: frame;
+
+    width: root.size;
+    height: root.size;
+
+    frame := PressableWash {
+        accessible-role: none;
+        ground: root.ground;
+        enabled: root.enabled;
+        border-radius: root.border-radius;
+        background: self.open ? Tokens.on(root.ground).selected
+            : self.pressed ? root.pressed-fill
+            : self.highlighted ? root.hover-fill
+            : transparent;
+
+        glyph := Icon {
+            source: root.icon;
+            colorize: !root.enabled ? Tokens.on(root.ground).text-disabled
+                : frame.highlighted || frame.open ? root.icon-hover-color
+                : root.icon-color;
+            width: root.icon-size;
+            height: root.icon-size;
+            x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        }
+
+        if root.text != "": Tooltip {
+            ToolTip { text: root.text; }
+        }
+    }
+}

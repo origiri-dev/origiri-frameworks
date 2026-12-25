@@ -1,61 +1,50 @@
-import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Tokens } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
+import { TextEntry } from "@origiri/assembly/text_entry.slint";
 
+// One line of text the user types. One that searches is a `SearchField`; one
+// that folds to an icon where it is narrow is an `AdaptiveTextField`.
 export component TextField inherits FieldFace {
-    in-out property <string> text <=> input.text;
+    in-out property <string> text <=> entry.text;
     in property <string> placeholder-text;
     in property <bool> read-only: false;
     in property <InputType> input-type: InputType.text;
-    out property <bool> has-focus: input.has-focus;
-    callback accepted();
+    out property <bool> has-focus: entry.has-focus;
+    callback accepted(string);
     callback edited(string);
 
-    forward-focus: input;
+    forward-focus: entry;
 
     public function select-all() {
-        input.select-all();
+        entry.select-all();
     }
 
+    // Room to type, where the layout asks how wide it would like to be.
+    preferred-width: max(140px, entry.preferred-width + Tokens.spacing-medium * 2);
+    min-width: 0px;
     height: Tokens.control-height;
-    focused: input.has-focus;
+    focused: entry.has-focus;
     hovered: touch.has-hover;
     clip: true;
 
-    HorizontalLayout {
-        padding-left: Tokens.spacing-medium;
-        padding-right: Tokens.spacing-medium;
-
-        input := TextInput {
-            // Shrinks with the field instead of growing past it; the text
-            // scrolls to keep the cursor in view.
-            min-width: 0px;
-            accessible-label: root.placeholder-text;
-            enabled: root.enabled;
-            read-only: root.read-only;
-            input-type: root.input-type;
-            color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.surface).text-disabled;
-            font-size: Tokens.font-size-normal;
-            vertical-alignment: center;
-            horizontal-alignment: left;
-            accepted => { root.accepted(); }
-            edited => { root.edited(self.text); }
-        }
-    }
-
-    if root.text == "" && root.placeholder-text != "" && !input.has-focus: Text {
-        x: Tokens.spacing-medium;
-        width: parent.width - Tokens.spacing-medium * 2;
-        height: 100%;
-        text: root.placeholder-text;
-        color: Tokens.on(Ground.surface).text-disabled;
-        font-size: Tokens.font-size-normal;
-        vertical-alignment: center;
-        overflow: elide;
-    }
-
+    // Around the entry, which takes the presses on the text itself.
     touch := TouchArea {
         enabled: root.enabled;
         mouse-cursor: MouseCursor.text;
-        clicked => { input.focus(); }
+        clicked => { entry.focus(); }
+
+        HorizontalLayout {
+            padding-left: Tokens.spacing-medium;
+            padding-right: Tokens.spacing-medium;
+
+            entry := TextEntry {
+                placeholder-text: root.placeholder-text;
+                enabled: root.enabled;
+                read-only: root.read-only;
+                input-type: root.input-type;
+                accepted(text) => { root.accepted(text); }
+                edited(text) => { root.edited(text); }
+            }
+        }
     }
 }

@@ -1,62 +1,64 @@
 ExplorerPlacesView#1 ExplorerPlacesView (0, 0) 220x240
 VerticalLayout#1 VerticalLayout (0, 0) 220x240 layout=VerticalLayout
-ExplorerPlacesView::nav NavigableFrame (0, 0) 220x199
-NavigableFrame::nav Navigable (0, 0) 220x199
-ListView#1 ListView (0, 0) 220x199 role=List
-ScrollView::flickable Flickable (0, 0) 220x199
+ExplorerPlacesView::nav NavigableFrame (0, 0) 220x203
+NavigableFrame::nav Navigable (0, 0) 220x203
+ListView#1 ListView (0, 0) 220x203 role=List
+ScrollView::flickable Flickable (0, 0) 220x203
 #1  (0, 0) 220x0
-VerticalLayout#2 VerticalLayout (0, 0) 220x56 layout=VerticalLayout
+VerticalLayout#2 VerticalLayout (0, 0) 220x52 layout=VerticalLayout
 Rectangle#1 Rectangle (0, 0) 220x24
 Text#1 Text (8, 0) 204x24 role=Text label="Places"
-Rectangle#2 Rectangle (0, 24) 220x32
-Rectangle#3 Rectangle (0, 24) 220x32
-HorizontalLayout#1 HorizontalLayout (0, 24) 220x32 layout=HorizontalLayout
-Rectangle#4 Rectangle (4, 24) 212x32
-ExplorerPlacesView::area TouchArea (4, 24) 212x32 role=Button label="Home"
-HorizontalLayout#2 HorizontalLayout (4, 24) 212x32 layout=HorizontalLayout
-VerticalLayout#3 VerticalLayout (8, 24) 16x32 layout=VerticalLayout
-Icon#1 Icon (8, 32) 16x16 role=Image
-Text#2 Text (28, 24) 188x32 role=Text label="Home"
-VerticalLayout#4 VerticalLayout (0, 56) 220x32 layout=VerticalLayout
-Rectangle#5 Rectangle (0, 56) 220x32
-Rectangle#6 Rectangle (0, 56) 220x32
-HorizontalLayout#3 HorizontalLayout (0, 56) 220x32 layout=HorizontalLayout
-Rectangle#7 Rectangle (4, 56) 212x32
-ExplorerPlacesView::area TouchArea (4, 56) 212x32 role=Button label="Documents"
-HorizontalLayout#4 HorizontalLayout (4, 56) 212x32 layout=HorizontalLayout
-VerticalLayout#5 VerticalLayout (8, 56) 16x32 layout=VerticalLayout
-Icon#2 Icon (8, 64) 16x16 role=Image
-Text#3 Text (28, 56) 188x32 role=Text label="Documents"
-VerticalLayout#6 VerticalLayout (0, 88) 220x56 layout=VerticalLayout
-Rectangle#8 Rectangle (0, 88) 220x24
-Text#4 Text (8, 88) 204x24 role=Text label="Bookmarks"
-Rectangle#9 Rectangle (0, 112) 220x32
-Rectangle#10 Rectangle (0, 112) 220x32
-HorizontalLayout#5 HorizontalLayout (0, 112) 220x32 layout=HorizontalLayout
-Rectangle#11 Rectangle (4, 112) 184x32
-ExplorerPlacesView::area TouchArea (4, 112) 184x32 role=Button label="Pictures"
-HorizontalLayout#6 HorizontalLayout (4, 112) 184x32 layout=HorizontalLayout
-VerticalLayout#7 VerticalLayout (8, 112) 16x32 layout=VerticalLayout
-Icon#3 Icon (8, 120) 16x16 role=Image
-Text#5 Text (28, 112) 160x32 role=Text label="Pictures"
-VerticalLayout#8 VerticalLayout (192, 112) 24x32 layout=VerticalLayout
-IconButton#1 IconButton (192, 116) 24x24 role=Button label="Remove bookmark Pictures"
-PressableWash::press Pressable (192, 116) 24x24
-Pressable::touch TouchArea (192, 116) 24x24
-IconButton::glyph Icon (197, 121) 14x14 role=Image
-#2  (192, 116) 0x0
-#3  (0, 0) 0x0
+Rectangle#2 Rectangle (0, 24) 220x28
+Rectangle#3 Rectangle (0, 24) 220x28
+HorizontalLayout#1 HorizontalLayout (0, 24) 220x28 layout=HorizontalLayout
+Rectangle#4 Rectangle (4, 24) 212x28
+ExplorerPlacesView::area TouchArea (4, 24) 212x28 role=Button label="Home"
+HorizontalLayout#2 HorizontalLayout (4, 24) 212x28 layout=HorizontalLayout
+VerticalLayout#3 VerticalLayout (8, 24) 16x28 layout=VerticalLayout
+Icon#1 Icon (8, 30) 16x16 role=Image
+Text#2 Text (28, 24) 188x28 role=Text label="Home"
+VerticalLayout#4 VerticalLayout (0, 52) 220x28 layout=VerticalLayout
+Rectangle#5 Rectangle (0, 52) 220x28
+Rectangle#6 Rectangle (0, 52) 220x28
+HorizontalLayout#3 HorizontalLayout (0, 52) 220x28 layout=HorizontalLayout
+Rectangle#7 Rectangle (4, 52) 212x28
+ExplorerPlacesView::area TouchArea (4, 52) 212x28 role=Button label="Documents"
+HorizontalLayout#4 HorizontalLayout (4, 52) 212x28 layout=HorizontalLayout
+VerticalLayout#5 VerticalLayout (8, 52) 16x28 layout=VerticalLayout
+Icon#2 Icon (8, 58) 16x16 role=Image
+Text#3 Text (28, 52) 188x28 role=Text label="Documents"
+VerticalLayout#6 VerticalLayout (0, 80) 220x52 layout=VerticalLayout
+Rectangle#8 Rectangle (0, 80) 220x24
+Text#4 Text (8, 80) 204x24 role=Text label="Bookmarks"
+Rectangle#9 Rectangle (0, 104) 220x28
+Rectangle#10 Rectangle (0, 104) 220x28
+HorizontalLayout#5 HorizontalLayout (0, 104) 220x28 layout=HorizontalLayout
+Rectangle#11 Rectangle (4, 104) 184x28
+ExplorerPlacesView::area TouchArea (4, 104) 184x28 role=Button label="Pictures"
+HorizontalLayout#6 HorizontalLayout (4, 104) 184x28 layout=HorizontalLayout
+VerticalLayout#7 VerticalLayout (8, 104) 16x28 layout=VerticalLayout
+Icon#3 Icon (8, 110) 16x16 role=Image
+Text#5 Text (28, 104) 160x28 role=Text label="Pictures"
+VerticalLayout#8 VerticalLayout (192, 104) 24x28 layout=VerticalLayout
+ActionIconButton#1 ActionIconButton (192, 106) 24x24 role=Button label="Remove bookmark Pictures"
+ActionIconButton::frame PressableWash (192, 106) 24x24
+PressableWash::press Pressable (192, 106) 24x24
+Pressable::touch TouchArea (192, 106) 24x24
+ActionIconButton::glyph Icon (197, 111) 14x14 role=Image
+#2  (192, 106) 24x24
+#3  (192, 106) 0x0
 #4  (0, 0) 0x0
 #5  (0, 0) 0x0
-Separator#1 Separator (0, 199) 220x1
-Rectangle#12 Rectangle (0, 200) 220x40
-HorizontalLayout#7 HorizontalLayout (0, 200) 220x40 layout=HorizontalLayout
-PressableWash#1 PressableWash (4, 204) 212x32 role=Button label="Bookmark current folder"
-PressableWash::press Pressable (4, 204) 212x32
-Pressable::touch TouchArea (4, 204) 212x32
-HorizontalLayout#8 HorizontalLayout (4, 204) 212x32 layout=HorizontalLayout
-VerticalLayout#9 VerticalLayout (68, 204) 16x32 layout=VerticalLayout
-Icon#4 Icon (68, 212) 16x16 role=Image
-Text#6 Text (88, 204) 64x32 role=Text label="Bookmark"
-#6  (4, 204) 0x0
+#6  (0, 0) 0x0
+Separator#1 Separator (0, 203) 220x1
+Rectangle#12 Rectangle (0, 204) 220x36
+HorizontalLayout#7 HorizontalLayout (0, 204) 220x36 layout=HorizontalLayout
+PressableWash#1 PressableWash (4, 208) 212x28 role=Button label="Bookmark current folder"
+PressableWash::press Pressable (4, 208) 212x28
+Pressable::touch TouchArea (4, 208) 212x28
+HorizontalLayout#8 HorizontalLayout (4, 208) 212x28 layout=HorizontalLayout
+VerticalLayout#9 VerticalLayout (68, 208) 16x28 layout=VerticalLayout
+Icon#4 Icon (68, 214) 16x16 role=Image
+Text#6 Text (88, 208) 64x28 role=Text label="Bookmark"
+#7  (4, 208) 0x0
 focus order: NavigableFrame::nav -> PressableWash::press

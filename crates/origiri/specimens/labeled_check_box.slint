@@ -1,0 +1,37 @@
+// Specimens for LabeledCheckBox (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { LabeledCheckBox } from "@origiri/widgets/labeled_check_box.slint";
+
+export { Tokens }
+
+export component LabeledCheckBoxSpecimen inherits Window {
+    in property <string> text: "Show hidden files";
+    in property <bool> checked;
+    in property <bool> enabled: true;
+
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            LabeledCheckBox {
+                text: root.text;
+                checked: root.checked;
+                enabled: root.enabled;
+            }
+        }
+    }
+}
+
+export component LabeledCheckBoxChecked inherits LabeledCheckBoxSpecimen {
+    checked: true;
+}
+
+export component LabeledCheckBoxDisabled inherits LabeledCheckBoxSpecimen {
+    enabled: false;
+}

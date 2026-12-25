@@ -6,8 +6,18 @@ ToastNotification::banner Raised (16, 16) 195x40
 ToastNotification::layout HorizontalLayout (16, 16) 195x40 layout=HorizontalLayout
 ToastNotification::label Text (32, 17) 139x38 role=Text label="Changes saved"
 VerticalLayout#2 VerticalLayout (179, 17) 24x38 layout=VerticalLayout
-ToastNotification::close-btn IconButton (179, 24) 24x24 role=Button label="Dismiss notification"
+ToastNotification::close-btn ActionIconButton (179, 24) 24x24 role=Button label="Dismiss notification"
+ActionIconButton::frame PressableWash (179, 24) 24x24
 PressableWash::press Pressable (179, 24) 24x24 focused
 Pressable::touch TouchArea (179, 24) 24x24 pressed
-IconButton::glyph Icon (185, 30) 12x12 role=Image
-#2  (179, 24) 0x0
+ActionIconButton::glyph Icon (185, 30) 12x12 role=Image
+ToolTipImpl::root Rectangle (184, 44) 136x26
+VerticalLayout#3 VerticalLayout (184, 44) 136x26 layout=VerticalLayout
+StyledText#1 StyledText (193, 50) 118x14
+ToolTip#1 ToolTip (184, 44) 136x26
+ToolTip::frame Raised (184, 44) 136x26
+VerticalLayout#4 VerticalLayout (184, 44) 136x26 layout=VerticalLayout
+ToolTip::label Text (192, 48) 120x18 role=Text label="Dismiss notification"
+#2  (179, 24) 24x24
+#3  (179, 24) 0x0
+Tooltip#1 Tooltip (184, 44) 136x26

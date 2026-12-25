@@ -1,0 +1,17 @@
+VerticalLayout#1 VerticalLayout (0, 0) 160x96 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 128x28 layout=HorizontalLayout
+ActionIconButton#1 ActionIconButton (16, 16) 28x28 role=Button label="Search"
+ActionIconButton::frame PressableWash (16, 16) 28x28
+PressableWash::press Pressable (16, 16) 28x28 focused
+Pressable::touch TouchArea (16, 16) 28x28 pressed
+ActionIconButton::glyph Icon (22, 22) 16x16 role=Image
+ToolTipImpl::root Rectangle (30, 38) 58x26
+VerticalLayout#2 VerticalLayout (30, 38) 58x26 layout=VerticalLayout
+StyledText#1 StyledText (39, 44) 40x14
+ToolTip#1 ToolTip (30, 38) 58x26
+ToolTip::frame Raised (30, 38) 58x26
+VerticalLayout#3 VerticalLayout (30, 38) 58x26 layout=VerticalLayout
+ToolTip::label Text (38, 42) 42x18 role=Text label="Search"
+#1  (16, 16) 28x28
+#2  (16, 16) 0x0
+Tooltip#1 Tooltip (30, 38) 58x26

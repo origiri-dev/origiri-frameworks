@@ -1,23 +1,23 @@
-VerticalLayout#1 VerticalLayout (0, 0) 480x72 layout=VerticalLayout
-ToolBar#1 ToolBar (16, 16) 448x40
-#1  (16, 16) 448x40
-HorizontalLayout#1 HorizontalLayout (16, 16) 448x40 layout=HorizontalLayout
-VerticalLayout#2 VerticalLayout (24, 20) 112x32 layout=VerticalLayout
-ActionButton#1 ActionButton (24, 20) 112x32 role=Button label="New Window"
-ActionButton::frame PressableFace (24, 20) 112x32
-PressableFace::press Pressable (24, 20) 112x32 focused
-Pressable::touch TouchArea (24, 20) 112x32 pressed
-ActionButton::label Text (32, 20) 96x32 role=Text label="New Window"
+VerticalLayout#1 VerticalLayout (0, 0) 480x68 layout=VerticalLayout
+ToolBar#1 ToolBar (16, 16) 448x36
+#1  (16, 16) 448x36
+HorizontalLayout#1 HorizontalLayout (16, 16) 448x36 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (24, 20) 112x28 layout=VerticalLayout
+ActionButton#1 ActionButton (24, 20) 112x28 role=Button label="New Window"
+ActionButton::frame PressableFace (24, 20) 112x28
+PressableFace::press Pressable (24, 20) 112x28 focused
+Pressable::touch TouchArea (24, 20) 112x28 pressed
+ActionButton::label Text (32, 20) 96x28 role=Text label="New Window"
 #2  (24, 20) 0x0
-VerticalLayout#3 VerticalLayout (140, 20) 1x32 layout=VerticalLayout
-ToolBarSeparator#1 ToolBarSeparator (140, 27) 1x18
-VerticalSeparator#1 VerticalSeparator (140, 27) 1x18
-VerticalLayout#4 VerticalLayout (145, 20) 117x32 layout=VerticalLayout
-ActionButton#2 ActionButton (145, 20) 117x32 role=Button label="Normal Status"
-ActionButton::frame PressableFace (145, 20) 117x32
-PressableFace::press Pressable (145, 20) 117x32
-Pressable::touch TouchArea (145, 20) 117x32
-ActionButton::label Text (153, 20) 101x32 role=Text label="Normal Status"
+VerticalLayout#3 VerticalLayout (140, 20) 1x28 layout=VerticalLayout
+ToolBarSeparator#1 ToolBarSeparator (140, 25) 1x18
+VerticalSeparator#1 VerticalSeparator (140, 25) 1x18
+VerticalLayout#4 VerticalLayout (145, 20) 117x28 layout=VerticalLayout
+ActionButton#2 ActionButton (145, 20) 117x28 role=Button label="Normal Status"
+ActionButton::frame PressableFace (145, 20) 117x28
+PressableFace::press Pressable (145, 20) 117x28
+Pressable::touch TouchArea (145, 20) 117x28
+ActionButton::label Text (153, 20) 101x28 role=Text label="Normal Status"
 #3  (145, 20) 0x0
-Text#1 Text (266, 20) 38x32 role=Text label="Status"
-Separator#1 Separator (16, 55) 448x1
+Text#1 Text (266, 20) 38x28 role=Text label="Status"
+Separator#1 Separator (16, 51) 448x1

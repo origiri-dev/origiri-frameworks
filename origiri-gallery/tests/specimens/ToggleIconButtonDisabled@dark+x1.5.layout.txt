@@ -1,0 +1,9 @@
+VerticalLayout#1 VerticalLayout (0, 0) 160x96 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 128x28 layout=HorizontalLayout
+ToggleIconButton#1 ToggleIconButton (16, 16) 28x28 role=Button label="Lock Layer"
+ToggleIconButton::frame PressableWash (16, 16) 28x28
+PressableWash::press Pressable (16, 16) 28x28
+Pressable::touch TouchArea (16, 16) 28x28
+ToggleIconButton::glyph Icon (22, 22) 16x16 role=Image
+#1  (16, 16) 28x28
+#2  (16, 16) 0x0

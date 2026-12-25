@@ -76,8 +76,8 @@ export component RadioCard inherits Rectangle {
                     background: transparent;
 
                     if root.selected: Rectangle {
-                        width: control.pressed ? 6px : 8px;
-                        height: control.pressed ? 6px : 8px;
+                        width: 8px;
+                        height: 8px;
                         x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         border-radius: self.height / 2;

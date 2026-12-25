@@ -1,12 +1,9 @@
-VerticalLayout#1 VerticalLayout (0, 0) 183x56 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 151x24 layout=HorizontalLayout
-CheckBox#1 CheckBox (16, 16) 151x24 role=Checkbox label="Show hidden files"
-CheckBox::control Pressable (16, 16) 151x24 focused
-Pressable::touch TouchArea (16, 16) 151x24
-CheckBox::layout HorizontalLayout (16, 16) 151x24 layout=HorizontalLayout
-VerticalLayout#2 VerticalLayout (16, 16) 18x24 layout=VerticalLayout
-CheckBox::box Rectangle (16, 19) 18x18
-Text#1 Text (42, 16) 125x24 role=Text label="Show hidden files"
+VerticalLayout#1 VerticalLayout (0, 0) 56x56 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 24x24 layout=HorizontalLayout
+CheckBox#1 CheckBox (16, 16) 24x24 role=Checkbox label="Show hidden files"
+CheckBox::control Pressable (16, 16) 24x24 focused
+Pressable::touch TouchArea (16, 16) 24x24
+CheckBox::box CheckFace (19, 19) 18x18
 #1  (16, 16) 0x0
-FocusRing#1 FocusRing (16, 16) 151x24
-Rectangle#1 Rectangle (14, 14) 155x28
+FocusRing#1 FocusRing (16, 16) 24x24
+Rectangle#1 Rectangle (14, 14) 28x28

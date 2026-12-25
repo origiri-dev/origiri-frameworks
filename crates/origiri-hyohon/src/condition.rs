@@ -86,7 +86,7 @@ impl Matrix {
 /// ```
 /// use origiri_hyohon::{Only, Size};
 ///
-/// let narrow = Only::specimens(["ToggleGroup", "ButtonGroup"], Size::Width(240.0));
+/// let narrow = Only::specimens(["ToggleGroup", "ActionButton"], Size::Width(240.0));
 /// ```
 pub struct Only<C> {
     prefixes: Vec<String>,

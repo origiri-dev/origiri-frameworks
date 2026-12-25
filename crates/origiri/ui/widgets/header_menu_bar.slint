@@ -33,7 +33,7 @@ export component HeaderMenuBar inherits Rectangle {
 
     accessible-role: tab-list;
 
-    height: 30px;
+    height: Tokens.control-height;
     background: Tokens.layer;
     // Fits as many titles as there is room for; the rest go to "...".
     min-width: root.pad * 2 + root.more-width;
@@ -112,7 +112,7 @@ export component HeaderMenuBar inherits Rectangle {
                 // The first title that does not fit: "..." takes its place.
                 property <length> cut-x: (root.overflowing && !self.fits && self.x - root.gap <= root.limit) ? self.x : -1px;
                 property <bool> is-cursor: i == root.cursor;
-                highlighted: item-touch.has-hover || (fs.has-focus && item-rect.is-cursor);
+                highlighted: item-touch.has-hover || (fs.focus-visible && item-rect.is-cursor);
 
                 visible: item-rect.fits;
                 accessible-role: button;
@@ -174,13 +174,16 @@ export component HeaderMenuBar inherits Rectangle {
         // "...": the titles that did not fit.
         if root.overflowing: more := Wash {
             ground: Ground.surface;
-            highlighted: more-touch.has-hover || (fs.has-focus && root.cursor == root.overflow-index);
+            highlighted: more-touch.has-hover || (fs.focus-visible && root.cursor == root.overflow-index);
             x: root.more-x;
             y: round((parent.height - self.height) / 2 / 1px) * 1px;
             width: root.more-width;
             height: parent.height - Tokens.spacing-small;
             accessible-role: button;
             accessible-label: "More menus";
+            accessible-expandable: true;
+            accessible-expanded: more-popup.is-open;
+            open: more-popup.is-open;
             accessible-action-default => { root.open-overflow(false); }
 
             Icon {

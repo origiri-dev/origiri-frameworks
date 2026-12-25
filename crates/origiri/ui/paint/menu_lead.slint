@@ -1,0 +1,66 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon } from "@origiri-icons/icons.slint";
+import { CheckFace } from "@origiri/paint/check_face.slint";
+import { RadioFace } from "@origiri/paint/radio_face.slint";
+
+// What an entry of a menu is.
+export enum MenuItemKind {
+    // Does something.
+    action,
+    // Turns something on and off (`checked`).
+    toggle,
+    // One of several choices, the current one `checked`.
+    radio,
+    // Opens a column of further entries.
+    submenu,
+    // A dividing line; the entry's other fields are ignored.
+    separator,
+}
+
+// What stands before the label of a menu entry: the check box of a toggle, the
+// circle of a radio entry, the icon of any other (nothing without one). The
+// menu draws the entry's row and says what the pointer does to it.
+export component MenuLead inherits Rectangle {
+    in property <MenuItemKind> kind;
+    in property <bool> checked;
+    in property <image> icon;
+    in property <bool> has-icon;
+    in property <bool> enabled;
+    in property <bool> hovered;
+
+    width: 18px;
+    height: 18px;
+
+    if root.kind == MenuItemKind.toggle: CheckFace {
+        ground: Ground.raised;
+        checked: root.checked;
+        enabled: root.enabled;
+        hovered: root.hovered;
+    }
+
+    if root.kind == MenuItemKind.radio: RadioFace {
+        ground: Ground.raised;
+        checked: root.checked;
+        enabled: root.enabled;
+        hovered: root.hovered;
+    }
+
+    if root.has-icon && root.kind != MenuItemKind.toggle && root.kind != MenuItemKind.radio: Icon {
+        x: 1px;
+        y: 1px;
+        source: root.icon;
+        colorize: root.enabled ? Tokens.text-primary : Tokens.on(Ground.raised).text-disabled;
+    }
+}
+
+// The room a menu leaves before its labels: as wide as a `MenuLead` and its gap
+// when one of its entries has one, nothing otherwise. A menu puts one
+// `MenuLeadRoom` per entry in a layout of its own and reads that layout's
+// preferred width (Slint cannot search a list).
+export component MenuLeadRoom inherits Rectangle {
+    in property <MenuItemKind> kind;
+    in property <bool> has-icon;
+
+    height: 0px;
+    preferred-width: root.kind != MenuItemKind.separator && (root.has-icon || root.kind == MenuItemKind.toggle || root.kind == MenuItemKind.radio) ? 18px + Tokens.spacing-medium : 0px;
+}

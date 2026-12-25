@@ -1,0 +1,36 @@
+HeaderBar#1 HeaderBar (0, 0) 480x28
+Bar#1 Bar (0, 2) 480x24
+BarStart#1 BarStart (0, 2) 480x24
+HorizontalLayout#1 HorizontalLayout (0, 2) 480x24 layout=HorizontalLayout
+MenuBar#1 MenuBar (4, 2) 34x24 role=TabList
+MenuBar::strip Rectangle (4, 2) 34x24
+#1  (4, 2) 34x24
+#2  (4, 2) 0x0
+MenuBar::row HorizontalLayout (4, 2) 34x24 layout=HorizontalLayout
+#3  (4, 2) 0x0
+MenuBar::btn Wash (4, 2) 34x24 role=Button label="File"
+MenuButtonFace#1 MenuButtonFace (4, 2) 34x24
+Text#1 Text (10, 2) 22x24 role=Text label="File"
+MenuBar::touch TouchArea (4, 2) 34x24 pressed
+MenuBar::fs KeyFocusScope (4, 2) 34x24 focused
+#4  (4, 2) 0x0
+BarCenter#1 BarCenter (0, 2) 480x24
+HorizontalLayout#2 HorizontalLayout (0, 2) 480x24 layout=HorizontalLayout
+Text#2 Text (196.5, 2) 87x24 role=Text label="Document.md"
+BarEnd#1 BarEnd (0, 2) 480x24
+HorizontalLayout#3 HorizontalLayout (0, 2) 480x24 layout=HorizontalLayout
+ActionIconButton#1 ActionIconButton (424, 2) 24x24 role=Button label="Minimize"
+ActionIconButton::frame PressableWash (424, 2) 24x24
+PressableWash::press Pressable (424, 2) 24x24
+Pressable::touch TouchArea (424, 2) 24x24
+ActionIconButton::glyph Icon (428, 6) 16x16 role=Image
+#5  (424, 2) 24x24
+#6  (424, 2) 0x0
+ActionIconButton#2 ActionIconButton (452, 2) 24x24 role=Button label="Close"
+ActionIconButton::frame PressableWash (452, 2) 24x24
+PressableWash::press Pressable (452, 2) 24x24
+Pressable::touch TouchArea (452, 2) 24x24
+ActionIconButton::glyph Icon (456, 6) 16x16 role=Image
+#7  (452, 2) 24x24
+#8  (452, 2) 0x0
+Separator#1 Separator (0, 27) 480x1

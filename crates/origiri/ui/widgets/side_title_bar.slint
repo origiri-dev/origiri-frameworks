@@ -22,15 +22,13 @@ export struct SideMenuEntry {
 // position, so hover state is bar-wide rather than per button.
 //
 // Differences from the QML original:
-// - No hover-to-switch between open menus (an open PopupWindow grabs input)
-//   and no highlight while a menu is open (PopupWindow has no "closed"
-//   notification to reset it).
+// - No hover-to-switch between open menus (an open PopupWindow grabs input).
 // - The name labels overflow the bar's right edge, so they draw under any
 //   sibling placed after the bar; give the bar its own layout slot with
 //   room to the right, or place it last.
 export component SideTitleBar inherits NavigableFrame {
     in property <[SideMenuEntry]> menus: [];
-    // Fired with (entry index, item index) for a `kind == "item"` row.
+    // Fired with (entry index, item index) for a row that is no submenu.
     callback triggered(int, int);
 
     // Entry whose menu was opened last (drives the menu's item list).
@@ -55,7 +53,7 @@ export component SideTitleBar inherits NavigableFrame {
     // Keyboard: one Tab stop; Up/Down move a cursor (drawn like hover),
     // Enter/Space open that entry's menu.
     property <int> cursor: 0;
-    property <bool> keyboard-shown: root.has-focus && root.cursor >= 0 && root.cursor < root.menus.length;
+    property <bool> keyboard-shown: root.focus-visible && root.cursor >= 0 && root.cursor < root.menus.length;
 
     count: root.menus.length;
     current: root.cursor;
@@ -87,6 +85,9 @@ export component SideTitleBar inherits NavigableFrame {
         highlighted: root.hover-index == i || (root.keyboard-shown && root.cursor == i);
         accessible-role: button;
         accessible-label: entry.text;
+        accessible-expandable: true;
+        accessible-expanded: self.open;
+        open: menu.is-open && root.open-index == i;
         accessible-action-default => { root.open-menu(i); }
         x: root.pad;
         y: root.pad + i * root.step;
@@ -95,7 +96,7 @@ export component SideTitleBar inherits NavigableFrame {
 
         Icon {
             source: entry.icon;
-            colorize: (root.hover-index == i || (root.keyboard-shown && root.cursor == i)) ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary;
+            colorize: (root.hover-index == i || (root.keyboard-shown && root.cursor == i) || (menu.is-open && root.open-index == i)) ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary;
             width: 20px;
             height: 20px;
             x: round(((parent.width - self.width) / 2) / 1px) * 1px;

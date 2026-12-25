@@ -1,4 +1,4 @@
-import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Tokens } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -16,6 +16,8 @@ export component PopoverButton inherits PressableFace {
     accessible-role: button;
     accessible-label: root.text;
     accessible-expandable: true;
+    accessible-expanded: popup.is-open;
+    open: popup.is-open;
     accessible-action-default => { popup.show(); }
     clicked => { popup.show(); }
 
@@ -59,7 +61,7 @@ export component PopoverButton inherits PressableFace {
             Icon {
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                 source: TablerIcons.chevron-down;
-                colorize: Tokens.on(Ground.surface).text-secondary;
+                colorize: Tokens.on(root.ground).text-secondary;
                 width: Tokens.mark-size;
                 height: Tokens.mark-size;
             }

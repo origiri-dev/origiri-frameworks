@@ -1,0 +1,38 @@
+VerticalLayout#1 VerticalLayout (0, 0) 240x160 layout=VerticalLayout
+ColorGrid#1 ColorGrid (16, 16) 208x52 role=RadioGroup
+ColorGrid::nav Navigable (16, 16) 208x52
+ColorGrid::cells Rectangle (16, 16) 208x52
+#1  (16, 16) 208x52
+Rectangle#1 Rectangle (16, 16) 26x26 role=RadioButton label="Color 1"
+ColorGrid::cell-touch TouchArea (16, 16) 26x26
+Rectangle#2 Rectangle (42, 16) 26x26 role=RadioButton label="Color 2"
+ColorGrid::cell-touch TouchArea (42, 16) 26x26
+Rectangle#3 Rectangle (68, 16) 26x26 role=RadioButton label="Color 3"
+ColorGrid::cell-touch TouchArea (68, 16) 26x26
+Rectangle#4 Rectangle (94, 16) 26x26 role=RadioButton label="Color 4"
+ColorGrid::cell-touch TouchArea (94, 16) 26x26
+Rectangle#5 Rectangle (120, 16) 26x26 role=RadioButton label="Color 5"
+ColorGrid::cell-touch TouchArea (120, 16) 26x26
+Rectangle#6 Rectangle (146, 16) 26x26 role=RadioButton label="Color 6"
+ColorGrid::cell-touch TouchArea (146, 16) 26x26
+Rectangle#7 Rectangle (172, 16) 26x26 role=RadioButton label="Color 7"
+ColorGrid::cell-touch TouchArea (172, 16) 26x26
+Rectangle#8 Rectangle (198, 16) 26x26 role=RadioButton label="Color 8"
+ColorGrid::cell-touch TouchArea (198, 16) 26x26
+Rectangle#9 Rectangle (16, 42) 26x26 role=RadioButton label="Color 9"
+ColorGrid::cell-touch TouchArea (16, 42) 26x26
+Rectangle#10 Rectangle (42, 42) 26x26 role=RadioButton label="Color 10"
+ColorGrid::cell-touch TouchArea (42, 42) 26x26
+Rectangle#11 Rectangle (68, 42) 26x26 role=RadioButton label="Color 11"
+Rectangle#12 Rectangle (68, 42) 26x26
+Rectangle#13 Rectangle (70, 44) 22x22
+ColorGrid::cell-touch TouchArea (68, 42) 26x26
+Rectangle#14 Rectangle (94, 42) 26x26 role=RadioButton label="Color 12"
+ColorGrid::cell-touch TouchArea (94, 42) 26x26
+Rectangle#15 Rectangle (120, 42) 26x26 role=RadioButton label="Color 13"
+ColorGrid::cell-touch TouchArea (120, 42) 26x26
+Rectangle#16 Rectangle (146, 42) 26x26 role=RadioButton label="Color 14"
+ColorGrid::cell-touch TouchArea (146, 42) 26x26
+Rectangle#17 Rectangle (172, 42) 26x26 role=RadioButton label="Color 15"
+ColorGrid::cell-touch TouchArea (172, 42) 26x26
+#2  (16, 16) 0x0

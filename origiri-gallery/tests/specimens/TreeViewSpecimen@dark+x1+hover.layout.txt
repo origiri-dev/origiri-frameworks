@@ -1,75 +1,84 @@
-TreeView#1 TreeView (0, 0) 280x220
-#1  (0, 0) 280x220
-Flickable#1 Flickable (0, 0) 280x220
-#2  (0, 0) 280x108
-VerticalLayout#1 VerticalLayout (0, 0) 280x108 layout=VerticalLayout
-TreeView::list ReorderList (4, 4) 272x100 role=List
-VerticalLayout#2 VerticalLayout (4, 4) 272x100 layout=VerticalLayout
-#3  (4, 4) 272x32
-ReorderItem#1 ReorderItem (4, 4) 272x32 role=ListItem label="Character"
-VerticalLayout#3 VerticalLayout (4, 4) 272x32 layout=VerticalLayout
-PressableWash#1 PressableWash (4, 4) 272x32 role=Button label="Character"
-PressableWash::press Pressable (4, 4) 272x32
-Pressable::touch TouchArea (4, 4) 272x32
-HorizontalLayout#1 HorizontalLayout (4, 4) 272x32 layout=HorizontalLayout
-VerticalLayout#4 VerticalLayout (8, 4) 24x32 layout=VerticalLayout
-ReorderHandle#1 ReorderHandle (8, 8) 24x24
-Grip#1 Grip (17, 15) 6x10
-Rectangle#1 Rectangle (17, 15) 2x2
-Rectangle#2 Rectangle (21, 15) 2x2
-Rectangle#3 Rectangle (17, 19) 2x2
-Rectangle#4 Rectangle (21, 19) 2x2
-Rectangle#5 Rectangle (17, 23) 2x2
-Rectangle#6 Rectangle (21, 23) 2x2
-VerticalLayout#5 VerticalLayout (36, 4) 24x32 layout=VerticalLayout
-IconButton#1 IconButton (36, 8) 24x24 role=Button label="Collapse Character"
-PressableWash::press Pressable (36, 8) 24x24
-Pressable::touch TouchArea (36, 8) 24x24
-IconButton::glyph Icon (42, 14) 12x12 role=Image
-#4  (36, 8) 0x0
-VerticalLayout#6 VerticalLayout (64, 4) 14x32 layout=VerticalLayout
-Icon#1 Icon (64, 13) 14x14 role=Image
-Text#1 Text (82, 4) 62x32 role=Text label="Character"
-#5  (4, 4) 0x0
-#6  (4, 38) 272x32
-ReorderItem#2 ReorderItem (4, 38) 272x32 role=ListItem label="Lineart"
-VerticalLayout#7 VerticalLayout (4, 38) 272x32 layout=VerticalLayout
-PressableWash#2 PressableWash (4, 38) 272x32 role=Button label="Lineart"
-PressableWash::press Pressable (4, 38) 272x32
-Pressable::touch TouchArea (4, 38) 272x32
-HorizontalLayout#2 HorizontalLayout (4, 38) 272x32 layout=HorizontalLayout
-VerticalLayout#8 VerticalLayout (24, 38) 24x32 layout=VerticalLayout
-ReorderHandle#2 ReorderHandle (24, 42) 24x24
-Grip#2 Grip (33, 49) 6x10
-Rectangle#7 Rectangle (33, 49) 2x2
-Rectangle#8 Rectangle (37, 49) 2x2
-Rectangle#9 Rectangle (33, 53) 2x2
-Rectangle#10 Rectangle (37, 53) 2x2
-Rectangle#11 Rectangle (33, 57) 2x2
-Rectangle#12 Rectangle (37, 57) 2x2
-VerticalLayout#9 VerticalLayout (52, 38) 14x32 layout=VerticalLayout
-Icon#2 Icon (52, 47) 14x14 role=Image
-Text#2 Text (70, 38) 46x32 role=Text label="Lineart"
-Text#3 Text (120, 38) 34x32 role=Text label="100%"
-#7  (4, 38) 0x0
-#8  (4, 72) 272x32
-ReorderItem#3 ReorderItem (4, 72) 272x32 role=ListItem label="Background"
-VerticalLayout#10 VerticalLayout (4, 72) 272x32 layout=VerticalLayout
-PressableWash#3 PressableWash (4, 72) 272x32 role=Button label="Background"
-PressableWash::press Pressable (4, 72) 272x32
-Pressable::touch TouchArea (4, 72) 272x32
-HorizontalLayout#3 HorizontalLayout (4, 72) 272x32 layout=HorizontalLayout
-VerticalLayout#11 VerticalLayout (8, 72) 24x32 layout=VerticalLayout
-ReorderHandle#3 ReorderHandle (8, 76) 24x24
-Grip#3 Grip (17, 83) 6x10
-Rectangle#13 Rectangle (17, 83) 2x2
-Rectangle#14 Rectangle (21, 83) 2x2
-Rectangle#15 Rectangle (17, 87) 2x2
-Rectangle#16 Rectangle (21, 87) 2x2
-Rectangle#17 Rectangle (17, 91) 2x2
-Rectangle#18 Rectangle (21, 91) 2x2
-VerticalLayout#12 VerticalLayout (36, 72) 14x32 layout=VerticalLayout
-Icon#3 Icon (36, 81) 14x14 role=Image
-Text#4 Text (54, 72) 74x32 role=Text label="Background"
-Text#5 Text (132, 72) 26x32 role=Text label="80%"
-#9  (4, 72) 0x0
+TreeView#1 TreeView (0, 0) 320x240
+#1  (0, 0) 320x240
+TreeView::frame NavigableFrame (0, 0) 320x240 role=List
+NavigableFrame::nav Navigable (0, 0) 320x240
+TreeView::flick Flickable (0, 0) 320x240
+#2  (0, 0) 320x156
+TreeView::rows VerticalLayout (0, 0) 320x156 layout=VerticalLayout
+#3  (4, 4) 312x28
+TreeView::row Wash (4, 4) 312x28 role=ListItem label="Character"
+TreeView::touch TouchArea (4, 4) 312x28
+HorizontalLayout#1 HorizontalLayout (4, 4) 312x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (32, 4) 24x28
+TreeView::chevron TouchArea (32, 4) 24x28 role=Button label="Collapse Character"
+Icon#1 Icon (38, 12) 12x12 role=Image
+Rectangle#2 Rectangle (60, 4) 14x28
+Icon#2 Icon (60, 11) 14x14 role=Image
+Text#1 Text (78, 4) 234x28 role=Text label="Character"
+#4  (4, 34) 312x28
+TreeView::row Wash (4, 34) 312x28 role=ListItem label="Head"
+TreeView::touch TouchArea (4, 34) 312x28
+ReorderHandle#1 ReorderHandle (6, 34) 24x28
+Grip#1 Grip (15, 43) 6x10
+Rectangle#3 Rectangle (15, 43) 2x2
+Rectangle#4 Rectangle (19, 43) 2x2
+Rectangle#5 Rectangle (15, 47) 2x2
+Rectangle#6 Rectangle (19, 47) 2x2
+Rectangle#7 Rectangle (15, 51) 2x2
+Rectangle#8 Rectangle (19, 51) 2x2
+HorizontalLayout#2 HorizontalLayout (4, 34) 312x28 layout=HorizontalLayout
+Rectangle#9 Rectangle (48, 34) 24x28
+TreeView::chevron TouchArea (48, 34) 24x28 role=Button label="Collapse Head"
+Icon#3 Icon (54, 42) 12x12 role=Image
+Text#2 Text (76, 34) 236x28 role=Text label="Head"
+#5  (4, 64) 312x28
+TreeView::row Wash (4, 64) 312x28 role=ListItem label="Lineart"
+TreeView::touch TouchArea (4, 64) 312x28
+ReorderHandle#2 ReorderHandle (6, 64) 24x28
+Grip#2 Grip (15, 73) 6x10
+Rectangle#10 Rectangle (15, 73) 2x2
+Rectangle#11 Rectangle (19, 73) 2x2
+Rectangle#12 Rectangle (15, 77) 2x2
+Rectangle#13 Rectangle (19, 77) 2x2
+Rectangle#14 Rectangle (15, 81) 2x2
+Rectangle#15 Rectangle (19, 81) 2x2
+HorizontalLayout#3 HorizontalLayout (4, 64) 312x28 layout=HorizontalLayout
+Rectangle#16 Rectangle (64, 64) 24x28
+Rectangle#17 Rectangle (92, 64) 14x28
+Icon#4 Icon (92, 71) 14x14 role=Image
+Text#3 Text (110, 64) 164x28 role=Text label="Lineart"
+Text#4 Text (278, 64) 34x28 role=Text label="100%"
+#6  (4, 94) 312x28
+TreeView::row Wash (4, 94) 312x28 role=ListItem label="Body"
+TreeView::touch TouchArea (4, 94) 312x28
+ReorderHandle#3 ReorderHandle (6, 94) 24x28
+Grip#3 Grip (15, 103) 6x10
+Rectangle#18 Rectangle (15, 103) 2x2
+Rectangle#19 Rectangle (19, 103) 2x2
+Rectangle#20 Rectangle (15, 107) 2x2
+Rectangle#21 Rectangle (19, 107) 2x2
+Rectangle#22 Rectangle (15, 111) 2x2
+Rectangle#23 Rectangle (19, 111) 2x2
+HorizontalLayout#4 HorizontalLayout (4, 94) 312x28 layout=HorizontalLayout
+Rectangle#24 Rectangle (48, 94) 24x28
+TreeView::chevron TouchArea (48, 94) 24x28 role=Button label="Expand Body"
+Icon#5 Icon (54, 102) 12x12 role=Image
+Text#5 Text (76, 94) 236x28 role=Text label="Body"
+#7  (4, 124) 312x28
+TreeView::row Wash (4, 124) 312x28 role=ListItem label="Background"
+TreeView::touch TouchArea (4, 124) 312x28
+ReorderHandle#4 ReorderHandle (6, 124) 24x28
+Grip#4 Grip (15, 133) 6x10
+Rectangle#25 Rectangle (15, 133) 2x2
+Rectangle#26 Rectangle (19, 133) 2x2
+Rectangle#27 Rectangle (15, 137) 2x2
+Rectangle#28 Rectangle (19, 137) 2x2
+Rectangle#29 Rectangle (15, 141) 2x2
+Rectangle#30 Rectangle (19, 141) 2x2
+HorizontalLayout#5 HorizontalLayout (4, 124) 312x28 layout=HorizontalLayout
+Rectangle#31 Rectangle (48, 124) 24x28
+Rectangle#32 Rectangle (76, 124) 14x28
+Icon#6 Icon (76, 131) 14x14 role=Image
+Text#6 Text (94, 124) 188x28 role=Text label="Background"
+Text#7 Text (286, 124) 26x28 role=Text label="80%"
+#8  (0, 0) 0x0

@@ -5,7 +5,7 @@ import { Bar, BarStart, BarEnd } from "bar.slint";
 import { MenuBar, MenuBarMenu, MenuEntry } from "menu_bar.slint";
 import { MenuState } from "menu_state.slint";
 import { Separator } from "@origiri/paint/separator.slint";
-import { IconButton } from "icon_button.slint";
+import { ActionIconButton } from "action_icon_button.slint";
 import { Grip } from "@origiri/paint/grip.slint";
 
 export struct PaneCell {
@@ -111,8 +111,8 @@ export component PaneHost inherits Rectangle {
     property <length> divider-press-x: 0px;
     property <length> divider-press-y: 0px;
 
-    pure function entry(id: string, label: string, selected: bool) -> MenuEntry {
-        return { id: id, label: label, enabled: true, selected: selected, separator: false };
+    pure function entry(id: string, label: string, icon: image) -> MenuEntry {
+        return { id: id, label: label, icon: icon, has-icon: true, enabled: true };
     }
 
     pure function menu(id: string, label: string, items: [MenuEntry]) -> MenuBarMenu {
@@ -129,28 +129,28 @@ export component PaneHost inherits Rectangle {
 
     // The menus of a pane header: the view-type button (or static label when
     // `locked`), any app-supplied menus, and a view menu for all.
-    pure function header-menus(title: string, maximized: bool, locked: bool, extra: [MenuBarMenu]) -> [MenuBarMenu] {
+    pure function header-menus(view-type: string, title: string, maximized: bool, locked: bool, extra: [MenuBarMenu]) -> [MenuBarMenu] {
         // App-supplied menus win. Slint cannot concatenate arrays, hence one
         // branch per count (1..3).
         if extra.length == 1 {
-            return [type-menu(title, locked), extra[0], view-menu(maximized, locked)];
+            return [type-menu(view-type, title, locked), extra[0], view-menu(maximized, locked)];
         }
         if extra.length == 2 {
-            return [type-menu(title, locked), extra[0], extra[1], view-menu(maximized, locked)];
+            return [type-menu(view-type, title, locked), extra[0], extra[1], view-menu(maximized, locked)];
         }
         if extra.length >= 3 {
             return [
-                type-menu(title, locked),
+                type-menu(view-type, title, locked),
                 extra[0],
                 extra[1],
                 extra[2],
                 view-menu(maximized, locked)
             ];
         }
-        return [type-menu(title, locked), view-menu(maximized, locked)];
+        return [type-menu(view-type, title, locked), view-menu(maximized, locked)];
     }
 
-    pure function type-menu(title: string, locked: bool) -> MenuBarMenu {
+    pure function type-menu(view-type: string, title: string, locked: bool) -> MenuBarMenu {
         return {
             id: "type",
             label: title,
@@ -159,6 +159,7 @@ export component PaneHost inherits Rectangle {
             chevron: !locked && root.picker-items.length > 0,
             bold: true,
             items: locked ? [] : root.picker-items,
+            choice: view-type,
             // Names the pane: stays in a narrow header (eliding).
             pinned: true
         };
@@ -166,10 +167,10 @@ export component PaneHost inherits Rectangle {
 
     pure function view-menu(maximized: bool, locked: bool) -> MenuBarMenu {
         return menu("view", "View", locked
-            ? [entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", false)]
+            ? [entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", maximized ? TablerIcons.minimize : TablerIcons.maximize)]
             : [
-                entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", false),
-                entry("view-detach", "Move to Window", false),
+                entry("view-maximize", maximized ? "Restore Layout" : "Maximize Pane", maximized ? TablerIcons.minimize : TablerIcons.maximize),
+                entry("view-detach", "Move to Window", TablerIcons.external-link),
             ]);
     }
 
@@ -278,9 +279,11 @@ export component PaneHost inherits Rectangle {
             }
 
             // start: grip, view type, mode, menus. end: maximize, detach, close.
+            // The row its small controls fill, in the middle of the header.
             Bar {
+                y: round((parent.height - self.height) / 2 / 1px) * 1px;
                 width: parent.width;
-                height: parent.height;
+                height: Tokens.target-min;
 
                 BarStart {
                     // 1. Drag Grip (omitted for locked/pinned panes)
@@ -326,7 +329,7 @@ export component PaneHost inherits Rectangle {
                             height: Tokens.target-min;
                             owner: "pane-" + cell.id;
                             container-right: root.absolute-position.x + root.width;
-                            menus: root.header-menus(cell.title, root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id), cell.locked, cell.menus);
+                            menus: root.header-menus(cell.view-type, cell.title, root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id), cell.locked, cell.menus);
                             triggered(menu-id, item-id) => {
                                 if menu-id == "type" {
                                     root.picker-picked("change-type", cell.id, item-id);
@@ -344,35 +347,35 @@ export component PaneHost inherits Rectangle {
 
                 BarEnd {
                     // 5. Header End Controls: Maximize, Detach, Close
-                    maximize-btn := IconButton {
+                    maximize-btn := ActionIconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
                         icon: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? TablerIcons.minimize : TablerIcons.maximize;
                         icon-size: 14px;
-                        accessible-label: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? "Restore pane" : "Maximize pane";
+                        text: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? "Restore pane" : "Maximize pane";
                         clicked => {
                             root.toggle-maximize(cell.child-id >= 0 ? cell.child-id : cell.id);
                         }
                     }
 
-                    if !cell.locked: IconButton {
+                    if !cell.locked: ActionIconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
                         icon: TablerIcons.external-link;
                         icon-size: 14px;
-                        accessible-label: "Detach pane";
+                        text: "Detach pane";
                         clicked => {
                             root.detach-leaf(cell.id, cell.child-id);
                         }
                     }
 
-                    if !cell.locked: IconButton {
+                    if !cell.locked: ActionIconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
                         icon: TablerIcons.x;
                         icon-size: 14px;
                         icon-hover-color: Tokens.destructive;
-                        accessible-label: "Close pane";
+                        text: "Close pane";
                         clicked => {
                             root.close-leaf(cell.id, cell.child-id);
                         }

@@ -150,92 +150,20 @@ export component PaneManager inherits NavigableFrame {
                             width: Tokens.target-min;
                             height: Tokens.target-min;
                             icon: TablerIcons.dots;
-                            accessible-label: "Actions for " + row.title;
+                            text: "Actions for " + row.title;
                         items: row.kind == "pane" ? [
-                            {
-                                kind: "item",
-                                label: "Activate",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
-                            {
-                                kind: "item",
-                                label: "Close",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
+                            { label: "Activate", enabled: true },
+                            { label: "Close", enabled: true },
                         ] : row.kind == "tabs" ? [
-                            {
-                                kind: "item",
-                                label: "Close all tabs",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
-                            {
-                                kind: "item",
-                                label: "Convert to drawer",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
-                            {
-                                kind: "item",
-                                label: "Close group",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
+                            { label: "Close all tabs", enabled: true },
+                            { label: "Convert to drawer", enabled: true },
+                            { label: "Close group", enabled: true },
                         ] : row.kind == "drawer" ? [
-                            {
-                                kind: "item",
-                                label: row.expanded ? "Collapse" : "Expand",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
-                            {
-                                kind: "item",
-                                label: "Convert to tabs",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
-                            {
-                                kind: "item",
-                                label: "Close group",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
+                            { label: row.expanded ? "Collapse" : "Expand", enabled: true },
+                            { label: "Convert to tabs", enabled: true },
+                            { label: "Close group", enabled: true },
                         ] : [
-                            {
-                                kind: "item",
-                                label: "Close group",
-                                icon: @image-url(""),
-                                has-icon: false,
-                                enabled: true,
-                                selected: false,
-                                submenu: []
-                            },
+                            { label: "Close group", enabled: true },
                         ];
                         triggered(i) => {
                             if row.kind == "pane" {

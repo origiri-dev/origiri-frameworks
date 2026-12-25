@@ -1,0 +1,45 @@
+VerticalLayout#1 VerticalLayout (0, 0) 480x220 layout=VerticalLayout
+MenuBar#1 MenuBar (16, 16) 448x24 role=TabList
+TouchArea#1 TouchArea (-49984, -49984) 100000x100000
+MenuBar::strip Rectangle (16, 16) 448x24
+#1  (16, 16) 448x24
+#2  (16, 16) 0x0
+MenuBar::row HorizontalLayout (16, 16) 448x24 layout=HorizontalLayout
+#3  (16, 16) 0x0
+MenuBar::btn Wash (16, 16) 52x24 role=Button label="Layers"
+MenuButtonFace#1 MenuButtonFace (16, 16) 52x24
+Text#1 Text (22, 16) 40x24 role=Text label="Layers"
+MenuBar::touch TouchArea (16, 16) 52x24 pressed
+MenuBar::fs KeyFocusScope (16, 16) 448x24 focused
+#4  (16, 16) 0x0
+MenuBar::popover Rectangle (16, 42) 160x60
+MenuBar::pfs KeyFocusScope (16, 42) 160x60
+#5  (16, 42) 0x0
+#6  (16, 42) 0x0
+MenuBar::col0 MenuColumn (16, 42) 160x60 role=List
+#7  (16, 42) 0x0
+MenuColumn::flick Flickable (16, 42) 160x60
+#8  (16, 42) 160x60
+MenuColumn::entries VerticalLayout (16, 42) 160x60 layout=VerticalLayout
+#9  (20, 46) 0x0
+MenuColumn::row Rectangle (20, 46) 152x26
+Wash#1 Wash (20, 46) 152x26 role=ListItem label="Color"
+MenuColumn::entry-touch TouchArea (20, 46) 152x26
+MenuLead#1 MenuLead (28, 50) 18x18
+RadioFace#1 RadioFace (28, 50) 18x18
+#10  (20, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 46) 152x26 layout=HorizontalLayout
+Text#2 Text (54, 46) 110x26 role=Text label="Color"
+#11  (20, 72) 0x0
+MenuColumn::row Rectangle (20, 72) 152x26
+Wash#2 Wash (20, 72) 152x26 role=ListItem label="Layers"
+MenuColumn::entry-touch TouchArea (20, 72) 152x26
+MenuLead#2 MenuLead (28, 76) 18x18
+RadioFace#2 RadioFace (28, 76) 18x18
+Rectangle#1 Rectangle (33, 81) 8x8
+#12  (20, 72) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 72) 152x26 layout=HorizontalLayout
+Text#3 Text (54, 72) 110x26 role=Text label="Layers"
+#13  (16, 42) 0x0
+#14  (16, 42) 0x0
+#15  (16, 42) 0x0

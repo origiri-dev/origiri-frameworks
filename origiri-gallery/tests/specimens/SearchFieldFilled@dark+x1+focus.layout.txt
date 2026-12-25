@@ -1,13 +1,17 @@
-VerticalLayout#1 VerticalLayout (0, 0) 280x64 layout=VerticalLayout
-SearchField#1 SearchField (16, 16) 248x32
-SearchField::touch TouchArea (16, 16) 248x32
-HorizontalLayout#1 HorizontalLayout (16, 16) 248x32 layout=HorizontalLayout
-Rectangle#1 Rectangle (24, 16) 16x32
-SearchField::search-icon Icon (25, 25) 14x14 role=Image
-SearchField::input TextInput (44, 16) 188x32 role=TextInput label="Search..." focused
-VerticalLayout#2 VerticalLayout (236, 16) 24x32 layout=VerticalLayout
-SearchField::clear-btn IconButton (236, 20) 24x24 role=Button label="Clear search"
-PressableWash::press Pressable (236, 20) 24x24
-Pressable::touch TouchArea (236, 20) 24x24
-IconButton::glyph Icon (242, 26) 12x12 role=Image
-#1  (236, 20) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 280x60 layout=VerticalLayout
+SearchField#1 SearchField (16, 16) 248x28
+SearchField::touch TouchArea (16, 16) 248x28
+HorizontalLayout#1 HorizontalLayout (16, 16) 248x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (24, 16) 16x28
+SearchField::search-icon Icon (25, 23) 14x14 role=Image
+SearchField::entry TextEntry (44, 16) 188x28
+#1  (44, 16) 0x0
+TextEntry::input TextInput (44, 16) 188x28 role=TextInput label="Search..." focused
+VerticalLayout#2 VerticalLayout (236, 16) 24x28 layout=VerticalLayout
+SearchField::clear-btn ActionIconButton (236, 18) 24x24 role=Button label="Clear search"
+ActionIconButton::frame PressableWash (236, 18) 24x24
+PressableWash::press Pressable (236, 18) 24x24
+Pressable::touch TouchArea (236, 18) 24x24
+ActionIconButton::glyph Icon (242, 24) 12x12 role=Image
+#2  (236, 18) 24x24
+#3  (236, 18) 0x0

@@ -22,17 +22,17 @@ MenuBar::pfs KeyFocusScope (52, 42) 160x34 focused
 #6  (52, 42) 0x0
 #7  (52, 42) 0x0
 MenuBar::col0 MenuColumn (52, 42) 160x34 role=List
+#8  (52, 42) 0x0
 MenuColumn::flick Flickable (52, 42) 160x34
-#8  (52, 42) 160x34
+#9  (52, 42) 160x34
 MenuColumn::entries VerticalLayout (52, 42) 160x34 layout=VerticalLayout
-#9  (56, 46) 0x0
+#10  (56, 46) 0x0
 MenuColumn::row Rectangle (56, 46) 152x26
 Wash#1 Wash (56, 46) 152x26 role=ListItem label="Undo"
-Image#1 Image (64, 53) 12x12 role=Image
 MenuColumn::entry-touch TouchArea (56, 46) 152x26
-#10  (56, 46) 0x0
+#11  (56, 46) 0x0
 MenuColumn::entry-content HorizontalLayout (56, 46) 152x26 layout=HorizontalLayout
-Text#3 Text (80, 46) 120x26 role=Text label="Undo"
-#11  (52, 42) 0x0
+Text#3 Text (64, 46) 136x26 role=Text label="Undo"
 #12  (52, 42) 0x0
 #13  (52, 42) 0x0
+#14  (52, 42) 0x0

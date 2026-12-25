@@ -1,0 +1,139 @@
+import { Tokens } from "@origiri/tokens.slint";
+import { Navigable } from "@origiri/behavior/navigable.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+
+// Many colors to pick from, side by side in a grid without gaps, so that
+// neighbours can be compared (a painting palette). A few to choose one from
+// (an accent) are a `ColorSwatchRow`.
+//
+// The selection is a color: the cell of `selected-color` shows as chosen
+// (none does if no cell has it). A pick is reported by position
+// (`picked(int)`): the owner maps it to its own data and sets
+// `selected-color`.
+//
+// The cells are square. The owner says how many or how large:
+//
+// - `columns`: that many side by side, sharing the width it gets (which is
+//   at least the minimum target for each).
+// - `cell-size`: that large, as many side by side as the width holds.
+//
+// With both the grid has a size of its own; with neither the cells are the
+// minimum target.
+//
+// Keyboard: one Tab stop (a radio group); arrow keys pick the neighbouring
+// cell through `picked`, starting from the chosen one.
+export component ColorGrid {
+    in property <[color]> colors: [];
+    in property <color> selected-color: transparent;
+    // 0: as many as fit.
+    in property <int> columns: 0;
+    // 0: a share of the width.
+    in property <length> cell-size: 0px;
+    callback picked(int);
+
+    accessible-role: radio-group;
+    forward-focus: nav;
+
+    function pick(index: int) {
+        root.chosen = index;
+        root.picked(index);
+    }
+
+    // The size of a cell where the width does not decide it.
+    property <length> own-size: root.cell-size > 0px ? root.cell-size : Tokens.target-min;
+    // As laid out. Until the width is known, as if it had its natural one.
+    property <int> shown-columns: root.columns > 0 ? root.columns
+        : root.width <= 0px ? max(1, root.colors.length)
+        : max(1, floor(root.width / root.own-size));
+    property <length> shown-size: root.cell-size > 0px || root.columns <= 0 || root.width <= 0px ? root.own-size
+        : root.width / root.columns;
+    property <int> rows: ceil(root.colors.length / root.shown-columns);
+    // Where the arrows start: the cell chosen when the grid was built, then
+    // the last one picked here (see `ColorSwatchRow`).
+    property <int> chosen: -1;
+
+    // The edge before a column or row, on a whole physical pixel.
+    pure function edge(index: int) -> length {
+        round(index * root.shown-size / 1phx) * 1phx
+    }
+
+    min-width: root.own-size * max(1, root.columns);
+    preferred-width: root.own-size * (root.columns > 0 ? root.columns : max(1, root.colors.length));
+    height: root.edge(root.rows);
+
+    nav := Navigable {
+        count: root.colors.length;
+        current: root.chosen;
+        columns: root.shown-columns;
+        moved(index) => { root.pick(index); }
+
+        // Only the grid's own corners are rounded.
+        cells := Rectangle {
+            x: 0px;
+            y: 0px;
+            width: root.edge(min(root.shown-columns, root.colors.length));
+            height: parent.height;
+            border-radius: Tokens.corner-radius;
+            clip: true;
+
+            for c[i] in root.colors: Rectangle {
+                property <int> at-column: Math.mod(i, root.shown-columns);
+                property <int> at-row: floor(i / root.shown-columns);
+                property <bool> is-chosen: c == root.selected-color;
+                init => {
+                    if (self.is-chosen) {
+                        root.chosen = i;
+                    }
+                }
+
+                x: root.edge(self.at-column);
+                y: root.edge(self.at-row);
+                width: root.edge(self.at-column + 1) - self.x;
+                height: root.edge(self.at-row + 1) - self.y;
+                background: c;
+
+                accessible-role: radio-button;
+                accessible-label: "Color " + (i + 1);
+                accessible-checkable: true;
+                accessible-checked: self.is-chosen;
+                accessible-action-default => { root.pick(i); }
+
+                // Black and white, so that it shows on any color; thinner
+                // under the pointer.
+                if self.is-chosen || cell-touch.has-hover: Rectangle {
+                    property <length> line: parent.is-chosen ? 2px : 1px; // lint-allow: the same fixed 2px as the focus ring
+                    border-width: self.line;
+                    border-color: #000000; // lint-allow: a mark on arbitrary colors
+
+                    Rectangle {
+                        x: parent.line;
+                        y: parent.line;
+                        width: parent.width - parent.line * 2;
+                        height: parent.height - parent.line * 2;
+                        border-width: parent.line;
+                        border-color: #ffffff; // lint-allow: a mark on arbitrary colors
+                    }
+                }
+
+                cell-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) {
+                            nav.focus-by-pointer();
+                        }
+                    }
+                    clicked => { root.pick(i); }
+                }
+            }
+        }
+
+        FocusRing {
+            x: cells.x;
+            y: cells.y;
+            width: cells.width;
+            height: cells.height;
+            shown: nav.focus-visible;
+            border-radius: Tokens.corner-radius;
+        }
+    }
+}

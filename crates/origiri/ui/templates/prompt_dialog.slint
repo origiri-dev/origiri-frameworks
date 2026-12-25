@@ -30,6 +30,7 @@ export component PromptDialog inherits ModalDialog {
     }
 
     text-field := TextField {
+        ground: Ground.raised;
         text <=> root.value;
         placeholder-text: root.placeholder-text;
         accepted => {
@@ -49,6 +50,7 @@ export component PromptDialog inherits ModalDialog {
         if root.show-cancel: VerticalLayout {
             alignment: center;
             ActionButton {
+                ground: Ground.raised;
                 text: root.cancel-text;
                 clicked => { root.cancel(); }
             }
@@ -57,6 +59,7 @@ export component PromptDialog inherits ModalDialog {
         VerticalLayout {
             alignment: center;
             ActionButton {
+                ground: Ground.raised;
                 text: root.confirm-text;
                 emphasis: primary;
                 clicked => {

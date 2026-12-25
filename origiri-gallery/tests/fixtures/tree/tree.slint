@@ -1,0 +1,61 @@
+// Fixture for tests/tree.rs: a tree whose events go to `log`, exposed as the
+// accessible label "log:<log>". Rows are 28px high, 2px apart, from y 4:
+//
+//   0 root          y   4
+//   1   a (open)    y  34
+//   2     a1        y  64
+//   3   b (folded)  y  94
+//   4   c           y 124
+//
+// `a1` is not taken inside anything but `b`, and nothing is taken inside `c`.
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TreePlace, TreeStep, TreeView } from "@origiri/widgets.slint";
+
+export { Tokens }
+
+export component Tree inherits Window {
+    property <string> log;
+    property <int> current: 3;
+
+    width: 300px;
+    height: 400px;
+
+    pure function place(place: TreePlace) -> string {
+        place == TreePlace.before ? "before" : place == TreePlace.inside ? "inside" : "after"
+    }
+
+    TreeView {
+        x: 0px;
+        y: 0px;
+        width: 300px;
+        height: 300px;
+        reorderable: true;
+        current: root.current;
+        nodes: [
+            { id: "root", label: "root", depth: 0, parent: -1, is-folder: true, expanded: true },
+            { id: "a", label: "a", depth: 1, parent: 0, is-folder: true, expanded: true },
+            { id: "a1", label: "a1", depth: 2, parent: 1 },
+            { id: "b", label: "b", depth: 1, parent: 0, is-folder: true, selected: true },
+            { id: "c", label: "c", depth: 1, parent: 0 },
+        ];
+        node-selected(row, id) => { root.current = row; root.log += " sel-" + id; }
+        node-toggled(row, id) => { root.log += " fold-" + id; }
+        accepts(from, to, place) => {
+            // Nothing beside the root, `a` not into itself, `c` holds nothing.
+            (to != 0 || place == TreePlace.inside) && !(from == 1 && to == 2) && !(to == 4 && place == TreePlace.inside)
+        }
+        node-moved(from, to, place) => { root.log += " " + from + "->" + root.place(place) + "-" + to; }
+        node-stepped(row, step) => {
+            root.log += " " + row + (step == TreeStep.up ? "-up" : step == TreeStep.down ? "-down" : step == TreeStep.outward ? "-out" : "-in");
+        }
+    }
+
+    Rectangle {
+        y: 380px;
+        width: 10px;
+        height: 10px;
+        accessible-role: text;
+        accessible-label: "log:" + root.log;
+    }
+}

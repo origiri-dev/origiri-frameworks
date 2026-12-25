@@ -30,7 +30,7 @@ pub struct EdgeCases {
     /// Models: tried empty, and with the default rows repeated this often.
     pub model_repeat: usize,
     /// Edge cases outside a widget's contract, skipped: `(specimen prefix,
-    /// key segment)`, e.g. `("ButtonGroup", "items=x10")` for a segmented
+    /// key segment)`, e.g. `("ToggleGroup", "items=x10")` for a segmented
     /// control documented to hold a handful of options. See
     /// [`EdgeCases::unsupported`].
     pub unsupported: Vec<(String, String)>,

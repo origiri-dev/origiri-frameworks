@@ -1,7 +1,5 @@
 VerticalLayout#1 VerticalLayout (0, 0) 209x58 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 177x26 layout=HorizontalLayout
-#1  (16, 16) 177x26
-#2  (16, 16) 0x0
 ToolTip#1 ToolTip (16, 16) 177x26
 ToolTip::frame Raised (16, 16) 177x26
 VerticalLayout#2 VerticalLayout (16, 16) 177x26 layout=VerticalLayout

@@ -5,17 +5,25 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 export enum ButtonEmphasis { normal, primary, destructive }
 
 // The face of a button: a bordered surface that shows the button's state.
-// It is a surface of its own (its fill is `surface`), so the tints on it
-// are the surface's. Selection (toggled on) is carried by the fill and
-// `foreground()`, while the border stays neutral for containment and
-// brightens on hover (leaving accent borders to `FocusRing`).
+// Its fill says what it is for (see `GroundColors`): `action` for one that
+// makes something happen, `value` (`holds-value`) for one that is itself on
+// or off, `value-on` once it is. The border stays neutral
+// for containment and brightens on hover (leaving accent borders to
+// `FocusRing`).
 //
 // Its content (label, icon) is the children; `foreground()` is the color
 // that reads on the face in its current state.
 export component ButtonFace inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     in property <ButtonEmphasis> emphasis: ButtonEmphasis.normal;
+    // It is on or off itself, rather than making something happen.
+    in property <bool> holds-value: false;
     // Toggled on (a chip, a toggle button).
     in property <bool> selected: false;
+    // The menu or popup it opens is shown: filled like `selected`, but the
+    // label keeps its color (nothing was chosen).
+    in property <bool> open: false;
     in property <bool> hovered: false;
     in property <bool> pressed: false;
     in property <bool> enabled: true;
@@ -23,27 +31,30 @@ export component ButtonFace inherits Rectangle {
     // The color that reads on the face in its current state (a function, not
     // a property: it costs nothing until a label asks for it).
     public pure function foreground() -> color {
-        !root.enabled ? Tokens.on(Ground.surface).text-disabled
+        !root.enabled ? Tokens.on(root.ground).text-disabled
             : root.emphasis == ButtonEmphasis.primary ? Tokens.text-on-accent
             : root.emphasis == ButtonEmphasis.destructive ? Tokens.text-on-destructive
-            : root.selected ? Tokens.accent
+            : root.selected ? Tokens.on(root.ground).value-on-text
             : Tokens.text-primary
     }
 
     border-radius: Tokens.corner-radius;
     border-width: Tokens.border-width;
-    border-color: !root.enabled ? Tokens.on(Ground.surface).border
+    border-color: !root.enabled ? Tokens.on(root.ground).border
         : root.emphasis == ButtonEmphasis.primary ? (root.hovered ? Tokens.accent-hover : Tokens.accent)
         : root.emphasis == ButtonEmphasis.destructive ? (root.hovered ? Tokens.destructive-hover : Tokens.destructive)
-        : root.hovered ? Tokens.on(Ground.surface).border-hover
-        : Tokens.on(Ground.surface).border;
-    background: !root.enabled ? Tokens.surface
+        : root.hovered ? Tokens.on(root.ground).border-hover
+        : Tokens.on(root.ground).border;
+    // Disabled, only the frame is left.
+    background: !root.enabled ? transparent
         : root.emphasis == ButtonEmphasis.primary ? (root.pressed ? Tokens.accent-pressed : root.hovered ? Tokens.accent-hover : Tokens.accent)
         : root.emphasis == ButtonEmphasis.destructive ? (root.pressed ? Tokens.destructive-pressed : root.hovered ? Tokens.destructive-hover : Tokens.destructive)
-        : root.pressed ? Tokens.on(Ground.surface).pressed
-        : root.selected ? Tokens.on(Ground.surface).selected
-        : root.hovered ? Tokens.on(Ground.surface).hover
-        : Tokens.surface;
+        : root.selected ? (root.pressed ? Tokens.on(root.ground).value-on-pressed : root.hovered ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
+        : root.pressed ? Tokens.on(root.ground).pressed
+        : root.open ? Tokens.on(root.ground).selected
+        : root.holds-value ? (root.hovered ? Tokens.on(root.ground).value-hover : Tokens.on(root.ground).value)
+        : root.hovered ? Tokens.on(root.ground).action-hover
+        : Tokens.on(root.ground).action;
 
     animate background {
         duration: Tokens.anim-very-short * 1ms;

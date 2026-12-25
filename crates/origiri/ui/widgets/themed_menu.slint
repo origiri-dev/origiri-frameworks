@@ -2,6 +2,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { MenuItemKind, MenuLead, MenuLeadRoom } from "@origiri/paint/menu_lead.slint";
 import { Separator } from "@origiri/paint/separator.slint";
 
 // Theme-styled context menu -- ported from origiri/qml/widgets/menus/
@@ -15,7 +16,7 @@ import { Separator } from "@origiri/paint/separator.slint";
 // or self-referencing components at all (the same fundamental gap
 // `origiri_slint::layout`'s own header comment already documents for
 // the pane tree itself). This is a **bounded 2-level menu** instead:
-// top-level entries (`item` / `separator` / `submenu`), where a
+// top-level entries (`MenuItemKind`), where a
 // `submenu` entry carries a flat `[SubmenuEntry]` that cannot itself
 // nest further. Any origiri QML menu needing 3+ levels of nesting has
 // no Slint equivalent here.
@@ -26,20 +27,23 @@ import { Separator } from "@origiri/paint/separator.slint";
 // idiom `catalogs.slint`'s `FileGridCell.has-thumbnail` already uses
 // for exactly this problem.
 export struct SubmenuEntry {
+    kind: MenuItemKind, // not `submenu`
     label: string,
+    // Shown before the label; a toggle and a radio entry show their mark there.
     icon: image,
     has-icon: bool,
     enabled: bool,
-    selected: bool,
+    checked: bool,
 }
 
 export struct MenuItemEntry {
-    kind: string, // "item" | "separator" | "submenu"
+    kind: MenuItemKind,
     label: string,
     icon: image,
     has-icon: bool,
     enabled: bool,
-    selected: bool,
+    // Whether a toggle is on, or a radio entry is the current choice.
+    checked: bool,
     submenu: [SubmenuEntry],
 }
 
@@ -48,8 +52,8 @@ export component ThemedMenu inherits PopupWindow {
     // Taller menus scroll (like MenuBar columns) instead of leaving the
     // window.
     in property <length> column-max-height: 420px;
-    // Fired with the top-level item's own index for a `kind == "item"`
-    // row.
+    // Fired with the top-level item's own index for a row that
+    // is no submenu.
     callback triggered(int);
     // Fired with (top-level submenu index, sub-item index) for a row
     // inside that submenu's own flat list.
@@ -76,14 +80,14 @@ export component ThemedMenu inherits PopupWindow {
     function step-cursor(delta: int) {
         // Separators are never adjacent, so one extra hop skips them.
         let step = root.cursor + delta;
-        let next = step >= 0 && step < root.items.length && root.items[step].kind == "separator" ? step + delta : step;
+        let next = step >= 0 && step < root.items.length && root.items[step].kind == MenuItemKind.separator ? step + delta : step;
         if (next >= 0 && next < root.items.length) {
             root.cursor = next;
         }
     }
 
     function open-submenu(index: int, with-keyboard: bool) {
-        if (index >= 0 && index < root.items.length && root.items[index].kind == "submenu" && root.items[index].enabled) {
+        if (index >= 0 && index < root.items.length && root.items[index].kind == MenuItemKind.submenu && root.items[index].enabled) {
             root.open-submenu-index = index;
             root.sub-cursor = with-keyboard && root.items[index].submenu.length > 0 ? 0 : -1;
         }
@@ -91,9 +95,9 @@ export component ThemedMenu inherits PopupWindow {
 
     function choose(index: int) {
         if (index >= 0 && index < root.items.length && root.items[index].enabled) {
-            if (root.items[index].kind == "submenu") {
+            if (root.items[index].kind == MenuItemKind.submenu) {
                 root.open-submenu(index, true);
-            } else if (root.items[index].kind == "item") {
+            } else if (root.items[index].kind != MenuItemKind.separator) {
                 root.triggered(index);
                 root.close();
             }
@@ -137,6 +141,15 @@ export component ThemedMenu inherits PopupWindow {
         height: root.col0-height;
         accessible-role: list;
 
+        leads := VerticalLayout {
+            visible: false;
+
+            for entry in root.items: MenuLeadRoom {
+                kind: entry.kind;
+                has-icon: entry.has-icon;
+            }
+        }
+
         flick := Flickable {
             x: 0px;
             y: 0px;
@@ -150,7 +163,7 @@ export component ThemedMenu inherits PopupWindow {
                 for row[i] in root.items: row-rect := Rectangle {
                     property <bool> cursor-here: i == root.cursor;
                     property <bool> is-open-submenu: i == root.open-submenu-index;
-                    height: row.kind == "separator" ? 9px : 28px;
+                    height: row.kind == MenuItemKind.separator ? 9px : 28px;
 
                     changed is-open-submenu => {
                         if (self.is-open-submenu) {
@@ -170,15 +183,15 @@ export component ThemedMenu inherits PopupWindow {
                         }
                     }
 
-                    if row.kind == "separator": Separator {
+                    if row.kind == MenuItemKind.separator: Separator {
                         ground: Ground.raised;
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                     }
 
-                    if row.kind != "separator": Wash {
+                    if row.kind != MenuItemKind.separator: Wash {
                         ground: Ground.raised;
-                        // The fill marks the cursor; a selected entry is marked by its
-                        // check (as in `MenuBar`), or it would read as a second cursor.
+                        // The fill marks the cursor; a checked entry is marked by
+                        // its lead (as in `MenuBar`), or it would read as a second cursor.
                         highlighted: row-touch.has-hover || i == root.cursor || i == root.open-submenu-index;
                         height: 28px;
                         accessible-role: list-item;
@@ -186,38 +199,27 @@ export component ThemedMenu inherits PopupWindow {
                         accessible-enabled: row.enabled;
                         accessible-item-selectable: true;
                         accessible-item-selected: i == root.cursor;
-                        accessible-expandable: row.kind == "submenu";
+                        accessible-checkable: row.kind == MenuItemKind.toggle || row.kind == MenuItemKind.radio;
+                        accessible-checked: row.checked;
+                        accessible-expandable: row.kind == MenuItemKind.submenu;
                         accessible-expanded: i == root.open-submenu-index;
                         accessible-action-default => { root.choose(i); }
 
-
-                        // The check of a checked entry (transparent otherwise), in the room the
-                        // layout leaves before its content: outside the layout, so it needs no
-                        // slot, and a plain Image, so it is no sub-component of its own.
-                        Image {
-                            source: TablerIcons.check;
-                            colorize: !row.selected ? transparent : row.enabled ? Tokens.accent : Tokens.on(Ground.raised).text-disabled;
+                        if leads.preferred-width > 0px: MenuLead {
                             x: Tokens.spacing-medium;
                             y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                            width: Tokens.mark-size;
-                            height: Tokens.mark-size;
+                            kind: row.kind;
+                            checked: row.checked;
+                            icon: row.icon;
+                            has-icon: row.has-icon;
+                            enabled: row.enabled;
+                            hovered: parent.highlighted && row.enabled;
                         }
 
                         HorizontalLayout {
-                            // Room for the check before the content.
-                            padding-left: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
+                            padding-left: Tokens.spacing-medium + leads.preferred-width;
                             padding-right: Tokens.spacing-medium;
                             spacing: Tokens.spacing-small;
-
-                            if row.has-icon: VerticalLayout {
-                                alignment: center;
-                                Icon {
-                                    source: row.icon;
-                                    colorize: row.enabled ? Tokens.text-primary : Tokens.on(Ground.raised).text-disabled;
-                                    width: 14px;
-                                    height: 14px;
-                                }
-                            }
 
                             Text {
                                 text: row.label;
@@ -227,7 +229,7 @@ export component ThemedMenu inherits PopupWindow {
                                 horizontal-stretch: 1;
                             }
 
-                            if row.kind == "submenu": VerticalLayout {
+                            if row.kind == MenuItemKind.submenu: VerticalLayout {
                                 alignment: center;
                                 Icon {
                                     source: TablerIcons.chevron-right;
@@ -243,7 +245,7 @@ export component ThemedMenu inherits PopupWindow {
                             mouse-cursor: row.enabled ? pointer : default;
                             changed has-hover => {
                                 if (self.has-hover) {
-                                    if (row.kind == "submenu") {
+                                    if (row.kind == MenuItemKind.submenu) {
                                         root.open-submenu(i, false);
                                     } else {
                                         root.open-submenu-index = -1;
@@ -252,7 +254,7 @@ export component ThemedMenu inherits PopupWindow {
                                 }
                             }
                             clicked => {
-                                if (row.kind == "submenu") {
+                                if (row.kind == MenuItemKind.submenu) {
                                     root.open-submenu(i, false);
                                 } else {
                                     root.triggered(i);
@@ -312,7 +314,7 @@ export component ThemedMenu inherits PopupWindow {
                     return accept;
                 }
                 if (event.text == Key.RightArrow) {
-                    if (root.cursor >= 0 && root.cursor < root.items.length && root.items[root.cursor].kind == "submenu") {
+                    if (root.cursor >= 0 && root.cursor < root.items.length && root.items[root.cursor].kind == MenuItemKind.submenu) {
                         root.open-submenu(root.cursor, true);
                         return accept;
                     }
@@ -338,6 +340,15 @@ export component ThemedMenu inherits PopupWindow {
         width: root.col1-width;
         height: sub-layout.preferred-height;
 
+        sub-leads := VerticalLayout {
+            visible: false;
+
+            for entry in root.open-submenu-items: MenuLeadRoom {
+                kind: entry.kind;
+                has-icon: entry.has-icon;
+            }
+        }
+
         sub-layout := VerticalLayout {
             padding: Tokens.spacing-small;
             spacing: Tokens.spacing-small / 2;
@@ -347,34 +358,21 @@ export component ThemedMenu inherits PopupWindow {
                 highlighted: sub-touch.has-hover || j == root.sub-cursor;
                 height: 28px;
 
-
-                // The check of a checked entry (transparent otherwise), in the room the
-                // layout leaves before its content: outside the layout, so it needs no
-                // slot, and a plain Image, so it is no sub-component of its own.
-                Image {
-                    source: TablerIcons.check;
-                    colorize: !sub.selected ? transparent : sub.enabled ? Tokens.accent : Tokens.on(Ground.raised).text-disabled;
+                if sub-leads.preferred-width > 0px: MenuLead {
                     x: Tokens.spacing-medium;
                     y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                    width: Tokens.mark-size;
-                    height: Tokens.mark-size;
+                    kind: sub.kind;
+                    checked: sub.checked;
+                    icon: sub.icon;
+                    has-icon: sub.has-icon;
+                    enabled: sub.enabled;
+                    hovered: parent.highlighted && sub.enabled;
                 }
 
                 HorizontalLayout {
-                    // Room for the check before the content.
-                    padding-left: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
+                    padding-left: Tokens.spacing-medium + sub-leads.preferred-width;
                     padding-right: Tokens.spacing-medium;
                     spacing: Tokens.spacing-small;
-
-                    if sub.has-icon: VerticalLayout {
-                        alignment: center;
-                        Icon {
-                            source: sub.icon;
-                            colorize: sub.enabled ? Tokens.text-primary : Tokens.on(Ground.raised).text-disabled;
-                            width: 14px;
-                            height: 14px;
-                        }
-                    }
 
                     Text {
                         text: sub.label;

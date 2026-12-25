@@ -1,8 +1,18 @@
-VerticalLayout#1 VerticalLayout (0, 0) 62x62 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 30x30 layout=HorizontalLayout
-MenuButton#1 MenuButton (16, 16) 30x30 role=Button label="More actions"
-IconButton#1 IconButton (16, 16) 30x30
-PressableWash::press Pressable (16, 16) 30x30 focused
-Pressable::touch TouchArea (16, 16) 30x30 pressed
-IconButton::glyph Icon (23, 23) 16x16 role=Image
-#1  (16, 16) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 160x96 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 128x28 layout=HorizontalLayout
+MenuButton#1 MenuButton (16, 16) 28x28 role=Button label="More actions"
+ActionIconButton#1 ActionIconButton (16, 16) 28x28 label="More actions"
+ActionIconButton::frame PressableWash (16, 16) 28x28
+PressableWash::press Pressable (16, 16) 28x28 focused
+Pressable::touch TouchArea (16, 16) 28x28 pressed
+ActionIconButton::glyph Icon (22, 22) 16x16 role=Image
+ToolTipImpl::root Rectangle (30, 38) 95x26
+VerticalLayout#2 VerticalLayout (30, 38) 95x26 layout=VerticalLayout
+StyledText#1 StyledText (39, 44) 77x14
+ToolTip#1 ToolTip (30, 38) 95x26
+ToolTip::frame Raised (30, 38) 95x26
+VerticalLayout#3 VerticalLayout (30, 38) 95x26 layout=VerticalLayout
+ToolTip::label Text (38, 42) 79x18 role=Text label="More actions"
+#1  (16, 16) 28x28
+#2  (16, 16) 0x0
+Tooltip#1 Tooltip (30, 38) 95x26

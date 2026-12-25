@@ -3,6 +3,18 @@ import { Scrubbable } from "@origiri/behavior/scrubbable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 
+// The label and value of a `ValueSlider`, centered on it.
+component Caption inherits Text {
+    // The slider itself announces label and value.
+    accessible-role: none;
+    x: 0px;
+    y: 0px;
+    font-size: Tokens.font-size-small;
+    font-weight: 500;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}
+
 // Blender-style value slider -- ported from origiri/qml/widgets/controls/
 // Slider.qml. A single filled bar with no knob and the current value as
 // centered text: a precise value, scrubbed or typed. A value picked by
@@ -22,6 +34,7 @@ export component ValueSlider inherits FieldFace {
     callback value-changed(float);
 
     out property <bool> is-editing: scrub.editing;
+    property <string> caption: (root.label != "" ? root.label + ": " : "") + root.value.to-fixed(root.decimals);
     property <float> progress: root.maximum > root.minimum ? max(0.0, min(1.0, (root.value - root.minimum) / (root.maximum - root.minimum))) : 0.0;
 
     accessible-role: slider;
@@ -41,40 +54,44 @@ export component ValueSlider inherits FieldFace {
     forward-focus: scrub;
 
     height: Tokens.control-height;
+    holds-value: true;
     focused: scrub.editing;
     hovered: scrub.has-hover;
     min-width: 96px;
 
-    // Clipped inner track so the fill follows the track's corner curve without
-    // clipping the outer FocusRing.
+    // Clipped, so the fill follows the corners without clipping the FocusRing.
+    // It covers the border too: the fill reaches the edge at any border width
+    // and scale, and the border shows where the fill does not.
     Rectangle {
-        x: Tokens.border-width;
-        y: Tokens.border-width;
-        width: max(0px, parent.width - Tokens.border-width * 2);
-        height: max(0px, parent.height - Tokens.border-width * 2);
-        border-radius: max(0px, Tokens.corner-radius - Tokens.border-width);
+        width: 100%;
+        height: 100%;
+        border-radius: root.border-radius;
         clip: true;
 
-        // Filled portion. No hover shade; only a held press darkens it.
-        Rectangle {
+        if !scrub.editing: Caption {
+            width: root.width;
+            height: root.height;
+            text: root.caption;
+            color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
+        }
+
+        // Filled portion. No hover shade; only a held press darkens it. It
+        // covers the caption and shows its own part of it in the color that
+        // reads on the fill. Typing, the field is plain.
+        if !scrub.editing: Rectangle {
+            clip: true;
             x: 0px;
             width: parent.width * root.progress;
             height: parent.height;
             background: !root.enabled ? Tokens.on(Ground.background).border-hover : scrub.pressed ? Tokens.accent-pressed : Tokens.accent;
-        }
-    }
 
-    if !scrub.editing: Text {
-        // The slider itself announces label and value.
-        accessible-role: none;
-        width: 100%;
-        height: 100%;
-        text: (root.label != "" ? root.label + ": " : "") + root.value.to-fixed(root.decimals);
-        color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.surface).text-disabled;
-        font-size: Tokens.font-size-small;
-        font-weight: 500;
-        horizontal-alignment: center;
-        vertical-alignment: center;
+            Caption {
+                width: root.width;
+                height: root.height;
+                text: root.caption;
+                color: root.enabled ? Tokens.text-on-accent : Tokens.on(root.ground).text-disabled;
+            }
+        }
     }
 
     if scrub.editing: edit := TextInput {

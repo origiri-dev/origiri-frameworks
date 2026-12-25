@@ -1,0 +1,43 @@
+// Specimens for AdaptiveActionGroup (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { ActionItem, AdaptiveActionGroup } from "@origiri/templates/adaptive_action_group.slint";
+
+export { Tokens }
+
+export component AdaptiveActionGroupSpecimen inherits Window {
+    in property <[ActionItem]> items: [
+        { id: "cut", text: "Cut", icon: TablerIcons.scissors },
+        { id: "copy", text: "Copy", icon: TablerIcons.copy },
+        { id: "paste", text: "Paste", icon: TablerIcons.clipboard },
+    ];
+    in property <bool> enabled: true;
+    in property <bool> narrow;
+
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            AdaptiveActionGroup {
+                width: root.narrow ? 124px : self.preferred-width;
+                items: root.items;
+                enabled: root.enabled;
+            }
+        }
+    }
+}
+
+export component AdaptiveActionGroupDisabled inherits AdaptiveActionGroupSpecimen {
+    enabled: false;
+}
+
+// No room for the labels: all of them fold.
+export component AdaptiveActionGroupCollapsed inherits AdaptiveActionGroupSpecimen {
+    narrow: true;
+}

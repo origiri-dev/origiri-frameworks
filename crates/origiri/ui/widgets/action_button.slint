@@ -1,16 +1,19 @@
-import { Tokens } from "@origiri/tokens.slint";
+import { Tokens, Ground } from "@origiri/tokens.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
 
 // A labelled button that runs something when clicked (a dialog's OK, a
 // toolbar's New). `emphasis` marks the primary or a destructive action. A
-// button that stays on or off is a `ToggleButton`; one that shows only an
-// icon is an `IconButton`.
+// word in a button's frame reads as something it does, so nothing that is on
+// or off looks like this (that is a `LabeledCheckBox`). With an icon only it
+// is an `ActionIconButton`; with both, an `AdaptiveActionButton`.
 //
 // No base type: outside a layout the button takes its preferred size, inside
 // one it can shrink (eliding its label) -- a Rectangle base would instead
 // stretch to the parent when positioned freely.
 export component ActionButton {
+    // What it sits on.
+    in property <Ground> ground <=> frame.ground;
     in property <string> text;
     in property <bool> enabled: true;
     // How much it stands out (`primary`, `destructive`; `normal` by default).
@@ -24,11 +27,10 @@ export component ActionButton {
     forward-focus: frame;
 
     height: Tokens.control-height;
-    // At least twice as wide as it is tall. Never wider than that or its
-    // label (buttons do not stretch to fill a row); narrower slots shrink it
-    // and elide.
+    // As wide as its label (buttons do not stretch to fill a row); narrower
+    // slots shrink it and elide.
     // Whole pixels, so the buttons after it stay crisp.
-    preferred-width: max(Tokens.control-height * 2, ceil((label.preferred-width + Tokens.spacing-medium * 2) / 1px) * 1px);
+    preferred-width: max(Tokens.target-min, ceil((label.preferred-width + Tokens.spacing-medium * 2) / 1px) * 1px);
     max-width: self.preferred-width;
     // In a crowded row, flexible neighbours (a title, a spacer) give way first.
     horizontal-stretch: 0;

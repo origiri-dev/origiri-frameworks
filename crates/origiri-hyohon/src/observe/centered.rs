@@ -92,6 +92,7 @@ impl Observation for Centered {
             for container in containers {
                 let items = frame.elements.iter().filter(|e| {
                     !std::ptr::eq(*e, container)
+                        && e.in_popup == container.in_popup
                         && shown(e)
                         && rule.items.iter().any(|s| e.matches(s))
                         && e.x >= container.x - EPS

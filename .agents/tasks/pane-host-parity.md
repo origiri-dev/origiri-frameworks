@@ -94,8 +94,7 @@ Fix: move these into `origiri-panes` (with the tests mumeum already has for
   layout while dragging / when a host wants it frozen).
 - Icon registry / component registry / `viewTypeRegistry` +
   `viewTypeCategories` (picker contents): the picker is an inert
-  placeholder in mumeum; origiri's `view_type_picker.slint` takes rows but
-  nothing supplies categories.
+  placeholder in mumeum; nothing supplies categories.
 
 ### G3. Intentionally not applicable
 

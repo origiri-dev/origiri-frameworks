@@ -1,0 +1,39 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Separator } from "@origiri/paint/separator.slint";
+import { Bar } from "bar.slint";
+
+// The bar along the top of an app's window: its menus, and in an app that
+// draws its own title bar also the title, a search field and the window's
+// buttons. It holds the slots of a `Bar` and gives every app the same
+// height: one row of small controls (`Tokens.target-min`: a `MenuBar`, an
+// `ActionIconButton` of that size) with a little air above and below. The controls
+// fill the row, so they need no centering.
+//
+// `ground` is what it sits on: an in-window layer, or the window's own
+// ground (a title bar, through which a system backdrop shows). The only line
+// it draws is the one under it.
+//
+// A popover that hangs below it (a `MenuBar`'s) needs the bar's `z` above
+// what follows it, and no clipping parent.
+export component HeaderBar inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
+
+    property <length> air: round(Tokens.spacing-small / 2 / 1px) * 1px;
+
+    height: Tokens.target-min + root.air * 2;
+    background: root.ground == Ground.background ? Tokens.window-background : Tokens.layer;
+
+    Bar {
+        x: 0px;
+        y: root.air;
+        width: parent.width;
+        height: Tokens.target-min;
+
+        @children
+    }
+
+    Separator {
+        ground: root.ground;
+        y: parent.height - self.height;
+    }
+}

@@ -52,7 +52,8 @@ component ColorPickerState {
 export component ColorWheel inherits ColorPickerState {
     out property <bool> dragging: ring.dragging || sv.dragging;
     property <length> size: min(self.width, self.height);
-    property <length> thickness: 16px;
+    // Grows with the picker, so a large ring does not look thin.
+    property <length> thickness: max(16px, round(root.size * 0.08 / 1px) * 1px);
     // The square inscribed in the ring's inner circle, clear of the ring.
     property <length> square: floor((root.size - 2 * root.thickness - 2 * Tokens.spacing-medium) / sqrt(2) / 1px) * 1px;
 
@@ -81,7 +82,8 @@ export component ColorWheel inherits ColorPickerState {
 export component ColorTriangle inherits ColorPickerState {
     out property <bool> dragging: ring.dragging || sv.dragging;
     property <length> size: min(self.width, self.height);
-    property <length> thickness: 16px;
+    // Grows with the picker, so a large ring does not look thin.
+    property <length> thickness: max(16px, round(root.size * 0.08 / 1px) * 1px);
     // The radius of the circle the triangle is inscribed in, clear of the
     // ring.
     property <length> radius: root.size / 2 - root.thickness - Tokens.spacing-medium;

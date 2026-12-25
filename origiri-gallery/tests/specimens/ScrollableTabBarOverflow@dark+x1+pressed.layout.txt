@@ -1,47 +1,59 @@
 VerticalLayout#1 VerticalLayout (0, 0) 300x68 layout=VerticalLayout
 ScrollableTabBar#1 ScrollableTabBar (16, 16) 268x36
 HorizontalLayout#1 HorizontalLayout (16, 16) 268x36 layout=HorizontalLayout
-IconButton#1 IconButton (16, 16) 28x32 role=Button label="Scroll tabs left"
-PressableWash::press Pressable (16, 16) 28x32
-Pressable::touch TouchArea (16, 16) 28x32
-IconButton::glyph Icon (24, 26) 12x12 role=Image
-#1  (16, 16) 0x0
+ActionIconButton#1 ActionIconButton (16, 16) 28x28 role=Button label="Scroll tabs left"
+ActionIconButton::frame PressableWash (16, 16) 28x28
+PressableWash::press Pressable (16, 16) 28x28
+Pressable::touch TouchArea (16, 16) 28x28
+ActionIconButton::glyph Icon (24, 24) 12x12 role=Image
+ToolTipImpl::root Rectangle (30, 38) 104x26
+VerticalLayout#2 VerticalLayout (30, 38) 104x26 layout=VerticalLayout
+StyledText#1 StyledText (39, 44) 86x14
+ToolTip#1 ToolTip (30, 38) 104x26
+ToolTip::frame Raised (30, 38) 104x26
+VerticalLayout#3 VerticalLayout (30, 38) 104x26 layout=VerticalLayout
+ToolTip::label Text (38, 42) 88x18 role=Text label="Scroll tabs left"
+#1  (16, 16) 28x28
+#2  (16, 16) 0x0
 ScrollableTabBar::flick Flickable (44, 16) 212x36
-#2  (44, 16) 361x36
+#3  (44, 16) 361x36
 ScrollableTabBar::inner TabBar (44, 16) 361x36 role=TabList
 NavigableFrame::nav Navigable (44, 16) 361x36
 TabBar::underline Rectangle (44, 50) 48x2
 TabBar::row HorizontalLayout (44, 16) 361x36 layout=HorizontalLayout
 Wash#1 Wash (44, 16) 48x36 role=Tab label="Files"
-#3  (44, 16) 48x36
+#4  (44, 16) 48x36
 TabBar::tab-touch TouchArea (44, 16) 48x36
 HorizontalLayout#2 HorizontalLayout (44, 16) 48x36 layout=HorizontalLayout
 TabLabel#1 TabLabel (52, 16) 32x36
 Text#1 Text (52, 16) 32x36 role=Text label="Files"
 Wash#2 Wash (92, 16) 84x36 role=Tab label="Search"
-#4  (92, 16) 84x36
+#5  (92, 16) 84x36
 TabBar::tab-touch TouchArea (92, 16) 84x36
 HorizontalLayout#3 HorizontalLayout (92, 16) 84x36 layout=HorizontalLayout
 TabLabel#2 TabLabel (100, 16) 68x36
 Text#2 Text (100, 16) 48x36 role=Text label="Search"
-VerticalLayout#2 VerticalLayout (152, 16) 16x36 layout=VerticalLayout
+VerticalLayout#4 VerticalLayout (152, 16) 16x36 layout=VerticalLayout
 Rectangle#1 Rectangle (152, 26) 16x16
 TabLabel::badge-text Text (152, 26) 16x16 role=Text label="3"
 Wash#3 Wash (176, 16) 68x36 role=Tab label="Outline"
-#5  (176, 16) 68x36
+#6  (176, 16) 68x36
 TabBar::tab-touch TouchArea (176, 16) 68x36
 HorizontalLayout#4 HorizontalLayout (176, 16) 68x36 layout=HorizontalLayout
 TabLabel#3 TabLabel (184, 16) 52x36
 Text#3 Text (184, 16) 52x36 role=Text label="Outline"
 Wash#4 Wash (244, 16) 83x36 role=Tab label="Problems"
-#6  (244, 16) 83x36
+#7  (244, 16) 83x36
 TabBar::tab-touch TouchArea (244, 16) 83x36
 HorizontalLayout#5 HorizontalLayout (244, 16) 83x36 layout=HorizontalLayout
 TabLabel#4 TabLabel (252, 16) 67x36
 Text#4 Text (252, 16) 67x36 role=Text label="Problems"
-#7  (44, 16) 0x0
-IconButton#2 IconButton (256, 16) 28x32 role=Button label="Scroll tabs right"
-PressableWash::press Pressable (256, 16) 28x32
-Pressable::touch TouchArea (256, 16) 28x32
-IconButton::glyph Icon (264, 26) 12x12 role=Image
-#8  (256, 16) 0x0
+#8  (44, 16) 0x0
+ActionIconButton#2 ActionIconButton (256, 16) 28x28 role=Button label="Scroll tabs right"
+ActionIconButton::frame PressableWash (256, 16) 28x28
+PressableWash::press Pressable (256, 16) 28x28
+Pressable::touch TouchArea (256, 16) 28x28
+ActionIconButton::glyph Icon (264, 24) 12x12 role=Image
+#9  (256, 16) 28x28
+#10  (256, 16) 0x0
+Tooltip#1 Tooltip (30, 38) 104x26

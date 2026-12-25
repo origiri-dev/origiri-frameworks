@@ -1,0 +1,59 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+
+// The part of a text field the user types into: the text, and the
+// placeholder while it is empty. It has no face and no padding: the field
+// around it (`TextField`, `SearchField`, `AdaptiveTextField`) draws them,
+// adds what stands beside the text, and focuses it when clicked there.
+export component TextEntry inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder-text;
+    in property <bool> enabled: true;
+    in property <bool> read-only: false;
+    in property <InputType> input-type: InputType.text;
+    out property <bool> has-focus: input.has-focus;
+    callback accepted(string);
+    callback edited(string);
+    // Keys the text does not take (Up / Down, Return).
+    callback key-pressed <=> input.key-pressed;
+
+    forward-focus: input;
+
+    public function select-all() {
+        input.select-all();
+    }
+
+    // As wide as what it shows, but it shrinks with the field instead of
+    // growing past it; the text scrolls to keep the cursor in view.
+    preferred-width: max(input.preferred-width, placeholder.preferred-width);
+    min-width: 0px;
+    horizontal-stretch: 1;
+
+    // Hidden while focused: the caret marks the place.
+    placeholder := Text {
+        visible: root.text == "" && !input.has-focus;
+        x: 0px;
+        width: 100%;
+        height: 100%;
+        text: root.placeholder-text;
+        color: Tokens.on(Ground.surface).text-disabled;
+        font-size: Tokens.font-size-normal;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    input := TextInput {
+        width: 100%;
+        height: 100%;
+        accessible-label: root.placeholder-text;
+        enabled: root.enabled;
+        read-only: root.read-only;
+        input-type: root.input-type;
+        color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.surface).text-disabled;
+        font-size: Tokens.font-size-normal;
+        vertical-alignment: center;
+        horizontal-alignment: left;
+        single-line: true;
+        accepted => { root.accepted(self.text); }
+        edited => { root.edited(self.text); }
+    }
+}

@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TabItem } from "@origiri/paint/tab_label.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { TabBar } from "@origiri/widgets/tab_bar.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
@@ -34,14 +34,14 @@ export component ScrollableTabBar inherits Rectangle {
         height: 100%;
         spacing: 0px;
 
-        if root.overflowing: IconButton {
+        if root.overflowing: ActionIconButton {
             ground: root.ground;
             width: root.arrow-width;
             height: 100%;
             icon: TablerIcons.chevron-left;
             icon-size: Tokens.mark-size;
             enabled: root.can-scroll-left;
-            accessible-label: "Scroll tabs left";
+            text: "Scroll tabs left";
             clicked => {
                 flick.content-x = min(0px, flick.content-x + root.step);
             }
@@ -67,14 +67,14 @@ export component ScrollableTabBar inherits Rectangle {
             }
         }
 
-        if root.overflowing: IconButton {
+        if root.overflowing: ActionIconButton {
             ground: root.ground;
             width: root.arrow-width;
             height: 100%;
             icon: TablerIcons.chevron-right;
             icon-size: Tokens.mark-size;
             enabled: root.can-scroll-right;
-            accessible-label: "Scroll tabs right";
+            text: "Scroll tabs right";
             clicked => {
                 flick.content-x = max(-root.max-scroll, flick.content-x - root.step);
             }

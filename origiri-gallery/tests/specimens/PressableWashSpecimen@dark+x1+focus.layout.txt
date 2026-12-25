@@ -1,14 +1,14 @@
-VerticalLayout#1 VerticalLayout (0, 0) 228x64 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 196x32 layout=HorizontalLayout
-PressableWash#1 PressableWash (16, 16) 96x32 role=Button label="Press"
-PressableWash::press Pressable (16, 16) 96x32 focused
-Pressable::touch TouchArea (16, 16) 96x32
-Text#1 Text (45, 21.5) 38x21 role=Text label="Press"
+VerticalLayout#1 VerticalLayout (0, 0) 228x60 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 196x28 layout=HorizontalLayout
+PressableWash#1 PressableWash (16, 16) 96x28 role=Button label="Press"
+PressableWash::press Pressable (16, 16) 96x28 focused
+Pressable::touch TouchArea (16, 16) 96x28
+Text#1 Text (45, 19.5) 38x21 role=Text label="Press"
 #1  (16, 16) 0x0
-FocusRing#1 FocusRing (16, 16) 96x32
-Rectangle#1 Rectangle (14, 14) 100x36
-PressableWash#2 PressableWash (116, 16) 96x32 role=Button label="Selected"
-PressableWash::press Pressable (116, 16) 96x32
-Pressable::touch TouchArea (116, 16) 96x32
-Text#2 Text (133.5, 21.5) 61x21 role=Text label="Selected"
+FocusRing#1 FocusRing (16, 16) 96x28
+Rectangle#1 Rectangle (14, 14) 100x32
+PressableWash#2 PressableWash (116, 16) 96x28 role=Button label="Selected"
+PressableWash::press Pressable (116, 16) 96x28
+Pressable::touch TouchArea (116, 16) 96x28
+Text#2 Text (133.5, 19.5) 61x21 role=Text label="Selected"
 #2  (116, 16) 0x0

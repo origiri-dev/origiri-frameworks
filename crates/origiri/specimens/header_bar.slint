@@ -1,0 +1,66 @@
+// Specimens for HeaderBar (run by origiri-hyohon): an app's menu bar, and a
+// title bar the app draws itself.
+
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { ActionIconButton, BarCenter, BarEnd, BarStart, HeaderBar, MenuBar } from "@origiri/widgets.slint";
+
+export { Tokens }
+
+export component HeaderBarSpecimen inherits Window {
+    preferred-width: 480px;
+    preferred-height: 60px;
+    background: Tokens.background;
+
+    HeaderBar {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+
+        BarStart {
+            MenuBar {
+                owner: "header-bar-specimen";
+                menus: [
+                    { id: "file", label: "File", items: [{ id: "open", label: "Open...", enabled: true }] },
+                    { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] },
+                ];
+            }
+        }
+    }
+}
+
+export component HeaderBarTitle inherits Window {
+    in property <string> heading: "Document.md";
+
+    preferred-width: 480px;
+    preferred-height: 60px;
+    background: Tokens.background;
+
+    HeaderBar {
+        ground: Ground.background;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+
+        BarStart {
+            MenuBar {
+                owner: "header-bar-title";
+                menus: [{ id: "file", label: "File", items: [{ id: "open", label: "Open...", enabled: true }] }];
+            }
+        }
+
+        BarCenter {
+            Text {
+                text: root.heading;
+                color: Tokens.text-primary;
+                font-size: Tokens.font-size-small;
+                vertical-alignment: center;
+            }
+        }
+
+        BarEnd {
+            ActionIconButton { size: Tokens.target-min; icon: TablerIcons.minus; text: "Minimize"; }
+            ActionIconButton { size: Tokens.target-min; icon: TablerIcons.x; text: "Close"; }
+        }
+    }
+}

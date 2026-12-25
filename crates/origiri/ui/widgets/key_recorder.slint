@@ -27,7 +27,7 @@ export component KeyRecorder inherits Rectangle {
         : root.conflict ? Tokens.warning
         : touch.has-hover ? Tokens.on(root.ground).border-hover
         : Tokens.on(root.ground).border;
-    background: root.recording ? Tokens.on(root.ground).selected : Tokens.surface;
+    background: root.recording ? Tokens.on(root.ground).selected : Tokens.on(root.ground).entry;
 
     accessible-role: button;
     accessible-label: root.recording ? "Recording shortcut" : root.placeholder;

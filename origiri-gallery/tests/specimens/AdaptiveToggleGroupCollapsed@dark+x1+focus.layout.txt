@@ -1,16 +1,16 @@
-VerticalLayout#1 VerticalLayout (0, 0) 200x64 layout=VerticalLayout
-AdaptiveToggleGroup#1 AdaptiveToggleGroup (16, 16) 168x32
-#1  (100, 32) 0x0
-#2  (100, 32) 0x0
-#3  (100, 32) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 200x60 layout=VerticalLayout
+AdaptiveToggleGroup#1 AdaptiveToggleGroup (16, 16) 168x28
+#1  (100, 30) 0x0
+#2  (100, 30) 0x0
+#3  (100, 30) 0x0
 #4  (16, 16) 0x0
-AdaptiveToggleGroup::dropdown PressableFace (16, 16) 168x32 role=Combobox label="Alpha"
-PressableFace::press Pressable (16, 16) 168x32 focused
-Pressable::touch TouchArea (16, 16) 168x32
-HorizontalLayout#1 HorizontalLayout (16, 16) 168x32 layout=HorizontalLayout
-Text#1 Text (24, 16) 134x32 role=Text label="Alpha"
-Rectangle#1 Rectangle (162, 16) 14x32
-Icon#1 Icon (163, 26) 12x12 role=Image
+AdaptiveToggleGroup::dropdown PressableFace (16, 16) 168x28 role=Combobox label="Alpha"
+PressableFace::press Pressable (16, 16) 168x28 focused
+Pressable::touch TouchArea (16, 16) 168x28
+HorizontalLayout#1 HorizontalLayout (16, 16) 168x28 layout=HorizontalLayout
+Text#1 Text (24, 16) 134x28 role=Text label="Alpha"
+Rectangle#1 Rectangle (162, 16) 14x28
+Icon#1 Icon (163, 24) 12x12 role=Image
 #5  (16, 16) 0x0
-FocusRing#1 FocusRing (16, 16) 168x32
-Rectangle#2 Rectangle (14, 14) 172x36
+FocusRing#1 FocusRing (16, 16) 168x28
+Rectangle#2 Rectangle (14, 14) 172x32

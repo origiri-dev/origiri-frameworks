@@ -7,7 +7,7 @@ import { SideTitleBar, SideMenuEntry } from "@origiri/widgets/side_title_bar.sli
 export { Tokens }
 
 export component SideTitleBarSpecimen inherits Window {
-    in property <[SideMenuEntry]> menus: [{ text: "File", icon: TablerIcons.file, items: [{ kind: "item", label: "New", enabled: true }] }, { text: "Search", icon: TablerIcons.search, items: [] }];
+    in property <[SideMenuEntry]> menus: [{ text: "File", icon: TablerIcons.file, items: [{ label: "New", enabled: true }] }, { text: "Search", icon: TablerIcons.search, items: [] }];
 
     preferred-width: 240px;
     background: Tokens.background;

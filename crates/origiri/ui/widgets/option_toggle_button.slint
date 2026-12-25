@@ -11,6 +11,8 @@ import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 // `@children` settings popover right below the control. Each half keeps its
 // own hover, press, and selection state inside a shared outer frame.
 export component OptionToggleButton inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     in property <string> text;
     in property <image> icon;
     in property <bool> has-icon: root.icon.width > 0;
@@ -25,10 +27,11 @@ export component OptionToggleButton inherits Rectangle {
     preferred-width: max(Tokens.control-height * 2, ceil(row.preferred-width / 1px) * 1px);
     max-width: self.preferred-width;
     horizontal-stretch: 0;
-    background: Tokens.surface;
+    // Under the chevron, which opens something; the toggle has its own.
+    background: Tokens.on(root.ground).action;
     border-radius: Tokens.corner-radius;
     border-width: Tokens.border-width;
-    border-color: Tokens.on(Ground.surface).border;
+    border-color: Tokens.on(root.ground).border;
     clip: true;
 
     row := HorizontalLayout {
@@ -41,6 +44,8 @@ export component OptionToggleButton inherits Rectangle {
             border-width: 0px;
             border-radius: 0px;
             enabled: root.enabled;
+            ground: root.ground;
+            holds-value: true;
             selected: root.checked;
             hovered: toggle-press.has-hover;
             pressed: toggle-press.pressed;
@@ -98,22 +103,24 @@ export component OptionToggleButton inherits Rectangle {
         Rectangle {
             width: Tokens.border-width;
             height: 100%;
-            background: Tokens.on(Ground.surface).divider;
+            background: Tokens.on(root.ground).divider;
         }
 
         detail-slot := Wash {
-            ground: Ground.surface;
+            ground: root.ground;
             width: Tokens.target-min;
             height: 100%;
             border-radius: 0px;
             highlighted: detail-press.has-hover;
             pressed: detail-press.pressed;
+            open: popup.is-open;
 
             detail-press := Pressable {
                 enabled: root.enabled;
                 accessible-role: button;
                 accessible-label: root.text + " options";
                 accessible-expandable: true;
+                accessible-expanded: popup.is-open;
                 accessible-enabled: root.enabled;
                 accessible-action-default => { popup.show(); }
                 clicked => { popup.show(); }
@@ -129,9 +136,9 @@ export component OptionToggleButton inherits Rectangle {
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                 source: TablerIcons.chevron-down;
-                colorize: !root.enabled ? Tokens.on(Ground.surface).text-disabled
-                    : detail-press.has-hover ? Tokens.text-primary
-                    : Tokens.on(Ground.surface).text-secondary;
+                colorize: !root.enabled ? Tokens.on(root.ground).text-disabled
+                    : detail-press.has-hover || popup.is-open ? Tokens.text-primary
+                    : Tokens.on(root.ground).text-secondary;
                 width: Tokens.mark-size;
                 height: Tokens.mark-size;
             }

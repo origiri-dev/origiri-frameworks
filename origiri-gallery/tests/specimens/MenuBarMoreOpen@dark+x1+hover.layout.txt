@@ -32,17 +32,17 @@ MenuBar::pfs KeyFocusScope (16, 42) 160x34 focused
 #8  (16, 42) 0x0
 #9  (16, 42) 0x0
 MenuBar::col0 MenuColumn (16, 42) 160x34 role=List
+#10  (16, 42) 0x0
 MenuColumn::flick Flickable (16, 42) 160x34
-#10  (16, 42) 160x34
+#11  (16, 42) 160x34
 MenuColumn::entries VerticalLayout (16, 42) 160x34 layout=VerticalLayout
-#11  (20, 46) 0x0
+#12  (20, 46) 0x0
 MenuColumn::row Rectangle (20, 46) 152x26
 Wash#1 Wash (20, 46) 152x26 role=ListItem label="New"
-Image#1 Image (28, 53) 12x12 role=Image
 MenuColumn::entry-touch TouchArea (20, 46) 152x26
-#12  (20, 46) 0x0
+#13  (20, 46) 0x0
 MenuColumn::entry-content HorizontalLayout (20, 46) 152x26 layout=HorizontalLayout
-Text#4 Text (44, 46) 120x26 role=Text label="New"
-#13  (16, 42) 0x0
+Text#4 Text (28, 46) 136x26 role=Text label="New"
 #14  (16, 42) 0x0
 #15  (16, 42) 0x0
+#16  (16, 42) 0x0

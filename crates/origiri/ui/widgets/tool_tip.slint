@@ -1,18 +1,17 @@
-import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Tokens } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 
-// No base type: freely positioned it takes its preferred size (one line, up
-// to `max-width`); given less room, the text wraps and the tooltip grows
-// taller. (A Rectangle base stretched to the parent, hence the old fixed
-// width, which let long text run out of the tooltip.)
+// What a tooltip looks like. Slint's own `Tooltip` element shows it (after a
+// delay, near the pointer) over the element it is put in:
+//
+//   Tooltip { ToolTip { text: "Undo"; } }
+//
+// A long text wraps.
 export component ToolTip {
     in property <string> text;
-    in property <bool> showing: false;
 
-    visible: root.showing && root.text != "";
+    preferred-width: min(320px, label.preferred-width + Tokens.spacing-medium * 2);
     max-width: 320px;
-    opacity: root.showing ? 1.0 : 0.0;
-    animate opacity { duration: 120ms; }
 
     frame := Raised {
     }

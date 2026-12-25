@@ -33,6 +33,22 @@ export struct GroundColors {
     destructive-border: color,
     success-soft: color,
     success-border: color,
+    // The fills of controls. `value`: its own value changes where it is
+    // touched (a number, a check, a toggle, a choice). `action`: it makes
+    // something happen outside itself (a button, a menu). `entry`: it is
+    // typed into. The first is on the text's side of the ground, the others
+    // on the far side.
+    value: color,
+    value-hover: color,
+    // The fill of a toggle or choice that is on (the accent, held back), and
+    // the text on it.
+    value-on: color,
+    value-on-hover: color,
+    value-on-pressed: color,
+    value-on-text: color,
+    action: color,
+    action-hover: color,
+    entry: color,
 }
 
 export global Tokens {
@@ -80,13 +96,22 @@ export global Tokens {
         pressed: #6e2120,
         selected: #3a1514,
         text-secondary: #a1a2a1,
-        text-disabled: #727372,
+        text-disabled: #767876,
         accent-soft: #4f1919,
         accent-strong: #822525,
         destructive-soft: #311517,
         destructive-border: #71272e,
         success-soft: #092c20,
         success-border: #0c6145,
+        value: #2d2f2e,
+        value-hover: #3b3d3c,
+        value-on: #7a2323,
+        value-on-hover: #8e4444,
+        value-on-pressed: #621c1c,
+        value-on-text: #f4f5f3,
+        action: #030403,
+        action-hover: #1b1c1b,
+        entry: #010202,
     };
     in-out property <GroundColors> on-surface: {
         border: #363b38,
@@ -96,13 +121,22 @@ export global Tokens {
         pressed: #782d2b,
         selected: #4a2825,
         text-secondary: #a8aba8,
-        text-disabled: #7d817e,
+        text-disabled: #868986,
         accent-soft: #5c2a27,
         accent-strong: #8a2f2e,
         destructive-soft: #422929,
         destructive-border: #7b3339,
         success-soft: #1a4032,
         success-border: #166e50,
+        value: #383d3a,
+        value-hover: #454a47,
+        value-on: #872f2d,
+        value-on-hover: #994e4d,
+        value-on-pressed: #6c2624,
+        value-on-text: #f4f5f3,
+        action: #0b0e0c,
+        action-hover: #202321,
+        entry: #060706,
     };
     in-out property <GroundColors> on-raised: {
         border: #424944,
@@ -111,14 +145,23 @@ export global Tokens {
         hover: #44332e,
         pressed: #7f3532,
         selected: #55342f,
-        text-secondary: #adb1ad,
-        text-disabled: #858a86,
+        text-secondary: #b5b9b5,
+        text-disabled: #959995,
         accent-soft: #663430,
         accent-strong: #903633,
         destructive-soft: #4d3634,
         destructive-border: #823b40,
         success-soft: #254d3d,
         success-border: #1d7657,
+        value: #444b46,
+        value-hover: #505752,
+        value-on: #973634,
+        value-on-hover: #a75452,
+        value-on-pressed: #792b2a,
+        value-on-text: #f4f5f3,
+        action: #181c19,
+        action-hover: #2a2d2a,
+        entry: #090a09,
     };
 
     // The colors drawn on `ground`. The only way to read a ground's colors:
@@ -151,9 +194,11 @@ export global Tokens {
     // Controls sized at the floor bind to it so that raising it grows them.
     in-out property <length> target-min: 24px;
     // The height of a single-line control (a button, a field, a slider):
-    // the minimum target with a small gap above and below, so it grows with
-    // the target floor and with the spacing density.
-    out property <length> control-height: self.target-min + self.spacing-small * 2;
+    // the minimum target and a little more, so it grows with the target floor
+    // and with the spacing density.
+    out property <length> control-height: self.target-min + self.spacing-small;
+    // The height of a bar of such controls: a small gap above and below them.
+    out property <length> bar-height: self.control-height + self.spacing-small * 2;
 
     // A small glyph that marks a direction or a state: a chevron, a sort
     // arrow.

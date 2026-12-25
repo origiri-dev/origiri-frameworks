@@ -1,10 +1,12 @@
-VerticalLayout#1 VerticalLayout (0, 0) 240x64 layout=VerticalLayout
-ValueSlider#1 ValueSlider (16, 16) 208x32 role=Slider label="Strength"
-Rectangle#1 Rectangle (17, 17) 206x30
-#1  (17, 17) 206x30
-Rectangle#2 Rectangle (17, 17) 51.5x30
-Text#1 Text (16, 16) 208x32
-ValueSlider::scrub Scrubbable (16, 16) 208x32
-Scrubbable::touch TouchArea (16, 16) 208x32
-#2  (16, 16) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 240x60 layout=VerticalLayout
+ValueSlider#1 ValueSlider (16, 16) 208x28 role=Slider label="Strength"
+Rectangle#1 Rectangle (16, 16) 208x28
+#1  (16, 16) 208x28
+Caption#1 Caption (16, 16) 208x28 label="Strength: 0.25"
+Rectangle#2 Rectangle (16, 16) 52x28
+#2  (16, 16) 52x28
+Caption#2 Caption (16, 16) 208x28 label="Strength: 0.25"
+ValueSlider::scrub Scrubbable (16, 16) 208x28
+Scrubbable::touch TouchArea (16, 16) 208x28
+#3  (16, 16) 0x0
 focus order: ValueSlider::scrub

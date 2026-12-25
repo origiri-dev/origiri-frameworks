@@ -40,6 +40,9 @@ pub struct ElementSnapshot {
     pub touch: Option<TouchState>,
     /// Border width (logical px), when the element draws a border.
     pub border_width: Option<f32>,
+    /// Shown in a popup over the window (a menu, a tooltip), so it is not
+    /// part of what it happens to cover.
+    pub in_popup: bool,
 }
 
 /// A `TouchArea`'s state.
@@ -176,6 +179,7 @@ pub(crate) fn snapshot<C: ComponentHandle>(root: &C) -> Vec<ElementSnapshot> {
             clip: None,
             touch: None,
             border_width: None,
+            in_popup: false,
         });
         ControlFlow::<()>::Continue(())
     });
@@ -206,6 +210,7 @@ pub(crate) fn snapshot<C: ComponentHandle>(root: &C) -> Vec<ElementSnapshot> {
             clip: None,
             touch: None,
             border_width: None,
+            in_popup: true,
         });
     }
     mark_focused(&mut out, internals::focused_item(root.window()));
@@ -236,6 +241,7 @@ fn attach_clips(elements: &mut [ElementSnapshot], items: &[internals::ItemClip])
             continue;
         };
         let (dx, dy) = item.offset;
+        e.in_popup |= item.offset != (0.0, 0.0);
         e.x += dx;
         e.y += dy;
         e.clip = item.clip.map(|(cx, cy, cw, ch)| (cx + dx, cy + dy, cw, ch));

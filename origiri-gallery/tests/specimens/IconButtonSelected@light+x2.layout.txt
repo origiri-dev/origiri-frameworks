@@ -1,7 +1,0 @@
-VerticalLayout#1 VerticalLayout (0, 0) 64x64 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 32x32 layout=HorizontalLayout
-IconButton#1 IconButton (16, 16) 32x32 role=Button label="Search"
-PressableWash::press Pressable (16, 16) 32x32
-Pressable::touch TouchArea (16, 16) 32x32
-IconButton::glyph Icon (24, 24) 16x16 role=Image
-#1  (16, 16) 0x0

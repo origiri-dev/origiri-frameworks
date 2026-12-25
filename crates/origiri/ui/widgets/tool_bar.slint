@@ -6,7 +6,7 @@ import { Separator } from "@origiri/paint/separator.slint";
 // A bar runs along the top of what it serves: its sides and top meet the
 // window's or pane's edges, so the only line it draws is the one under it.
 export component ToolBar inherits Rectangle {
-    height: 40px;
+    height: Tokens.bar-height;
     background: Tokens.layer;
     clip: true;
 

@@ -1,0 +1,111 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { FieldFace } from "@origiri/paint/field_face.slint";
+import { TextEntry } from "@origiri/assembly/text_entry.slint";
+import { PressableWash } from "@origiri/assembly/pressable_wash.slint";
+import { TextField } from "@origiri/widgets/text_field.slint";
+import { ToolTip } from "@origiri/widgets/tool_tip.slint";
+import { Icon } from "@origiri-icons/icons.slint";
+
+// A text field with an icon that folds to the icon where there is no room to
+// type; the icon then opens the field in a popup. The icon is what is left
+// of it, so it has to say what the field is for (`placeholder-text` is its
+// tooltip). Not a `SearchField`: that one searches (its own icon, a clear
+// button, keys for a list) and never folds.
+export component AdaptiveTextField inherits FieldFace {
+    in property <image> icon;
+    in property <string> placeholder-text: "";
+    in-out property <string> text <=> entry.text;
+    callback accepted(string);
+    callback edited(string);
+
+    // Narrower than this it folds.
+    property <length> comfortable-width: 96px;
+    property <bool> collapsed: root.width <= root.comfortable-width;
+
+    height: Tokens.control-height;
+    min-width: Tokens.control-height;
+    focused: !root.collapsed && entry.has-focus;
+    hovered: touch.has-hover;
+
+    touch := TouchArea {
+        visible: !root.collapsed;
+        enabled: root.enabled && !root.collapsed;
+        mouse-cursor: MouseCursor.text;
+        clicked => { entry.focus(); }
+
+        HorizontalLayout {
+            padding-left: Tokens.spacing-medium;
+            padding-right: Tokens.spacing-medium;
+            spacing: Tokens.spacing-small;
+
+            VerticalLayout {
+                alignment: center;
+                Icon {
+                    source: root.icon;
+                    colorize: !root.enabled ? Tokens.on(Ground.surface).text-disabled
+                        : entry.has-focus ? Tokens.accent
+                        : Tokens.on(Ground.surface).text-secondary;
+                    width: 14px;
+                    height: 14px;
+                }
+            }
+
+            entry := TextEntry {
+                placeholder-text: root.placeholder-text;
+                enabled: root.enabled && !root.collapsed;
+                accepted(text) => { root.accepted(text); }
+                edited(text) => { root.edited(text); }
+            }
+        }
+    }
+
+    // Folded to its icon, the field is a button that opens it in a popup.
+    if root.collapsed: collapsed-button := PressableWash {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        border-radius: root.border-radius;
+        accessible-label: root.placeholder-text;
+        accessible-expandable: true;
+        accessible-expanded: collapsed-popup.is-open;
+        open: collapsed-popup.is-open;
+        clicked => { collapsed-popup.show(); }
+
+        Icon {
+            source: root.icon;
+            colorize: !root.enabled ? Tokens.on(Ground.surface).text-disabled
+                : collapsed-button.highlighted ? Tokens.accent
+                : Tokens.text-primary;
+            x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            width: 16px;
+            height: 16px;
+        }
+
+        if root.placeholder-text != "": Tooltip {
+            ToolTip { text: root.placeholder-text; }
+        }
+    }
+
+    collapsed-popup := PopupWindow {
+        x: 0px;
+        y: root.height + Tokens.spacing-small;
+        width: 220px;
+        height: Tokens.control-height;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        init => { popup-input.focus(); }
+
+        popup-input := TextField {
+            text: root.text;
+            placeholder-text: root.placeholder-text;
+            edited(text) => {
+                root.text = text;
+                root.edited(text);
+            }
+            accepted(text) => {
+                root.accepted(text);
+                collapsed-popup.close();
+            }
+        }
+    }
+}

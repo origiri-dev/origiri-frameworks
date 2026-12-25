@@ -5,6 +5,6 @@ RadioButton::control Pressable (16, 16) 90x24 focused
 Pressable::touch TouchArea (16, 16) 90x24 pressed
 RadioButton::layout HorizontalLayout (16, 16) 90x24 layout=HorizontalLayout
 VerticalLayout#2 VerticalLayout (16, 16) 18x24 layout=VerticalLayout
-RadioButton::circle Rectangle (16, 19) 18x18
+RadioButton::circle RadioFace (16, 19) 18x18
 Text#1 Text (42, 16) 64x24 role=Text label="Compact"
 #1  (16, 16) 0x0

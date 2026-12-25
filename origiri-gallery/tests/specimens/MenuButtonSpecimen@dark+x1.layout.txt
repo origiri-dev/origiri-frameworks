@@ -1,9 +1,11 @@
-VerticalLayout#1 VerticalLayout (0, 0) 62x62 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 30x30 layout=HorizontalLayout
-MenuButton#1 MenuButton (16, 16) 30x30 role=Button label="Menu"
-IconButton#1 IconButton (16, 16) 30x30
-PressableWash::press Pressable (16, 16) 30x30
-Pressable::touch TouchArea (16, 16) 30x30
-IconButton::glyph Icon (23, 23) 16x16 role=Image
-#1  (16, 16) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 160x96 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 128x28 layout=HorizontalLayout
+MenuButton#1 MenuButton (16, 16) 28x28 role=Button label="Menu"
+ActionIconButton#1 ActionIconButton (16, 16) 28x28 label="Menu"
+ActionIconButton::frame PressableWash (16, 16) 28x28
+PressableWash::press Pressable (16, 16) 28x28
+Pressable::touch TouchArea (16, 16) 28x28
+ActionIconButton::glyph Icon (22, 22) 16x16 role=Image
+#1  (16, 16) 28x28
+#2  (16, 16) 0x0
 focus order: PressableWash::press

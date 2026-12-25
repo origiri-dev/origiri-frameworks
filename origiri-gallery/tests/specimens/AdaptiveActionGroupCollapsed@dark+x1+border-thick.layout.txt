@@ -1,0 +1,35 @@
+VerticalLayout#1 VerticalLayout (0, 0) 156x60 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 124x28 layout=HorizontalLayout
+AdaptiveActionGroup#1 AdaptiveActionGroup (16, 16) 124x28 role=List
+#1  (16, 16) 124x28
+#2  (16, 16) 0x0
+HorizontalLayout#2 HorizontalLayout (16, 16) 124x28 layout=HorizontalLayout
+HorizontalLayout#3 HorizontalLayout (18, 18) 38.666668x24 layout=HorizontalLayout
+AdaptiveActionGroup::btn PressableWash (18, 18) 38.666668x24 role=Button label="Cut"
+PressableWash::press Pressable (18, 18) 38.666668x24
+Pressable::touch TouchArea (18, 18) 38.666668x24
+ActionSegment#1 ActionSegment (18, 18) 38.666668x24
+VerticalLayout#2 VerticalLayout (29.333334, 18) 16x24 layout=VerticalLayout
+Icon#1 Icon (29.333334, 22) 16x16 role=Image
+#3  (18, 18) 38.666668x24
+#4  (18, 18) 0x0
+HorizontalLayout#4 HorizontalLayout (56.666668, 18) 40.666668x24 layout=HorizontalLayout
+Rectangle#1 Rectangle (56.666668, 18) 2x24
+AdaptiveActionGroup::btn PressableWash (58.666668, 18) 38.666668x24 role=Button label="Copy"
+PressableWash::press Pressable (58.666668, 18) 38.666668x24
+Pressable::touch TouchArea (58.666668, 18) 38.666668x24
+ActionSegment#2 ActionSegment (58.666668, 18) 38.666668x24
+VerticalLayout#3 VerticalLayout (70, 18) 16x24 layout=VerticalLayout
+Icon#2 Icon (70, 22) 16x16 role=Image
+#5  (58.666668, 18) 38.666668x24
+#6  (58.666668, 18) 0x0
+HorizontalLayout#5 HorizontalLayout (97.333336, 18) 40.666668x24 layout=HorizontalLayout
+Rectangle#2 Rectangle (97.333336, 18) 2x24
+AdaptiveActionGroup::btn PressableWash (99.333336, 18) 38.666668x24 role=Button label="Paste"
+PressableWash::press Pressable (99.333336, 18) 38.666668x24
+Pressable::touch TouchArea (99.333336, 18) 38.666668x24
+ActionSegment#3 ActionSegment (99.333336, 18) 38.666668x24
+VerticalLayout#4 VerticalLayout (110.66667, 18) 16x24 layout=VerticalLayout
+Icon#3 Icon (110.66667, 22) 16x16 role=Image
+#7  (99.333336, 18) 38.666668x24
+#8  (99.333336, 18) 0x0

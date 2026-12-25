@@ -1,24 +1,24 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    MenuBar,
-    MenuBarMenu,
+    ActionButton,
     Bar,
-    BarStart,
     BarCenter,
     BarEnd,
+    BarStart,
+    BottomPanel,
+    CollapsiblePanel,
+    FloatingWindow,
+    HeaderBar,
     IconStack,
+    MenuBar,
+    MenuBarMenu,
+    MenuItemKind,
     MenuButton,
     SideTitleBar,
-    SideMenuEntry,
-    CollapsiblePanel,
-    BottomPanel,
+    StatusBar,
     ToolBar,
     ToolBarSeparator,
-    StatusBar,
-    FloatingWindow,
-    ActionButton,
-    IconButton,
 } from "@origiri/widgets.slint";
 
 // Live showcase of Origiri Regions & Shell architecture (MenuBar, ToolBar, StatusBar, FloatingWindow).
@@ -36,11 +36,11 @@ export component RegionsPage inherits Rectangle {
             bold: false,
             pinned: false,
             items: [
-                { id: "new", label: "New Project", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "open", label: "Open File...", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "sep-1", label: "", enabled: true, selected: false, separator: true, nested-in: 0, has-submenu: false },
-                { id: "save-all", label: "Save All", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "quit", label: "Quit", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
+                { id: "new", label: "New Project", enabled: true },
+                { id: "open", label: "Open File...", enabled: true },
+                { kind: MenuItemKind.separator },
+                { id: "save-all", label: "Save All", enabled: true },
+                { id: "quit", label: "Quit", enabled: true },
             ],
         },
         {
@@ -52,12 +52,12 @@ export component RegionsPage inherits Rectangle {
             bold: false,
             pinned: false,
             items: [
-                { id: "undo", label: "Undo", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "redo", label: "Redo", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "sep-1", label: "", enabled: true, selected: false, separator: true, nested-in: 0, has-submenu: false },
-                { id: "cut", label: "Cut", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "copy", label: "Copy", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "paste", label: "Paste", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
+                { id: "undo", label: "Undo", enabled: true },
+                { id: "redo", label: "Redo", enabled: true },
+                { kind: MenuItemKind.separator },
+                { id: "cut", label: "Cut", enabled: true },
+                { id: "copy", label: "Copy", enabled: true },
+                { id: "paste", label: "Paste", enabled: true },
             ],
         },
         {
@@ -69,10 +69,10 @@ export component RegionsPage inherits Rectangle {
             bold: false,
             pinned: false,
             items: [
-                { id: "inspector", label: "Property Inspector", enabled: true, selected: true, separator: false, nested-in: 0, has-submenu: false },
-                { id: "console", label: "Live Event Console", enabled: true, selected: true, separator: false, nested-in: 0, has-submenu: false },
-                { id: "sep-1", label: "", enabled: true, selected: false, separator: true, nested-in: 0, has-submenu: false },
-                { id: "reset-layout", label: "Reset Layout", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
+                { id: "inspector", label: "Property Inspector", enabled: true, kind: MenuItemKind.toggle, checked: true },
+                { id: "console", label: "Live Event Console", enabled: true, kind: MenuItemKind.toggle, checked: true },
+                { kind: MenuItemKind.separator },
+                { id: "reset-layout", label: "Reset Layout", enabled: true },
             ],
         },
         {
@@ -84,8 +84,8 @@ export component RegionsPage inherits Rectangle {
             bold: false,
             pinned: false,
             items: [
-                { id: "minimize", label: "Minimize", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "zoom", label: "Zoom", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
+                { id: "minimize", label: "Minimize", enabled: true },
+                { id: "zoom", label: "Zoom", enabled: true },
             ],
         },
         {
@@ -97,8 +97,8 @@ export component RegionsPage inherits Rectangle {
             bold: false,
             pinned: false,
             items: [
-                { id: "docs", label: "Documentation", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
-                { id: "about", label: "About Origiri", enabled: true, selected: false, separator: false, nested-in: 0, has-submenu: false },
+                { id: "docs", label: "Documentation", enabled: true },
+                { id: "about", label: "About Origiri", enabled: true },
             ],
         },
     ];
@@ -106,29 +106,17 @@ export component RegionsPage inherits Rectangle {
     VerticalLayout {
         spacing: Tokens.spacing-small;
 
-        // 1. Header Menu Bar
-        Rectangle {
+        // 1. HeaderBar
+        HeaderBar {
             z: 10;
-            height: 30px;
-            background: Tokens.surface;
-            border-width: Tokens.border-width;
-            border-color: Tokens.on(Ground.surface).border;
 
-            HorizontalLayout {
-                padding-left: Tokens.spacing-small;
-                padding-right: Tokens.spacing-small;
-                alignment: start;
-
-                VerticalLayout {
-                    alignment: center;
-
-                    MenuBar {
-                        owner: "regions-menu-bar";
-                        container-right: root.width;
-                        menus: root.menu-bar-menus;
-                        triggered(menu-id, item-id) => {
-                            root.status = "MenuBar: " + menu-id + " / " + item-id;
-                        }
+            BarStart {
+                MenuBar {
+                    owner: "regions-menu-bar";
+                    container-right: root.width;
+                    menus: root.menu-bar-menus;
+                    triggered(menu-id, item-id) => {
+                        root.status = "MenuBar: " + menu-id + " / " + item-id;
                     }
                 }
             }
@@ -214,24 +202,20 @@ export component RegionsPage inherits Rectangle {
                         alignment: center;
                         MenuButton {
                             icon: TablerIcons.menu-2;
-                            accessible-label: "Menu";
+                            text: "Menu";
                             items: [
                                 {
-                                    kind: "item",
                                     label: "Hamburger item 1",
                                     icon: @image-url(""),
                                     has-icon: false,
                                     enabled: true,
-                                    selected: false,
                                     submenu: []
                                 },
                                 {
-                                    kind: "item",
                                     label: "Hamburger item 2",
                                     icon: @image-url(""),
                                     has-icon: false,
                                     enabled: true,
-                                    selected: false,
                                     submenu: []
                                 },
                             ];
@@ -309,21 +293,17 @@ export component RegionsPage inherits Rectangle {
                         icon: TablerIcons.file,
                         items: [
                             {
-                                kind: "item",
                                 label: "New",
                                 icon: @image-url(""),
                                 has-icon: false,
                                 enabled: true,
-                                selected: false,
                                 submenu: []
                             },
                             {
-                                kind: "item",
                                 label: "Open",
                                 icon: @image-url(""),
                                 has-icon: false,
                                 enabled: true,
-                                selected: false,
                                 submenu: []
                             },
                         ]
@@ -333,12 +313,10 @@ export component RegionsPage inherits Rectangle {
                         icon: TablerIcons.folder,
                         items: [
                             {
-                                kind: "item",
                                 label: "Show all",
                                 icon: @image-url(""),
                                 has-icon: false,
                                 enabled: true,
-                                selected: false,
                                 submenu: []
                             },
                         ]
@@ -348,12 +326,10 @@ export component RegionsPage inherits Rectangle {
                         icon: TablerIcons.plus,
                         items: [
                             {
-                                kind: "item",
                                 label: "Add item",
                                 icon: @image-url(""),
                                 has-icon: false,
                                 enabled: true,
-                                selected: false,
                                 submenu: []
                             },
                         ]

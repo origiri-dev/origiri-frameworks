@@ -6,8 +6,10 @@ ToastNotification::banner Raised (16, 16) 180x40
 ToastNotification::layout HorizontalLayout (16, 16) 180x40 layout=HorizontalLayout
 ToastNotification::label Text (32, 17) 124x38 role=Text label="Export failed"
 VerticalLayout#2 VerticalLayout (164, 17) 24x38 layout=VerticalLayout
-ToastNotification::close-btn IconButton (164, 24) 24x24 role=Button label="Dismiss notification"
+ToastNotification::close-btn ActionIconButton (164, 24) 24x24 role=Button label="Dismiss notification"
+ActionIconButton::frame PressableWash (164, 24) 24x24
 PressableWash::press Pressable (164, 24) 24x24
 Pressable::touch TouchArea (164, 24) 24x24
-IconButton::glyph Icon (170, 30) 12x12 role=Image
-#2  (164, 24) 0x0
+ActionIconButton::glyph Icon (170, 30) 12x12 role=Image
+#2  (164, 24) 24x24
+#3  (164, 24) 0x0

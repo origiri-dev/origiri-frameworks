@@ -51,17 +51,17 @@ Icon#3 Icon (271, 79) 12x12 role=Image
 OverflowColumn::touch TouchArea (138, 72) 152x26
 #14  (134, 42) 0x0
 MenuBar::col0 MenuColumn (290, 42) 160x34 role=List
+#15  (290, 42) 0x0
 MenuColumn::flick Flickable (290, 42) 160x34
-#15  (290, 42) 160x34
+#16  (290, 42) 160x34
 MenuColumn::entries VerticalLayout (290, 42) 160x34 layout=VerticalLayout
-#16  (294, 46) 0x0
+#17  (294, 46) 0x0
 MenuColumn::row Rectangle (294, 46) 152x26
 Wash#1 Wash (294, 46) 152x26 role=ListItem label="Tile"
-Image#1 Image (302, 53) 12x12 role=Image
 MenuColumn::entry-touch TouchArea (294, 46) 152x26
-#17  (294, 46) 0x0
+#18  (294, 46) 0x0
 MenuColumn::entry-content HorizontalLayout (294, 46) 152x26 layout=HorizontalLayout
-Text#6 Text (318, 46) 120x26 role=Text label="Tile"
-#18  (134, 42) 0x0
+Text#6 Text (302, 46) 136x26 role=Text label="Tile"
 #19  (134, 42) 0x0
 #20  (134, 42) 0x0
+#21  (134, 42) 0x0

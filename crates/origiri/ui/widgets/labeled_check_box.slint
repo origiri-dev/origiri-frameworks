@@ -1,0 +1,76 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { CheckFace } from "@origiri/paint/check_face.slint";
+import { Pressable } from "@origiri/behavior/pressable.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+
+// A check with its label: the way to turn something named by a word on and
+// off. (A word alone in a button's frame reads as an action, see
+// `ActionButton`.) The label is quiet while it is off. Only the check is a
+// `CheckBox`.
+//
+// No base type: outside a layout the widget takes its preferred size, inside
+// one it can shrink (eliding its label) -- a Rectangle base would instead
+// stretch to the parent when positioned freely.
+export component LabeledCheckBox {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
+    in property <string> text;
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    accessible-role: checkbox;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { control.activate(); }
+    forward-focus: control;
+
+    // Keeps the row a usable pointer target. The width is
+    // left to the layout so a constrained slot elides the label.
+    height: max(Tokens.target-min, layout.preferred-height);
+    // Never wider than its content (buttons do not stretch to fill a row);
+    // narrower slots shrink it and elide.
+    max-width: layout.preferred-width;
+
+    // The whole row is the control: its content sits above its hit area.
+    control := Pressable {
+        enabled: root.enabled;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+
+        layout := HorizontalLayout {
+            spacing: Tokens.spacing-medium;
+            alignment: start;
+
+            VerticalLayout {
+                alignment: center;
+                box := CheckFace {
+                    ground: root.ground;
+                    checked: root.checked;
+                    enabled: root.enabled;
+                    hovered: control.has-hover;
+                    pressed: control.pressed;
+                }
+            }
+
+            Text {
+                text: root.text;
+                color: !root.enabled ? Tokens.on(root.ground).text-disabled
+                    : root.checked ? Tokens.text-primary
+                    : Tokens.on(root.ground).text-secondary;
+                font-size: Tokens.font-size-normal;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+
+    FocusRing {
+        shown: control.focus-visible;
+        border-radius: Tokens.corner-radius;
+    }
+}

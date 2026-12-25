@@ -1,25 +1,25 @@
 VerticalLayout#1 VerticalLayout (0, 0) 320x252 layout=VerticalLayout
-ModalDialog::keys FocusScope (0, 0) 260x158 role=Groupbox label="Confirm"
-Raised#1 Raised (0, 0) 260x158
-VerticalLayout#2 VerticalLayout (0, 0) 260x158 layout=VerticalLayout
+ModalDialog::keys FocusScope (0, 0) 260x154 role=Groupbox label="Confirm"
+Raised#1 Raised (0, 0) 260x154
+VerticalLayout#2 VerticalLayout (0, 0) 260x154 layout=VerticalLayout
 Text#1 Text (16, 16) 228x24 role=Text label="Confirm"
-VerticalLayout#3 VerticalLayout (16, 56) 228x86 layout=VerticalLayout
+VerticalLayout#3 VerticalLayout (16, 56) 228x82 layout=VerticalLayout
 Text#2 Text (16, 56) 228x21 role=Text label="Delete 3 files permanently?"
 Separator#1 Separator (16, 93) 228x1
-HorizontalLayout#1 HorizontalLayout (16, 110) 228x32 layout=HorizontalLayout
-VerticalLayout#4 VerticalLayout (112, 110) 64x32 layout=VerticalLayout
-ActionButton#1 ActionButton (112, 110) 64x32 role=Button label="Cancel"
-ActionButton::frame PressableFace (112, 110) 64x32
-PressableFace::press Pressable (112, 110) 64x32 focused
-Pressable::touch TouchArea (112, 110) 64x32 pressed
-ActionButton::label Text (120, 110) 48x32 role=Text label="Cancel"
-#1  (112, 110) 0x0
-VerticalLayout#5 VerticalLayout (180, 110) 64x32 layout=VerticalLayout
-ActionButton#2 ActionButton (180, 110) 64x32 role=Button label="OK"
-ActionButton::frame PressableFace (180, 110) 64x32
-PressableFace::press Pressable (180, 110) 64x32
-Pressable::touch TouchArea (180, 110) 64x32
-ActionButton::label Text (188, 110) 48x32 role=Text label="OK"
-#2  (180, 110) 0x0
+HorizontalLayout#1 HorizontalLayout (16, 110) 228x28 layout=HorizontalLayout
+VerticalLayout#4 VerticalLayout (138, 110) 64x28 layout=VerticalLayout
+ActionButton#1 ActionButton (138, 110) 64x28 role=Button label="Cancel"
+ActionButton::frame PressableFace (138, 110) 64x28
+PressableFace::press Pressable (138, 110) 64x28 focused
+Pressable::touch TouchArea (138, 110) 64x28 pressed
+ActionButton::label Text (146, 110) 48x28 role=Text label="Cancel"
+#1  (138, 110) 0x0
+VerticalLayout#5 VerticalLayout (206, 110) 38x28 layout=VerticalLayout
+ActionButton#2 ActionButton (206, 110) 38x28 role=Button label="OK"
+ActionButton::frame PressableFace (206, 110) 38x28
+PressableFace::press Pressable (206, 110) 38x28
+Pressable::touch TouchArea (206, 110) 38x28
+ActionButton::label Text (214, 110) 22x28 role=Text label="OK"
+#2  (206, 110) 0x0
 Rectangle#1 Rectangle (16, 16) 288x220
-ConfirmDialogSpecimen::dialog ConfirmDialog (0, 0) 260x158
+ConfirmDialogSpecimen::dialog ConfirmDialog (0, 0) 260x154

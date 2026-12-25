@@ -1,20 +1,20 @@
-VerticalLayout#1 VerticalLayout (0, 0) 360x62 layout=VerticalLayout
-HeaderMenuBar#1 HeaderMenuBar (16, 16) 328x30 role=TabList
-HeaderMenuBar::strip Rectangle (16, 16) 328x30
-#1  (16, 16) 328x30
-HeaderMenuBar::row HorizontalLayout (16, 16) 328x30 layout=HorizontalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 360x60 layout=VerticalLayout
+HeaderMenuBar#1 HeaderMenuBar (16, 16) 328x28 role=TabList
+HeaderMenuBar::strip Rectangle (16, 16) 328x28
+#1  (16, 16) 328x28
+HeaderMenuBar::row HorizontalLayout (16, 16) 328x28 layout=HorizontalLayout
 #2  (20, 18) 0x0
-HeaderMenuBar::item-rect Wash (20, 18) 42x26 role=Button label="File"
-HeaderMenuBar::item-label Text (20, 18) 42x26 role=Text label="File"
-HeaderMenuBar::item-touch TouchArea (20, 18) 42x26
+HeaderMenuBar::item-rect Wash (20, 18) 42x24 role=Button label="File"
+HeaderMenuBar::item-label Text (20, 18) 42x24 role=Text label="File"
+HeaderMenuBar::item-touch TouchArea (20, 18) 42x24
 #3  (64, 18) 0x0
-HeaderMenuBar::item-rect Wash (64, 18) 45x26 role=Button label="Edit"
-HeaderMenuBar::item-label Text (64, 18) 45x26 role=Text label="Edit"
-HeaderMenuBar::item-touch TouchArea (64, 18) 45x26
+HeaderMenuBar::item-rect Wash (64, 18) 45x24 role=Button label="Edit"
+HeaderMenuBar::item-label Text (64, 18) 45x24 role=Text label="Edit"
+HeaderMenuBar::item-touch TouchArea (64, 18) 45x24
 #4  (111, 18) 0x0
-HeaderMenuBar::item-rect Wash (111, 18) 51x26 role=Button label="View"
-HeaderMenuBar::item-label Text (111, 18) 51x26 role=Text label="View"
-HeaderMenuBar::item-touch TouchArea (111, 18) 51x26
-HeaderMenuBar::fs KeyFocusScope (16, 16) 328x30
+HeaderMenuBar::item-rect Wash (111, 18) 51x24 role=Button label="View"
+HeaderMenuBar::item-label Text (111, 18) 51x24 role=Text label="View"
+HeaderMenuBar::item-touch TouchArea (111, 18) 51x24
+HeaderMenuBar::fs KeyFocusScope (16, 16) 328x28
 #5  (16, 16) 0x0
-Separator#1 Separator (16, 45) 328x1
+Separator#1 Separator (16, 43) 328x1

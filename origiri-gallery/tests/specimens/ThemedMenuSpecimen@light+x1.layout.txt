@@ -1,37 +1,48 @@
 VerticalLayout#1 VerticalLayout (0, 0) 260x252 layout=VerticalLayout
-ThemedMenu::col0 Raised (0, 0) 180x129 role=List
-ThemedMenu::flick Flickable (0, 0) 180x129
-#1  (0, 0) 180x129
-ThemedMenu::layout VerticalLayout (0, 0) 180x129 layout=VerticalLayout
+ThemedMenu::col0 Raised (0, 0) 180x157 role=List
+#1  (0, 0) 0x0
+ThemedMenu::flick Flickable (0, 0) 180x157
+#2  (0, 0) 180x157
+ThemedMenu::layout VerticalLayout (0, 0) 180x157 layout=VerticalLayout
 ThemedMenu::row-rect Rectangle (4, 4) 172x28
 Wash#1 Wash (4, 4) 172x28 role=ListItem label="Cut"
-Image#1 Image (12, 12) 12x12 role=Image
+MenuLead#1 MenuLead (12, 9) 18x18
+Icon#1 Icon (13, 10) 16x16 role=Image
 HorizontalLayout#1 HorizontalLayout (4, 4) 172x28 layout=HorizontalLayout
-Text#1 Text (28, 4) 140x28 role=Text label="Cut"
+Text#1 Text (38, 4) 130x28 role=Text label="Cut"
 ThemedMenu::row-touch TouchArea (4, 4) 172x28
 ThemedMenu::row-rect Rectangle (4, 32) 172x28
-Wash#2 Wash (4, 32) 172x28 role=ListItem label="Copy"
-Image#2 Image (12, 40) 12x12 role=Image
+Wash#2 Wash (4, 32) 172x28 role=ListItem label="Snap"
+MenuLead#2 MenuLead (12, 37) 18x18
+CheckFace#1 CheckFace (12, 37) 18x18
+CheckMark#1 CheckMark (12, 37) 18x18
 HorizontalLayout#2 HorizontalLayout (4, 32) 172x28 layout=HorizontalLayout
-Text#2 Text (28, 32) 140x28 role=Text label="Copy"
+Text#2 Text (38, 32) 130x28 role=Text label="Snap"
 ThemedMenu::row-touch TouchArea (4, 32) 172x28
-ThemedMenu::row-rect Rectangle (4, 60) 172x9
-Separator#1 Separator (4, 64) 172x1
-ThemedMenu::row-rect Rectangle (4, 69) 172x28
-Wash#3 Wash (4, 69) 172x28 role=ListItem label="Paste"
-Image#3 Image (12, 77) 12x12 role=Image
-HorizontalLayout#3 HorizontalLayout (4, 69) 172x28 layout=HorizontalLayout
-Text#3 Text (28, 69) 140x28 role=Text label="Paste"
-ThemedMenu::row-touch TouchArea (4, 69) 172x28
+ThemedMenu::row-rect Rectangle (4, 60) 172x28
+Wash#3 Wash (4, 60) 172x28 role=ListItem label="Grid"
+MenuLead#3 MenuLead (12, 65) 18x18
+CheckFace#2 CheckFace (12, 65) 18x18
+HorizontalLayout#3 HorizontalLayout (4, 60) 172x28 layout=HorizontalLayout
+Text#3 Text (38, 60) 130x28 role=Text label="Grid"
+ThemedMenu::row-touch TouchArea (4, 60) 172x28
+ThemedMenu::row-rect Rectangle (4, 88) 172x9
+Separator#1 Separator (4, 92) 172x1
 ThemedMenu::row-rect Rectangle (4, 97) 172x28
-Wash#4 Wash (4, 97) 172x28 role=ListItem label="More"
-Image#4 Image (12, 105) 12x12 role=Image
+Wash#4 Wash (4, 97) 172x28 role=ListItem label="Paste"
+MenuLead#4 MenuLead (12, 102) 18x18
 HorizontalLayout#4 HorizontalLayout (4, 97) 172x28 layout=HorizontalLayout
-Text#4 Text (28, 97) 124x28 role=Text label="More"
-VerticalLayout#2 VerticalLayout (156, 97) 12x28 layout=VerticalLayout
-Icon#1 Icon (156, 105) 12x12 role=Image
+Text#4 Text (38, 97) 130x28 role=Text label="Paste"
 ThemedMenu::row-touch TouchArea (4, 97) 172x28
-ThemedMenu::menu-fs FocusScope (0, 0) 180x129 focused
-#2  (0, 0) 0x0
+ThemedMenu::row-rect Rectangle (4, 125) 172x28
+Wash#5 Wash (4, 125) 172x28 role=ListItem label="More"
+MenuLead#5 MenuLead (12, 130) 18x18
+HorizontalLayout#5 HorizontalLayout (4, 125) 172x28 layout=HorizontalLayout
+Text#5 Text (38, 125) 114x28 role=Text label="More"
+VerticalLayout#2 VerticalLayout (156, 125) 12x28 layout=VerticalLayout
+Icon#2 Icon (156, 133) 12x12 role=Image
+ThemedMenu::row-touch TouchArea (4, 125) 172x28
+ThemedMenu::menu-fs FocusScope (0, 0) 180x157 focused
+#3  (0, 0) 0x0
 Rectangle#1 Rectangle (16, 16) 228x220
-ThemedMenuSpecimen::menu ThemedMenu (0, 0) 180x129
+ThemedMenuSpecimen::menu ThemedMenu (0, 0) 180x157

@@ -1,0 +1,123 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon } from "@origiri-icons/icons.slint";
+import { PressableWash } from "@origiri/assembly/pressable_wash.slint";
+import { ToolTip } from "@origiri/widgets/tool_tip.slint";
+
+export struct ActionItem {
+    id: string,
+    text: string,
+    icon: image,
+    disabled: bool,
+}
+
+component ActionSegment inherits HorizontalLayout {
+    in property <ActionItem> item;
+    in property <bool> enabled;
+    in property <bool> labeled;
+    property <color> ink: root.enabled ? Tokens.text-primary : Tokens.on(Ground.surface).text-disabled;
+
+    padding-left: root.labeled ? Tokens.spacing-medium : 0px;
+    padding-right: self.padding-left;
+    spacing: Tokens.spacing-small;
+    alignment: center;
+
+    VerticalLayout {
+        alignment: center;
+        Icon {
+            source: root.item.icon;
+            colorize: root.ink;
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    if root.labeled: Text {
+        text: root.item.text;
+        color: root.ink;
+        font-size: Tokens.font-size-normal;
+        vertical-alignment: center;
+    }
+}
+
+// A connected row of actions, each with an icon and a label. Where the
+// labels do not all fit they fold to the icons together, so the row stays
+// one of a kind; the labels are then the tooltips. (A row that picks one of
+// its items is a `ToggleGroup`.)
+export component AdaptiveActionGroup inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
+    in property <[ActionItem]> items: [];
+    in property <bool> enabled: true;
+    callback clicked(int, string);
+
+    property <bool> collapsed: root.width < measure.preferred-width - 1px;
+
+    accessible-role: list;
+
+    height: Tokens.control-height;
+    preferred-width: measure.preferred-width;
+    min-width: root.items.length * Tokens.target-min + (root.items.length + 1) * Tokens.border-width;
+    max-width: self.preferred-width;
+    background: Tokens.on(root.ground).action;
+    border-radius: Tokens.corner-radius;
+    border-width: Tokens.border-width;
+    border-color: Tokens.on(root.ground).border;
+    clip: true;
+
+    // The row with its labels, never drawn: how wide it would like to be.
+    measure := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: self.preferred-width;
+        height: parent.height;
+        padding: Tokens.border-width;
+        spacing: Tokens.border-width;
+        visible: false;
+
+        for item in root.items: ActionSegment { // lint-allow: never drawn, only measured
+            item: item;
+            labeled: true;
+        }
+    }
+
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding: Tokens.border-width;
+
+        for item[i] in root.items: HorizontalLayout {
+            horizontal-stretch: 1;
+
+            // Between segments, the group's own frame line.
+            if i > 0: Rectangle {
+                width: Tokens.border-width;
+                background: Tokens.on(root.ground).border;
+            }
+
+            // Segments sit flush in the group's clipping frame.
+            btn := PressableWash {
+                ground: root.ground;
+                enabled: root.enabled && !item.disabled;
+                border-radius: 0px;
+                focus-ring-inset: true;
+                accessible-label: item.text;
+                clicked => { root.clicked(i, item.id); }
+
+                min-width: Tokens.target-min;
+                horizontal-stretch: 1;
+
+                ActionSegment {
+                    item: item;
+                    enabled: btn.enabled;
+                    labeled: !root.collapsed;
+                }
+
+                if root.collapsed: Tooltip {
+                    ToolTip { text: item.text; }
+                }
+            }
+        }
+    }
+}

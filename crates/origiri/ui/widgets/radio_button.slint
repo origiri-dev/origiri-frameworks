@@ -1,11 +1,14 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { RadioFace } from "@origiri/paint/radio_face.slint";
 
 // No base type: outside a layout the widget takes its preferred size, inside
 // one it can shrink (eliding its label) -- a Rectangle base would instead
 // stretch to the parent when positioned freely.
 export component RadioButton {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     in property <string> text;
     in-out property <bool> checked: false;
     in property <bool> enabled: true;
@@ -36,35 +39,11 @@ export component RadioButton {
 
             VerticalLayout {
                 alignment: center;
-                circle := Rectangle {
-                    width: 18px;
-                    height: 18px;
-                    border-radius: self.height / 2;
-                    border-width: Tokens.border-width;
-                    border-color: !root.enabled ? Tokens.on(Ground.surface).border : root.checked ? Tokens.accent : (control.has-hover ? Tokens.on(Ground.surface).border-hover : Tokens.on(Ground.surface).border);
-                    background: root.enabled && control.has-hover ? Tokens.on(Ground.surface).hover : Tokens.surface;
-
-                    animate border-color {
-                        duration: Tokens.anim-very-short * 1ms;
-                        easing: ease-out;
-                    }
-
-                    if root.checked: Rectangle {
-                        width: control.pressed ? 6px : 8px;
-                        height: control.pressed ? 6px : 8px;
-                        x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                        border-radius: self.height / 2;
-                        background: root.enabled ? Tokens.accent : Tokens.on(Ground.background).text-disabled;
-                        animate width {
-                            duration: Tokens.anim-very-short * 1ms;
-                            easing: cubic-bezier(0.2, 0.9, 0.3, 1.2);
-                        }
-                        animate height {
-                            duration: Tokens.anim-very-short * 1ms;
-                            easing: cubic-bezier(0.2, 0.9, 0.3, 1.2);
-                        }
-                    }
+                circle := RadioFace {
+                    ground: root.ground;
+                    checked: root.checked;
+                    enabled: root.enabled;
+                    hovered: control.has-hover;
                 }
             }
 

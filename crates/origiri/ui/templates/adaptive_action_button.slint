@@ -1,0 +1,65 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon } from "@origiri-icons/icons.slint";
+import { PressableFace } from "@origiri/assembly/pressable_face.slint";
+import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
+import { ToolTip } from "@origiri/widgets/tool_tip.slint";
+
+// An `ActionButton` with an icon that folds to the icon where its label does
+// not fit; the label is then its tooltip. For one button on its own: buttons
+// in a row fold together in an `AdaptiveActionGroup`.
+export component AdaptiveActionButton {
+    // What it sits on.
+    in property <Ground> ground <=> frame.ground;
+    in property <image> icon;
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <ButtonEmphasis> emphasis <=> frame.emphasis;
+    callback clicked <=> frame.clicked;
+
+    property <length> icon-size: 16px;
+    property <bool> collapsed: root.width < root.preferred-width - 1px;
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { frame.activate(); }
+    forward-focus: frame;
+
+    height: Tokens.control-height;
+    // As wide as its icon and label (whole pixels, so the buttons after it
+    // stay crisp); folded, a square is enough.
+    preferred-width: ceil((label.preferred-width + root.icon-size + Tokens.spacing-small + Tokens.spacing-medium * 2) / 1px) * 1px;
+    min-width: Tokens.control-height;
+    max-width: self.preferred-width;
+    horizontal-stretch: 0;
+
+    frame := PressableFace {
+        accessible-role: none;
+        enabled: root.enabled;
+
+        glyph := Icon {
+            x: root.collapsed ? round(((parent.width - self.width) / 2) / 1px) * 1px : Tokens.spacing-medium;
+            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            width: root.icon-size;
+            height: root.icon-size;
+            source: root.icon;
+            colorize: frame.foreground();
+        }
+
+        label := Text {
+            visible: !root.collapsed;
+            x: Tokens.spacing-medium + root.icon-size + Tokens.spacing-small;
+            width: self.preferred-width;
+            height: 100%;
+            text: root.text;
+            color: frame.foreground();
+            font-size: Tokens.font-size-normal;
+            font-weight: root.emphasis == ButtonEmphasis.normal ? 400 : 600;
+            vertical-alignment: center;
+        }
+
+        if root.collapsed: Tooltip {
+            ToolTip { text: root.text; }
+        }
+    }
+}

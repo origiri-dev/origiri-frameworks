@@ -1,0 +1,31 @@
+VerticalLayout#1 VerticalLayout (0, 0) 320x60 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 288x28 layout=HorizontalLayout
+OptionToggleGroup#1 OptionToggleGroup (16, 16) 196x28
+#1  (16, 16) 196x28
+OptionToggleGroup::row HorizontalLayout (16, 16) 196x28 layout=HorizontalLayout
+ToggleGroup#1 ToggleGroup (16, 16) 171x28 role=RadioGroup
+NavigableFrame::nav Navigable (16, 16) 171x28
+ToggleGroup::raised Raised (66, 18) 52x24
+ToggleGroup::segments GridLayout (16, 16) 171x28 layout=GridLayout
+ToggleGroup::item-btn Wash (18, 18) 48x24 role=RadioButton label="Wire"
+#2  (18, 18) 48x24
+HorizontalLayout#2 HorizontalLayout (18, 18) 48x24 layout=HorizontalLayout
+Text#1 Text (26, 18) 32x24 role=Text label="Wire"
+ToggleGroup::item-touch TouchArea (18, 18) 48x24
+ToggleGroup::item-btn Wash (66, 18) 52x24 role=RadioButton label="Solid"
+#3  (66, 18) 52x24
+HorizontalLayout#3 HorizontalLayout (66, 18) 52x24 layout=HorizontalLayout
+Text#2 Text (74, 18) 36x24 role=Text label="Solid"
+ToggleGroup::item-touch TouchArea (66, 18) 52x24
+ToggleGroup::item-btn Wash (118, 18) 67x24 role=RadioButton label="Render"
+#4  (118, 18) 67x24
+HorizontalLayout#4 HorizontalLayout (118, 18) 67x24 layout=HorizontalLayout
+Text#3 Text (126, 18) 51x24 role=Text label="Render"
+ToggleGroup::item-touch TouchArea (118, 18) 67x24
+#5  (16, 16) 0x0
+Rectangle#1 Rectangle (187, 16) 1x28
+OptionToggleGroup::detail-slot Wash (188, 16) 24x28
+OptionToggleGroup::detail-press Pressable (188, 16) 24x28 role=Button label="Options"
+Pressable::touch TouchArea (188, 16) 24x28
+#6  (188, 16) 0x0
+Icon#1 Icon (194, 24) 12x12 role=Image

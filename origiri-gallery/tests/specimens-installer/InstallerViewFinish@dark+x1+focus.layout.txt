@@ -1,9 +1,9 @@
 InstallerView#1 InstallerView (0, 0) 760x510
 InstallerView::shell WizardLayout (0, 0) 760x510
 VerticalLayout#1 VerticalLayout (0, 0) 760x510 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (0, 0) 760x461 layout=HorizontalLayout
-Rectangle#1 Rectangle (0, 0) 224x461
-VerticalLayout#2 VerticalLayout (0, 0) 224x461 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (0, 0) 760x465 layout=HorizontalLayout
+Rectangle#1 Rectangle (0, 0) 224x465
+VerticalLayout#2 VerticalLayout (0, 0) 224x465 layout=VerticalLayout
 VerticalLayout#3 VerticalLayout (16, 16) 192x50 layout=VerticalLayout
 HorizontalLayout#2 HorizontalLayout (16, 16) 192x28 layout=HorizontalLayout
 Text#1 Text (16, 16) 113x28 role=Text label="SampleApp"
@@ -13,7 +13,7 @@ Badge::frame Rectangle (133, 20) 49x20
 Badge::label Text (133, 20) 49x20 role=Text label="v1.0.0"
 Text#2 Text (16, 48) 192x18 role=Text label="Installed v0.9.0"
 Separator#1 Separator (16, 82) 192x1
-StepIndicator#1 StepIndicator (16, 99) 192x312
+StepIndicator#1 StepIndicator (16, 99) 192x316
 Rectangle#2 Rectangle (16, 99) 192x40
 Rectangle#3 Rectangle (16, 103) 192x32
 HorizontalLayout#3 HorizontalLayout (16, 99) 192x40 layout=HorizontalLayout
@@ -53,16 +53,16 @@ Rectangle#24 Rectangle (35, 259) 2x6
 Rectangle#25 Rectangle (24, 267) 24x24
 Icon#2 Icon (30, 273) 12x12 role=Image
 Text#10 Text (56, 259) 37x40 role=Text label="Finish"
-Text#11 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
-VerticalSeparator#1 VerticalSeparator (224, 0) 1x461
-VerticalLayout#5 VerticalLayout (225, 0) 535x461 layout=VerticalLayout
+Text#11 Text (16, 431) 192x18 role=Text label="GPL-3.0-or-later"
+VerticalSeparator#1 VerticalSeparator (224, 0) 1x465
+VerticalLayout#5 VerticalLayout (225, 0) 535x465 layout=VerticalLayout
 VerticalLayout#6 VerticalLayout (241, 16) 503x26 layout=VerticalLayout
 Text#12 Text (241, 16) 503x26 role=Text label="Finish"
 Separator#2 Separator (241, 50) 503x1
-ScrollView#1 ScrollView (241, 59) 503x386
-ScrollView::flickable Flickable (241, 59) 503x386
-#1  (241, 59) 503x386
-VerticalLayout#7 VerticalLayout (241, 59) 503x386 layout=VerticalLayout
+ScrollView#1 ScrollView (241, 59) 503x390
+ScrollView::flickable Flickable (241, 59) 503x390
+#1  (241, 59) 503x390
+VerticalLayout#7 VerticalLayout (241, 59) 503x390 layout=VerticalLayout
 InstallerFinishPage#1 InstallerFinishPage (241, 59) 503x343
 PaddedCard#1 PaddedCard (241, 59) 503x107
 #2  (241, 59) 503x107
@@ -119,14 +119,14 @@ FocusRing#1 FocusRing (690, 354) 38x24
 Rectangle#27 Rectangle (688, 352) 42x28
 #8  (241, 59) 0x0
 #9  (241, 59) 0x0
-Separator#4 Separator (0, 461) 760x1
-HorizontalLayout#11 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
-HorizontalLayout#12 HorizontalLayout (16, 470) 0x32 layout=HorizontalLayout
-HorizontalLayout#13 HorizontalLayout (680, 470) 64x32 layout=HorizontalLayout
-VerticalLayout#18 VerticalLayout (680, 470) 64x32 layout=VerticalLayout
-ActionButton#1 ActionButton (680, 470) 64x32 role=Button label="Finish"
-ActionButton::frame PressableFace (680, 470) 64x32
-PressableFace::press Pressable (680, 470) 64x32
-Pressable::touch TouchArea (680, 470) 64x32
-ActionButton::label Text (688, 470) 48x32 role=Text label="Finish"
-#10  (680, 470) 0x0
+Separator#4 Separator (0, 465) 760x1
+HorizontalLayout#11 HorizontalLayout (0, 466) 760x44 layout=HorizontalLayout
+HorizontalLayout#12 HorizontalLayout (16, 474) 0x28 layout=HorizontalLayout
+HorizontalLayout#13 HorizontalLayout (684, 474) 60x28 layout=HorizontalLayout
+VerticalLayout#18 VerticalLayout (684, 474) 60x28 layout=VerticalLayout
+ActionButton#1 ActionButton (684, 474) 60x28 role=Button label="Finish"
+ActionButton::frame PressableFace (684, 474) 60x28
+PressableFace::press Pressable (684, 474) 60x28
+Pressable::touch TouchArea (684, 474) 60x28
+ActionButton::label Text (692, 474) 44x28 role=Text label="Finish"
+#10  (684, 474) 0x0

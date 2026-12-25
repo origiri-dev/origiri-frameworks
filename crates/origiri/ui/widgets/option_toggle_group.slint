@@ -1,4 +1,5 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Wash } from "@origiri/paint/wash.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
@@ -8,6 +9,8 @@ import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 // Blender-style segmented mode switcher paired with a trailing details popover
 // (e.g. Viewport Shading `[Wireframe | Solid | Material | Rendered | v]`).
 export component OptionToggleGroup inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     in property <[ToggleItem]> items: [];
     in-out property <string> selected-id;
     in property <string> options-label: "Options";
@@ -19,18 +22,19 @@ export component OptionToggleGroup inherits Rectangle {
     preferred-width: row.preferred-width;
     min-width: 0px;
     max-width: self.preferred-width;
-    background: Tokens.surface;
+    // Under the chevron, which opens something; the choices have their own.
+    background: Tokens.on(root.ground).action;
     border-radius: Tokens.corner-radius-large;
     border-width: Tokens.border-width;
-    border-color: Tokens.on(Ground.surface).border;
+    border-color: Tokens.on(root.ground).border;
     clip: true;
 
     row := HorizontalLayout {
         spacing: 0px;
 
         ToggleGroup {
+            ground: root.ground;
             border-width: 0px;
-            background: transparent;
             items: root.items;
             selected-id <=> root.selected-id;
             selected(id) => { root.selected(id); }
@@ -39,10 +43,13 @@ export component OptionToggleGroup inherits Rectangle {
         Rectangle {
             width: Tokens.border-width;
             height: 100%;
-            background: Tokens.on(Ground.surface).divider;
+            background: Tokens.on(root.ground).divider;
         }
 
-        detail-slot := Rectangle {
+        detail-slot := Wash {
+            ground: root.ground;
+            open: popup.is-open;
+            border-radius: 0px;
             width: Tokens.target-min;
             height: 100%;
 
@@ -50,6 +57,7 @@ export component OptionToggleGroup inherits Rectangle {
                 accessible-role: button;
                 accessible-label: root.options-label;
                 accessible-expandable: true;
+                accessible-expanded: popup.is-open;
                 accessible-action-default => { popup.show(); }
                 clicked => { popup.show(); }
 
@@ -64,7 +72,7 @@ export component OptionToggleGroup inherits Rectangle {
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                 source: TablerIcons.chevron-down;
-                colorize: detail-press.has-hover ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary;
+                colorize: detail-press.has-hover || popup.is-open ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
                 width: Tokens.mark-size;
                 height: Tokens.mark-size;
             }

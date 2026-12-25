@@ -9,8 +9,18 @@ IoErrorBanner::badge Rectangle (32, 40) 18x18
 IoErrorBanner::badge-text Icon (35, 43) 12x12 role=Image
 IoErrorBanner::label Text (58, 20) 246x57 role=Text label="Could not save settings.toml: permission denied"
 Rectangle#3 Rectangle (312, 20) 24x57
-IoErrorBanner::close-btn IconButton (312, 37) 24x24 role=Button label="Dismiss error"
+IoErrorBanner::close-btn ActionIconButton (312, 37) 24x24 role=Button label="Dismiss error"
+ActionIconButton::frame PressableWash (312, 37) 24x24
 PressableWash::press Pressable (312, 37) 24x24 focused
 Pressable::touch TouchArea (312, 37) 24x24 pressed
-IconButton::glyph Icon (318, 43) 12x12 role=Image
-#3  (312, 37) 0x0
+ActionIconButton::glyph Icon (318, 43) 12x12 role=Image
+ToolTipImpl::root Rectangle (264, 57) 96x26
+VerticalLayout#2 VerticalLayout (264, 57) 96x26 layout=VerticalLayout
+StyledText#1 StyledText (273, 63) 78x14
+ToolTip#1 ToolTip (264, 57) 96x26
+ToolTip::frame Raised (264, 57) 96x26
+VerticalLayout#3 VerticalLayout (264, 57) 96x26 layout=VerticalLayout
+ToolTip::label Text (272, 61) 80x18 role=Text label="Dismiss error"
+#3  (312, 37) 24x24
+#4  (312, 37) 0x0
+Tooltip#1 Tooltip (264, 57) 96x26

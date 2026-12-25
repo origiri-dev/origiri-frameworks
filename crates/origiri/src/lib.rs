@@ -74,6 +74,8 @@ macro_rules! color_token_table {
                 border, border_hover, divider, hover, pressed, selected,
                 text_secondary, text_disabled, accent_soft, accent_strong,
                 destructive_soft, destructive_border, success_soft, success_border,
+                value, value_hover, value_on, value_on_hover,
+                value_on_pressed, value_on_text, action, action_hover, entry,
             ]
         }
     };

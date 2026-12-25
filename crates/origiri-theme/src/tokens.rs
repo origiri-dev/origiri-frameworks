@@ -177,6 +177,26 @@ pub struct GroundTokens {
     pub destructive_border: Rgba,
     pub success_soft: Rgba,
     pub success_border: Rgba,
+    /// The fill of a control whose own value changes where it is touched (a
+    /// number, a check, a toggle, a choice), at rest and under the pointer:
+    /// from the ground towards the text.
+    pub value: Rgba,
+    pub value_hover: Rgba,
+    /// The fill of a toggle or choice that is on, at rest, under the pointer
+    /// and pressed: the accent, held back towards the ground as far as it
+    /// stays clearly apart from `value`. The accent itself is left to the
+    /// primary action and to small marks (a check, a slider's fill).
+    pub value_on: Rgba,
+    pub value_on_hover: Rgba,
+    pub value_on_pressed: Rgba,
+    /// Text on `value_on`.
+    pub value_on_text: Rgba,
+    /// The fill of a control that makes something happen outside itself (a
+    /// button, a menu): from the ground away from the text.
+    pub action: Rgba,
+    pub action_hover: Rgba,
+    /// The fill of a field that is typed into: further away than `action`.
+    pub entry: Rgba,
 }
 
 /// A fixed semantic constant (`Theme.qml`'s `negativeTextColor`)
@@ -190,13 +210,114 @@ const WARNING: RgbColor = RgbColor::new(0xf5, 0x9e, 0x0b);
 const WHITE: RgbColor = RgbColor::new(0xff, 0xff, 0xff);
 const BLACK: RgbColor = RgbColor::new(0x00, 0x00, 0x00);
 
+/// The fills of controls on one ground.
+struct ControlFills {
+    value: RgbColor,
+    value_hover: RgbColor,
+    action: RgbColor,
+    action_hover: RgbColor,
+    entry: RgbColor,
+}
+
+/// The contrast against the ground that each fill aims at, and how far
+/// towards black or white the two that go there may go: a ground that is
+/// nearly black or white keeps some of its tint.
+struct FillAims {
+    value: f32,
+    action: (f32, f32),
+    entry: (f32, f32),
+    hover: f32,
+}
+
+const ON_DARK: FillAims = FillAims {
+    value: 1.45,
+    action: (1.3, 0.6),
+    entry: (1.5, 0.8),
+    hover: 1.2,
+};
+const ON_LIGHT: FillAims = FillAims {
+    value: 1.22,
+    action: (1.2, 0.6),
+    entry: (1.3, 1.0),
+    hover: 1.12,
+};
+
+/// The first color on the way from `ground` to `to` that reaches `contrast`
+/// against it, going at most `most` of the way and no further than `allowed`.
+fn toward(
+    ground: RgbColor,
+    to: RgbColor,
+    contrast: f32,
+    most: f32,
+    allowed: impl Fn(RgbColor) -> bool,
+) -> RgbColor {
+    let mut reached = ground;
+    for step in 1..=100 {
+        let next = opaque_blend(to, ground, most * step as f32 / 100.0);
+        if !allowed(next) {
+            break;
+        }
+        reached = next;
+        if contrast_ratio(next, ground) >= contrast {
+            break;
+        }
+    }
+    reached
+}
+
+/// Controls are told apart by which side of the ground they are filled on.
+/// The text's side is where the light falls on a dark ground and the shade on
+/// a light one, so one rule serves both.
+fn control_fills(ground: RgbColor, text: RgbColor) -> ControlFills {
+    let light_text = palette::relative_luminance(text) > palette::relative_luminance(ground);
+    let (aims, far) = if light_text { (ON_DARK, BLACK) } else { (ON_LIGHT, WHITE) };
+    // Text is drawn on the fill: it keeps the contrast body text needs, or
+    // most of what the palette gives it where that is less.
+    let floor = (contrast_ratio(text, ground) * 0.85).min(TEXT_SECONDARY_MIN_CONTRAST);
+    let readable = |fill: RgbColor| contrast_ratio(text, fill) >= floor;
+    let away = |(contrast, most): (f32, f32)| toward(ground, far, contrast, most, |_| true);
+    let hover = |fill: RgbColor| toward(fill, text, aims.hover, 1.0, readable);
+    let value = toward(ground, text, aims.value, 1.0, readable);
+    let action = away(aims.action);
+    ControlFills {
+        value,
+        value_hover: hover(value),
+        action,
+        action_hover: hover(action),
+        entry: away(aims.entry),
+    }
+}
+
+/// How much of the accent is in `value_on` at least, and how far it is from
+/// `value` in OKLab (which sees a difference in hue as well as in lightness).
+const ON_MIN_ACCENT: f32 = 0.5;
+const ON_MIN_DISTANCE: f32 = 0.15;
+
+/// The fill of what is on: the quietest that is clearly apart from `value`
+/// and carries text. A dark accent is used nearly whole, a bright one is held
+/// back.
+fn on_fill(ground: RgbColor, accent: RgbColor, value: RgbColor) -> RgbColor {
+    let mut a = ON_MIN_ACCENT;
+    loop {
+        let fill = opaque_blend(accent, ground, a);
+        let text = contrast_ratio(palette::contrasting_text_color(fill), fill);
+        let apart = palette::oklab_distance(fill, value) >= ON_MIN_DISTANCE;
+        if a >= 1.0 || (apart && text >= TEXT_SECONDARY_MIN_CONTRAST) {
+            return fill;
+        }
+        a = (a + 0.02).min(1.0);
+    }
+}
+
 fn ground_tokens(ground: RgbColor, text: RgbColor, accent: RgbColor) -> GroundTokens {
     let o = Rgba::opaque;
-    // Quiet text is drawn over the ground and over what it turns into under
-    // the pointer / when selected.
+    let fills = control_fills(ground, text);
+    let on = on_fill(ground, accent, fills.value);
+    // Quiet text is drawn over the ground, over what it turns into under the
+    // pointer / when selected, and on controls that hold a value.
     let hover = opaque_blend(accent, ground, 0.15);
     let selected = opaque_blend(accent, ground, 0.25);
-    let backings = [ground, hover, selected];
+    let backings = [ground, hover, selected, fills.value];
     GroundTokens {
         // Low alphas on purpose: blending even moderately toward `text` (near-white on a dark
         // ground) swings lightness far more than it looks like it should once the ground itself
@@ -229,6 +350,15 @@ fn ground_tokens(ground: RgbColor, text: RgbColor, accent: RgbColor) -> GroundTo
         destructive_border: o(opaque_blend(DESTRUCTIVE, ground, 0.5)),
         success_soft: o(opaque_blend(SUCCESS, ground, 0.2)),
         success_border: o(opaque_blend(SUCCESS, ground, 0.5)),
+        value: o(fills.value),
+        value_hover: o(fills.value_hover),
+        value_on: o(on),
+        value_on_hover: o(opaque_blend(WHITE, on, 0.15)),
+        value_on_pressed: o(opaque_blend(BLACK, on, 0.2)),
+        value_on_text: o(palette::contrasting_text_color(on)),
+        action: o(fills.action),
+        action_hover: o(fills.action_hover),
+        entry: o(fills.entry),
     }
 }
 
@@ -485,7 +615,7 @@ fn translucent_equivalent(opaque: Rgba, ground: RgbColor) -> Rgba {
     }
 }
 
-/// Every wash (not the text) of `g` as its translucent equivalent over
+/// Every wash (not the text, nor the fills of controls) of `g` as its translucent equivalent over
 /// `ground`, the solid color it was blended against.
 fn translucent_washes(g: &mut GroundTokens, ground: RgbColor) {
     let t = |c: Rgba| translucent_equivalent(c, ground);
@@ -806,6 +936,15 @@ mod tests {
                 ("destructive-border", g.destructive_border),
                 ("success-soft", g.success_soft),
                 ("success-border", g.success_border),
+                ("value", g.value),
+                ("value-hover", g.value_hover),
+                ("value-on", g.value_on),
+                ("value-on-hover", g.value_on_hover),
+                ("value-on-pressed", g.value_on_pressed),
+                ("value-on-text", g.value_on_text),
+                ("action", g.action),
+                ("action-hover", g.action_hover),
+                ("entry", g.entry),
             ] {
                 out.push((format!("{ground}.{name}"), color));
             }
@@ -1266,6 +1405,7 @@ mod tests {
                     ("", rgb(ground), true),
                     (" hovered", rgb(g.hover), false),
                     (" selected", rgb(g.selected), false),
+                    (" a value on", rgb(g.value), false),
                 ] {
                     let cap = contrast_ratio(rgb(c.text_primary), backing);
                     let floor = |min: f32| if strict { min } else { min.min(cap) - 0.05 };
@@ -1281,6 +1421,59 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    #[test]
+    fn controls_are_told_apart_by_their_fill_on_every_ground_of_every_variant() {
+        let rgb = |t: Rgba| RgbColor::new(t.r, t.g, t.b);
+        for settings in every_variant() {
+            let c = resolve(&settings, &Environment::default()).colors;
+            for (name, ground, g) in [
+                ("background", c.background, c.on_background),
+                ("surface", c.surface, c.on_surface),
+                ("raised", c.surface_raised, c.on_raised),
+            ] {
+                let (ground, value, action) = (rgb(ground), rgb(g.value), rgb(g.action));
+                let lum = palette::relative_luminance;
+                let to_text = lum(rgb(g.text_secondary)) > lum(ground);
+                let what = format!("{name} in {settings:?}");
+                // One on each side of the ground, clearly apart.
+                assert_eq!(lum(value) > lum(ground), to_text, "value on {what}");
+                let away = lum(action) == lum(ground) || (lum(action) < lum(ground)) == to_text;
+                assert!(away, "action on {what}");
+                assert!(contrast_ratio(value, action) >= 1.15, "{what}: {value:?} {action:?}");
+                // What is typed into is the furthest from the text.
+                let (entry, text) = (rgb(g.entry), rgb(c.text_primary));
+                assert!(contrast_ratio(entry, text) >= contrast_ratio(action, text) - 0.01, "entry on {what}");
+            }
+        }
+    }
+
+    #[test]
+    fn what_is_on_is_a_quiet_accent_clearly_apart_from_what_is_off() {
+        let rgb = |t: Rgba| RgbColor::new(t.r, t.g, t.b);
+        for settings in every_variant() {
+            let c = resolve(&settings, &Environment::default()).colors;
+            for g in [c.on_background, c.on_surface, c.on_raised] {
+                let on = rgb(g.value_on);
+                let apart = palette::oklab_distance(on, rgb(g.value)) >= ON_MIN_DISTANCE;
+                let text = contrast_ratio(rgb(g.value_on_text), on);
+                let readable = text >= TEXT_SECONDARY_MIN_CONTRAST;
+                // The accent itself is as far as it goes.
+                let whole = g.value_on == c.accent;
+                assert!((apart && readable) || whole, "{on:?} ({text}) in {settings:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_fills_of_blender_dark_are_blenders() {
+        let settings = dark(Look::scheme("blender"));
+        let g = resolve(&settings, &Environment::default()).colors.on_surface;
+        // Its default theme: numbers and toggles 54, menus 28, text fields 1d.
+        for (ours, theirs) in [(g.value, 0x54_u8), (g.action, 0x28), (g.entry, 0x1d)] {
+            assert!(ours.r.abs_diff(theirs) <= 4, "{ours:?} is not {theirs:#x}");
         }
     }
 

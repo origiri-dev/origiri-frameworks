@@ -6,7 +6,7 @@ import { CheckBox } from "@origiri/widgets/check_box.slint";
 export { Tokens }
 
 export component CheckBoxSpecimen inherits Window {
-    in property <string> text: "Show hidden files";
+    in property <string> name: "Show hidden files";
     in property <bool> checked;
     in property <bool> enabled: true;
 
@@ -20,7 +20,7 @@ export component CheckBoxSpecimen inherits Window {
             alignment: start;
 
             CheckBox {
-                text: root.text;
+                accessible-label: root.name;
                 checked: root.checked;
                 enabled: root.enabled;
             }

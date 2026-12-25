@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
-import { IconButton } from "icon_button.slint";
+import { ActionIconButton } from "action_icon_button.slint";
 
 // A dismissible strip for a failed save/load's error text -- ported from
 // origiri/qml/widgets/popups/IoErrorBanner.qml. Positioning (an anchored
@@ -77,7 +77,7 @@ export component IoErrorBanner inherits Rectangle {
         Rectangle {
             width: Tokens.target-min;
 
-            close-btn := IconButton {
+            close-btn := ActionIconButton {
                 size: Tokens.target-min;
                 icon-size: 12px;
                 y: round((parent.height - self.height) / 2 / 1px) * 1px;
@@ -85,8 +85,9 @@ export component IoErrorBanner inherits Rectangle {
                 icon-color: Tokens.destructive;
                 icon-hover-color: Tokens.text-on-destructive;
                 ground: Ground.background;
-                background: self.highlighted || self.pressed ? Tokens.on(Ground.background).destructive-soft : transparent;
-                accessible-label: "Dismiss error";
+                hover-fill: Tokens.on(Ground.background).destructive-soft;
+                pressed-fill: Tokens.on(Ground.background).destructive-soft;
+                text: "Dismiss error";
                 clicked => { root.dismissed(); }
             }
         }

@@ -273,6 +273,15 @@ mod tests {
             destructive_border: zero,
             success_soft: zero,
             success_border: zero,
+            value: zero,
+            value_hover: zero,
+            value_on: zero,
+            value_on_hover: zero,
+            value_on_pressed: zero,
+            value_on_text: zero,
+            action: zero,
+            action_hover: zero,
+            entry: zero,
         }
     }
 

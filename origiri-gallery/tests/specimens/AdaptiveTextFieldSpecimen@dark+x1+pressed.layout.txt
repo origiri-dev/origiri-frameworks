@@ -1,0 +1,10 @@
+VerticalLayout#1 VerticalLayout (0, 0) 280x60 layout=VerticalLayout
+AdaptiveTextField#1 AdaptiveTextField (16, 16) 248x28
+#1  (16, 16) 0x0
+AdaptiveTextField::touch TouchArea (16, 16) 248x28
+HorizontalLayout#1 HorizontalLayout (16, 16) 248x28 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (24, 16) 14x28 layout=VerticalLayout
+Icon#1 Icon (24, 23) 14x14 role=Image
+AdaptiveTextField::entry TextEntry (42, 16) 214x28
+#2  (42, 16) 0x0
+TextEntry::input TextInput (42, 16) 214x28 role=TextInput label="Filter" focused

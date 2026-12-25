@@ -2,6 +2,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Icon } from "@origiri-icons/icons.slint";
+import { ToolTip } from "tool_tip.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 
 export struct ToggleItem {
@@ -13,14 +14,18 @@ export struct ToggleItem {
 
 // Picks one value out of a few (a mode, a view, a setting): a segmented
 // control. Each segment is as wide as its label; the chosen one is raised
-// above the group. It picks a value, not the content shown: that is a
+// above the group. With `orientation: vertical` it is a column. `icon-only`
+// shows the icons alone (a strip of tools), the labels being their tooltips. It picks a value, not the content shown: that is a
 // `TabBar`.
 //
 // The value is the chosen item's id, so it binds both ways to the state it
 // picks (`selected-id <=> ...`); an id no item has leaves none chosen.
 export component ToggleGroup inherits NavigableFrame {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     in property <[ToggleItem]> items: [];
     in-out property <string> selected-id;
+    in property <bool> icon-only: false;
     callback selected(string);
 
     accessible-role: radio-group;
@@ -34,35 +39,38 @@ export component ToggleGroup inherits NavigableFrame {
         root.selected(id);
     }
 
-    property <length> pad: Tokens.spacing-small / 2 + Tokens.border-width;
-    height: Tokens.control-height;
-    // As wide as its segments; a narrower group elides the labels.
-    preferred-width: row.preferred-width;
+    // Leaves each segment the minimum target of the control's height.
+    property <length> pad: Tokens.spacing-small / 2;
+    property <bool> vertical: root.orientation == Orientation.vertical;
+    height: root.vertical ? segments.preferred-height : Tokens.control-height;
+    // As wide as its segments; a narrower group elides the labels. A column
+    // of icons is as wide as a row is high.
+    preferred-height: self.height;
+    preferred-width: root.vertical && root.icon-only ? Tokens.control-height : segments.preferred-width;
     min-width: 0px;
     max-width: self.preferred-width;
-    // A surface of its own, like a ButtonGroup.
-    background: Tokens.surface;
+    background: Tokens.on(root.ground).value;
     border-radius: Tokens.corner-radius-large;
     border-width: Tokens.border-width;
-    border-color: Tokens.on(Ground.surface).border;
+    border-color: Tokens.on(root.ground).border;
 
-    // Which segment is chosen and where: it reports itself (segments differ
-    // in width), and the raised segment slides there.
+    // Which segment is chosen and where along the group: it reports itself
+    // (segments differ in size), and the raised segment slides there.
     property <int> selected-index: -1;
-    property <length> selected-x;
-    property <length> selected-width;
+    property <length> selected-at;
+    property <length> selected-extent;
 
     if root.selected-index >= 0: raised := Raised {
-        x: root.selected-x;
-        y: root.pad;
-        width: root.selected-width;
-        height: parent.height - root.pad * 2;
+        x: root.vertical ? root.pad : root.selected-at;
+        y: root.vertical ? root.selected-at : root.pad;
+        width: root.vertical ? parent.width - root.pad * 2 : root.selected-extent;
+        height: root.vertical ? root.selected-extent : parent.height - root.pad * 2;
         // The group itself carries the outer border; keep the active pill
-        // borderless and tinted with the theme's `selected` surface token.
+        // borderless.
         border-width: 0px;
-        background: Tokens.on(Ground.surface).selected;
+        background: Tokens.on(root.ground).value-on;
 
-        animate x {
+        animate x, y {
             duration: Tokens.anim-short * 1ms;
             easing: cubic-bezier(0.2, 0.9, 0.3, 1.0);
         }
@@ -70,7 +78,7 @@ export component ToggleGroup inherits NavigableFrame {
     }
 
     // Positioned explicitly, so the segments' place is the group's own.
-    row := HorizontalLayout {
+    segments := GridLayout {
         x: 0px;
         y: 0px;
         width: parent.width;
@@ -78,13 +86,17 @@ export component ToggleGroup inherits NavigableFrame {
         padding: root.pad;
 
         for item[i] in root.items: item-btn := Wash {
-            ground: Ground.surface;
+            row: root.vertical ? i : 0;
+            col: root.vertical ? 0 : i;
+            ground: root.ground;
             highlighted: !self.chosen && item-touch.has-hover;
             // A narrow group elides the labels: keep each segment's content
             // inside it.
             clip: true;
             horizontal-stretch: 1;
             min-width: 0px;
+            // In a column, as high as a segment of a row.
+            height: Tokens.control-height - root.pad * 2;
             accessible-role: radio-button;
             accessible-label: item.label;
             accessible-checkable: true;
@@ -93,16 +105,18 @@ export component ToggleGroup inherits NavigableFrame {
 
             property <bool> chosen: item.id == root.selected-id;
             // Its place while chosen (one value, so one handler watches it).
-            property <{x: length, width: length}> place: self.chosen ? { x: self.x, width: self.width } : { x: -1px, width: 0px };
-            property <color> ink: self.chosen || item-touch.has-hover ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary;
+            property <{at: length, extent: length}> place: !self.chosen ? { at: -1px, extent: 0px }
+                : root.vertical ? { at: self.y, extent: self.height }
+                : { at: self.x, extent: self.width };
+            property <color> ink: self.chosen ? Tokens.on(root.ground).value-on-text : item-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary;
 
             // The chosen segment reports itself; the one that was chosen
             // clears the choice unless another has taken it.
             function report() {
                 if (self.chosen) {
                     root.selected-index = i;
-                    root.selected-x = self.place.x;
-                    root.selected-width = self.place.width;
+                    root.selected-at = self.place.at;
+                    root.selected-extent = self.place.extent;
                 } else if (root.selected-index == i) {
                     root.selected-index = -1;
                 }
@@ -114,25 +128,25 @@ export component ToggleGroup inherits NavigableFrame {
             // Directly in the segment, so it reports its content's width to
             // the group.
             HorizontalLayout {
-                padding-left: Tokens.spacing-medium;
-                padding-right: Tokens.spacing-medium;
+                padding-left: root.icon-only && root.vertical ? 0px : Tokens.spacing-medium;
+                padding-right: self.padding-left;
                 alignment: center;
                 spacing: Tokens.spacing-small;
 
                 if item.has-icon: Rectangle {
-                    width: 14px;
+                    width: root.icon-only ? 16px : 14px;
                     height: 100%;
 
                     Icon {
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         source: item.icon;
                         colorize: item-btn.ink;
-                        width: 14px;
-                        height: 14px;
+                        width: parent.width;
+                        height: parent.width;
                     }
                 }
 
-                Text {
+                if !root.icon-only: Text {
                     height: 100%;
                     max-width: self.preferred-width;
                     text: item.label;
@@ -152,6 +166,10 @@ export component ToggleGroup inherits NavigableFrame {
                     }
                 }
                 clicked => { root.select(item.id); }
+            }
+
+            if root.icon-only: Tooltip {
+                ToolTip { text: item.label; }
             }
         }
     }

@@ -1,0 +1,28 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+
+// The circle of a radio button: empty when off, with a dot of the accent when
+// on, at once: nothing in it moves or fades. The part that uses it says what
+// the pointer does to it.
+export component RadioFace inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
+    in property <bool> checked: false;
+    in property <bool> enabled: true;
+    in property <bool> hovered: false;
+
+    width: 18px;
+    height: 18px;
+    border-radius: self.height / 2;
+    border-width: Tokens.border-width;
+    border-color: !root.enabled ? Tokens.on(root.ground).border : root.checked ? Tokens.accent : (root.hovered ? Tokens.on(root.ground).border-hover : Tokens.on(root.ground).border);
+    background: !root.enabled ? transparent : root.hovered ? Tokens.on(root.ground).value-hover : Tokens.on(root.ground).value;
+
+    if root.checked: Rectangle {
+        width: 8px;
+        height: 8px;
+        x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        border-radius: self.height / 2;
+        background: root.enabled ? Tokens.accent : Tokens.on(Ground.background).text-disabled;
+    }
+}

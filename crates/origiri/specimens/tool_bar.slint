@@ -4,7 +4,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import { ToolBar } from "@origiri/widgets/tool_bar.slint";
 import { ToolBarSeparator } from "@origiri/widgets/tool_bar_separator.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { ActionButton } from "@origiri/widgets/action_button.slint";
 
 export { Tokens }
@@ -18,10 +18,10 @@ export component ToolBarSpecimen inherits Window {
         alignment: start;
 
         ToolBar {
-            IconButton { icon: TablerIcons.file; accessible-label: "New file"; }
-            IconButton { icon: TablerIcons.folder; accessible-label: "Open folder"; }
+            ActionIconButton { icon: TablerIcons.file; text: "New file"; }
+            ActionIconButton { icon: TablerIcons.folder; text: "Open folder"; }
             ToolBarSeparator { }
-            IconButton { icon: TablerIcons.search; accessible-label: "Search"; }
+            ActionIconButton { icon: TablerIcons.search; text: "Search"; }
         }
     }
 }

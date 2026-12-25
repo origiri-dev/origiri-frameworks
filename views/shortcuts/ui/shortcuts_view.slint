@@ -1,19 +1,18 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import {
     ActionButton,
+    ActionIconButton,
     Badge,
     ButtonEmphasis,
-    CheckBox,
     DropdownButton,
-    IconButton,
     KeyCombo,
     KeyRecorder,
+    LabeledCheckBox,
     PopoverButton,
     Raised,
     SearchField,
     Separator,
     TextField,
-    ToggleButton,
     ToggleGroup,
 } from "@origiri/widgets.slint";
 import { KeyboardKey, KeyboardView } from "@origiri-keyboard/keyboard_view.slint";
@@ -257,12 +256,12 @@ export component ShortcutsView inherits Rectangle {
 
             if root.search-key-tokens.length > 0: VerticalLayout {
                 alignment: center;
-                IconButton {
+                ActionIconButton {
                     ground: Ground.surface;
                     size: Tokens.target-min;
                     icon: TablerIcons.x;
                     icon-size: 14px;
-                    accessible-label: "Clear key filter";
+                    text: "Clear key filter";
                     clicked => { root.search-key-cleared(); }
                 }
             }
@@ -287,7 +286,8 @@ export component ShortcutsView inherits Rectangle {
                         spacing: 2px;
                         alignment: start;
 
-                        CheckBox {
+                        LabeledCheckBox {
+                            ground: Ground.raised;
                             text: "Modified";
                             checked <=> root.filter-modified;
                             toggled(c) => {
@@ -295,7 +295,8 @@ export component ShortcutsView inherits Rectangle {
                             }
                         }
 
-                        CheckBox {
+                        LabeledCheckBox {
+                            ground: Ground.raised;
                             text: "Unbound";
                             checked <=> root.filter-unbound;
                             toggled(c) => {
@@ -309,7 +310,8 @@ export component ShortcutsView inherits Rectangle {
                         spacing: 2px;
                         alignment: start;
 
-                        CheckBox {
+                        LabeledCheckBox {
+                            ground: Ground.raised;
                             text: "Conflicts";
                             checked <=> root.filter-conflicts;
                             toggled(c) => {
@@ -339,7 +341,8 @@ export component ShortcutsView inherits Rectangle {
                         for cat[idx] in root.category-options: VerticalLayout {
                             if Math.mod(idx, 2) == 0: VerticalLayout {
                                 padding-bottom: 2px;
-                                CheckBox {
+                                LabeledCheckBox {
+                                    ground: Ground.raised;
                                     width: 100%;
                                     text: cat.label;
                                     checked: cat.selected;
@@ -357,7 +360,8 @@ export component ShortcutsView inherits Rectangle {
                         for cat[idx] in root.category-options: VerticalLayout {
                             if Math.mod(idx, 2) == 1: VerticalLayout {
                                 padding-bottom: 2px;
-                                CheckBox {
+                                LabeledCheckBox {
+                                    ground: Ground.raised;
                                     width: 100%;
                                     text: cat.label;
                                     checked: cat.selected;
@@ -430,19 +434,19 @@ export component ShortcutsView inherits Rectangle {
                     vertical-alignment: center;
                 }
 
-                ToggleButton {
+                LabeledCheckBox {
                     text: "Ctrl";
                     checked <=> root.mod-ctrl;
                     toggled(v) => { root.keyboard-modifiers-changed(v, root.mod-shift, root.mod-alt); }
                 }
 
-                ToggleButton {
+                LabeledCheckBox {
                     text: "Shift";
                     checked <=> root.mod-shift;
                     toggled(v) => { root.keyboard-modifiers-changed(root.mod-ctrl, v, root.mod-alt); }
                 }
 
-                ToggleButton {
+                LabeledCheckBox {
                     text: "Alt";
                     checked <=> root.mod-alt;
                     toggled(v) => { root.keyboard-modifiers-changed(root.mod-ctrl, root.mod-shift, v); }
@@ -616,12 +620,12 @@ export component ShortcutsView inherits Rectangle {
 
                                                 VerticalLayout {
                                                     alignment: center;
-                                                    IconButton {
+                                                    ActionIconButton {
                                                         ground: Ground.surface;
                                                         size: Tokens.target-min;
                                                         icon: TablerIcons.x;
                                                         icon-size: 11px;
-                                                        accessible-label: "Remove shortcut " + b.label;
+                                                        text: "Remove shortcut " + b.label;
                                                         clicked => { root.remove-binding(row.id, bi); }
                                                     }
                                                 }
@@ -640,12 +644,12 @@ export component ShortcutsView inherits Rectangle {
 
                                     if row.id != root.capturing-action-id: VerticalLayout {
                                         alignment: center;
-                                        IconButton {
+                                        ActionIconButton {
                                             ground: Ground.surface;
                                             size: Tokens.target-min;
                                             icon: TablerIcons.plus;
                                             icon-size: 14px;
-                                            accessible-label: "Add shortcut for " + row.label;
+                                            text: "Add shortcut for " + row.label;
                                             clicked => {
                                                 root.capture-live-hint = "";
                                                 root.capture-mod-ctrl = false;
@@ -659,12 +663,12 @@ export component ShortcutsView inherits Rectangle {
 
                                     if row.is-modified: VerticalLayout {
                                         alignment: center;
-                                        IconButton {
+                                        ActionIconButton {
                                             ground: Ground.surface;
                                             size: Tokens.target-min;
                                             icon: TablerIcons.arrow-back-up;
                                             icon-size: 14px;
-                                            accessible-label: "Reset " + row.label;
+                                            text: "Reset " + row.label;
                                             clicked => { root.reset-action(row.id); }
                                         }
                                     }
@@ -903,7 +907,7 @@ export component ShortcutsView inherits Rectangle {
                             }
                         }
 
-                        ToggleButton {
+                        LabeledCheckBox {
                             text: "Ctrl";
                             checked <=> root.capture-mod-ctrl;
                             toggled(c) => {
@@ -911,7 +915,7 @@ export component ShortcutsView inherits Rectangle {
                                 capture-scope.focus();
                             }
                         }
-                        ToggleButton {
+                        LabeledCheckBox {
                             text: "Shift";
                             checked <=> root.capture-mod-shift;
                             toggled(c) => {
@@ -919,7 +923,7 @@ export component ShortcutsView inherits Rectangle {
                                 capture-scope.focus();
                             }
                         }
-                        ToggleButton {
+                        LabeledCheckBox {
                             text: "Alt";
                             checked <=> root.capture-mod-alt;
                             toggled(c) => {
@@ -927,7 +931,7 @@ export component ShortcutsView inherits Rectangle {
                                 capture-scope.focus();
                             }
                         }
-                        ToggleButton {
+                        LabeledCheckBox {
                             text: "Super";
                             checked <=> root.capture-mod-meta;
                             toggled(c) => {

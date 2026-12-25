@@ -12,17 +12,17 @@ import { Tokens } from "@origiri/tokens.slint";
 //   Bar {
 //       BarStart { ActionButton { text: "New"; } }
 //       BarCenter { Text { text: "Title"; } }
-//       BarEnd { IconButton { ... } }
+//       BarEnd { ActionIconButton { ... } }
 //   }
 //
-// Slots do not add vertical padding by default so 32px controls fit cleanly;
+// Slots do not add vertical padding by default so controls fit cleanly;
 // callers wrap smaller fixed-height children in `VerticalLayout { alignment: center; }`
 // to center them vertically within the bar.
 //
 // For a multi-row bar, stack Bars in a VerticalLayout (the old
 // MultiRowBar.qml did no more than that).
 export component Bar inherits Rectangle {
-    height: 32px;
+    height: Tokens.control-height;
 
     @children
 }

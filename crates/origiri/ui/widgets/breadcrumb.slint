@@ -8,8 +8,7 @@ import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 // expression language has no string-splitting primitives at all, so
 // this takes pre-computed segments instead, matching this whole
 // codebase's established "Rust flattens, Slint renders" pattern
-// (`origiri_slint::layout`/`view_types.rs`/`picker.slint`'s
-// `PickerRow`) rather than reimplementing path-splitting logic here.
+// (`origiri_slint::layout`/`view_types.rs`) rather than reimplementing path-splitting logic here.
 export struct BreadcrumbSegment {
     label: string,
     path: string,

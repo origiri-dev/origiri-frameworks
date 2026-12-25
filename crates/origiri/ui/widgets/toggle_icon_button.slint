@@ -1,0 +1,68 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon } from "@origiri-icons/icons.slint";
+import { PressableWash } from "@origiri/assembly/pressable_wash.slint";
+import { ToolTip } from "tool_tip.slint";
+
+// Turns something on and off where there is room for an icon only: a layer's
+// lock, a side bar. An icon alone does not show that it is a state and not
+// an action, so give it one that does: a thing rather than a deed, or one
+// that changes with the state (an open and a closed lock). Otherwise it is a
+// `LabeledCheckBox`. `text` (its tooltip and its name for assistive
+// technology) names what is on.
+//
+// It does not change `checked` itself: what it shows lives in the owner's
+// data, which `toggled` asks to change.
+//
+// On, it is filled like any toggle that is on; off, it is borderless on its `ground`.  `size` is its square (see `ActionIconButton`).
+export component ToggleIconButton {
+    in property <Ground> ground: Ground.background;
+    in property <image> icon;
+    // What is on while it is checked.
+    in property <string> text;
+    in property <bool> checked <=> frame.selected;
+    in property <bool> enabled: true;
+    in property <length> size: Tokens.control-height;
+    in property <length> icon-size: 16px;
+    // Asks for the other state.
+    callback toggled(bool);
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { frame.activate(); }
+    forward-focus: frame;
+
+    width: root.size;
+    height: root.size;
+
+    frame := PressableWash {
+        accessible-role: none;
+        ground: root.ground;
+        enabled: root.enabled;
+        clicked => { root.toggled(!root.checked); }
+        background: root.checked && root.enabled
+            ? (self.pressed ? Tokens.on(root.ground).value-on-pressed : self.highlighted ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
+            : root.checked ? Tokens.on(root.ground).selected
+            : self.pressed ? Tokens.on(root.ground).pressed
+            : self.highlighted ? Tokens.on(root.ground).hover
+            : transparent;
+
+        glyph := Icon {
+            source: root.icon;
+            colorize: !root.enabled ? Tokens.on(root.ground).text-disabled
+                : root.checked ? Tokens.on(root.ground).value-on-text
+                : frame.highlighted ? Tokens.text-primary
+                : Tokens.on(root.ground).text-secondary;
+            width: root.icon-size;
+            height: root.icon-size;
+            x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        }
+
+        if root.text != "": Tooltip {
+            ToolTip { text: root.text; }
+        }
+    }
+}

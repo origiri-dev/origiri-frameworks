@@ -1,0 +1,10 @@
+VerticalLayout#1 VerticalLayout (0, 0) 160x96 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 128x28 layout=HorizontalLayout
+AdaptiveActionButton#1 AdaptiveActionButton (16, 16) 28x28 role=Button label="New layer"
+AdaptiveActionButton::frame PressableFace (16, 16) 28x28
+PressableFace::press Pressable (16, 16) 28x28
+Pressable::touch TouchArea (16, 16) 28x28
+AdaptiveActionButton::glyph Icon (22, 22) 16x16 role=Image
+#1  (16, 16) 0x0
+#2  (16, 16) 28x28
+#3  (16, 16) 0x0

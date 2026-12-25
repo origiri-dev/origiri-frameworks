@@ -1,6 +1,7 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
+import { ToggleIconButton } from "@origiri/widgets/toggle_icon_button.slint";
 import { ActionButton } from "@origiri/widgets/action_button.slint";
 import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
 import { DropdownButton } from "@origiri/widgets/dropdown_button.slint";
@@ -116,9 +117,9 @@ export component FilePickerView inherits Rectangle {
 
                     VerticalLayout {
                         alignment: center;
-                        IconButton {
+                        ActionIconButton {
                             icon: TablerIcons.arrow-left;
-                            accessible-label: "Back";
+                            text: "Back";
                             enabled: root.can-back;
                             ground: Ground.surface;
                             clicked => { root.back(); }
@@ -126,9 +127,9 @@ export component FilePickerView inherits Rectangle {
                     }
                     VerticalLayout {
                         alignment: center;
-                        IconButton {
+                        ActionIconButton {
                             icon: TablerIcons.arrow-right;
-                            accessible-label: "Forward";
+                            text: "Forward";
                             enabled: root.can-forward;
                             ground: Ground.surface;
                             clicked => { root.forward(); }
@@ -136,9 +137,9 @@ export component FilePickerView inherits Rectangle {
                     }
                     VerticalLayout {
                         alignment: center;
-                        IconButton {
+                        ActionIconButton {
                             icon: TablerIcons.arrow-up;
-                            accessible-label: "Up";
+                            text: "Up";
                             enabled: root.can-up;
                             ground: Ground.surface;
                             clicked => { root.up(); }
@@ -162,10 +163,10 @@ export component FilePickerView inherits Rectangle {
                     }
                     VerticalLayout {
                         alignment: center;
-                        IconButton {
+                        ActionIconButton {
                             icon: TablerIcons.folder-plus;
-                            accessible-label: "New folder";
-                            selected: root.creating-folder;
+                            text: "New folder";
+                            open: root.creating-folder;
                             ground: Ground.surface;
                             clicked => {
                                 root.creating-folder = !root.creating-folder;
@@ -177,31 +178,31 @@ export component FilePickerView inherits Rectangle {
                     }
                     VerticalLayout {
                         alignment: center;
-                        IconButton {
+                        ActionIconButton {
                             icon: TablerIcons.refresh;
-                            accessible-label: "Refresh";
+                            text: "Refresh";
                             ground: Ground.surface;
                             clicked => { root.refresh(); }
                         }
                     }
                     VerticalLayout {
                         alignment: center;
-                        IconButton {
+                        ToggleIconButton {
                             icon: root.show-hidden ? TablerIcons.eye : TablerIcons.eye-off;
-                            accessible-label: "Show hidden files";
-                            selected: root.show-hidden;
+                            text: "Show hidden files";
+                            checked: root.show-hidden;
                             ground: Ground.surface;
-                            clicked => { root.show-hidden-toggled(!root.show-hidden); }
+                            toggled => { root.show-hidden-toggled(!root.show-hidden); }
                         }
                     }
                     VerticalLayout {
                         alignment: center;
-                        IconButton {
+                        ToggleIconButton {
                             icon: TablerIcons.layout-sidebar;
-                            accessible-label: "Places sidebar";
-                            selected: root.show-places;
+                            text: "Places sidebar";
+                            checked: root.show-places;
                             ground: Ground.surface;
-                            clicked => { root.show-places = !root.show-places; }
+                            toggled => { root.show-places = !root.show-places; }
                         }
                     }
                 }

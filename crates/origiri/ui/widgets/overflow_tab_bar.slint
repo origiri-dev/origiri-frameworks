@@ -141,13 +141,15 @@ export component OverflowTabBar inherits NavigableFrame {
         accessible-role: button;
         accessible-label: "More tabs";
         accessible-expandable: true;
+        accessible-expanded: more-popup.is-open;
+        open: more-popup.is-open;
         accessible-action-default => { more-popup.show(); }
 
         Icon {
             x: round(((parent.width - self.width) / 2) / 1px) * 1px;
             y: round(((parent.height - self.height) / 2) / 1px) * 1px;
             source: TablerIcons.dots;
-            colorize: root.current-in-overflow || more-touch.has-hover
+            colorize: root.current-in-overflow || more-touch.has-hover || more-btn.open
                 ? Tokens.text-primary
                 : Tokens.on(root.ground).text-secondary;
             width: Tokens.mark-size;
@@ -195,7 +197,8 @@ export component OverflowTabBar inherits NavigableFrame {
 
                         Icon {
                             source: TablerIcons.check;
-                            colorize: i == root.current-index ? Tokens.accent : transparent;
+                            visible: i == root.current-index;
+                            colorize: Tokens.accent;
                             x: Tokens.spacing-medium;
                             y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                             width: Tokens.mark-size;

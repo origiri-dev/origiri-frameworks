@@ -1,7 +1,7 @@
 import { ListView } from "std-widgets.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 import { PressableWash } from "@origiri/assembly/pressable_wash.slint";
 import { Separator } from "@origiri/paint/separator.slint";
@@ -119,12 +119,12 @@ export component ExplorerPlacesView inherits Rectangle {
 
                             if place.can-remove: VerticalLayout {
                                 alignment: center;
-                                IconButton {
+                                ActionIconButton {
                                     icon: TablerIcons.x;
                                     size: Tokens.target-min;
                                     icon-size: 14px;
                                     icon-hover-color: Tokens.destructive;
-                                    accessible-label: "Remove bookmark " + place.name;
+                                    text: "Remove bookmark " + place.name;
                                     ground: Ground.surface;
                                     clicked => { root.remove-bookmark(place.path); }
                                 }

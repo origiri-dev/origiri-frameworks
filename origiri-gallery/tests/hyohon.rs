@@ -158,7 +158,8 @@ const ALWAYS_ANIMATED: &[&str] = &[
 fn slot_widths() -> Vec<Only<Size>> {
     const SHRINKING: &[&str] = &[
         "ActionButton",
-        "ButtonGroup",
+        "AdaptiveActionGroup",
+        "ColorGrid",
         "ColorSwatchRow",
         "CheckCard",
         "Slider",
@@ -208,7 +209,7 @@ fn thick_borders() -> Vec<Only<ThickBorders>> {
         "ProgressBar",
         "ToggleGroup",
         "ToggleSwitch",
-        "ButtonGroup",
+        "AdaptiveActionGroup",
         "ValueSlider",
         "NumberInput",
     ];
@@ -225,7 +226,7 @@ fn containment() -> observe::Contained {
             "ToolBar",
             8.0,
             4.0,
-            ["ActionButton", "IconButton", "ToolBarSeparator", "Text"],
+            ["ActionButton", "ActionIconButton", "ToolBarSeparator", "Text"],
         )
 }
 
@@ -297,10 +298,14 @@ fn behavior_keys() -> Vec<Only<Keys>> {
             ],
             Keys::new("keys-right", [Tab, RightArrow]),
         ),
-        // Down moves a whole laid-out row (seven swatches here), and to the
+        // Down moves a whole laid-out row (eight cells, seven swatches here), and to the
         // next tab of a column.
         Only::specimens(
-            ["ColorSwatchRowSpecimen", "VerticalTabBarSpecimen"],
+            [
+                "ColorGridSpecimen",
+                "ColorSwatchRowSpecimen",
+                "VerticalTabBarSpecimen",
+            ],
             Keys::new("keys-down", [Tab, DownArrow]),
         ),
     ]
@@ -325,7 +330,8 @@ fn centering() -> observe::Centered {
                 "FloatingWindow::close-btn",
             ],
         )
-        .within("IconButton", ["IconButton::glyph"])
+        .within("ActionIconButton", ["ActionIconButton::glyph"])
+        .within("ToggleIconButton", ["ToggleIconButton::glyph"])
         // Banners stay centered when the message wraps (long-text edge case).
         .within("IoErrorBanner", ["IoErrorBanner::label"])
         .within_inset(
@@ -351,9 +357,10 @@ fn centering() -> observe::Centered {
             ["NumberInput::step-down-text", "NumberInput::step-up-text"],
         )
         .within("CheckBox", ["CheckBox::box"])
+        .within("LabeledCheckBox", ["LabeledCheckBox::box"])
         .within("RadioButton", ["RadioButton::circle"])
         .within_inset("Chip::frame", 1.0, ["Chip::label"])
-        .within("SearchField", ["SearchField::input"])
+        .within("SearchField", ["TextEntry::input"])
         .within_inset("SearchField", 1.0, ["SearchField::search-icon"])
         .within("CheckCard", ["CheckCard::text-col"])
         .within_inset(
@@ -395,12 +402,12 @@ fn specimens() {
                 .axis(Scale::of([1.0, 1.25, 1.5, 2.0])),
         )
         // A segmented control holds a handful of options by contract (see
-        // the ButtonGroup docs): thirty segments cannot fit any row.
+        // the AdaptiveActionGroup docs): thirty segments cannot fit any row.
         // A column of tabs is as tall as its tabs (a row cannot elide like a
         // title): a shorter space scrolls it in its parent.
         .edge_cases(
             EdgeCases::default()
-                .unsupported("ButtonGroup", "items=x10")
+                .unsupported("AdaptiveActionGroup", "items=x10")
                 .unsupported("VerticalTabBar", "tabs=x10"),
         )
         .probes(Interaction::all())

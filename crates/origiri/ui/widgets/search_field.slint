@@ -1,25 +1,26 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
-import { IconButton } from "icon_button.slint";
+import { ActionIconButton } from "action_icon_button.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
+import { TextEntry } from "@origiri/assembly/text_entry.slint";
 
 // SearchField: unified search and filter input with search icon, clear button,
 // placeholder text, and focus styling.
 export component SearchField inherits FieldFace {
-    in-out property <string> text <=> input.text;
+    in-out property <string> text <=> entry.text;
     in property <string> placeholder-text: "Search...";
-    out property <bool> has-focus: input.has-focus;
+    out property <bool> has-focus: entry.has-focus;
 
     callback accepted(string);
     callback edited(string);
     callback cleared();
     // Keys the text does not take (Up / Down, Return): for a list it filters.
-    callback key-pressed <=> input.key-pressed;
+    callback key-pressed <=> entry.key-pressed;
 
-    forward-focus: input;
+    forward-focus: entry;
 
     public function select-all() {
-        input.select-all();
+        entry.select-all();
     }
 
     public function clear() {
@@ -29,72 +30,51 @@ export component SearchField inherits FieldFace {
     }
 
     height: Tokens.control-height;
-    focused: input.has-focus;
+    focused: entry.has-focus;
     hovered: touch.has-hover;
 
     touch := TouchArea {
         enabled: root.enabled;
         mouse-cursor: MouseCursor.text;
-        clicked => { input.focus(); }
-    }
+        clicked => { entry.focus(); }
 
-    HorizontalLayout {
-        padding-left: Tokens.spacing-medium;
-        padding-right: Tokens.spacing-small;
-        spacing: Tokens.spacing-small;
+        HorizontalLayout {
+            padding-left: Tokens.spacing-medium;
+            padding-right: Tokens.spacing-small;
+            spacing: Tokens.spacing-small;
 
-        // Search icon
-        Rectangle {
-            width: 16px;
-            search-icon := Icon {
-                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                width: 14px;
-                height: 14px;
-                source: TablerIcons.search;
-                colorize: input.has-focus ? Tokens.accent : (root.enabled ? Tokens.on(Ground.surface).text-secondary : Tokens.on(Ground.surface).text-disabled);
+            // Search icon
+            Rectangle {
+                width: 16px;
+                search-icon := Icon {
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    width: 14px;
+                    height: 14px;
+                    source: TablerIcons.search;
+                    colorize: entry.has-focus ? Tokens.accent : (root.enabled ? Tokens.on(Ground.surface).text-secondary : Tokens.on(Ground.surface).text-disabled);
+                }
+            }
+
+            entry := TextEntry {
+                placeholder-text: root.placeholder-text;
+                enabled: root.enabled;
+                accepted(text) => { root.accepted(text); }
+                edited(text) => { root.edited(text); }
+            }
+
+            // Clear button
+            if root.text != "" && root.enabled: VerticalLayout {
+                alignment: center;
+                clear-btn := ActionIconButton {
+                    size: Tokens.target-min;
+                    icon-size: 12px;
+                    ground: Ground.surface;
+                    icon: TablerIcons.x;
+                    border-radius: self.height / 2;
+                    text: "Clear search";
+                    clicked => { root.clear(); }
+                }
             }
         }
-
-        // Text input field
-        input := TextInput {
-            horizontal-stretch: 1;
-            // Shrinks with the field instead of growing past it; the text
-            // scrolls to keep the cursor in view.
-            min-width: 0px;
-            accessible-label: root.placeholder-text;
-            enabled: root.enabled;
-            color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.surface).text-disabled;
-            font-size: Tokens.font-size-normal;
-            vertical-alignment: center;
-            single-line: true;
-            accepted => { root.accepted(self.text); }
-            edited => { root.edited(self.text); }
-        }
-
-        // Clear button
-        if root.text != "" && root.enabled: VerticalLayout {
-            alignment: center;
-            clear-btn := IconButton {
-                size: Tokens.target-min;
-                icon-size: 12px;
-                ground: Ground.surface;
-                icon: TablerIcons.x;
-                border-radius: self.height / 2;
-                accessible-label: "Clear search";
-                clicked => { root.clear(); }
-            }
-        }
-    }
-
-    if root.text == "" && root.placeholder-text != "" && !input.has-focus: Text {
-        // Where the input starts: the padding, the icon's slot, the spacing.
-        x: Tokens.spacing-medium + 16px + Tokens.spacing-small;
-        width: parent.width - self.x - Tokens.spacing-small;
-        height: 100%;
-        text: root.placeholder-text;
-        color: Tokens.on(Ground.surface).text-disabled;
-        font-size: Tokens.font-size-normal;
-        vertical-alignment: center;
-        overflow: elide;
     }
 }

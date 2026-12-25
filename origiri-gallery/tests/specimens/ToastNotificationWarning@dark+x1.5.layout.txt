@@ -6,8 +6,10 @@ ToastNotification::banner Raised (16, 16) 200x40
 ToastNotification::layout HorizontalLayout (16, 16) 200x40 layout=HorizontalLayout
 ToastNotification::label Text (32, 17) 144x38 role=Text label="Disk almost full"
 VerticalLayout#2 VerticalLayout (184, 17) 24x38 layout=VerticalLayout
-ToastNotification::close-btn IconButton (184, 24) 24x24 role=Button label="Dismiss notification"
+ToastNotification::close-btn ActionIconButton (184, 24) 24x24 role=Button label="Dismiss notification"
+ActionIconButton::frame PressableWash (184, 24) 24x24
 PressableWash::press Pressable (184, 24) 24x24
 Pressable::touch TouchArea (184, 24) 24x24
-IconButton::glyph Icon (190, 30) 12x12 role=Image
-#2  (184, 24) 0x0
+ActionIconButton::glyph Icon (190, 30) 12x12 role=Image
+#2  (184, 24) 24x24
+#3  (184, 24) 0x0

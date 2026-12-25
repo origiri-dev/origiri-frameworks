@@ -1,6 +1,7 @@
 // Specimens for ToggleGroup (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
 import { ToggleGroup, ToggleItem } from "@origiri/widgets/toggle_group.slint";
 
 export { Tokens }
@@ -32,4 +33,29 @@ export component ToggleGroupSpecimen inherits Window {
 
 export component ToggleGroupLastSelected inherits ToggleGroupSpecimen {
     selected-id: "c";
+}
+
+// A strip of tools: a column of icons, the labels in tooltips.
+export component ToggleGroupTools inherits Window {
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            ToggleGroup {
+                orientation: Orientation.vertical;
+                icon-only: true;
+                items: [
+                    { id: "pen", label: "Pen", icon: TablerIcons.pencil, has-icon: true },
+                    { id: "brush", label: "Brush", icon: TablerIcons.brush, has-icon: true },
+                    { id: "eraser", label: "Eraser", icon: TablerIcons.eraser, has-icon: true },
+                ];
+                selected-id: "brush";
+            }
+        }
+    }
 }

@@ -1,27 +1,27 @@
-VerticalLayout#1 VerticalLayout (0, 0) 400x64 layout=VerticalLayout
-AdaptiveToggleGroup#1 AdaptiveToggleGroup (16, 16) 368x32
-#1  (200, 32) 0x0
-#2  (200, 32) 0x0
-#3  (200, 32) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 400x60 layout=VerticalLayout
+AdaptiveToggleGroup#1 AdaptiveToggleGroup (16, 16) 368x28
+#1  (200, 30) 0x0
+#2  (200, 30) 0x0
+#3  (200, 30) 0x0
 #4  (16, 16) 0x0
-AdaptiveToggleGroup::toggle ToggleGroup (16, 16) 183x32 role=RadioGroup
-NavigableFrame::nav Navigable (16, 16) 183x32
-ToggleGroup::raised Raised (19, 19) 57x26
-ToggleGroup::row HorizontalLayout (16, 16) 183x32 layout=HorizontalLayout
-ToggleGroup::item-btn Wash (19, 19) 57x26 role=RadioButton label="Alpha"
-#5  (19, 19) 57x26
-HorizontalLayout#1 HorizontalLayout (19, 19) 57x26 layout=HorizontalLayout
-Text#1 Text (27, 19) 41x26 role=Text label="Alpha"
-ToggleGroup::item-touch TouchArea (19, 19) 57x26
-ToggleGroup::item-btn Wash (76, 19) 48x26 role=RadioButton label="Beta"
-#6  (76, 19) 48x26
-HorizontalLayout#2 HorizontalLayout (76, 19) 48x26 layout=HorizontalLayout
-Text#2 Text (84, 19) 32x26 role=Text label="Beta"
-ToggleGroup::item-touch TouchArea (76, 19) 48x26
-ToggleGroup::item-btn Wash (124, 19) 72x26 role=RadioButton label="Gamma"
-#7  (124, 19) 72x26
-HorizontalLayout#3 HorizontalLayout (124, 19) 72x26 layout=HorizontalLayout
-Text#3 Text (132, 19) 56x26 role=Text label="Gamma"
-ToggleGroup::item-touch TouchArea (124, 19) 72x26
+AdaptiveToggleGroup::toggle ToggleGroup (16, 16) 181x28 role=RadioGroup
+NavigableFrame::nav Navigable (16, 16) 181x28
+ToggleGroup::raised Raised (18, 18) 57x24
+ToggleGroup::segments GridLayout (16, 16) 181x28 layout=GridLayout
+ToggleGroup::item-btn Wash (18, 18) 57x24 role=RadioButton label="Alpha"
+#5  (18, 18) 57x24
+HorizontalLayout#1 HorizontalLayout (18, 18) 57x24 layout=HorizontalLayout
+Text#1 Text (26, 18) 41x24 role=Text label="Alpha"
+ToggleGroup::item-touch TouchArea (18, 18) 57x24
+ToggleGroup::item-btn Wash (75, 18) 48x24 role=RadioButton label="Beta"
+#6  (75, 18) 48x24
+HorizontalLayout#2 HorizontalLayout (75, 18) 48x24 layout=HorizontalLayout
+Text#2 Text (83, 18) 32x24 role=Text label="Beta"
+ToggleGroup::item-touch TouchArea (75, 18) 48x24
+ToggleGroup::item-btn Wash (123, 18) 72x24 role=RadioButton label="Gamma"
+#7  (123, 18) 72x24
+HorizontalLayout#3 HorizontalLayout (123, 18) 72x24 layout=HorizontalLayout
+Text#3 Text (131, 18) 56x24 role=Text label="Gamma"
+ToggleGroup::item-touch TouchArea (123, 18) 72x24
 #8  (16, 16) 0x0
 focus order: NavigableFrame::nav

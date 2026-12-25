@@ -5,12 +5,17 @@ import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import { MenuButton } from "@origiri/widgets/menu_button.slint";
 
+import { MenuItemKind } from "@origiri/paint/menu_lead.slint";
+
 export { Tokens }
 
 export component MenuButtonSpecimen inherits Window {
     in property <image> menu-icon: TablerIcons.menu-2;
     in property <string> label: "Menu";
 
+    // Room for the tooltip.
+    preferred-width: 160px;
+    preferred-height: 96px;
     background: Tokens.background;
 
     VerticalLayout {
@@ -22,12 +27,12 @@ export component MenuButtonSpecimen inherits Window {
 
             MenuButton {
                 icon: root.menu-icon;
-                accessible-label: root.label;
+                text: root.label;
                 items: [
-                    { kind: "item", label: "New file", enabled: true },
-                    { kind: "item", label: "Open...", enabled: true },
-                    { kind: "separator" },
-                    { kind: "item", label: "Quit", enabled: true },
+                    { label: "New file", enabled: true },
+                    { label: "Open...", enabled: true },
+                    { kind: MenuItemKind.separator },
+                    { label: "Quit", enabled: true },
                 ];
             }
         }

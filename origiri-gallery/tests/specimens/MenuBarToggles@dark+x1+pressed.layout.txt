@@ -1,0 +1,66 @@
+VerticalLayout#1 VerticalLayout (0, 0) 480x220 layout=VerticalLayout
+MenuBar#1 MenuBar (16, 16) 448x24 role=TabList
+TouchArea#1 TouchArea (-49984, -49984) 100000x100000
+MenuBar::strip Rectangle (16, 16) 448x24
+#1  (16, 16) 448x24
+#2  (16, 16) 0x0
+MenuBar::row HorizontalLayout (16, 16) 448x24 layout=HorizontalLayout
+#3  (16, 16) 0x0
+MenuBar::btn Wash (16, 16) 41x24 role=Button label="View"
+MenuButtonFace#1 MenuButtonFace (16, 16) 41x24
+Text#1 Text (22, 16) 29x24 role=Text label="View"
+MenuBar::touch TouchArea (16, 16) 41x24 pressed
+MenuBar::fs KeyFocusScope (16, 16) 448x24 focused
+#4  (16, 16) 0x0
+MenuBar::popover Rectangle (16, 42) 160x121
+MenuBar::pfs KeyFocusScope (16, 42) 160x121
+#5  (16, 42) 0x0
+#6  (16, 42) 0x0
+MenuBar::col0 MenuColumn (16, 42) 160x121 role=List
+#7  (16, 42) 0x0
+MenuColumn::flick Flickable (16, 42) 160x121
+#8  (16, 42) 160x121
+MenuColumn::entries VerticalLayout (16, 42) 160x121 layout=VerticalLayout
+#9  (20, 46) 0x0
+MenuColumn::row Rectangle (20, 46) 152x26
+Wash#1 Wash (20, 46) 152x26 role=ListItem label="Undo"
+MenuColumn::entry-touch TouchArea (20, 46) 152x26
+MenuLead#1 MenuLead (28, 50) 18x18
+Icon#1 Icon (29, 51) 16x16 role=Image
+#10  (20, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 46) 152x26 layout=HorizontalLayout
+Text#2 Text (54, 46) 110x26 role=Text label="Undo"
+#11  (20, 72) 0x0
+MenuColumn::row Rectangle (20, 72) 152x26
+Wash#2 Wash (20, 72) 152x26 role=ListItem label="Fit"
+MenuColumn::entry-touch TouchArea (20, 72) 152x26
+MenuLead#2 MenuLead (28, 76) 18x18
+#12  (20, 72) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 72) 152x26 layout=HorizontalLayout
+Text#3 Text (54, 72) 110x26 role=Text label="Fit"
+#13  (20, 98) 0x0
+MenuColumn::row Rectangle (20, 98) 152x9
+Separator#1 Separator (20, 102) 152x1
+#14  (20, 98) 0x0
+#15  (20, 107) 0x0
+MenuColumn::row Rectangle (20, 107) 152x26
+Wash#3 Wash (20, 107) 152x26 role=ListItem label="Grid"
+MenuColumn::entry-touch TouchArea (20, 107) 152x26
+MenuLead#3 MenuLead (28, 111) 18x18
+CheckFace#1 CheckFace (28, 111) 18x18
+CheckMark#1 CheckMark (28, 111) 18x18
+#16  (20, 107) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 107) 152x26 layout=HorizontalLayout
+Text#4 Text (54, 107) 110x26 role=Text label="Grid"
+#17  (20, 133) 0x0
+MenuColumn::row Rectangle (20, 133) 152x26
+Wash#4 Wash (20, 133) 152x26 role=ListItem label="Flip"
+MenuColumn::entry-touch TouchArea (20, 133) 152x26
+MenuLead#4 MenuLead (28, 137) 18x18
+CheckFace#2 CheckFace (28, 137) 18x18
+#18  (20, 133) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 133) 152x26 layout=HorizontalLayout
+Text#5 Text (54, 133) 110x26 role=Text label="Flip"
+#19  (16, 42) 0x0
+#20  (16, 42) 0x0
+#21  (16, 42) 0x0

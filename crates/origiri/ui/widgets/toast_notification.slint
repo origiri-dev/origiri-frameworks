@@ -1,7 +1,7 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
-import { IconButton } from "icon_button.slint";
+import { ActionIconButton } from "action_icon_button.slint";
 
 // Floating transient toast overlay -- ported from origiri/qml/widgets/
 // popups/ToastNotification.qml. No `ToastBus`-style global-singleton
@@ -73,12 +73,12 @@ export component ToastNotification {
 
             VerticalLayout {
                 alignment: center;
-                close-btn := IconButton {
+                close-btn := ActionIconButton {
                     size: Tokens.target-min;
                     icon-size: 12px;
                     icon: TablerIcons.x;
                     ground: Ground.raised;
-                    accessible-label: "Dismiss notification";
+                    text: "Dismiss notification";
                     clicked => { root.showing = false; }
                 }
             }

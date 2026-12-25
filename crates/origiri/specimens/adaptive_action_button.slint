@@ -1,0 +1,66 @@
+// Specimens for AdaptiveActionButton (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { ButtonEmphasis } from "@origiri/paint/button_face.slint";
+import { AdaptiveActionButton } from "@origiri/templates/adaptive_action_button.slint";
+
+export { Tokens }
+
+export component AdaptiveActionButtonSpecimen inherits Window {
+    in property <string> text: "New layer";
+    in property <bool> enabled: true;
+    in property <ButtonEmphasis> emphasis;
+
+    // Room for the tooltip.
+    preferred-width: 160px;
+    preferred-height: 96px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            AdaptiveActionButton {
+                icon: TablerIcons.plus;
+                text: root.text;
+                enabled: root.enabled;
+                emphasis: root.emphasis;
+            }
+        }
+    }
+}
+
+export component AdaptiveActionButtonPrimary inherits AdaptiveActionButtonSpecimen {
+    emphasis: primary;
+}
+
+export component AdaptiveActionButtonDisabled inherits AdaptiveActionButtonSpecimen {
+    enabled: false;
+}
+
+// No room for the label: it folds to its icon.
+export component AdaptiveActionButtonCollapsed inherits Window {
+    // Room for the tooltip.
+    preferred-width: 160px;
+    preferred-height: 96px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            AdaptiveActionButton {
+                width: Tokens.control-height;
+                icon: TablerIcons.plus;
+                text: "New layer";
+            }
+        }
+    }
+}

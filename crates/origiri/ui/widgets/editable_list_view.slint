@@ -13,9 +13,7 @@ import { Separator } from "@origiri/paint/separator.slint";
 // body is fixed at `.slint`-compile time, not swappable from Rust or a
 // parent component, so a genuinely generic delegate isn't portable.
 // Scoped down to label-only rows (`EditableListEntry` is just a
-// `label: string`) instead, matching the same "closed set, not truly
-// generic" simplification `ContentView`'s view-type dispatch and
-// `picker.slint`'s `PickerRow` already use.
+// `label: string`) instead.
 
 export struct EditableListEntry {
     label: string,

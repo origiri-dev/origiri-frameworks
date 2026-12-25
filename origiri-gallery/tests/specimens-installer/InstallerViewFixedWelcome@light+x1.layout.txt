@@ -1,9 +1,9 @@
 InstallerView#1 InstallerView (0, 0) 760x510
 InstallerView::shell WizardLayout (0, 0) 760x510
 VerticalLayout#1 VerticalLayout (0, 0) 760x510 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (0, 0) 760x461 layout=HorizontalLayout
-Rectangle#1 Rectangle (0, 0) 224x461
-VerticalLayout#2 VerticalLayout (0, 0) 224x461 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (0, 0) 760x465 layout=HorizontalLayout
+Rectangle#1 Rectangle (0, 0) 224x465
+VerticalLayout#2 VerticalLayout (0, 0) 224x465 layout=VerticalLayout
 VerticalLayout#3 VerticalLayout (16, 16) 192x50 layout=VerticalLayout
 HorizontalLayout#2 HorizontalLayout (16, 16) 192x28 layout=HorizontalLayout
 Text#1 Text (16, 16) 113x28 role=Text label="SampleApp"
@@ -13,7 +13,7 @@ Badge::frame Rectangle (133, 20) 49x20
 Badge::label Text (133, 20) 49x20 role=Text label="v1.0.0"
 Text#2 Text (16, 48) 192x18 role=Text label="Installed v0.9.0"
 Separator#1 Separator (16, 82) 192x1
-StepIndicator#1 StepIndicator (16, 99) 192x312
+StepIndicator#1 StepIndicator (16, 99) 192x316
 Rectangle#2 Rectangle (16, 99) 192x40
 Rectangle#3 Rectangle (16, 103) 192x32
 HorizontalLayout#3 HorizontalLayout (16, 99) 192x40 layout=HorizontalLayout
@@ -53,75 +53,75 @@ Rectangle#24 Rectangle (35, 259) 2x6
 Rectangle#25 Rectangle (24, 267) 24x24
 Icon#2 Icon (30, 273) 12x12 role=Image
 Text#10 Text (56, 259) 37x40 role=Text label="Finish"
-Text#11 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
-VerticalSeparator#1 VerticalSeparator (224, 0) 1x461
-VerticalLayout#5 VerticalLayout (225, 0) 535x461 layout=VerticalLayout
+Text#11 Text (16, 431) 192x18 role=Text label="GPL-3.0-or-later"
+VerticalSeparator#1 VerticalSeparator (224, 0) 1x465
+VerticalLayout#5 VerticalLayout (225, 0) 535x465 layout=VerticalLayout
 VerticalLayout#6 VerticalLayout (241, 16) 503x48 layout=VerticalLayout
 Text#12 Text (241, 16) 503x26 role=Text label="Install SampleApp v1.0.0"
 Text#13 Text (241, 46) 503x18 role=Text label="A fast, modular desktop application."
 Separator#2 Separator (241, 72) 503x1
-ScrollView#1 ScrollView (241, 81) 503x364
-ScrollView::flickable Flickable (241, 81) 503x364
-#1  (241, 81) 503x364
-VerticalLayout#7 VerticalLayout (241, 81) 503x364 layout=VerticalLayout
-InstallerWelcomePage#1 InstallerWelcomePage (241, 81) 503x233
+ScrollView#1 ScrollView (241, 81) 503x368
+ScrollView::flickable Flickable (241, 81) 503x368
+#1  (241, 81) 503x368
+VerticalLayout#7 VerticalLayout (241, 81) 503x368 layout=VerticalLayout
+InstallerWelcomePage#1 InstallerWelcomePage (241, 81) 503x225
 Text#14 Text (241, 81) 503x21 role=Text label="This wizard will install SampleApp on your PC."
-PaddedCard#1 PaddedCard (241, 118) 503x196
-#2  (241, 118) 503x196
-Card::content VerticalLayout (241, 118) 503x196 layout=VerticalLayout
-VerticalLayout#8 VerticalLayout (241, 118) 503x196 layout=VerticalLayout
+PaddedCard#1 PaddedCard (241, 118) 503x188
+#2  (241, 118) 503x188
+Card::content VerticalLayout (241, 118) 503x188 layout=VerticalLayout
+VerticalLayout#8 VerticalLayout (241, 118) 503x188 layout=VerticalLayout
 SummaryRow#1 SummaryRow (257, 134) 471x18
 Text#15 Text (257, 134) 124x18 role=Text label="Install folder"
 Text#16 Text (389, 134) 179x18 role=Text label="C:\\Program Files\\SampleApp"
 #3  (241, 118) 0x0
-Separator#3 Separator (257, 222) 471x1
-SummaryRow#2 SummaryRow (257, 231) 471x18
-Text#17 Text (257, 231) 124x18 role=Text label="License"
-Text#18 Text (389, 231) 96x18 role=Text label="GPL-3.0-or-later"
-Separator#4 Separator (257, 257) 471x1
+Separator#3 Separator (257, 218) 471x1
+SummaryRow#2 SummaryRow (257, 227) 471x18
+Text#17 Text (257, 227) 124x18 role=Text label="License"
+Text#18 Text (389, 227) 96x18 role=Text label="GPL-3.0-or-later"
+Separator#4 Separator (257, 253) 471x1
 #4  (241, 118) 0x0
-InstallerWelcomePage::picker LanguagePicker (257, 266) 471x32
-HorizontalLayout#8 HorizontalLayout (257, 266) 134x32 layout=HorizontalLayout
-Rectangle#26 Rectangle (257, 266) 16x32
-Icon#3 Icon (257, 274) 16x16 role=Image
-Text#19 Text (277, 266) 114x32 role=Text label="Installer language"
-VerticalLayout#9 VerticalLayout (594, 266) 134x32 layout=VerticalLayout
-AdaptiveToggleGroup#1 AdaptiveToggleGroup (594, 266) 134x32
-#5  (661, 282) 0x0
-#6  (661, 282) 0x0
-#7  (594, 266) 0x0
-AdaptiveToggleGroup::toggle ToggleGroup (594, 266) 134x32 role=RadioGroup
-NavigableFrame::nav Navigable (594, 266) 134x32
-ToggleGroup::raised Raised (597, 269) 67x26
-ToggleGroup::row HorizontalLayout (594, 266) 134x32 layout=HorizontalLayout
-ToggleGroup::item-btn Wash (597, 269) 67x26 role=RadioButton label="English"
-#8  (597, 269) 67x26
-HorizontalLayout#9 HorizontalLayout (597, 269) 67x26 layout=HorizontalLayout
-Text#20 Text (605, 269) 51x26 role=Text label="English"
-ToggleGroup::item-touch TouchArea (597, 269) 67x26
-ToggleGroup::item-btn Wash (664, 269) 61x26 role=RadioButton label="日本語"
-#9  (664, 269) 61x26
-HorizontalLayout#10 HorizontalLayout (664, 269) 61x26 layout=HorizontalLayout
-Text#21 Text (672, 269) 45x26 role=Text label="日本語"
-ToggleGroup::item-touch TouchArea (664, 269) 61x26
-#10  (594, 266) 0x0
+InstallerWelcomePage::picker LanguagePicker (257, 262) 471x28
+HorizontalLayout#8 HorizontalLayout (257, 262) 134x28 layout=HorizontalLayout
+Rectangle#26 Rectangle (257, 262) 16x28
+Icon#3 Icon (257, 268) 16x16 role=Image
+Text#19 Text (277, 262) 114x28 role=Text label="Installer language"
+VerticalLayout#9 VerticalLayout (596, 262) 132x28 layout=VerticalLayout
+AdaptiveToggleGroup#1 AdaptiveToggleGroup (596, 262) 132x28
+#5  (662, 276) 0x0
+#6  (662, 276) 0x0
+#7  (596, 262) 0x0
+AdaptiveToggleGroup::toggle ToggleGroup (596, 262) 132x28 role=RadioGroup
+NavigableFrame::nav Navigable (596, 262) 132x28
+ToggleGroup::raised Raised (598, 264) 67x24
+ToggleGroup::segments GridLayout (596, 262) 132x28 layout=GridLayout
+ToggleGroup::item-btn Wash (598, 264) 67x24 role=RadioButton label="English"
+#8  (598, 264) 67x24
+HorizontalLayout#9 HorizontalLayout (598, 264) 67x24 layout=HorizontalLayout
+Text#20 Text (606, 264) 51x24 role=Text label="English"
+ToggleGroup::item-touch TouchArea (598, 264) 67x24
+ToggleGroup::item-btn Wash (665, 264) 61x24 role=RadioButton label="日本語"
+#9  (665, 264) 61x24
+HorizontalLayout#10 HorizontalLayout (665, 264) 61x24 layout=HorizontalLayout
+Text#21 Text (673, 264) 45x24 role=Text label="日本語"
+ToggleGroup::item-touch TouchArea (665, 264) 61x24
+#10  (596, 262) 0x0
 #11  (241, 81) 0x0
 #12  (241, 81) 0x0
-Separator#5 Separator (0, 461) 760x1
-HorizontalLayout#11 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
-HorizontalLayout#12 HorizontalLayout (16, 470) 64x32 layout=HorizontalLayout
-VerticalLayout#10 VerticalLayout (16, 470) 64x32 layout=VerticalLayout
-ActionButton#1 ActionButton (16, 470) 64x32 role=Button label="Cancel"
-ActionButton::frame PressableFace (16, 470) 64x32
-PressableFace::press Pressable (16, 470) 64x32
-Pressable::touch TouchArea (16, 470) 64x32
-ActionButton::label Text (24, 470) 48x32 role=Text label="Cancel"
-#13  (16, 470) 0x0
-HorizontalLayout#13 HorizontalLayout (680, 470) 64x32 layout=HorizontalLayout
-VerticalLayout#11 VerticalLayout (680, 470) 64x32 layout=VerticalLayout
-ActionButton#2 ActionButton (680, 470) 64x32 role=Button label="Next"
-ActionButton::frame PressableFace (680, 470) 64x32
-PressableFace::press Pressable (680, 470) 64x32
-Pressable::touch TouchArea (680, 470) 64x32
-ActionButton::label Text (688, 470) 48x32 role=Text label="Next"
-#14  (680, 470) 0x0
+Separator#5 Separator (0, 465) 760x1
+HorizontalLayout#11 HorizontalLayout (0, 466) 760x44 layout=HorizontalLayout
+HorizontalLayout#12 HorizontalLayout (16, 474) 64x28 layout=HorizontalLayout
+VerticalLayout#10 VerticalLayout (16, 474) 64x28 layout=VerticalLayout
+ActionButton#1 ActionButton (16, 474) 64x28 role=Button label="Cancel"
+ActionButton::frame PressableFace (16, 474) 64x28
+PressableFace::press Pressable (16, 474) 64x28
+Pressable::touch TouchArea (16, 474) 64x28
+ActionButton::label Text (24, 474) 48x28 role=Text label="Cancel"
+#13  (16, 474) 0x0
+HorizontalLayout#13 HorizontalLayout (694, 474) 50x28 layout=HorizontalLayout
+VerticalLayout#11 VerticalLayout (694, 474) 50x28 layout=VerticalLayout
+ActionButton#2 ActionButton (694, 474) 50x28 role=Button label="Next"
+ActionButton::frame PressableFace (694, 474) 50x28
+PressableFace::press Pressable (694, 474) 50x28
+Pressable::touch TouchArea (694, 474) 50x28
+ActionButton::label Text (702, 474) 34x28 role=Text label="Next"
+#14  (694, 474) 0x0

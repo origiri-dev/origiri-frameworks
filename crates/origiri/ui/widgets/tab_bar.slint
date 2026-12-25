@@ -1,7 +1,7 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { TabItem, TabLabel } from "@origiri/paint/tab_label.slint";
-import { IconButton } from "@origiri/widgets/icon_button.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
@@ -123,12 +123,12 @@ export component TabBar inherits NavigableFrame {
 
                 if tab.closable: VerticalLayout {
                     alignment: center;
-                    IconButton {
+                    ActionIconButton {
                         ground: root.ground;
                         size: Tokens.target-min;
                         icon: TablerIcons.x;
                         icon-size: 12px;
-                        accessible-label: "Close " + tab.title;
+                        text: "Close " + tab.title;
                         clicked => { root.tab-closed(i, tab.id); }
                     }
                 }

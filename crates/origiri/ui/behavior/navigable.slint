@@ -12,8 +12,9 @@ import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 // around it, Right / Down forward and Left / Up back, wrapping past the
 // ends. With no current item an arrow moves to the first; otherwise a move
 // stops at the ends, and an arrow that cannot move is not taken.
-// It takes the arrows before anyone else (`capture-key-pressed`); other
-// keys (what Return or Space does to the current item, if anything) reach
+// It takes the arrows before anyone else (`capture-key-pressed`), but not
+// with Alt held (Alt + an arrow moves the item itself where items move);
+// other keys (what Return or Space does to the current item, if anything) reach
 // the standard `key-pressed`.
 //
 // It draws nothing and fills its parent; the items may sit inside it. An
@@ -73,7 +74,7 @@ export component Navigable inherits KeyFocusScope {
 
     // Only while it has the focus itself, not while a control inside it does.
     capture-key-pressed(event) => {
-        let delta = root.has-focus ? root.step(event.text) : 0;
+        let delta = root.has-focus && !event.modifiers.alt ? root.step(event.text) : 0;
         delta != 0 && root.move-by(delta) ? EventResult.accept : EventResult.reject
     }
 }

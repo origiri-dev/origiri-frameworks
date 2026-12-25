@@ -1,52 +1,47 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import {
-    ThemedMenu,
-    MenuItemEntry,
-    ModalDialog,
+    ActionButton,
+    ActionIconButton,
+    AdaptiveTextField,
+    AdaptiveToggleGroup,
+    Breadcrumb,
+    CheckCard,
+    ColorChannel,
+    ColorChannelSlider,
+    ColorPickerPopup,
+    ColorSliders,
+    ColorSquare,
+    ColorTriangle,
+    ColorWheel,
     ConfirmDialog,
+    CornerBadge,
+    EditableListEntry,
+    EditableListView,
+    FileGrid,
+    FileGridCell,
+    HueRing,
+    IoErrorBanner,
+    LabeledCheckBox,
+    ModalDialog,
+    Notifications,
+    NumberInput,
     PromptDialog,
     PropertyRow,
     PropertySection,
-    SearchField,
-    IoErrorBanner,
-    Notifications,
-    ToastHost,
-    ColorPickerPopup,
-    ColorChannel,
-    ColorChannelSlider,
-    HueRing,
+    RubberBandArea,
     SaturationValueSquare,
     SaturationValueTriangle,
-    ColorWheel,
-    ColorTriangle,
-    ColorSquare,
-    ColorSliders,
-    Breadcrumb,
-    BreadcrumbSegment,
-    CollapsibleTextField,
-    EditableListView,
-    EditableListEntry,
-    ActionButton,
-    CornerBadge,
-    IconButton,
-    RoundButton,
-    ToggleButton,
-    CheckCard,
-    AdaptiveToggleGroup,
-    ToggleGroup,
-    ToggleItem,
-    NumberInput,
-    ValueSlider,
-    RubberBandArea,
-    ViewTypePicker,
-    PickerRow,
-    FileGrid,
-    FileGridCell,
+    SearchField,
     Section,
-    TableView,
-    TableRow,
     StatusBar,
+    TableView,
+    MenuItemKind,
+    ThemedMenu,
+    ToastHost,
+    ToggleGroup,
+    ToggleIconButton,
+    ValueSlider,
 } from "@origiri/widgets.slint";
 import { PageHeader } from "../page_header.slint";
 
@@ -89,15 +84,6 @@ export component OrigiriPage inherits Rectangle {
             is-dir: false,
             has-thumbnail: false
         },
-    ];
-
-    property <[PickerRow]> demo-picker-rows: [
-        { is-header: true, label: "VIEWS", view-type: "" },
-        { is-header: false, label: "Kanban Board", view-type: "board" },
-        { is-header: false, label: "Calendar View", view-type: "calendar" },
-        { is-header: false, label: "Table Spreadsheet", view-type: "table" },
-        { is-header: true, label: "CATALOGS", view-type: "" },
-        { is-header: false, label: "File Browser", view-type: "file-grid" },
     ];
 
     property <length> table-col0: 140px;
@@ -209,11 +195,11 @@ export component OrigiriPage inherits Rectangle {
                         }
                     }
 
-                    // RoundButton & ToggleButton & CheckCard
+                    // Icon buttons, checks & CheckCard
                     VerticalLayout {
                         spacing: Tokens.spacing-small;
                         Text {
-                            text: "RoundButton & ToggleButton & CheckCard";
+                            text: "ActionIconButton, ToggleIconButton, LabeledCheckBox & CheckCard";
                             font-weight: 600;
                             font-size: Tokens.font-size-small;
                             color: Tokens.on(Ground.background).text-secondary;
@@ -225,37 +211,33 @@ export component OrigiriPage inherits Rectangle {
 
                             VerticalLayout {
                                 alignment: center;
-                                RoundButton {
+                                ActionIconButton {
                                     icon: TablerIcons.plus;
-                                    emphasis: primary;
-                                    clicked => { root.status = "RoundButton: Add (+) clicked"; }
+                                    text: "Add";
+                                    clicked => { root.status = "ActionIconButton: Add clicked"; }
                                 }
                             }
 
                             VerticalLayout {
                                 alignment: center;
-                                RoundButton {
-                                    icon: TablerIcons.folder;
-                                    clicked => { root.status = "RoundButton: Folder clicked"; }
+                                ToggleIconButton {
+                                    icon: self.checked ? TablerIcons.lock : TablerIcons.lock-open;
+                                    text: "Lock";
+                                    checked: root.demo-toggle;
+                                    toggled(on) => {
+                                        root.demo-toggle = on;
+                                        root.status = "ToggleIconButton: Lock = " + (on ? "true" : "false");
+                                    }
                                 }
                             }
 
                             VerticalLayout {
                                 alignment: center;
-                                RoundButton {
-                                    icon: TablerIcons.maximize;
-                                    active: true;
-                                    clicked => { root.status = "RoundButton: Maximize clicked"; }
-                                }
-                            }
-
-                            VerticalLayout {
-                                alignment: center;
-                                ToggleButton {
+                                LabeledCheckBox {
                                     text: "Pin Header";
                                     checked <=> root.demo-toggle;
                                     toggled(c) => {
-                                        root.status = "ToggleButton: Pin Header = " + (c ? "true" : "false");
+                                        root.status = "LabeledCheckBox: Pin Header = " + (c ? "true" : "false");
                                     }
                                 }
                             }
@@ -537,20 +519,21 @@ export component OrigiriPage inherits Rectangle {
                         }
                     }
 
-                    // CollapsibleTextField
+                    // AdaptiveTextField
                     VerticalLayout {
                         spacing: Tokens.spacing-small;
                         Text {
-                            text: "CollapsibleTextField";
+                            text: "AdaptiveTextField";
                             font-weight: 600;
                             font-size: Tokens.font-size-small;
                             color: Tokens.on(Ground.background).text-secondary;
                         }
 
-                        CollapsibleTextField {
+                        AdaptiveTextField {
                             width: 240px;
+                            icon: TablerIcons.search;
                             placeholder-text: "Search components...";
-                            accepted => { root.status = "CollapsibleTextField: accepted (" + self.text + ")"; }
+                            accepted(text) => { root.status = "AdaptiveTextField: accepted (" + text + ")"; }
                         }
                     }
 
@@ -769,37 +752,6 @@ export component OrigiriPage inherits Rectangle {
                             navigated(p) => { root.status = "Breadcrumb: navigated(" + p + ")"; }
                         }
                     }
-
-                    // ViewTypePicker
-                    VerticalLayout {
-                        spacing: Tokens.spacing-small;
-                        Text {
-                            text: "ViewTypePicker";
-                            font-weight: 600;
-                            font-size: Tokens.font-size-small;
-                            color: Tokens.on(Ground.background).text-secondary;
-                        }
-
-                        HorizontalLayout {
-                            spacing: Tokens.spacing-medium;
-                            VerticalLayout {
-                                alignment: center;
-                                open-picker-btn := ActionButton {
-                                    text: "Open ViewTypePicker";
-                                    clicked => { picker.show(); }
-                                }
-
-                                picker := ViewTypePicker {
-                                    x: 0px;
-                                    y: open-picker-btn.height;
-                                    rows: root.demo-picker-rows;
-                                    picked(vt, label) => {
-                                        root.status = "ViewTypePicker: picked " + label + " (" + vt + ")";
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
@@ -840,51 +792,28 @@ export component OrigiriPage inherits Rectangle {
                                     y: open-menu-btn.height;
                                 items: [
                                     {
-                                        kind: "item",
                                         label: "Rename",
-                                        icon: @image-url(""),
-                                        has-icon: false,
                                         enabled: true,
-                                        selected: false,
-                                        submenu: []
                                     },
                                     {
-                                        kind: "item",
                                         label: "Duplicate",
-                                        icon: @image-url(""),
-                                        has-icon: false,
                                         enabled: true,
-                                        selected: false,
-                                        submenu: []
                                     },
                                     {
-                                        kind: "separator",
-                                        label: "",
-                                        icon: @image-url(""),
-                                        has-icon: false,
+                                        kind: MenuItemKind.separator,
                                         enabled: true,
-                                        selected: false,
-                                        submenu: []
                                     },
                                     {
-                                        kind: "item",
                                         label: "Delete",
-                                        icon: @image-url(""),
-                                        has-icon: false,
                                         enabled: false,
-                                        selected: false,
-                                        submenu: []
                                     },
                                     {
-                                        kind: "submenu",
+                                        kind: MenuItemKind.submenu,
                                         label: "Convert to",
-                                        icon: @image-url(""),
-                                        has-icon: false,
                                         enabled: true,
-                                        selected: false,
                                         submenu: [
-                                            { label: "Board", icon: @image-url(""), has-icon: false, enabled: true, selected: true },
-                                            { label: "Calendar", icon: @image-url(""), has-icon: false, enabled: true, selected: false },
+                                            { kind: MenuItemKind.radio, label: "Board", enabled: true, checked: true },
+                                            { kind: MenuItemKind.radio, label: "Calendar", enabled: true, checked: false },
                                         ]
                                     },
                                 ];
@@ -1079,7 +1008,7 @@ export component OrigiriPage inherits Rectangle {
                     PropertyRow {
                         label: "Visible";
                         description: "Render this object in the scene";
-                        ToggleButton {
+                        LabeledCheckBox {
                             text: "Show";
                             checked: true;
                             toggled(c) => { root.status = "PropertyRow: Visible toggled(" + (c ? "true" : "false") + ")"; }

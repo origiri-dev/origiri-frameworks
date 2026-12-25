@@ -1,9 +1,9 @@
 InstallerView#1 InstallerView (0, 0) 760x510
 InstallerView::shell WizardLayout (0, 0) 760x510
 VerticalLayout#1 VerticalLayout (0, 0) 760x510 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (0, 0) 760x461 layout=HorizontalLayout
-Rectangle#1 Rectangle (0, 0) 224x461
-VerticalLayout#2 VerticalLayout (0, 0) 224x461 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (0, 0) 760x465 layout=HorizontalLayout
+Rectangle#1 Rectangle (0, 0) 224x465
+VerticalLayout#2 VerticalLayout (0, 0) 224x465 layout=VerticalLayout
 VerticalLayout#3 VerticalLayout (16, 16) 192x50 layout=VerticalLayout
 HorizontalLayout#2 HorizontalLayout (16, 16) 192x28 layout=HorizontalLayout
 Text#1 Text (16, 16) 113x28 role=Text label="SampleApp"
@@ -13,7 +13,7 @@ Badge::frame Rectangle (133, 20) 49x20
 Badge::label Text (133, 20) 49x20 role=Text label="v1.0.0"
 Text#2 Text (16, 48) 192x18 role=Text label="Installed v0.9.0"
 Separator#1 Separator (16, 82) 192x1
-StepIndicator#1 StepIndicator (16, 99) 192x312
+StepIndicator#1 StepIndicator (16, 99) 192x316
 Rectangle#2 Rectangle (16, 99) 192x40
 Rectangle#3 Rectangle (16, 103) 192x32
 HorizontalLayout#3 HorizontalLayout (16, 99) 192x40 layout=HorizontalLayout
@@ -53,15 +53,15 @@ Rectangle#24 Rectangle (35, 259) 2x6
 Rectangle#25 Rectangle (24, 267) 24x24
 Icon#2 Icon (30, 273) 12x12 role=Image
 Text#10 Text (56, 259) 37x40 role=Text label="Finish"
-Text#11 Text (16, 427) 192x18 role=Text label="GPL-3.0-or-later"
-VerticalSeparator#1 VerticalSeparator (224, 0) 1x461
-VerticalLayout#5 VerticalLayout (225, 0) 535x461 layout=VerticalLayout
+Text#11 Text (16, 431) 192x18 role=Text label="GPL-3.0-or-later"
+VerticalSeparator#1 VerticalSeparator (224, 0) 1x465
+VerticalLayout#5 VerticalLayout (225, 0) 535x465 layout=VerticalLayout
 VerticalLayout#6 VerticalLayout (241, 16) 503x48 layout=VerticalLayout
 Text#12 Text (241, 16) 503x26 role=Text label="Ready to uninstall"
 Text#13 Text (241, 46) 503x18 role=Text label="Review what will be removed before continuing."
 Separator#2 Separator (241, 72) 503x1
-ScrollView#1 ScrollView (241, 81) 503x364
-ScrollView::flickable Flickable (241, 81) 503x364
+ScrollView#1 ScrollView (241, 81) 503x368
+ScrollView::flickable Flickable (241, 81) 503x368
 #1  (241, 81) 503x373
 VerticalLayout#7 VerticalLayout (241, 81) 503x373 layout=VerticalLayout
 InstallerConfirmPage#1 InstallerConfirmPage (241, 81) 503x373
@@ -128,41 +128,41 @@ VerticalLayout#20 VerticalLayout (241, 414) 503x40 layout=VerticalLayout
 Text#27 Text (241, 414) 503x18 role=Text label="• Windows will ask for administrator permission (UAC) to install files."
 Text#28 Text (241, 436) 503x18 role=Text label="• Caches are removed in either case."
 #7  (241, 81) 0x0
-ScrollView::vertical-bar ScrollBar (730, 81) 14x364
-#8  (730, 81) 14x364
-ScrollBar::thumb Rectangle (738, 97) 2x323.9893
-ScrollBar::touch-area TouchArea (730, 81) 14x364
+ScrollView::vertical-bar ScrollBar (730, 81) 14x368
+#8  (730, 81) 14x368
+ScrollBar::thumb Rectangle (738, 97) 2x331.49597
+ScrollBar::touch-area TouchArea (730, 81) 14x368
 #9  (733, 85) 8x6 opacity=0
 ScrollBar::up-scroll-button ScrollViewButton (733, 85) 8x6 opacity=0
 #10  (733, 85) 8x6 opacity=0
 ScrollViewButton::icon Image (733, 85) 8x6 opacity=0
-#11  (733, 435) 8x6 opacity=0
-ScrollBar::down-scroll-button ScrollViewButton (733, 435) 8x6 opacity=0
-#12  (733, 435) 8x6 opacity=0
-ScrollViewButton::icon Image (733, 435) 8x6 opacity=0
+#11  (733, 439) 8x6 opacity=0
+ScrollBar::down-scroll-button ScrollViewButton (733, 439) 8x6 opacity=0
+#12  (733, 439) 8x6 opacity=0
+ScrollViewButton::icon Image (733, 439) 8x6 opacity=0
 #13  (241, 81) 0x0
-Separator#7 Separator (0, 461) 760x1
-HorizontalLayout#10 HorizontalLayout (0, 462) 760x48 layout=HorizontalLayout
-HorizontalLayout#11 HorizontalLayout (16, 470) 64x32 layout=HorizontalLayout
-VerticalLayout#21 VerticalLayout (16, 470) 64x32 layout=VerticalLayout
-ActionButton#1 ActionButton (16, 470) 64x32 role=Button label="Cancel"
-ActionButton::frame PressableFace (16, 470) 64x32
-PressableFace::press Pressable (16, 470) 64x32
-Pressable::touch TouchArea (16, 470) 64x32
-ActionButton::label Text (24, 470) 48x32 role=Text label="Cancel"
-#14  (16, 470) 0x0
-HorizontalLayout#12 HorizontalLayout (594, 470) 150x32 layout=HorizontalLayout
-VerticalLayout#22 VerticalLayout (594, 470) 64x32 layout=VerticalLayout
-ActionButton#2 ActionButton (594, 470) 64x32 role=Button label="Back"
-ActionButton::frame PressableFace (594, 470) 64x32
-PressableFace::press Pressable (594, 470) 64x32
-Pressable::touch TouchArea (594, 470) 64x32
-ActionButton::label Text (602, 470) 48x32 role=Text label="Back"
-#15  (594, 470) 0x0
-VerticalLayout#23 VerticalLayout (662, 470) 82x32 layout=VerticalLayout
-ActionButton#3 ActionButton (662, 470) 82x32 role=Button label="Uninstall"
-ActionButton::frame PressableFace (662, 470) 82x32
-PressableFace::press Pressable (662, 470) 82x32
-Pressable::touch TouchArea (662, 470) 82x32
-ActionButton::label Text (670, 470) 66x32 role=Text label="Uninstall"
-#16  (662, 470) 0x0
+Separator#7 Separator (0, 465) 760x1
+HorizontalLayout#10 HorizontalLayout (0, 466) 760x44 layout=HorizontalLayout
+HorizontalLayout#11 HorizontalLayout (16, 474) 64x28 layout=HorizontalLayout
+VerticalLayout#21 VerticalLayout (16, 474) 64x28 layout=VerticalLayout
+ActionButton#1 ActionButton (16, 474) 64x28 role=Button label="Cancel"
+ActionButton::frame PressableFace (16, 474) 64x28
+PressableFace::press Pressable (16, 474) 64x28
+Pressable::touch TouchArea (16, 474) 64x28
+ActionButton::label Text (24, 474) 48x28 role=Text label="Cancel"
+#14  (16, 474) 0x0
+HorizontalLayout#12 HorizontalLayout (607, 474) 137x28 layout=HorizontalLayout
+VerticalLayout#22 VerticalLayout (607, 474) 51x28 layout=VerticalLayout
+ActionButton#2 ActionButton (607, 474) 51x28 role=Button label="Back"
+ActionButton::frame PressableFace (607, 474) 51x28
+PressableFace::press Pressable (607, 474) 51x28
+Pressable::touch TouchArea (607, 474) 51x28
+ActionButton::label Text (615, 474) 35x28 role=Text label="Back"
+#15  (607, 474) 0x0
+VerticalLayout#23 VerticalLayout (662, 474) 82x28 layout=VerticalLayout
+ActionButton#3 ActionButton (662, 474) 82x28 role=Button label="Uninstall"
+ActionButton::frame PressableFace (662, 474) 82x28
+PressableFace::press Pressable (662, 474) 82x28
+Pressable::touch TouchArea (662, 474) 82x28
+ActionButton::label Text (670, 474) 66x28 role=Text label="Uninstall"
+#16  (662, 474) 0x0

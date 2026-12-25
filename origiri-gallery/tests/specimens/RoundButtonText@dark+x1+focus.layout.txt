@@ -1,9 +1,0 @@
-VerticalLayout#1 VerticalLayout (0, 0) 68x68 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 36x36 layout=HorizontalLayout
-RoundButton#1 RoundButton (16, 16) 36x36 role=Button label="A"
-PressableFace::press Pressable (16, 16) 36x36 focused
-Pressable::touch TouchArea (16, 16) 36x36
-Icon#1 Icon (26, 26) 16.2x16.2 role=Image
-#1  (16, 16) 0x0
-FocusRing#1 FocusRing (16, 16) 36x36
-Rectangle#1 Rectangle (14, 14) 40x40

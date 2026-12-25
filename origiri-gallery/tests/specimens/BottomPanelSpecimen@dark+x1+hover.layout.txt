@@ -4,12 +4,22 @@ BottomPanel#1 BottomPanel (16, 149) 340x67
 #1  (16, 149) 0x0
 #2  (16, 149) 0x0
 Raised#1 Raised (171, 149) 30x30
-IconButton#1 IconButton (170, 148) 32x32 role=Button label="Collapse panel"
-PressableWash::press Pressable (170, 148) 32x32
-Pressable::touch TouchArea (170, 148) 32x32
-IconButton::glyph Icon (178, 156) 16x16 role=Image
-#3  (170, 148) 0x0
-#4  (16, 149) 0x0
+ActionIconButton#1 ActionIconButton (172, 150) 28x28 role=Button label="Collapse panel"
+ActionIconButton::frame PressableWash (172, 150) 28x28
+PressableWash::press Pressable (172, 150) 28x28
+Pressable::touch TouchArea (172, 150) 28x28
+ActionIconButton::glyph Icon (178, 156) 16x16 role=Image
+ToolTipImpl::root Rectangle (186, 172) 106x26
+VerticalLayout#2 VerticalLayout (186, 172) 106x26 layout=VerticalLayout
+StyledText#1 StyledText (195, 178) 88x14
+ToolTip#1 ToolTip (186, 172) 106x26
+ToolTip::frame Raised (186, 172) 106x26
+VerticalLayout#3 VerticalLayout (186, 172) 106x26 layout=VerticalLayout
+ToolTip::label Text (194, 176) 90x18 role=Text label="Collapse panel"
+#3  (172, 150) 28x28
+#4  (172, 150) 0x0
+#5  (16, 149) 0x0
 Raised#2 Raised (16, 183) 340x33
 BottomPanel::body VerticalLayout (16, 183) 340x33 layout=VerticalLayout
 Text#1 Text (32, 191) 308x17 role=Text label="Panel content"
+Tooltip#1 Tooltip (186, 172) 106x26

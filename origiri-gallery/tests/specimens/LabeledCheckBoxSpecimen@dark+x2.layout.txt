@@ -1,0 +1,10 @@
+VerticalLayout#1 VerticalLayout (0, 0) 183x56 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 151x24 layout=HorizontalLayout
+LabeledCheckBox#1 LabeledCheckBox (16, 16) 151x24 role=Checkbox label="Show hidden files"
+LabeledCheckBox::control Pressable (16, 16) 151x24
+Pressable::touch TouchArea (16, 16) 151x24
+LabeledCheckBox::layout HorizontalLayout (16, 16) 151x24 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (16, 16) 18x24 layout=VerticalLayout
+LabeledCheckBox::box CheckFace (16, 19) 18x18
+Text#1 Text (42, 16) 125x24 role=Text label="Show hidden files"
+#1  (16, 16) 0x0

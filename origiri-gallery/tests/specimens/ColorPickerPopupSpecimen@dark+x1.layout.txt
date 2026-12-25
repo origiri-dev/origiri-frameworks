@@ -1,7 +1,7 @@
 VerticalLayout#1 VerticalLayout (0, 0) 320x467 layout=VerticalLayout
-Raised#1 Raised (0, 0) 220x422
-#1  (0, 0) 220x422
-VerticalLayout#2 VerticalLayout (0, 0) 220x422 layout=VerticalLayout
+Raised#1 Raised (0, 0) 220x414
+#1  (0, 0) 220x414
+VerticalLayout#2 VerticalLayout (0, 0) 220x414 layout=VerticalLayout
 ColorWheel#1 ColorWheel (8, 8) 204x204
 ColorWheel::ring HueRing (8, 8) 204x204 role=Slider label="Hue"
 HueRing::face HueRingFace (8, 8) 204x204
@@ -55,29 +55,31 @@ ColorSwatchRow::swatch-touch TouchArea (129, 316) 26x26
 Rectangle#20 Rectangle (161, 316) 26x26 role=RadioButton label="Color 15"
 ColorSwatchRow::swatch-touch TouchArea (161, 316) 26x26
 #4  (33, 252) 0x0
-HorizontalLayout#2 HorizontalLayout (8, 346) 204x32 layout=HorizontalLayout
-Text#1 Text (8, 346) 25x32 role=Text label="Hex"
-VerticalLayout#3 VerticalLayout (41, 346) 171x32 layout=VerticalLayout
-ColorPickerPopup::hex-input TextField (41, 346) 171x32
-#5  (41, 346) 171x32
-HorizontalLayout#3 HorizontalLayout (41, 346) 171x32 layout=HorizontalLayout
-TextField::input TextInput (49, 346) 155x32 role=TextInput label="#rrggbb"
-TextField::touch TouchArea (41, 346) 171x32
-HorizontalLayout#4 HorizontalLayout (8, 382) 204x32 layout=HorizontalLayout
-VerticalLayout#4 VerticalLayout (80, 382) 64x32 layout=VerticalLayout
-ActionButton#1 ActionButton (80, 382) 64x32 role=Button label="Cancel"
-ActionButton::frame PressableFace (80, 382) 64x32
-PressableFace::press Pressable (80, 382) 64x32
-Pressable::touch TouchArea (80, 382) 64x32
-ActionButton::label Text (88, 382) 48x32 role=Text label="Cancel"
-#6  (80, 382) 0x0
-VerticalLayout#5 VerticalLayout (148, 382) 64x32 layout=VerticalLayout
-ActionButton#2 ActionButton (148, 382) 64x32 role=Button label="OK"
-ActionButton::frame PressableFace (148, 382) 64x32
-PressableFace::press Pressable (148, 382) 64x32
-Pressable::touch TouchArea (148, 382) 64x32
-ActionButton::label Text (156, 382) 48x32 role=Text label="OK"
-#7  (148, 382) 0x0
+HorizontalLayout#2 HorizontalLayout (8, 346) 204x28 layout=HorizontalLayout
+Text#1 Text (8, 346) 25x28 role=Text label="Hex"
+VerticalLayout#3 VerticalLayout (41, 346) 171x28 layout=VerticalLayout
+ColorPickerPopup::hex-input TextField (41, 346) 171x28
+#5  (41, 346) 171x28
+TextField::touch TouchArea (41, 346) 171x28
+HorizontalLayout#3 HorizontalLayout (41, 346) 171x28 layout=HorizontalLayout
+TextField::entry TextEntry (49, 346) 155x28
+#6  (49, 346) 0x0
+TextEntry::input TextInput (49, 346) 155x28 role=TextInput label="#rrggbb"
+HorizontalLayout#4 HorizontalLayout (8, 378) 204x28 layout=HorizontalLayout
+VerticalLayout#4 VerticalLayout (106, 378) 64x28 layout=VerticalLayout
+ActionButton#1 ActionButton (106, 378) 64x28 role=Button label="Cancel"
+ActionButton::frame PressableFace (106, 378) 64x28
+PressableFace::press Pressable (106, 378) 64x28
+Pressable::touch TouchArea (106, 378) 64x28
+ActionButton::label Text (114, 378) 48x28 role=Text label="Cancel"
+#7  (106, 378) 0x0
+VerticalLayout#5 VerticalLayout (174, 378) 38x28 layout=VerticalLayout
+ActionButton#2 ActionButton (174, 378) 38x28 role=Button label="OK"
+ActionButton::frame PressableFace (174, 378) 38x28
+PressableFace::press Pressable (174, 378) 38x28
+Pressable::touch TouchArea (174, 378) 38x28
+ActionButton::label Text (182, 378) 22x28 role=Text label="OK"
+#8  (174, 378) 0x0
 Rectangle#21 Rectangle (16, 16) 288x435
-ColorPickerPopupSpecimen::popup ColorPickerPopup (0, 0) 220x422
-focus order: HueRing::pad -> SaturationValueSquare::pad -> ColorSwatchRow::nav -> TextField::input -> PressableFace::press
+ColorPickerPopupSpecimen::popup ColorPickerPopup (0, 0) 220x414
+focus order: HueRing::pad -> SaturationValueSquare::pad -> ColorSwatchRow::nav -> TextEntry::input -> PressableFace::press

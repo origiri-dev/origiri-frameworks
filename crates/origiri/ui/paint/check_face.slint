@@ -1,0 +1,31 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { CheckMark } from "@origiri/paint/check_mark.slint";
+
+// The box of a check: empty when off, filled with the accent and ticked when
+// on, at once: nothing in it moves or fades. The part that uses it says what
+// the pointer does to it.
+export component CheckFace inherits Rectangle {
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
+    in property <bool> checked: false;
+    in property <bool> enabled: true;
+    in property <bool> hovered: false;
+    in property <bool> pressed: false;
+
+    width: 18px;
+    height: 18px;
+    border-radius: Tokens.corner-radius;
+    border-width: Tokens.border-width;
+    border-color: !root.enabled ? Tokens.on(root.ground).border
+        : root.checked ? Tokens.accent
+        : root.hovered ? Tokens.on(root.ground).border-hover
+        : Tokens.on(root.ground).border;
+    background: !root.enabled ? (root.checked ? Tokens.on(root.ground).border : transparent)
+        : root.checked ? (root.pressed ? Tokens.accent-pressed : root.hovered ? Tokens.accent-hover : Tokens.accent)
+        : root.hovered ? Tokens.on(root.ground).value-hover
+        : Tokens.on(root.ground).value;
+
+    if root.checked: CheckMark {
+        stroke: root.enabled ? Tokens.text-on-accent : Tokens.text-primary;
+    }
+}

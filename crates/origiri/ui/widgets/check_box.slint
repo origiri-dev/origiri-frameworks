@@ -1,92 +1,45 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { CheckFace } from "@origiri/paint/check_face.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 
-// No base type: outside a layout the widget takes its preferred size, inside
-// one it can shrink (eliding its label) -- a Rectangle base would instead
-// stretch to the parent when positioned freely.
+// A check on its own, to turn something on and off where what it is stands
+// elsewhere: a cell of a table, a row that has its own label. With its label
+// beside it, it is a `LabeledCheckBox`. Name it with `accessible-label`.
 export component CheckBox {
-    in property <string> text;
+    // What it sits on.
+    in property <Ground> ground: Ground.surface;
     in-out property <bool> checked: false;
     in property <bool> enabled: true;
     callback toggled(bool);
 
     accessible-role: checkbox;
-    accessible-label: root.text;
     accessible-checkable: true;
     accessible-checked: root.checked;
     accessible-enabled: root.enabled;
     accessible-action-default => { control.activate(); }
     forward-focus: control;
 
-    function toggle() {
-        root.checked = !root.checked;
-        root.toggled(root.checked);
-    }
+    // The minimum pointer target around the box.
+    width: Tokens.target-min;
+    height: Tokens.target-min;
 
-    // Keeps the row a usable pointer target. The width is
-    // left to the layout so a constrained slot elides the label.
-    height: max(Tokens.target-min, layout.preferred-height);
-    // Never wider than its content (buttons do not stretch to fill a row);
-    // narrower slots shrink it and elide.
-    max-width: layout.preferred-width;
-
-    // The whole row is the control: its content sits above its hit area.
     control := Pressable {
         enabled: root.enabled;
-        clicked => { root.toggle(); }
-
-        layout := HorizontalLayout {
-            spacing: Tokens.spacing-medium;
-            alignment: start;
-
-            VerticalLayout {
-                alignment: center;
-                box := Rectangle {
-                    width: 18px;
-                    height: 18px;
-                    border-radius: Tokens.corner-radius;
-                border-width: Tokens.border-width;
-                border-color: !root.enabled ? Tokens.on(Ground.surface).border : root.checked ? Tokens.accent : (control.has-hover ? Tokens.on(Ground.surface).border-hover : Tokens.on(Ground.surface).border);
-                background: !root.enabled ? (root.checked ? Tokens.on(Ground.surface).border : Tokens.surface) : root.checked ? (control.pressed ? Tokens.accent-pressed : control.has-hover ? Tokens.accent-hover : Tokens.accent) : (control.has-hover ? Tokens.on(Ground.surface).hover : Tokens.surface);
-
-                animate background {
-                    duration: Tokens.anim-very-short * 1ms;
-                    easing: ease-out;
-                }
-                animate border-color {
-                    duration: Tokens.anim-very-short * 1ms;
-                    easing: ease-out;
-                }
-
-                if root.checked: Icon {
-                    source: TablerIcons.check;
-                    colorize: root.enabled ? Tokens.text-on-accent : Tokens.text-primary;
-                    width: control.pressed ? 10px : 13px;
-                    height: control.pressed ? 10px : 13px;
-                    x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                    animate width {
-                        duration: Tokens.anim-very-short * 1ms;
-                        easing: cubic-bezier(0.2, 0.9, 0.3, 1.2);
-                    }
-                    animate height {
-                        duration: Tokens.anim-very-short * 1ms;
-                        easing: cubic-bezier(0.2, 0.9, 0.3, 1.2);
-                    }
-                }
-                }
-            }
-
-            if root.text != "": Text {
-                text: root.text;
-                color: Tokens.text-primary;
-                font-size: Tokens.font-size-normal;
-                vertical-alignment: center;
-                overflow: elide;
-            }
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
         }
+    }
+
+    box := CheckFace {
+        ground: root.ground;
+        x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        checked: root.checked;
+        enabled: root.enabled;
+        hovered: control.has-hover;
+        pressed: control.pressed;
     }
 
     FocusRing {

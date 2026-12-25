@@ -174,14 +174,14 @@ fn dialogs() {
             state(true, "cancelled behind", "Cancel"),
         ),
         // The prompt opens on its text field: Enter confirms the value.
-        ("Prompt", state(true, "", "TextField::input")),
+        ("Prompt", state(true, "", "TextEntry::input")),
         ("Prompt@ret", state(false, "confirmed(abc)", "")),
         ("Prompt@esc", state(false, "cancelled", "")),
-        ("Prompt@tab3", state(true, "", "TextField::input")),
-        ("Prompt@click-outside", state(true, "", "TextField::input")),
+        ("Prompt@tab3", state(true, "", "TextEntry::input")),
+        ("Prompt@click-outside", state(true, "", "TextEntry::input")),
         (
             "Prompt@esc-reopen",
-            state(true, "cancelled behind", "TextField::input"),
+            state(true, "cancelled behind", "TextEntry::input"),
         ),
     ];
     let seen = record.0.lock().unwrap();

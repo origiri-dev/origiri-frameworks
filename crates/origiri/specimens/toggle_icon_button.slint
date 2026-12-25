@@ -1,0 +1,41 @@
+// Specimens for ToggleIconButton (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { ToggleIconButton } from "@origiri/widgets/toggle_icon_button.slint";
+
+export { Tokens }
+
+export component ToggleIconButtonSpecimen inherits Window {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+
+    // Room for the tooltip.
+    preferred-width: 160px;
+    preferred-height: 96px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            ToggleIconButton {
+                icon: root.checked ? TablerIcons.lock : TablerIcons.lock-open;
+                text: "Lock Layer";
+                checked: root.checked;
+                enabled: root.enabled;
+            }
+        }
+    }
+}
+
+export component ToggleIconButtonChecked inherits ToggleIconButtonSpecimen {
+    checked: true;
+}
+
+export component ToggleIconButtonDisabled inherits ToggleIconButtonSpecimen {
+    enabled: false;
+}

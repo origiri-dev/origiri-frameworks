@@ -1,4 +1,4 @@
-import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Tokens } from "@origiri/tokens.slint";
 import { Scrubbable } from "@origiri/behavior/scrubbable.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
@@ -42,6 +42,7 @@ export component NumberInput inherits FieldFace {
     }
 
     height: Tokens.control-height;
+    holds-value: true;
     focused: scrub.editing;
     hovered: scrub.has-hover;
     width: 140px;
@@ -59,6 +60,7 @@ export component NumberInput inherits FieldFace {
 
         // Left Step Down Arrow Button (<)
         step-down-rect := Wash {
+            ground: root.ground;
             width: Tokens.target-min;
             height: 100%;
             border-radius: 0px;
@@ -67,7 +69,7 @@ export component NumberInput inherits FieldFace {
 
             step-down-text := Icon {
                 source: TablerIcons.chevron-left;
-                colorize: root.value <= root.minimum ? Tokens.on(Ground.surface).text-disabled : (step-down-touch.has-hover ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary);
+                colorize: root.value <= root.minimum ? Tokens.on(root.ground).text-disabled : (step-down-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary);
                 width: Tokens.mark-size;
                 height: Tokens.mark-size;
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;
@@ -98,7 +100,7 @@ export component NumberInput inherits FieldFace {
                 width: 100%;
                 height: 100%;
                 text: (root.label != "" ? root.label + ": " : "") + root.value-text;
-                color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.surface).text-disabled;
+                color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
                 font-size: Tokens.font-size-small;
                 font-weight: 500;
                 horizontal-alignment: center;
@@ -113,7 +115,7 @@ export component NumberInput inherits FieldFace {
                 width: 100%;
                 height: 100%;
                 text: root.value;
-                color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.surface).text-disabled;
+                color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
                 font-size: Tokens.font-size-small;
                 font-weight: 600;
                 horizontal-alignment: center;
@@ -155,6 +157,7 @@ export component NumberInput inherits FieldFace {
 
         // Right Step Up Arrow Button (>)
         step-up-rect := Wash {
+            ground: root.ground;
             width: Tokens.target-min;
             height: 100%;
             border-radius: 0px;
@@ -163,7 +166,7 @@ export component NumberInput inherits FieldFace {
 
             step-up-text := Icon {
                 source: TablerIcons.chevron-right;
-                colorize: root.value >= root.maximum ? Tokens.on(Ground.surface).text-disabled : (step-up-touch.has-hover ? Tokens.text-primary : Tokens.on(Ground.surface).text-secondary);
+                colorize: root.value >= root.maximum ? Tokens.on(root.ground).text-disabled : (step-up-touch.has-hover ? Tokens.text-primary : Tokens.on(root.ground).text-secondary);
                 width: Tokens.mark-size;
                 height: Tokens.mark-size;
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;

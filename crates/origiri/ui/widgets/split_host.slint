@@ -2,7 +2,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { Bar, BarStart, BarEnd } from "bar.slint";
 import { Separator } from "@origiri/paint/separator.slint";
-import { IconButton } from "icon_button.slint";
+import { ActionIconButton } from "action_icon_button.slint";
 import { PaneCell } from "pane_host.slint";
 
 // Fixed-layout split/drawer/tab host: renders frames, headers (title only,
@@ -115,12 +115,12 @@ export component SplitHost inherits Rectangle {
                 }
 
                 BarEnd {
-                    IconButton {
+                    ActionIconButton {
                         size: Tokens.target-min;
                         ground: Ground.surface;
                         icon: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? TablerIcons.minimize : TablerIcons.maximize;
                         icon-size: 14px;
-                        accessible-label: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? "Restore pane" : "Maximize pane";
+                        text: root.maximized-leaf-id == (cell.child-id >= 0 ? cell.child-id : cell.id) ? "Restore pane" : "Maximize pane";
                         clicked => {
                             root.toggle-maximize(cell.child-id >= 0 ? cell.child-id : cell.id);
                         }

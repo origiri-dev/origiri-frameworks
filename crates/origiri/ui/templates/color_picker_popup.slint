@@ -93,6 +93,7 @@ export component ColorPickerPopup inherits PopupWindow {
                     alignment: center;
                     horizontal-stretch: 1;
                     hex-input := TextField {
+                        ground: Ground.raised;
                         text: root.hex-text;
                         placeholder-text: "#rrggbb";
                         edited(text) => { root.hex-edited(text); }
@@ -107,6 +108,7 @@ export component ColorPickerPopup inherits PopupWindow {
                 VerticalLayout {
                     alignment: center;
                     ActionButton {
+                        ground: Ground.raised;
                         text: "Cancel";
                         clicked => { root.close(); }
                     }
@@ -115,6 +117,7 @@ export component ColorPickerPopup inherits PopupWindow {
                 VerticalLayout {
                     alignment: center;
                     ActionButton {
+                        ground: Ground.raised;
                         text: "OK";
                         emphasis: primary;
                         clicked => {

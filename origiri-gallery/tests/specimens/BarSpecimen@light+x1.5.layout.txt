@@ -1,11 +1,11 @@
-VerticalLayout#1 VerticalLayout (0, 0) 480x64 layout=VerticalLayout
-Bar#1 Bar (16, 16) 448x32
-BarStart#1 BarStart (16, 16) 448x32
-HorizontalLayout#1 HorizontalLayout (16, 16) 448x32 layout=HorizontalLayout
-Text#1 Text (20, 16) 28x32 role=Text label="Start"
-BarCenter#1 BarCenter (16, 16) 448x32
-HorizontalLayout#2 HorizontalLayout (16, 16) 448x32 layout=HorizontalLayout
-Text#2 Text (199.5, 16) 81x32 role=Text label="Document.md"
-BarEnd#1 BarEnd (16, 16) 448x32
-HorizontalLayout#3 HorizontalLayout (16, 16) 448x32 layout=HorizontalLayout
-Text#3 Text (438, 16) 22x32 role=Text label="End"
+VerticalLayout#1 VerticalLayout (0, 0) 480x60 layout=VerticalLayout
+Bar#1 Bar (16, 16) 448x28
+BarStart#1 BarStart (16, 16) 448x28
+HorizontalLayout#1 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
+Text#1 Text (20, 16) 28x28 role=Text label="Start"
+BarCenter#1 BarCenter (16, 16) 448x28
+HorizontalLayout#2 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
+Text#2 Text (199.5, 16) 81x28 role=Text label="Document.md"
+BarEnd#1 BarEnd (16, 16) 448x28
+HorizontalLayout#3 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
+Text#3 Text (438, 16) 22x28 role=Text label="End"

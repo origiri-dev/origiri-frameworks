@@ -1,8 +1,8 @@
-VerticalLayout#1 VerticalLayout (0, 0) 480x64 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 448x32 layout=HorizontalLayout
-ActionButton#1 ActionButton (16, 16) 64x32 role=Button label="Save"
-ActionButton::frame PressableFace (16, 16) 64x32
-PressableFace::press Pressable (16, 16) 64x32
-Pressable::touch TouchArea (16, 16) 64x32
-ActionButton::label Text (24, 16) 48x32 role=Text label="Save"
+VerticalLayout#1 VerticalLayout (0, 0) 480x60 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
+ActionButton#1 ActionButton (16, 16) 51x28 role=Button label="Save"
+ActionButton::frame PressableFace (16, 16) 51x28
+PressableFace::press Pressable (16, 16) 51x28
+Pressable::touch TouchArea (16, 16) 51x28
+ActionButton::label Text (24, 16) 35x28 role=Text label="Save"
 #1  (16, 16) 0x0

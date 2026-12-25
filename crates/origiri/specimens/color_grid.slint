@@ -1,0 +1,55 @@
+// Specimens for ColorGrid (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { ColorGrid } from "@origiri/widgets/color_grid.slint";
+
+export { Tokens }
+
+export component ColorGridSpecimen inherits Window {
+    // The last row is not full, and some are near the grounds.
+    in property <[color]> colors: [
+        #000000, #2c2c34, #5c5c66, #94949e, #cccccc, #ffffff, #f5e6d3, #d4a373,
+        #c0392b, #e74c3c, #e67e22, #f1c40f, #2ecc71, #1abc9c, #3498db,
+    ];
+    in-out property <color> selected-color: #e67e22;
+
+    preferred-width: 224px;
+    preferred-height: 160px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        ColorGrid {
+            colors: root.colors;
+            columns: 8;
+            selected-color: root.selected-color;
+            // Picks take, as an owner would.
+            picked(i) => { root.selected-color = root.colors[i]; }
+        }
+    }
+}
+
+export component ColorGridSized inherits Window {
+    // As many as fit; the last row is not full.
+    in property <[color]> colors: [
+        #000000, #2c2c34, #5c5c66, #94949e, #cccccc, #ffffff, #f5e6d3, #d4a373,
+        #c0392b, #e74c3c, #e67e22, #f1c40f, #2ecc71, #1abc9c, #3498db,
+    ];
+
+    preferred-width: 224px;
+    preferred-height: 160px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        ColorGrid {
+            colors: root.colors;
+            cell-size: 32px;
+            selected-color: #ffffff;
+        }
+    }
+}

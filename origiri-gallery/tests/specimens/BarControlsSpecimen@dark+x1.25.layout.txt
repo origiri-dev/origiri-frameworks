@@ -1,19 +1,21 @@
-VerticalLayout#1 VerticalLayout (0, 0) 480x64 layout=VerticalLayout
-Bar#1 Bar (16, 16) 448x32
-BarStart#1 BarStart (16, 16) 448x32
-HorizontalLayout#1 HorizontalLayout (16, 16) 448x32 layout=HorizontalLayout
-VerticalLayout#2 VerticalLayout (20, 16) 30x32 layout=VerticalLayout
-MenuButton#1 MenuButton (20, 17) 30x30 role=Button label="Menu"
-IconButton#1 IconButton (20, 17) 30x30
-PressableWash::press Pressable (20, 17) 30x30
-Pressable::touch TouchArea (20, 17) 30x30
-IconButton::glyph Icon (27, 24) 16x16 role=Image
-#1  (20, 17) 0x0
-VerticalLayout#3 VerticalLayout (54, 16) 50x32 layout=VerticalLayout
-IconStack#1 IconStack (54, 24) 50x16
-Icon#1 Icon (54, 24) 16x16 role=Image
-Icon#2 Icon (71, 24) 16x16 role=Image
-Icon#3 Icon (88, 24) 16x16 role=Image
-BarCenter#1 BarCenter (16, 16) 448x32
-HorizontalLayout#2 HorizontalLayout (16, 16) 448x32 layout=HorizontalLayout
-Text#1 Text (196.5, 16) 87x32 role=Text label="Centered Title"
+VerticalLayout#1 VerticalLayout (0, 0) 480x60 layout=VerticalLayout
+Bar#1 Bar (16, 16) 448x28
+BarStart#1 BarStart (16, 16) 448x28
+HorizontalLayout#1 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (20, 16) 28x28 layout=VerticalLayout
+MenuButton#1 MenuButton (20, 16) 28x28 role=Button label="Menu"
+ActionIconButton#1 ActionIconButton (20, 16) 28x28 label="Menu"
+ActionIconButton::frame PressableWash (20, 16) 28x28
+PressableWash::press Pressable (20, 16) 28x28
+Pressable::touch TouchArea (20, 16) 28x28
+ActionIconButton::glyph Icon (26, 22) 16x16 role=Image
+#1  (20, 16) 28x28
+#2  (20, 16) 0x0
+VerticalLayout#3 VerticalLayout (52, 16) 50x28 layout=VerticalLayout
+IconStack#1 IconStack (52, 22) 50x16
+Icon#1 Icon (52, 22) 16x16 role=Image
+Icon#2 Icon (69, 22) 16x16 role=Image
+Icon#3 Icon (86, 22) 16x16 role=Image
+BarCenter#1 BarCenter (16, 16) 448x28
+HorizontalLayout#2 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
+Text#1 Text (196.5, 16) 87x28 role=Text label="Centered Title"

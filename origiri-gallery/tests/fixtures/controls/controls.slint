@@ -1,0 +1,68 @@
+// Fixture for tests/controls.rs: one control per 50px row at x 0. What they
+// report goes to `log`, exposed as the accessible label "log:<log>".
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import {
+    ActionIconButton, AdaptiveActionGroup, AdaptiveTextField, CheckBox, LabeledCheckBox, SearchField, TextField,
+    ToggleGroup, ToggleIconButton,
+} from "@origiri/widgets.slint";
+
+export { Tokens }
+
+export component Controls inherits Window {
+    property <string> log;
+    // The owner of the toggle: it accepts being turned on, not off.
+    property <bool> locked: false;
+
+    width: 400px;
+    height: 600px;
+
+    TextField { x: 0px; y: 0px; width: 200px; text: "Hello"; edited(text) => { root.log += " " + text; } }
+    SearchField { x: 0px; y: 50px; width: 200px; text: "Hello"; edited(text) => { root.log += " " + text; } }
+    AdaptiveTextField { x: 0px; y: 100px; width: 200px; icon: TablerIcons.search; text: "Hello"; edited(text) => { root.log += " " + text; } }
+    CheckBox { x: 0px; y: 150px; toggled(on) => { root.log += on ? " on" : " off"; } }
+    LabeledCheckBox { x: 0px; y: 200px; text: "Labeled"; toggled(on) => { root.log += on ? " on" : " off"; } }
+    ToggleIconButton {
+        x: 0px;
+        y: 250px;
+        icon: TablerIcons.lock;
+        text: "Lock";
+        checked: root.locked;
+        toggled(on) => {
+            root.log += on ? " on" : " off";
+            if (on) {
+                root.locked = true;
+            }
+        }
+    }
+    ActionIconButton { x: 0px; y: 300px; icon: TablerIcons.x; text: "Close"; clicked => { root.log += " close"; } }
+    AdaptiveActionGroup {
+        x: 0px;
+        y: 350px;
+        width: 100px;
+        items: [{ id: "cut", text: "Cut", icon: TablerIcons.scissors }, { id: "copy", text: "Copy", icon: TablerIcons.copy }];
+        clicked(_i, id) => { root.log += " " + id; }
+    }
+    ToggleGroup {
+        x: 0px;
+        y: 400px;
+        orientation: Orientation.vertical;
+        icon-only: true;
+        items: [
+            { id: "pen", label: "Pen", icon: TablerIcons.pencil, has-icon: true },
+            { id: "brush", label: "Brush", icon: TablerIcons.brush, has-icon: true },
+            { id: "eraser", label: "Eraser", icon: TablerIcons.eraser, has-icon: true },
+        ];
+        selected-id: "pen";
+        selected(id) => { root.log += " " + id; }
+    }
+
+    Rectangle {
+        y: 590px;
+        width: 10px;
+        height: 10px;
+        accessible-role: text;
+        accessible-label: "log:" + root.log;
+    }
+}

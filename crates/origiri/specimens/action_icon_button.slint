@@ -1,0 +1,35 @@
+// Specimens for ActionIconButton (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
+
+export { Tokens }
+
+export component ActionIconButtonSpecimen inherits Window {
+    in property <bool> enabled: true;
+
+    // Room for the tooltip.
+    preferred-width: 160px;
+    preferred-height: 96px;
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            ActionIconButton {
+                icon: TablerIcons.search;
+                text: "Search";
+                enabled: root.enabled;
+            }
+        }
+    }
+}
+
+export component ActionIconButtonDisabled inherits ActionIconButtonSpecimen {
+    enabled: false;
+}

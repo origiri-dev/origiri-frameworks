@@ -3,58 +3,58 @@ NavigableFrame::nav Navigable (0, 0) 520x220
 #1  (0, 0) 0x0
 #2  (0, 0) 0x0
 VerticalLayout#1 VerticalLayout (0, 0) 520x220 layout=VerticalLayout
-Rectangle#1 Rectangle (0, 0) 520x32
-HorizontalLayout#1 HorizontalLayout (0, 0) 520x32 layout=HorizontalLayout
-Text#1 Text (8, 0) 307x32 role=Text label="Name"
-Rectangle#2 Rectangle (319, 0) 16x32
-Rectangle#3 Rectangle (339, 0) 64x32
-Text#2 Text (339, 0) 64x32 role=Text label="Size"
-Rectangle#4 Rectangle (327, 0) 24x32
-ExplorerTreeView::size-grip TouchArea (327, 0) 24x32
-Rectangle#5 Rectangle (407, 0) 105x32
-Text#3 Text (407, 0) 105x32 role=Text label="Modified"
-Rectangle#6 Rectangle (395, 0) 24x32
-ExplorerTreeView::modified-grip TouchArea (395, 0) 24x32
-Separator#1 Separator (0, 31) 520x1
-ListView#1 ListView (0, 32) 520x188 role=List
-ScrollView::flickable Flickable (0, 32) 520x188
-#3  (0, 32) 520x0
-ExplorerTreeView::item Rectangle (0, 32) 520x32 role=ListItem label="docs"
-Rectangle#7 Rectangle (0, 32) 520x32
-ExplorerTreeView::area TouchArea (0, 32) 520x32
-HorizontalLayout#2 HorizontalLayout (0, 32) 520x32 layout=HorizontalLayout
-Rectangle#8 Rectangle (4, 32) 24x32
-Icon#1 Icon (9, 41) 14x14 role=Image
-TouchArea#1 TouchArea (4, 32) 24x32 role=Button label="Collapse docs"
-VerticalLayout#2 VerticalLayout (32, 32) 16x32 layout=VerticalLayout
-Icon#2 Icon (32, 40) 16x16 role=Image
-Text#4 Text (52, 32) 263x32 role=Text label="docs"
-Rectangle#9 Rectangle (319, 32) 16x32
-Text#5 Text (339, 32) 64x32 role=Text
-Text#6 Text (407, 32) 105x32 role=Text label="2026-12-01 09:12"
-ExplorerTreeView::item Rectangle (0, 64) 520x32 role=ListItem label="spec.md"
-Rectangle#10 Rectangle (0, 64) 520x32
-ExplorerTreeView::area TouchArea (0, 64) 520x32
-HorizontalLayout#3 HorizontalLayout (0, 64) 520x32 layout=HorizontalLayout
-Rectangle#11 Rectangle (20, 64) 24x32
-VerticalLayout#3 VerticalLayout (48, 64) 16x32 layout=VerticalLayout
-Icon#3 Icon (48, 72) 16x16 role=Image
-Text#7 Text (68, 64) 247x32 role=Text label="spec.md"
-Rectangle#12 Rectangle (319, 64) 16x32
-Text#8 Text (339, 64) 64x32 role=Text label="4.1 KB"
-Text#9 Text (407, 64) 105x32 role=Text label="2026-12-02 10:00"
-ExplorerTreeView::item Rectangle (0, 96) 520x32 role=ListItem label="notes.md"
-Rectangle#13 Rectangle (0, 96) 520x32
-ExplorerTreeView::area TouchArea (0, 96) 520x32
-HorizontalLayout#4 HorizontalLayout (0, 96) 520x32 layout=HorizontalLayout
-Rectangle#14 Rectangle (4, 96) 24x32
-VerticalLayout#4 VerticalLayout (32, 96) 16x32 layout=VerticalLayout
-Icon#4 Icon (32, 104) 16x16 role=Image
-Text#10 Text (52, 96) 263x32 role=Text label="notes.md"
-Rectangle#15 Rectangle (319, 96) 16x32
-Text#11 Text (339, 96) 64x32 role=Text label="3.2 KB"
-Text#12 Text (407, 96) 105x32 role=Text label="2026-12-10 07:05"
-#4  (0, 32) 0x0
-#5  (0, 32) 0x0
+Rectangle#1 Rectangle (0, 0) 520x28
+HorizontalLayout#1 HorizontalLayout (0, 0) 520x28 layout=HorizontalLayout
+Text#1 Text (8, 0) 307x28 role=Text label="Name"
+Rectangle#2 Rectangle (319, 0) 16x28
+Rectangle#3 Rectangle (339, 0) 64x28
+Text#2 Text (339, 0) 64x28 role=Text label="Size"
+Rectangle#4 Rectangle (327, 0) 24x28
+ExplorerTreeView::size-grip TouchArea (327, 0) 24x28
+Rectangle#5 Rectangle (407, 0) 105x28
+Text#3 Text (407, 0) 105x28 role=Text label="Modified"
+Rectangle#6 Rectangle (395, 0) 24x28
+ExplorerTreeView::modified-grip TouchArea (395, 0) 24x28
+Separator#1 Separator (0, 27) 520x1
+ListView#1 ListView (0, 28) 520x192 role=List
+ScrollView::flickable Flickable (0, 28) 520x192
+#3  (0, 28) 520x0
+ExplorerTreeView::item Rectangle (0, 28) 520x28 role=ListItem label="docs"
+Rectangle#7 Rectangle (0, 28) 520x28
+ExplorerTreeView::area TouchArea (0, 28) 520x28
+HorizontalLayout#2 HorizontalLayout (0, 28) 520x28 layout=HorizontalLayout
+Rectangle#8 Rectangle (4, 28) 24x28
+Icon#1 Icon (9, 35) 14x14 role=Image
+TouchArea#1 TouchArea (4, 28) 24x28 role=Button label="Collapse docs"
+VerticalLayout#2 VerticalLayout (32, 28) 16x28 layout=VerticalLayout
+Icon#2 Icon (32, 34) 16x16 role=Image
+Text#4 Text (52, 28) 263x28 role=Text label="docs"
+Rectangle#9 Rectangle (319, 28) 16x28
+Text#5 Text (339, 28) 64x28 role=Text
+Text#6 Text (407, 28) 105x28 role=Text label="2026-12-01 09:12"
+ExplorerTreeView::item Rectangle (0, 56) 520x28 role=ListItem label="spec.md"
+Rectangle#10 Rectangle (0, 56) 520x28
+ExplorerTreeView::area TouchArea (0, 56) 520x28
+HorizontalLayout#3 HorizontalLayout (0, 56) 520x28 layout=HorizontalLayout
+Rectangle#11 Rectangle (20, 56) 24x28
+VerticalLayout#3 VerticalLayout (48, 56) 16x28 layout=VerticalLayout
+Icon#3 Icon (48, 62) 16x16 role=Image
+Text#7 Text (68, 56) 247x28 role=Text label="spec.md"
+Rectangle#12 Rectangle (319, 56) 16x28
+Text#8 Text (339, 56) 64x28 role=Text label="4.1 KB"
+Text#9 Text (407, 56) 105x28 role=Text label="2026-12-02 10:00"
+ExplorerTreeView::item Rectangle (0, 84) 520x28 role=ListItem label="notes.md"
+Rectangle#13 Rectangle (0, 84) 520x28
+ExplorerTreeView::area TouchArea (0, 84) 520x28
+HorizontalLayout#4 HorizontalLayout (0, 84) 520x28 layout=HorizontalLayout
+Rectangle#14 Rectangle (4, 84) 24x28
+VerticalLayout#4 VerticalLayout (32, 84) 16x28 layout=VerticalLayout
+Icon#4 Icon (32, 90) 16x16 role=Image
+Text#10 Text (52, 84) 263x28 role=Text label="notes.md"
+Rectangle#15 Rectangle (319, 84) 16x28
+Text#11 Text (339, 84) 64x28 role=Text label="3.2 KB"
+Text#12 Text (407, 84) 105x28 role=Text label="2026-12-10 07:05"
+#4  (0, 28) 0x0
+#5  (0, 28) 0x0
 #6  (0, 0) 0x0
 focus order: NavigableFrame::nav

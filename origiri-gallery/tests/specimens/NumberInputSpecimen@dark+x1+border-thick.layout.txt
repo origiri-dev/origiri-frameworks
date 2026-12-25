@@ -1,16 +1,16 @@
-VerticalLayout#1 VerticalLayout (0, 0) 172x64 layout=VerticalLayout
-NumberInput#1 NumberInput (16, 16) 140x32 role=Spinbox label="Size"
-Rectangle#1 Rectangle (18, 18) 136x28
-#1  (18, 18) 136x28
-HorizontalLayout#1 HorizontalLayout (18, 18) 136x28 layout=HorizontalLayout
-NumberInput::step-down-rect Wash (18, 18) 24x28
-NumberInput::step-down-text Icon (24, 26) 12x12 role=Image
-NumberInput::step-down-touch TouchArea (18, 18) 24x28
-NumberInput::center-area Rectangle (42, 18) 88x28
-NumberInput::display-text Text (42, 18) 88x28
-NumberInput::scrub Scrubbable (42, 18) 88x28
-Scrubbable::touch TouchArea (42, 18) 88x28
-NumberInput::step-up-rect Wash (130, 18) 24x28
-NumberInput::step-up-text Icon (136, 26) 12x12 role=Image
-NumberInput::step-up-touch TouchArea (130, 18) 24x28
+VerticalLayout#1 VerticalLayout (0, 0) 172x60 layout=VerticalLayout
+NumberInput#1 NumberInput (16, 16) 140x28 role=Spinbox label="Size"
+Rectangle#1 Rectangle (18, 18) 136x24
+#1  (18, 18) 136x24
+HorizontalLayout#1 HorizontalLayout (18, 18) 136x24 layout=HorizontalLayout
+NumberInput::step-down-rect Wash (18, 18) 24x24
+NumberInput::step-down-text Icon (24, 24) 12x12 role=Image
+NumberInput::step-down-touch TouchArea (18, 18) 24x24
+NumberInput::center-area Rectangle (42, 18) 88x24
+NumberInput::display-text Text (42, 18) 88x24
+NumberInput::scrub Scrubbable (42, 18) 88x24
+Scrubbable::touch TouchArea (42, 18) 88x24
+NumberInput::step-up-rect Wash (130, 18) 24x24
+NumberInput::step-up-text Icon (136, 24) 12x12 role=Image
+NumberInput::step-up-touch TouchArea (130, 18) 24x24
 #2  (16, 16) 0x0

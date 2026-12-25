@@ -1,23 +1,29 @@
-VerticalLayout#1 VerticalLayout (0, 0) 320x72 layout=VerticalLayout
-ToolBar#1 ToolBar (16, 16) 288x40
-#1  (16, 16) 288x40
-HorizontalLayout#1 HorizontalLayout (16, 16) 288x40 layout=HorizontalLayout
-IconButton#1 IconButton (24, 20) 32x32 role=Button label="New file"
-PressableWash::press Pressable (24, 20) 32x32
-Pressable::touch TouchArea (24, 20) 32x32
-IconButton::glyph Icon (32, 28) 16x16 role=Image
-#2  (24, 20) 0x0
-IconButton#2 IconButton (60, 20) 32x32 role=Button label="Open folder"
-PressableWash::press Pressable (60, 20) 32x32
-Pressable::touch TouchArea (60, 20) 32x32
-IconButton::glyph Icon (68, 28) 16x16 role=Image
-#3  (60, 20) 0x0
-ToolBarSeparator#1 ToolBarSeparator (96, 20) 1x32
-VerticalSeparator#1 VerticalSeparator (96, 27) 1x18
-IconButton#3 IconButton (101, 20) 32x32 role=Button label="Search"
-PressableWash::press Pressable (101, 20) 32x32
-Pressable::touch TouchArea (101, 20) 32x32
-IconButton::glyph Icon (109, 28) 16x16 role=Image
-#4  (101, 20) 0x0
-Separator#1 Separator (16, 55) 288x1
+VerticalLayout#1 VerticalLayout (0, 0) 320x68 layout=VerticalLayout
+ToolBar#1 ToolBar (16, 16) 288x36
+#1  (16, 16) 288x36
+HorizontalLayout#1 HorizontalLayout (16, 16) 288x36 layout=HorizontalLayout
+ActionIconButton#1 ActionIconButton (24, 20) 28x28 role=Button label="New file"
+ActionIconButton::frame PressableWash (24, 20) 28x28
+PressableWash::press Pressable (24, 20) 28x28
+Pressable::touch TouchArea (24, 20) 28x28
+ActionIconButton::glyph Icon (30, 26) 16x16 role=Image
+#2  (24, 20) 28x28
+#3  (24, 20) 0x0
+ActionIconButton#2 ActionIconButton (56, 20) 28x28 role=Button label="Open folder"
+ActionIconButton::frame PressableWash (56, 20) 28x28
+PressableWash::press Pressable (56, 20) 28x28
+Pressable::touch TouchArea (56, 20) 28x28
+ActionIconButton::glyph Icon (62, 26) 16x16 role=Image
+#4  (56, 20) 28x28
+#5  (56, 20) 0x0
+ToolBarSeparator#1 ToolBarSeparator (88, 20) 1x28
+VerticalSeparator#1 VerticalSeparator (88, 25) 1x18
+ActionIconButton#3 ActionIconButton (93, 20) 28x28 role=Button label="Search"
+ActionIconButton::frame PressableWash (93, 20) 28x28
+PressableWash::press Pressable (93, 20) 28x28
+Pressable::touch TouchArea (93, 20) 28x28
+ActionIconButton::glyph Icon (99, 26) 16x16 role=Image
+#6  (93, 20) 28x28
+#7  (93, 20) 0x0
+Separator#1 Separator (16, 51) 288x1
 focus order: PressableWash::press
