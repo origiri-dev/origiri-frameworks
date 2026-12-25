@@ -3,6 +3,10 @@ name              = "origiri-workspace"
 version.workspace = true
 edition.workspace = true
 
+[features]
+# Brings a window to the front when what it shows is asked for again.
+winit = ["slint/unstable-winit-030"]
+
 [dependencies]
 origiri       = { workspace = true }
 origiri-panes = { workspace = true }

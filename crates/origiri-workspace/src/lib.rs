@@ -53,6 +53,9 @@ pub mod __private {
 pub struct Status {
     pub maximized: Option<i32>,
     pub detached: bool,
+    /// It is a window for a view that is from no layout: closing it leaves
+    /// nothing behind.
+    pub transient: bool,
     pub title: String,
     pub drop: Option<DropMark>,
     /// A drawer's pane is over the others.
@@ -185,6 +188,7 @@ macro_rules! pane_window {
                     toolbar_columns: toolbars(true),
                     maximized: status.maximized.unwrap_or(-1),
                     detached: status.detached,
+                    transient: status.transient,
                     overlay: status.overlay,
                     layout_locked: status.lock != $crate::__private::origiri_panes::workspace::PaneLock::None,
                     size_locked: status.lock == $crate::__private::origiri_panes::workspace::PaneLock::LayoutAndSize,
@@ -308,6 +312,18 @@ impl<C: PaneWindow> Workspace<C> {
         result
     }
 
+    /// Brings up a view of the app ([`Panes::open_view`]).
+    pub fn open_view(&self, view: &str, size: (f32, f32)) {
+        let id = self.update(|panes| panes.open_view(view, size));
+        #[cfg(feature = "winit")]
+        if let Some(open) = self.inner.windows.borrow().iter().find(|w| w.id == id) {
+            use slint::winit_030::WinitWindowAccessor;
+            open.window.window().with_winit_window(|window| window.focus_window());
+        }
+        #[cfg(not(feature = "winit"))]
+        let _ = id;
+    }
+
     /// Does what the user would do in the main window.
     pub fn apply(&self, event: PaneEvent) {
         self.inner.apply(MAIN, event);
@@ -396,6 +412,7 @@ impl<C: PaneWindow> Inner<C> {
             let status = Status {
                 maximized: panes.maximized(id),
                 detached: id != MAIN,
+                transient: panes.is_transient(id),
                 title: title.unwrap_or_default(),
                 drop: panes.drop_mark(id),
                 overlay: cells.iter().any(|c| c.overlay),
@@ -451,10 +468,10 @@ impl<C: PaneWindow> Inner<C> {
         self.show_in(&window, id);
         self.connect(&window, id);
         let inner = Rc::downgrade(self);
-        // Closed, it gives its panes back to the main window.
+        // Closed, it gives back what is from the main window.
         window.window().on_close_requested(move || {
             if let Some(inner) = inner.upgrade() {
-                inner.panes.borrow_mut().dock(id);
+                inner.panes.borrow_mut().close_window(id);
                 inner.save();
                 inner.show();
             }

@@ -60,6 +60,9 @@ export struct PaneStatus {
     maximized: int,
     // It is a window a pane was moved to, not the main one.
     detached: bool,
+    // It is one for a view that is from no layout (the settings): closing it
+    // leaves nothing behind.
+    transient: bool,
     // The pane of a folded drawer is shown over the others.
     overlay: bool,
     // Where the panes are is fixed, and their sizes too.

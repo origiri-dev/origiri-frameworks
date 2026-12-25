@@ -8,7 +8,9 @@
 //!
 //! The main window has the layout. The user can move a pane to a window of its
 //! own, which has a layout too; when that window closes, what it shows goes
-//! back to where it came from.
+//! back to where it came from. A view the app opens that is nowhere in the
+//! layout ([`Panes::open_view`]) has such a window as well, which leaves
+//! nothing behind.
 
 use std::path::Path;
 
@@ -186,11 +188,12 @@ struct WindowPanes {
     overlay: Option<i32>,
     divider: Option<DividerDragBaseline>,
     drag: Option<Drag>,
-    home: Home,
+    /// Where what it shows came from; `None` if it is from no layout.
+    home: Option<Home>,
 }
 
 impl WindowPanes {
-    fn new(id: WindowId, root: PaneNode, size: (f32, f32), home: Home) -> Self {
+    fn new(id: WindowId, root: PaneNode, size: (f32, f32), home: Option<Home>) -> Self {
         Self {
             id,
             tree: PaneTree::new(Some(root)),
@@ -425,9 +428,6 @@ pub struct Panes {
     /// The main window first.
     windows: Vec<WindowPanes>,
     next_window: WindowId,
-    /// A pane that fills the main window until it is closed or restored into
-    /// the layout ([`open_view`](Self::open_view)). It is not saved.
-    visit: Option<i32>,
     lock: PaneLock,
 }
 
@@ -454,10 +454,9 @@ impl Panes {
         Self {
             registry,
             metrics: LayoutMetrics::default(),
-            windows: vec![WindowPanes::new(MAIN, default.clone(), (1280.0, 720.0), Home::default())],
+            windows: vec![WindowPanes::new(MAIN, default.clone(), (1280.0, 720.0), None)],
             default,
             next_window: MAIN + 1,
-            visit: None,
             lock: PaneLock::None,
         }
     }
@@ -615,8 +614,7 @@ impl Panes {
             PaneEvent::ConvertGroup { group } => w.tree.convert_group(group),
             PaneEvent::ToggleMaximize { leaf } => {
                 w.maximized = if w.maximized == Some(leaf) { None } else { Some(leaf) };
-                // A visit restored into the layout stays in it.
-                at == 0 && self.visit.take().is_some()
+                false
             }
             PaneEvent::Activate { leaf } => {
                 w.active = Some(leaf);
@@ -704,13 +702,7 @@ impl Panes {
             self.windows.remove(at);
             return true;
         }
-        if self.windows[at].take(pane, group).is_none() {
-            return false;
-        }
-        if at == 0 && self.visit == Some(pane) {
-            self.visit = None;
-        }
-        true
+        self.windows[at].take(pane, group).is_some()
     }
 
     /// Closes a group with all in it, unless a pinned view is.
@@ -739,7 +731,7 @@ impl Panes {
             if self.windows[at].tree.root.as_ref().is_some_and(|r| r.pane_count() == 1) {
                 return self.dock(self.windows[at].id);
             }
-            let home = self.windows[at].home.clone();
+            let home = self.windows[at].home.clone().unwrap_or_default();
             let Some((node, _)) = self.windows[at].take(pane, group) else {
                 return false;
             };
@@ -749,10 +741,7 @@ impl Panes {
         let Some((node, home)) = self.main().take(pane, group) else {
             return false;
         };
-        if self.visit == Some(pane) {
-            self.visit = None;
-        }
-        self.windows.push(WindowPanes::new(self.next_window, node, NEW_WINDOW, home));
+        self.windows.push(WindowPanes::new(self.next_window, node, NEW_WINDOW, Some(home)));
         self.next_window += 1;
         true
     }
@@ -765,23 +754,38 @@ impl Panes {
         };
         let window = self.windows.remove(at + 1);
         if let Some(root) = window.tree.root {
-            self.main().put(root, &window.home);
+            self.main().put(root, &window.home.unwrap_or_default());
         }
         true
+    }
+
+    /// The user closed a window: what it shows goes back into the main one, if
+    /// it is from there.
+    pub fn close_window(&mut self, window: WindowId) -> bool {
+        if self.is_transient(window) {
+            self.windows.retain(|w| w.id != window);
+            return true;
+        }
+        self.dock(window)
+    }
+
+    /// Whether a window was opened for a view that is from no layout: closing
+    /// it leaves nothing behind.
+    pub fn is_transient(&self, window: WindowId) -> bool {
+        window != MAIN && self.window(window).is_some_and(|w| w.home.is_none())
     }
 
     /// Restores the default layout, all of it in the main window.
     pub fn reset(&mut self) {
         let area = self.windows[0].area;
-        self.windows = vec![WindowPanes::new(MAIN, self.default.clone(), (area.w, area.h), Home::default())];
+        self.windows = vec![WindowPanes::new(MAIN, self.default.clone(), (area.w, area.h), None)];
         self.windows[0].area = area;
-        self.visit = None;
     }
 
     /// Brings up `view` and says in which window: where the layout has it, or
-    /// else in a pane that fills the main window until it is closed or restored
-    /// into the layout.
-    pub fn open_view(&mut self, view: &str) -> WindowId {
+    /// else in one of its own, `size` large. That is not saved, and gone when
+    /// it is closed, unless the user moves the view into the main window.
+    pub fn open_view(&mut self, view: &str, size: (f32, f32)) -> WindowId {
         for w in &mut self.windows {
             let Some((id, group)) = w.tree.root.as_ref().and_then(|root| find_view(root, view, None)) else {
                 continue;
@@ -800,25 +804,11 @@ impl Panes {
             return w.id;
         }
         let title = self.registry.get(view).map_or(view, |v| &v.title).to_string();
-        let main = self.main();
-        let id = main.tree.gen_id();
-        let node = PaneNode::Pane { id, title, view_type: view.into(), props: serde_json::json!({}) };
-        if let Some(root) = &mut main.tree.root
-            && let Some(place) = at_the_right(root)
-        {
-            insert_beside(root, &place, &mut Some(node));
-            main.tree.assign_missing_ids();
-        }
-        let id = Some(id);
-        self.main().maximized = id;
-        self.visit = id;
-        MAIN
-    }
-
-    /// The pane [`open_view`](Self::open_view) filled the main window with,
-    /// while it does.
-    pub fn visit(&self) -> Option<i32> {
-        self.visit.filter(|_| self.windows[0].maximized == self.visit)
+        let node = PaneNode::Pane { id: 1, title, view_type: view.into(), props: serde_json::json!({}) };
+        let id = self.next_window;
+        self.next_window += 1;
+        self.windows.push(WindowPanes::new(id, node, size, None));
+        id
     }
 
     /// The panes as last saved at `path`; these ones as they are when there
@@ -841,7 +831,7 @@ impl Panes {
             self.lock = saved.lock;
             for w in saved.windows {
                 self.windows
-                    .push(WindowPanes::new(self.next_window, w.panes, (w.width, w.height), w.home));
+                    .push(WindowPanes::new(self.next_window, w.panes, (w.width, w.height), Some(w.home)));
                 self.next_window += 1;
             }
         }
@@ -849,11 +839,7 @@ impl Panes {
     }
 
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
-        let mut main = PaneTree::new(self.windows[0].tree.root.clone());
-        if let Some(visit) = self.visit {
-            main.remove_standalone(visit);
-        }
-        let Some(main) = main.root else {
+        let Some(main) = self.windows[0].tree.root.clone() else {
             return Ok(());
         };
         let windows = self.windows[1..]
@@ -863,7 +849,7 @@ impl Panes {
                     panes: w.tree.root.clone()?,
                     width: w.area.w,
                     height: w.area.h,
-                    home: w.home.clone(),
+                    home: w.home.clone()?,
                 })
             })
             .collect();
@@ -1152,31 +1138,37 @@ mod tests {
     }
 
     #[test]
-    fn a_visit_fills_the_window_and_leaves_the_layout_as_it_was() {
-        let dir = std::env::temp_dir().join(format!("origiri-panes-visit-{}", std::process::id()));
+    fn a_view_from_no_layout_opens_in_a_window_and_leaves_nothing() {
+        let dir = std::env::temp_dir().join(format!("origiri-panes-opened-{}", std::process::id()));
         let path = dir.join("workspace.json");
         let mut panes = panes();
         let before = panes.cells(MAIN);
-        assert_eq!(panes.open_view("settings"), MAIN);
-        assert_eq!(views(&panes, MAIN), ["settings"]);
-        let id = panes.visit().expect("a visit");
-        panes.save(&path).unwrap();
-        let loaded = self::panes().load(&path);
-        assert!(!views(&loaded, MAIN).contains(&"settings".into()));
-
-        // Asked for again, nothing changes; closed, everything is back.
-        panes.open_view("settings");
-        assert_eq!(panes.visit(), Some(id));
-        assert!(panes.apply(MAIN, PaneEvent::ClosePane { pane: id, group: None }));
+        let window = panes.open_view("settings", (900.0, 600.0));
+        assert!(window != MAIN && panes.is_transient(window));
+        assert_eq!((views(&panes, window), panes.area(window).unwrap().w), (vec!["settings".to_string()], 900.0));
         assert_eq!(panes.cells(MAIN), before);
+        panes.save(&path).unwrap();
+        assert_eq!(self::panes().load(&path).detached().count(), 0);
 
-        // Restored into the layout it stays, and is saved.
-        panes.open_view("settings");
-        let id = panes.visit().unwrap();
-        assert!(panes.apply(MAIN, PaneEvent::ToggleMaximize { leaf: id }));
-        assert_eq!(panes.visit(), None);
+        // Asked for again it is the same one; closed, it is gone.
+        assert_eq!(panes.open_view("settings", (900.0, 600.0)), window);
+        assert!(panes.close_window(window));
+        assert_eq!((panes.detached().count(), panes.cells(MAIN)), (0, before));
+
+        // Moved into the layout it stays there, and is saved.
+        let window = panes.open_view("settings", (900.0, 600.0));
+        let pane = panes.cells(window).into_iter().find(|c| c.kind == CellKind::Header).unwrap().id;
+        assert!(panes.apply(window, PaneEvent::MoveToWindow { pane, group: None }));
+        assert_eq!(panes.open_view("settings", (900.0, 600.0)), MAIN);
         panes.save(&path).unwrap();
         assert!(views(&self::panes().load(&path), MAIN).contains(&"settings".into()));
+
+        // A pane that is from the layout goes back when its window closes.
+        panes.apply(MAIN, PaneEvent::MoveToWindow { pane: 5, group: None });
+        let window = panes.detached().next().unwrap();
+        assert!(!panes.is_transient(window));
+        panes.close_window(window);
+        assert!(views(&panes, MAIN).contains(&"layers".into()));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -1385,9 +1377,6 @@ mod tests {
         let layers = cell(&panes, CellKind::Content, "layers").rect;
         assert!(layers.w > 940.0 && layers.h > 700.0, "{layers:?}");
         panes.apply(MAIN, PaneEvent::ToggleMaximize { leaf: 5 });
-
-        panes.open_view("settings");
-        assert_eq!(views(&panes, MAIN), ["options", "tools", "settings"]);
     }
 
     #[test]

@@ -339,12 +339,16 @@ fn mirror_source(generated: &str, component: &str, own: &[String]) -> String {
         } else if let Some(callback) = name.strip_prefix("on_")
             && !is_own(callback)
             && let Some((_, signature)) = function.split_once("impl FnMut (")
-            && let Some((arguments, _)) = signature.split_once(") ->")
+            && let Some((arguments, result)) = signature.split_once(") ->")
         {
             let count = argument_count(arguments);
             let names = (0..count).map(|i| format!("a{i}")).collect::<Vec<_>>().join(", ");
+            // One that answers may be asked by a binding, which must not
+            // change anything.
+            let answers = !result.trim_start().starts_with("()");
+            let (take, give) = if answers { ("", "") } else { ("        let handover = mirror.handover();\n", "handover(); ") };
             out += &format!(
-                "    {{\n        let main = main.as_weak();\n        let w = other;\n        {at}.on_{callback}(move |{names}| main.upgrade().map(|w| {at}.invoke_{callback}({names})).unwrap_or_default());\n    }}\n"
+                "    {{\n        let main = main.as_weak();\n        let w = other;\n{take}        {at}.on_{callback}(move |{names}| {{ {give}main.upgrade().map(|w| {at}.invoke_{callback}({names})).unwrap_or_default() }});\n    }}\n"
             );
         }
     }
@@ -492,8 +496,8 @@ mod tests {
         for want in [
             "mirror.property(|w| w.get_name(), |w, v| w.set_name(v));",
             "mirror.property(|w| w.global::<Brush>().get_size(), |w, v| w.global::<Brush>().set_size(v));",
-            "w.on_moved(move |a0, a1| main.upgrade().map(|w| w.invoke_moved(a0, a1)).unwrap_or_default());",
-            "w.on_saved(move || main.upgrade().map(|w| w.invoke_saved()).unwrap_or_default());",
+            "w.on_moved(move |a0, a1| { main.upgrade().map(|w| w.invoke_moved(a0, a1)).unwrap_or_default() });",
+            "w.on_saved(move || { handover(); main.upgrade().map(|w| w.invoke_saved()).unwrap_or_default() });",
         ] {
             assert!(source.contains(want), "{want}\n{source}");
         }
