@@ -435,7 +435,6 @@ pub struct Panes {
 #[derive(Serialize, Deserialize)]
 struct Saved {
     main: PaneNode,
-    #[serde(default)]
     lock: PaneLock,
     windows: Vec<SavedWindow>,
 }
