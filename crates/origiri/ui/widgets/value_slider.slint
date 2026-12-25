@@ -60,8 +60,8 @@ export component ValueSlider inherits FieldFace {
     min-width: 96px;
 
     // Clipped, so the fill follows the corners without clipping the FocusRing.
-    // It covers the border too: the fill reaches the edge at any border width
-    // and scale, and the border shows where the fill does not.
+    // It reaches under the border, which is drawn over it again: no gap shows
+    // between the two at any border width and scale.
     Rectangle {
         width: 100%;
         height: 100%;
@@ -92,6 +92,14 @@ export component ValueSlider inherits FieldFace {
                 color: root.enabled ? Tokens.text-on-accent : Tokens.on(root.ground).text-disabled;
             }
         }
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: root.border-radius;
+        border-width: root.border-width;
+        border-color: root.border-color;
     }
 
     if scrub.editing: edit := TextInput {

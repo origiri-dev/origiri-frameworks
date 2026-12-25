@@ -24,13 +24,13 @@ Rectangle#18 Rectangle (16, 16) 36x200
 #2  (16, 16) 0x0
 Rectangle#19 Rectangle (16, 16) 36x24
 PaneHost::group-grip PaneDragArea (16, 16) 36x24
-Grip#1 Grip (31, 23) 6x10
-Rectangle#20 Rectangle (31, 23) 2x2
-Rectangle#21 Rectangle (35, 23) 2x2
-Rectangle#22 Rectangle (31, 27) 2x2
-Rectangle#23 Rectangle (35, 27) 2x2
-Rectangle#24 Rectangle (31, 31) 2x2
-Rectangle#25 Rectangle (35, 31) 2x2
+Grip#1 Grip (29, 25) 10x6
+Rectangle#20 Rectangle (29, 25) 2x2
+Rectangle#21 Rectangle (33, 25) 2x2
+Rectangle#22 Rectangle (37, 25) 2x2
+Rectangle#23 Rectangle (29, 29) 2x2
+Rectangle#24 Rectangle (33, 29) 2x2
+Rectangle#25 Rectangle (37, 29) 2x2
 #3  (16, 40) 0x0
 Rectangle#26 Rectangle (16, 40) 36x32
 ActionIconButton#1 ActionIconButton (20, 42) 28x28 role=Button label="Unfold drawer"

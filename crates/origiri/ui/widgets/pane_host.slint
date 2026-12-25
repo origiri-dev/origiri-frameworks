@@ -319,6 +319,8 @@ export component PaneHost inherits Rectangle {
             cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
 
             Grip {
+                // At the head of a column.
+                lying: cell.width > cell.height;
                 color: Tokens.on(Ground.background).text-secondary;
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
@@ -334,6 +336,8 @@ export component PaneHost inherits Rectangle {
             cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
 
             Grip {
+                // At the head of a column.
+                lying: cell.width > cell.height;
                 color: Tokens.on(Ground.surface).text-secondary;
                 x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;

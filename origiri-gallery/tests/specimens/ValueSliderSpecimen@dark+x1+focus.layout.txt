@@ -6,8 +6,9 @@ Caption#1 Caption (16, 16) 208x28 label="Strength: 0.25"
 Rectangle#2 Rectangle (16, 16) 52x28
 #2  (16, 16) 52x28
 Caption#2 Caption (16, 16) 208x28 label="Strength: 0.25"
+Rectangle#3 Rectangle (16, 16) 208x28
 ValueSlider::scrub Scrubbable (16, 16) 208x28 focused
 Scrubbable::touch TouchArea (16, 16) 208x28
 #3  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 208x28
-Rectangle#3 Rectangle (14, 14) 212x32
+Rectangle#4 Rectangle (14, 14) 212x32

@@ -1,21 +1,26 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 
-// The "grab here" mark: six dots, two columns of three. Only a mark: what
+// The "grab here" mark: six dots, two columns of three, or lying: two rows of
+// three, at the head of a column. Only a mark: what
 // can be grabbed and what dragging does belong to the part that draws it
 // (`ReorderHandle`, a pane's header). Drawn with plain Rectangles rather than an icon so it
 // renders the same regardless of the icon set.
 export component Grip {
     in property <color> color: Tokens.on(Ground.background).text-secondary;
+    in property <bool> lying: false;
 
     property <length> dot: 2px;
     property <length> gap: 2px;
 
-    width: 2 * root.dot + root.gap;
-    height: 3 * root.dot + 2 * root.gap;
+    property <int> columns: root.lying ? 3 : 2;
+    property <int> rows: root.lying ? 2 : 3;
+
+    width: root.columns * (root.dot + root.gap) - root.gap;
+    height: root.rows * (root.dot + root.gap) - root.gap;
 
     for i in 6: Rectangle {
-        x: mod(i, 2) * (root.dot + root.gap);
-        y: floor(i / 2) * (root.dot + root.gap);
+        x: mod(i, root.columns) * (root.dot + root.gap);
+        y: floor(i / root.columns) * (root.dot + root.gap);
         width: root.dot;
         height: root.dot;
         border-radius: root.dot / 2;
