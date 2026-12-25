@@ -1,0 +1,7 @@
+HorizontalLayout#1 HorizontalLayout (0, 0) 220x56 layout=HorizontalLayout
+KeyCap#1 KeyCap (16, 16) 39x24
+KeyCap::text-el Text (16, 16) 39x24 role=Text label="Ctrl"
+KeyCap#2 KeyCap (59, 16) 47x24
+KeyCap::text-el Text (59, 16) 47x24 role=Text label="Shift"
+KeyCap#3 KeyCap (110, 16) 24x24
+KeyCap::text-el Text (110, 16) 24x24 role=Text label="E"

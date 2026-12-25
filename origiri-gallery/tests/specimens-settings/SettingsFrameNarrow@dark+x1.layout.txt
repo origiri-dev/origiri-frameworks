@@ -13,15 +13,15 @@ SettingsFrame::sections-nav NavigableFrame (4, 40) 28x596 role=List
 NavigableFrame::nav Navigable (4, 40) 28x596
 VerticalLayout#1 VerticalLayout (4, 40) 28x596 layout=VerticalLayout
 SettingsFrame::row Wash (4, 40) 28x28 role=ListItem label="Appearance"
-SettingsFrame::touch TouchArea (4, 40) 28x28
+SettingsFrame::touch PressArea (4, 40) 28x28
 Icon#2 Icon (12, 46) 16x16 role=Image
 #5  (4, 40) 28x28
 SettingsFrame::row Wash (4, 70) 28x28 role=ListItem label="Files"
-SettingsFrame::touch TouchArea (4, 70) 28x28
+SettingsFrame::touch PressArea (4, 70) 28x28
 Icon#3 Icon (12, 76) 16x16 role=Image
 #6  (4, 70) 28x28
 SettingsFrame::row Wash (4, 100) 28x28 role=ListItem label="Shortcuts"
-SettingsFrame::touch TouchArea (4, 100) 28x28
+SettingsFrame::touch PressArea (4, 100) 28x28
 Icon#4 Icon (12, 106) 16x16 role=Image
 #7  (4, 100) 28x28
 #8  (4, 40) 0x0
@@ -50,7 +50,7 @@ LookPicker#1 LookPicker (209, 48) 195x376 role=RadioGroup
 NavigableFrame::nav Navigable (209, 48) 195x376
 LookPicker::card Rectangle (209, 48) 116x88 role=RadioButton label="System"
 #14  (209, 48) 116x88
-LookPicker::touch TouchArea (209, 48) 116x88
+LookPicker::touch PressArea (209, 48) 116x88
 Rectangle#3 Rectangle (213, 52) 108x54
 Rectangle#4 Rectangle (221, 60) 92x46
 Rectangle#5 Rectangle (229, 68) 48x4
@@ -60,7 +60,7 @@ Rectangle#7 Rectangle (229, 90) 24x8
 Text#3 Text (213, 108) 108x28 role=Text label="System"
 LookPicker::card Rectangle (209, 144) 116x88 role=RadioButton label="Origiri"
 #16  (209, 144) 116x88
-LookPicker::touch TouchArea (209, 144) 116x88
+LookPicker::touch PressArea (209, 144) 116x88
 Rectangle#8 Rectangle (213, 148) 108x54
 Rectangle#9 Rectangle (221, 156) 92x46
 Rectangle#10 Rectangle (229, 164) 48x4
@@ -70,7 +70,7 @@ Rectangle#12 Rectangle (229, 186) 24x8
 Text#4 Text (213, 204) 108x28 role=Text label="Origiri"
 LookPicker::card Rectangle (209, 240) 116x88 role=RadioButton label="Blender"
 #18  (209, 240) 116x88
-LookPicker::touch TouchArea (209, 240) 116x88
+LookPicker::touch PressArea (209, 240) 116x88
 Rectangle#13 Rectangle (213, 244) 108x54
 Rectangle#14 Rectangle (221, 252) 92x46
 Rectangle#15 Rectangle (229, 260) 48x4
@@ -80,7 +80,7 @@ Rectangle#17 Rectangle (229, 282) 24x8
 Text#5 Text (213, 300) 108x28 role=Text label="Blender"
 LookPicker::card Rectangle (209, 336) 116x88 role=RadioButton label="Paper"
 #20  (209, 336) 116x88
-LookPicker::touch TouchArea (209, 336) 116x88
+LookPicker::touch PressArea (209, 336) 116x88
 Rectangle#18 Rectangle (213, 340) 108x54
 Rectangle#19 Rectangle (221, 348) 92x46
 Rectangle#20 Rectangle (229, 356) 48x4
@@ -118,14 +118,14 @@ ColorSwatchRow#1 ColorSwatchRow (209, 469) 122x26 role=RadioGroup
 ColorSwatchRow::nav Navigable (209, 469) 122x26
 ColorSwatchRow::swatch-flow FlexboxLayout (209, 469) 122x26 layout=FlexboxLayout
 Rectangle#24 Rectangle (209, 469) 26x26 role=RadioButton label="Color 1"
-ColorSwatchRow::swatch-touch TouchArea (209, 469) 26x26
+ColorSwatchRow::swatch-touch PressArea (209, 469) 26x26
 Rectangle#25 Rectangle (241, 469) 26x26 role=RadioButton label="Color 2"
-ColorSwatchRow::swatch-touch TouchArea (241, 469) 26x26
+ColorSwatchRow::swatch-touch PressArea (241, 469) 26x26
 Rectangle#26 Rectangle (273, 469) 26x26 role=RadioButton label="Color 3"
 Rectangle#27 Rectangle (270, 466) 32x32
-ColorSwatchRow::swatch-touch TouchArea (273, 469) 26x26
+ColorSwatchRow::swatch-touch PressArea (273, 469) 26x26
 Rectangle#28 Rectangle (305, 469) 26x26 role=RadioButton label="Color 4"
-ColorSwatchRow::swatch-touch TouchArea (305, 469) 26x26
+ColorSwatchRow::swatch-touch PressArea (305, 469) 26x26
 #30  (209, 469) 0x0
 OtherColorButton#1 OtherColorButton (335, 468) 28x28
 ActionIconButton#1 ActionIconButton (335, 468) 28x28 role=Button label="Other Color..."
@@ -157,12 +157,12 @@ ToggleGroup::item-btn Wash (211, 542) 66x24 role=RadioButton label="Square"
 #36  (211, 542) 66x24
 HorizontalLayout#7 HorizontalLayout (211, 542) 66x24 layout=HorizontalLayout
 Text#12 Text (219, 542) 50x24 role=Text label="Square"
-ToggleGroup::item-touch TouchArea (211, 542) 66x24
+ToggleGroup::item-touch PressArea (211, 542) 66x24
 ToggleGroup::item-btn Wash (277, 542) 63x24 role=RadioButton label="Round"
 #37  (277, 542) 63x24
 HorizontalLayout#8 HorizontalLayout (277, 542) 63x24 layout=HorizontalLayout
 Text#13 Text (285, 542) 47x24 role=Text label="Round"
-ToggleGroup::item-touch TouchArea (277, 542) 63x24
+ToggleGroup::item-touch PressArea (277, 542) 63x24
 #38  (209, 540) 0x0
 #39  (53, 536) 0x0
 SettingRow#4 SettingRow (53, 608) 351x36

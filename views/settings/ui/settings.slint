@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
@@ -143,14 +144,12 @@ export component SettingsFrame inherits Rectangle {
                         }
                     }
 
-                    touch := TouchArea {
+                    touch := PressArea {
                         mouse-cursor: pointer;
-                        pointer-event(event) => {
-                            if (event.kind == PointerEventKind.down) {
-                                sections-nav.focus-by-pointer();
-                            }
+                        chosen => {
+                            sections-nav.focus-by-pointer();
+                            root.pick(section.id);
                         }
-                        clicked => { root.pick(section.id); }
                     }
 
                     Icon {
@@ -211,6 +210,8 @@ export component SettingsPages inherits Rectangle {
     Flickable {
         width: 100%;
         height: 100%;
+        // Its controls answer to the press at once; the wheel scrolls.
+        interactive: false;
         content-width: self.width;
         content-height: column.preferred-height;
 
@@ -420,14 +421,12 @@ export component LookPicker inherits NavigableFrame {
             }
         }
 
-        touch := TouchArea {
+        touch := PressArea {
             mouse-cursor: pointer;
-            pointer-event(event) => {
-                if (event.kind == PointerEventKind.down) {
-                    root.focus-by-pointer();
-                }
+            chosen => {
+                root.focus-by-pointer();
+                root.pick(look.id);
             }
-            clicked => { root.pick(look.id); }
         }
 
         // The picture: a window with one pane, two lines and a button.
@@ -480,6 +479,7 @@ component OtherColorButton inherits Rectangle {
         icon: TablerIcons.color-picker;
         text: "Other Color...";
         open: popup.is-open;
+        on-press: true;
         clicked => { popup.show(); }
     }
 

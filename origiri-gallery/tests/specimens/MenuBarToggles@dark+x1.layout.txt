@@ -9,7 +9,7 @@ MenuBar::row HorizontalLayout (16, 16) 448x24 layout=HorizontalLayout
 MenuBar::btn Wash (16, 16) 41x24 role=Button label="View"
 MenuButtonFace#1 MenuButtonFace (16, 16) 41x24
 Text#1 Text (22, 16) 29x24 role=Text label="View"
-MenuBar::touch TouchArea (16, 16) 41x24
+MenuBar::touch PressArea (16, 16) 41x24
 MenuBar::fs KeyFocusScope (16, 16) 448x24
 #4  (16, 16) 0x0
 MenuBar::popover Rectangle (16, 42) 160x121
@@ -23,7 +23,7 @@ MenuColumn::flick Flickable (16, 42) 160x121
 MenuColumn::entries VerticalLayout (16, 42) 160x121 layout=VerticalLayout
 #9  (20, 46) 0x0
 MenuColumn::row Rectangle (20, 46) 152x26
-Wash#1 Wash (20, 46) 152x26 role=ListItem label="Undo"
+MenuRow#1 MenuRow (20, 46) 152x26 role=ListItem label="Undo"
 MenuColumn::entry-touch TouchArea (20, 46) 152x26
 MenuLead#1 MenuLead (28, 50) 18x18
 Icon#1 Icon (29, 51) 16x16 role=Image
@@ -32,7 +32,7 @@ MenuColumn::entry-content HorizontalLayout (20, 46) 152x26 layout=HorizontalLayo
 Text#2 Text (54, 46) 110x26 role=Text label="Undo"
 #11  (20, 72) 0x0
 MenuColumn::row Rectangle (20, 72) 152x26
-Wash#2 Wash (20, 72) 152x26 role=ListItem label="Fit"
+MenuRow#2 MenuRow (20, 72) 152x26 role=ListItem label="Fit"
 MenuColumn::entry-touch TouchArea (20, 72) 152x26
 MenuLead#2 MenuLead (28, 76) 18x18
 #12  (20, 72) 0x0
@@ -44,7 +44,7 @@ Separator#1 Separator (20, 102) 152x1
 #14  (20, 98) 0x0
 #15  (20, 107) 0x0
 MenuColumn::row Rectangle (20, 107) 152x26
-Wash#3 Wash (20, 107) 152x26 role=ListItem label="Grid"
+MenuRow#3 MenuRow (20, 107) 152x26 role=ListItem label="Grid"
 MenuColumn::entry-touch TouchArea (20, 107) 152x26
 MenuLead#3 MenuLead (28, 111) 18x18
 CheckFace#1 CheckFace (28, 111) 18x18
@@ -54,7 +54,7 @@ MenuColumn::entry-content HorizontalLayout (20, 107) 152x26 layout=HorizontalLay
 Text#4 Text (54, 107) 110x26 role=Text label="Grid"
 #17  (20, 133) 0x0
 MenuColumn::row Rectangle (20, 133) 152x26
-Wash#4 Wash (20, 133) 152x26 role=ListItem label="Flip"
+MenuRow#4 MenuRow (20, 133) 152x26 role=ListItem label="Flip"
 MenuColumn::entry-touch TouchArea (20, 133) 152x26
 MenuLead#4 MenuLead (28, 137) 18x18
 CheckFace#2 CheckFace (28, 137) 18x18

@@ -125,12 +125,12 @@ ToggleGroup::item-btn Wash (598, 318) 67x24 role=RadioButton label="English"
 #10  (598, 318) 67x24
 HorizontalLayout#9 HorizontalLayout (598, 318) 67x24 layout=HorizontalLayout
 Text#21 Text (606, 318) 51x24 role=Text label="English"
-ToggleGroup::item-touch TouchArea (598, 318) 67x24
+ToggleGroup::item-touch PressArea (598, 318) 67x24
 ToggleGroup::item-btn Wash (665, 318) 61x24 role=RadioButton label="日本語"
 #11  (665, 318) 61x24
 HorizontalLayout#10 HorizontalLayout (665, 318) 61x24 layout=HorizontalLayout
 Text#22 Text (673, 318) 45x24 role=Text label="日本語"
-ToggleGroup::item-touch TouchArea (665, 318) 61x24
+ToggleGroup::item-touch PressArea (665, 318) 61x24
 #12  (596, 316) 0x0
 #13  (241, 81) 0x0
 #14  (241, 81) 0x0

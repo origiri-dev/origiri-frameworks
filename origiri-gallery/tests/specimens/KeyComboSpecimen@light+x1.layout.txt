@@ -1,0 +1,11 @@
+HorizontalLayout#1 HorizontalLayout (0, 0) 220x56 layout=HorizontalLayout
+KeyCombo#1 KeyCombo (16, 16) 114x24
+VerticalLayout#1 VerticalLayout (16, 16) 39x24 layout=VerticalLayout
+KeyCap#1 KeyCap (16, 16) 39x24
+KeyCap::text-el Text (16, 16) 39x24 role=Text label="Ctrl"
+VerticalLayout#2 VerticalLayout (57, 16) 47x24 layout=VerticalLayout
+KeyCap#2 KeyCap (57, 16) 47x24
+KeyCap::text-el Text (57, 16) 47x24 role=Text label="Shift"
+VerticalLayout#3 VerticalLayout (106, 16) 24x24 layout=VerticalLayout
+KeyCap#3 KeyCap (106, 16) 24x24
+KeyCap::text-el Text (106, 16) 24x24 role=Text label="E"

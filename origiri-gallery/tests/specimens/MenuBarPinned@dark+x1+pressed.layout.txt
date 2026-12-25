@@ -1,6 +1,7 @@
-VerticalLayout#1 VerticalLayout (0, 0) 240x56 layout=VerticalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 240x180 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 208x24 layout=HorizontalLayout
 MenuBar#1 MenuBar (16, 16) 120x24 role=TabList
+TouchArea#1 TouchArea (-49984, -49984) 100000x100000
 MenuBar::strip Rectangle (16, 16) 120x24
 #1  (16, 16) 120x24
 #2  (16, 16) 0x0
@@ -13,30 +14,49 @@ Icon#1 Icon (22, 22) 13x13 role=Image
 Text#1 Text (39, 16) 51x24 role=Text label="Explorer"
 Rectangle#2 Rectangle (94, 16) 10x24
 Icon#2 Icon (93, 22) 12x12 role=Image
-MenuBar::touch TouchArea (16, 16) 94x24 pressed
+MenuBar::touch PressArea (16, 16) 94x24 pressed
 #4  (112, 16) 0x0
 MenuBar::more Wash (112, 16) 24x24 role=Button label="More menus"
 Icon#3 Icon (118, 22) 13x13 role=Image
-MenuBar::more-touch TouchArea (112, 16) 24x24
-MenuBar::fs KeyFocusScope (16, 16) 120x24 focused
+MenuBar::more-touch PressArea (112, 16) 24x24
+MenuBar::fs KeyFocusScope (16, 16) 120x24
 #5  (16, 16) 0x0
+MenuBar::popover Rectangle (16, 42) 160x34
+MenuBar::pfs KeyFocusScope (16, 42) 160x34 focused
+#6  (16, 42) 0x0
+#7  (16, 42) 0x0
+MenuBar::col0 MenuColumn (16, 42) 160x34 role=List
+#8  (16, 42) 0x0
+MenuColumn::flick Flickable (16, 42) 160x34
+#9  (16, 42) 160x34
+MenuColumn::entries VerticalLayout (16, 42) 160x34 layout=VerticalLayout
+#10  (20, 46) 0x0
+MenuColumn::row Rectangle (20, 46) 152x26
+MenuRow#1 MenuRow (20, 46) 152x26 role=ListItem label="File grid"
+MenuColumn::entry-touch TouchArea (20, 46) 152x26
+#11  (20, 46) 0x0
+MenuColumn::entry-content HorizontalLayout (20, 46) 152x26 layout=HorizontalLayout
+Text#2 Text (28, 46) 136x26 role=Text label="File grid"
+#12  (16, 42) 0x0
+#13  (16, 42) 0x0
+#14  (16, 42) 0x0
 MenuBar#2 MenuBar (152, 16) 72x24 role=TabList
 MenuBar::strip Rectangle (152, 16) 72x24
-#6  (152, 16) 72x24
-#7  (152, 16) 0x0
+#15  (152, 16) 72x24
+#16  (152, 16) 0x0
 MenuBar::row HorizontalLayout (152, 16) 128x24 layout=HorizontalLayout
-#8  (152, 16) 0x0
+#17  (152, 16) 0x0
 MenuBar::btn Wash (152, 16) 46x24 role=Button label="Explorer"
 MenuButtonFace#2 MenuButtonFace (152, 16) 46x24
 Rectangle#3 Rectangle (158, 16) 13x24
 Icon#4 Icon (158, 22) 13x13 role=Image
-Text#2 Text (175, 16) 3x24 role=Text label="Explorer"
+Text#3 Text (175, 16) 3x24 role=Text label="Explorer"
 Rectangle#4 Rectangle (182, 16) 10x24
 Icon#5 Icon (181, 22) 12x12 role=Image
-MenuBar::touch TouchArea (152, 16) 46x24
-#9  (200, 16) 0x0
+MenuBar::touch PressArea (152, 16) 46x24
+#18  (200, 16) 0x0
 MenuBar::more Wash (200, 16) 24x24 role=Button label="More menus"
 Icon#6 Icon (206, 22) 13x13 role=Image
-MenuBar::more-touch TouchArea (200, 16) 24x24
+MenuBar::more-touch PressArea (200, 16) 24x24
 MenuBar::fs KeyFocusScope (152, 16) 72x24
-#10  (152, 16) 0x0
+#19  (152, 16) 0x0

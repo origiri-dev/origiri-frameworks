@@ -6,15 +6,15 @@ HeaderMenuBar::row HorizontalLayout (16, 16) 328x28 layout=HorizontalLayout
 #2  (20, 18) 0x0
 HeaderMenuBar::item-rect Wash (20, 18) 42x24 role=Button label="File"
 HeaderMenuBar::item-label Text (20, 18) 42x24 role=Text label="File"
-HeaderMenuBar::item-touch TouchArea (20, 18) 42x24
+HeaderMenuBar::item-touch PressArea (20, 18) 42x24
 #3  (64, 18) 0x0
 HeaderMenuBar::item-rect Wash (64, 18) 45x24 role=Button label="Edit"
 HeaderMenuBar::item-label Text (64, 18) 45x24 role=Text label="Edit"
-HeaderMenuBar::item-touch TouchArea (64, 18) 45x24
+HeaderMenuBar::item-touch PressArea (64, 18) 45x24
 #4  (111, 18) 0x0
 HeaderMenuBar::item-rect Wash (111, 18) 51x24 role=Button label="View"
 HeaderMenuBar::item-label Text (111, 18) 51x24 role=Text label="View"
-HeaderMenuBar::item-touch TouchArea (111, 18) 51x24
+HeaderMenuBar::item-touch PressArea (111, 18) 51x24
 HeaderMenuBar::fs KeyFocusScope (16, 16) 328x28 focused
 #5  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 328x28

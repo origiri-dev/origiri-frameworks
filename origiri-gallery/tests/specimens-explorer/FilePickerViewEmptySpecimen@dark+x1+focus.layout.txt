@@ -63,12 +63,12 @@ ToggleGroup::item-btn Wash (553, 6) 47x24 role=RadioButton label="Tree"
 #10  (553, 6) 47x24
 HorizontalLayout#5 HorizontalLayout (553, 6) 47x24 layout=HorizontalLayout
 Text#3 Text (561, 6) 31x24 role=Text label="Tree"
-ToggleGroup::item-touch TouchArea (553, 6) 47x24
+ToggleGroup::item-touch PressArea (553, 6) 47x24
 ToggleGroup::item-btn Wash (600, 6) 46x24 role=RadioButton label="Grid"
 #11  (600, 6) 46x24
 HorizontalLayout#6 HorizontalLayout (600, 6) 46x24 layout=HorizontalLayout
 Text#4 Text (608, 6) 30x24 role=Text label="Grid"
-ToggleGroup::item-touch TouchArea (600, 6) 46x24
+ToggleGroup::item-touch PressArea (600, 6) 46x24
 #12  (551, 4) 0x0
 VerticalLayout#9 VerticalLayout (652, 4) 28x28 layout=VerticalLayout
 ActionIconButton#4 ActionIconButton (652, 4) 28x28 role=Button label="New folder"
@@ -110,7 +110,7 @@ Text#5 Text (4, 46) 67x18 role=Text label="New folder"
 VerticalLayout#14 VerticalLayout (75, 41) 565x28 layout=VerticalLayout
 TextField#1 TextField (75, 41) 565x28
 #21  (75, 41) 565x28
-TextField::touch TouchArea (75, 41) 565x28
+TextField::touch PressArea (75, 41) 565x28
 HorizontalLayout#8 HorizontalLayout (75, 41) 565x28 layout=HorizontalLayout
 TextField::entry TextEntry (83, 41) 549x28
 #22  (83, 41) 0x0
@@ -166,7 +166,7 @@ Text#9 Text (8, 391.5) 42x21 role=Text label="Name"
 VerticalLayout#20 VerticalLayout (58, 388) 431x28 layout=VerticalLayout
 TextField#2 TextField (58, 388) 431x28
 #31  (58, 388) 431x28
-TextField::touch TouchArea (58, 388) 431x28
+TextField::touch PressArea (58, 388) 431x28
 HorizontalLayout#11 HorizontalLayout (58, 388) 431x28 layout=HorizontalLayout
 TextField::entry TextEntry (66, 388) 415x28
 #32  (66, 388) 0x0

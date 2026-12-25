@@ -32,6 +32,7 @@ export component RadioButton {
     // The whole row is the control: its content sits above its hit area.
     control := Pressable {
         enabled: root.enabled;
+        on-press: true;
 
         layout := HorizontalLayout {
             spacing: Tokens.spacing-medium;

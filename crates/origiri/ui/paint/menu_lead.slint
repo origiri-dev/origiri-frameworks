@@ -1,5 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon } from "@origiri-icons/icons.slint";
+import { Wash } from "@origiri/paint/wash.slint";
 import { CheckFace } from "@origiri/paint/check_face.slint";
 import { RadioFace } from "@origiri/paint/radio_face.slint";
 
@@ -9,7 +10,8 @@ export enum MenuItemKind {
     action,
     // Turns something on and off (`checked`).
     toggle,
-    // One of several choices, the current one `checked`.
+    // One of several choices, the current one `checked`: its row is filled when
+    // the choice has an icon, its circle is when it has none.
     radio,
     // Opens a column of further entries.
     submenu,
@@ -17,9 +19,36 @@ export enum MenuItemKind {
     separator,
 }
 
+// How a menu shows the current one of several choices that have icons.
+export global MenuLook {
+    // The row of such an entry is filled like anything that is on.
+    public pure function fills(kind: MenuItemKind, checked: bool, has-icon: bool) -> bool {
+        kind == MenuItemKind.radio && checked && has-icon
+    }
+
+    // The color of a row's icon and label.
+    public pure function ink(filled: bool, enabled: bool) -> color {
+        !enabled ? Tokens.on(Ground.raised).text-disabled
+            : filled ? Tokens.on(Ground.raised).value-on-text
+            : Tokens.text-primary
+    }
+}
+
+// The row of a menu entry: a `Wash` under the pointer or the keyboard cursor,
+// filled when it is the current choice (`MenuLook.fills`).
+export component MenuRow inherits Wash {
+    in property <bool> filled: false;
+
+    ground: Ground.raised;
+    background: root.filled ? (root.highlighted ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
+        : root.highlighted ? Tokens.on(root.ground).hover
+        : transparent;
+}
+
 // What stands before the label of a menu entry: the check box of a toggle, the
-// circle of a radio entry, the icon of any other (nothing without one). The
-// menu draws the entry's row and says what the pointer does to it.
+// icon of any other, the circle of a radio entry without one (nothing for an
+// action without one). The menu draws the entry's row (`MenuRow`) and says what
+// the pointer does to it.
 export component MenuLead inherits Rectangle {
     in property <MenuItemKind> kind;
     in property <bool> checked;
@@ -38,18 +67,18 @@ export component MenuLead inherits Rectangle {
         hovered: root.hovered;
     }
 
-    if root.kind == MenuItemKind.radio: RadioFace {
+    if root.kind == MenuItemKind.radio && !root.has-icon: RadioFace {
         ground: Ground.raised;
         checked: root.checked;
         enabled: root.enabled;
         hovered: root.hovered;
     }
 
-    if root.has-icon && root.kind != MenuItemKind.toggle && root.kind != MenuItemKind.radio: Icon {
+    if root.has-icon && root.kind != MenuItemKind.toggle: Icon {
         x: 1px;
         y: 1px;
         source: root.icon;
-        colorize: root.enabled ? Tokens.text-primary : Tokens.on(Ground.raised).text-disabled;
+        colorize: MenuLook.ink(MenuLook.fills(root.kind, root.checked, root.has-icon), root.enabled);
     }
 }
 

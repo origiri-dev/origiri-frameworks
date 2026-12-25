@@ -18,6 +18,7 @@ export component PopoverButton inherits PressableFace {
     accessible-expandable: true;
     accessible-expanded: popup.is-open;
     open: popup.is-open;
+    on-press: true;
     accessible-action-default => { popup.show(); }
     clicked => { popup.show(); }
 

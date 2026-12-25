@@ -1,8 +1,7 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Wash } from "@origiri/paint/wash.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
-import { MenuItemKind, MenuLead, MenuLeadRoom } from "@origiri/paint/menu_lead.slint";
+import { MenuItemKind, MenuLead, MenuLeadRoom, MenuLook, MenuRow } from "@origiri/paint/menu_lead.slint";
 import { Separator } from "@origiri/paint/separator.slint";
 
 // Theme-styled context menu -- ported from origiri/qml/widgets/menus/
@@ -188,10 +187,8 @@ export component ThemedMenu inherits PopupWindow {
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                     }
 
-                    if row.kind != MenuItemKind.separator: Wash {
-                        ground: Ground.raised;
-                        // The fill marks the cursor; a checked entry is marked by
-                        // its lead (as in `MenuBar`), or it would read as a second cursor.
+                    if row.kind != MenuItemKind.separator: face := MenuRow {
+                        filled: MenuLook.fills(row.kind, row.checked, row.has-icon);
                         highlighted: row-touch.has-hover || i == root.cursor || i == root.open-submenu-index;
                         height: 28px;
                         accessible-role: list-item;
@@ -223,7 +220,7 @@ export component ThemedMenu inherits PopupWindow {
 
                             Text {
                                 text: row.label;
-                                color: !row.enabled ? Tokens.on(Ground.raised).text-disabled : Tokens.text-primary;
+                                color: MenuLook.ink(face.filled, row.enabled);
                                 font-size: Tokens.font-size-normal;
                                 vertical-alignment: center;
                                 horizontal-stretch: 1;
@@ -353,8 +350,8 @@ export component ThemedMenu inherits PopupWindow {
             padding: Tokens.spacing-small;
             spacing: Tokens.spacing-small / 2;
 
-            for sub[j] in root.open-submenu-items: Wash {
-                ground: Ground.raised;
+            for sub[j] in root.open-submenu-items: sub-face := MenuRow {
+                filled: MenuLook.fills(sub.kind, sub.checked, sub.has-icon);
                 highlighted: sub-touch.has-hover || j == root.sub-cursor;
                 height: 28px;
 
@@ -376,7 +373,7 @@ export component ThemedMenu inherits PopupWindow {
 
                     Text {
                         text: sub.label;
-                        color: !sub.enabled ? Tokens.on(Ground.raised).text-disabled : Tokens.text-primary;
+                        color: MenuLook.ink(sub-face.filled, sub.enabled);
                         font-size: Tokens.font-size-normal;
                         vertical-alignment: center;
                         horizontal-stretch: 1;

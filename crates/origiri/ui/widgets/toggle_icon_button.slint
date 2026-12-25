@@ -41,11 +41,11 @@ export component ToggleIconButton {
         accessible-role: none;
         ground: root.ground;
         enabled: root.enabled;
+        on-press: true;
         clicked => { root.toggled(!root.checked); }
         background: root.checked && root.enabled
-            ? (self.pressed ? Tokens.on(root.ground).value-on-pressed : self.highlighted ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
+            ? (self.highlighted ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
             : root.checked ? Tokens.on(root.ground).selected
-            : self.pressed ? Tokens.on(root.ground).pressed
             : self.highlighted ? Tokens.on(root.ground).hover
             : transparent;
 

@@ -3,5 +3,5 @@ TextArea#1 TextArea (16, 16) 248x96
 HorizontalLayout#1 HorizontalLayout (16, 16) 248x96 layout=HorizontalLayout
 TextArea::input TextInput (24, 24) 232x80 role=TextInput label="Write a note"
 Text#1 Text (24, 24) 232x80 role=Text label="Write a note"
-TextArea::touch TouchArea (16, 16) 248x96
+TextArea::touch PressArea (16, 16) 248x96
 focus order: TextArea::input

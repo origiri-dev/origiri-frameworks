@@ -16,6 +16,8 @@ export component PressableWash inherits Wash {
     // The focus ring is drawn inside instead of around it, for a button that
     // sits flush in a clipping parent.
     in property <bool> focus-ring-inset: false;
+    // It changes a state or opens something (see `Pressable`).
+    in property <bool> on-press <=> press.on-press;
     out property <bool> has-focus <=> press.has-focus;
 
     callback clicked <=> press.clicked;
@@ -23,7 +25,7 @@ export component PressableWash inherits Wash {
     callback key-pressed <=> press.key-pressed;
 
     highlighted <=> press.has-hover;
-    pressed <=> press.pressed;
+    pressed: press.pressed;
 
     accessible-role: button;
     accessible-enabled: root.enabled;

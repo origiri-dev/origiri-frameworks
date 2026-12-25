@@ -1,0 +1,14 @@
+VerticalLayout#1 VerticalLayout (0, 0) 260x60 layout=VerticalLayout
+KeyRecorder#1 KeyRecorder (16, 16) 228x28 role=Button label="Click to record..."
+KeyRecorder::scope FocusScope (16, 16) 228x28
+KeyRecorder::touch PressArea (16, 16) 228x28
+KeyRecorder::row HorizontalLayout (16, 16) 228x28 layout=HorizontalLayout
+KeyCombo#1 KeyCombo (103.5, 16) 53x28
+VerticalLayout#2 VerticalLayout (103.5, 16) 31x28 layout=VerticalLayout
+KeyCap#1 KeyCap (103.5, 20) 31x20
+KeyCap::text-el Text (103.5, 20) 31x20 role=Text label="Ctrl"
+VerticalLayout#3 VerticalLayout (136.5, 16) 20x28 layout=VerticalLayout
+KeyCap#2 KeyCap (136.5, 20) 20x20
+KeyCap::text-el Text (136.5, 20) 20x20 role=Text label="S"
+#1  (16, 16) 0x0
+focus order: KeyRecorder::scope

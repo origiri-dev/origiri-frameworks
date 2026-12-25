@@ -46,6 +46,7 @@ export component CollapsiblePanel inherits Rectangle {
             ground: Ground.raised;
             icon: root.expand-icon;
             text: "Expand panel";
+            on-press: true;
             clicked => { root.expanded = true; }
         }
     }
@@ -67,6 +68,7 @@ export component CollapsiblePanel inherits Rectangle {
             ground: Ground.raised;
                         icon: root.collapse-icon;
                         text: "Collapse panel";
+                        on-press: true;
                         clicked => { root.expanded = false; }
                     }
                 }

@@ -1,0 +1,14 @@
+// A pointer area for what changes a state or opens something: a tab, a row, a
+// swatch, a menu's title. It fires `chosen` the moment it is pressed, so the
+// new state is the answer to the press and there is no pressed look of its
+// own. What runs something waits for the release instead (`TouchArea`'s
+// `clicked`, or a `Pressable`), so that moving away calls it off.
+export component PressArea inherits TouchArea {
+    callback chosen();
+
+    pointer-event(event) => {
+        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left && root.enabled) {
+            root.chosen();
+        }
+    }
+}

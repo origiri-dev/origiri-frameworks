@@ -1,0 +1,12 @@
+VerticalLayout#1 VerticalLayout (0, 0) 240x60 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 208x28 layout=HorizontalLayout
+PopoverButton#1 PopoverButton (16, 16) 106x28 role=Button label="Shading"
+PressableFace::press Pressable (16, 16) 106x28
+Pressable::touch TouchArea (16, 16) 106x28
+PopoverButton::content HorizontalLayout (16, 16) 106x28 layout=HorizontalLayout
+Rectangle#1 Rectangle (24, 16) 16x28
+Icon#1 Icon (24, 22) 16x16 role=Image
+Text#1 Text (44, 16) 58x28 role=Text label="Shading"
+Rectangle#2 Rectangle (106, 16) 12x28
+Icon#2 Icon (106, 24) 12x12 role=Image
+#1  (16, 16) 0x0

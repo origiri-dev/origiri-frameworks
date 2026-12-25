@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 import { TextEntry } from "@origiri/assembly/text_entry.slint";
@@ -27,11 +28,11 @@ export component AdaptiveTextField inherits FieldFace {
     focused: !root.collapsed && entry.has-focus;
     hovered: touch.has-hover;
 
-    touch := TouchArea {
+    touch := PressArea {
         visible: !root.collapsed;
         enabled: root.enabled && !root.collapsed;
         mouse-cursor: MouseCursor.text;
-        clicked => { entry.focus(); }
+        chosen => { entry.focus(); }
 
         HorizontalLayout {
             padding-left: Tokens.spacing-medium;
@@ -69,6 +70,7 @@ export component AdaptiveTextField inherits FieldFace {
         accessible-expandable: true;
         accessible-expanded: collapsed-popup.is-open;
         open: collapsed-popup.is-open;
+        on-press: true;
         clicked => { collapsed-popup.show(); }
 
         Icon {

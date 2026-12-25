@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { ListView } from "std-widgets.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -79,16 +80,12 @@ export component ExplorerPlacesView inherits Rectangle {
                             Rectangle {
                                 horizontal-stretch: 1;
 
-                                area := TouchArea {
+                                area := PressArea {
                                     accessible-role: button;
                                     accessible-label: place.name;
                                     mouse-cursor: pointer;
-                                    pointer-event(event) => {
-                                        if (event.kind == PointerEventKind.down) {
-                                            nav.focus-by-pointer();
-                                        }
-                                    }
-                                    clicked => {
+                                    chosen => {
+                                        nav.focus-by-pointer();
                                         root.cursor = i;
                                         root.place-opened(place.path);
                                     }

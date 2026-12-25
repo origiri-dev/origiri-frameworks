@@ -6,7 +6,7 @@ Keycap::frame Rectangle (26, 37) 73x47
 #2  (26, 37) 73x47
 VerticalLayout#2 VerticalLayout (26, 37) 73x47 layout=VerticalLayout
 Text#1 Text (30, 51.5) 65x18 role=Text label="Tab"
-Keycap::touch TouchArea (26, 37) 73x47
+Keycap::touch PressArea (26, 37) 73x47
 Keycap::fs KeyFocusScope (26, 37) 73x47
 #3  (26, 37) 0x0
 Keycap#2 Keycap (103, 37) 47x47 role=Button label="Q"
@@ -14,7 +14,7 @@ Keycap::frame Rectangle (103, 37) 47x47
 #4  (103, 37) 47x47
 VerticalLayout#3 VerticalLayout (103, 37) 47x47 layout=VerticalLayout
 Text#2 Text (107, 51.5) 39x18 role=Text label="Q"
-Keycap::touch TouchArea (103, 37) 47x47
+Keycap::touch PressArea (103, 37) 47x47
 Keycap::fs KeyFocusScope (103, 37) 47x47
 #5  (103, 37) 0x0
 Keycap#3 Keycap (154, 37) 47x47 role=Button label="W"
@@ -22,7 +22,7 @@ Keycap::frame Rectangle (154, 37) 47x47
 #6  (154, 37) 47x47
 VerticalLayout#4 VerticalLayout (154, 37) 47x47 layout=VerticalLayout
 Text#3 Text (158, 51.5) 39x18 role=Text label="W"
-Keycap::touch TouchArea (154, 37) 47x47
+Keycap::touch PressArea (154, 37) 47x47
 Keycap::fs KeyFocusScope (154, 37) 47x47
 #7  (154, 37) 0x0
 Keycap#4 Keycap (205, 37) 47x47 role=Button label="E"
@@ -30,7 +30,7 @@ Keycap::frame Rectangle (205, 37) 47x47
 #8  (205, 37) 47x47
 VerticalLayout#5 VerticalLayout (205, 37) 47x47 layout=VerticalLayout
 Text#4 Text (209, 51.5) 39x18 role=Text label="E"
-Keycap::touch TouchArea (205, 37) 47x47
+Keycap::touch PressArea (205, 37) 47x47
 Keycap::fs KeyFocusScope (205, 37) 47x47
 #9  (205, 37) 0x0
 Keycap#5 Keycap (256, 37) 98x47 role=Button label="Bsp"
@@ -38,7 +38,7 @@ Keycap::frame Rectangle (256, 37) 98x47
 #10  (256, 37) 98x47
 VerticalLayout#6 VerticalLayout (256, 37) 98x47 layout=VerticalLayout
 Text#5 Text (260, 51.5) 90x18 role=Text label="Bsp"
-Keycap::touch TouchArea (256, 37) 98x47
+Keycap::touch PressArea (256, 37) 98x47
 Keycap::fs KeyFocusScope (256, 37) 98x47
 #11  (256, 37) 0x0
 Keycap#6 Keycap (26, 88) 85x47 role=Button label="Ctrl (Esc)"
@@ -47,7 +47,7 @@ Keycap::frame Rectangle (26, 88) 85x47
 VerticalLayout#7 VerticalLayout (26, 88) 85x47 layout=VerticalLayout
 Text#6 Text (30, 93.5) 77x18 role=Text label="Ctrl"
 Text#7 Text (30, 111.5) 77x18 role=Text label="Esc"
-Keycap::touch TouchArea (26, 88) 85x47
+Keycap::touch PressArea (26, 88) 85x47
 Keycap::fs KeyFocusScope (26, 88) 85x47
 #13  (26, 88) 0x0
 Keycap#7 Keycap (115, 88) 47x47 role=Button label="A"
@@ -55,7 +55,7 @@ Keycap::frame Rectangle (115, 88) 47x47
 #14  (115, 88) 47x47
 VerticalLayout#8 VerticalLayout (115, 88) 47x47 layout=VerticalLayout
 Text#8 Text (119, 102.5) 39x18 role=Text label="A"
-Keycap::touch TouchArea (115, 88) 47x47
+Keycap::touch PressArea (115, 88) 47x47
 Keycap::fs KeyFocusScope (115, 88) 47x47
 #15  (115, 88) 0x0
 Keycap#8 Keycap (166, 88) 47x47 role=Button label="S"
@@ -63,7 +63,7 @@ Keycap::frame Rectangle (166, 88) 47x47
 #16  (166, 88) 47x47
 VerticalLayout#9 VerticalLayout (166, 88) 47x47 layout=VerticalLayout
 Text#9 Text (170, 102.5) 39x18 role=Text label="S"
-Keycap::touch TouchArea (166, 88) 47x47
+Keycap::touch PressArea (166, 88) 47x47
 Keycap::fs KeyFocusScope (166, 88) 47x47
 #17  (166, 88) 0x0
 Keycap#9 Keycap (217, 88) 136x47 role=Button label="Ret (Fn)"
@@ -72,6 +72,6 @@ Keycap::frame Rectangle (217, 88) 136x47
 VerticalLayout#10 VerticalLayout (217, 88) 136x47 layout=VerticalLayout
 Text#10 Text (221, 93.5) 128x18 role=Text label="Ret"
 Text#11 Text (221, 111.5) 128x18 role=Text label="Fn"
-Keycap::touch TouchArea (217, 88) 136x47
+Keycap::touch PressArea (217, 88) 136x47
 Keycap::fs KeyFocusScope (217, 88) 136x47
 #19  (217, 88) 0x0

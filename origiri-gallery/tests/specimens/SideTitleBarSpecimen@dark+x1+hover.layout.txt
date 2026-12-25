@@ -7,7 +7,7 @@ Wash#1 Wash (20, 20) 30x30 role=Button label="File"
 Icon#1 Icon (25, 25) 20x20 role=Image
 Wash#2 Wash (20, 54) 30x30 role=Button label="Search"
 Icon#2 Icon (25, 59) 20x20 role=Image
-SideTitleBar::bar-touch TouchArea (16, 16) 38x72
+SideTitleBar::bar-touch PressArea (16, 16) 38x72
 #1  (58, 22) 0x0
 Raised#1 Raised (58, 22) 54x26
 SideTitleBar::label Text (74, 26) 22x18 role=Text label="File"

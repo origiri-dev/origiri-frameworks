@@ -4,5 +4,4 @@ CheckBox#1 CheckBox (16, 16) 24x24 role=Checkbox label="Show hidden files"
 CheckBox::control Pressable (16, 16) 24x24 focused
 Pressable::touch TouchArea (16, 16) 24x24 pressed
 CheckBox::box CheckFace (19, 19) 18x18
-CheckMark#1 CheckMark (19, 19) 18x18
 #1  (16, 16) 0x0

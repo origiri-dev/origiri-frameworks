@@ -48,10 +48,10 @@ export component OptionToggleButton inherits Rectangle {
             holds-value: true;
             selected: root.checked;
             hovered: toggle-press.has-hover;
-            pressed: toggle-press.pressed;
 
             toggle-press := Pressable {
                 enabled: root.enabled;
+                on-press: true;
                 accessible-role: checkbox;
                 accessible-label: root.text;
                 accessible-checkable: true;
@@ -112,11 +112,11 @@ export component OptionToggleButton inherits Rectangle {
             height: 100%;
             border-radius: 0px;
             highlighted: detail-press.has-hover;
-            pressed: detail-press.pressed;
             open: popup.is-open;
 
             detail-press := Pressable {
                 enabled: root.enabled;
+                on-press: true;
                 accessible-role: button;
                 accessible-label: root.text + " options";
                 accessible-expandable: true;

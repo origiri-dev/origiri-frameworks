@@ -78,7 +78,7 @@ Pressable::touch TouchArea (690, 75) 38x24 pressed
 ToggleSwitch::layout HorizontalLayout (690, 75) 38x24 layout=HorizontalLayout
 VerticalLayout#10 VerticalLayout (690, 75) 38x24 layout=VerticalLayout
 ToggleSwitch::track Track (690, 76) 38x22
-ToggleSwitch::knob Rectangle (705, 79) 20x16
+ToggleSwitch::knob Rectangle (693, 79) 16x16
 #3  (690, 75) 0x0
 #4  (241, 59) 0x0
 #5  (241, 59) 0x0

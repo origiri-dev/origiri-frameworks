@@ -161,8 +161,7 @@ pub struct GroundTokens {
     pub border: Rgba,
     pub divider: Rgba,
     pub hover: Rgba,
-    pub pressed: Rgba,
-    /// A selected row/tile.
+    /// A selected row or tile, a button whose menu is open, a button held down.
     pub selected: Rgba,
     pub text_secondary: Rgba,
     pub text_disabled: Rgba,
@@ -182,13 +181,12 @@ pub struct GroundTokens {
     /// from the ground towards the text.
     pub value: Rgba,
     pub value_hover: Rgba,
-    /// The fill of a toggle or choice that is on, at rest, under the pointer
-    /// and pressed: the accent, held back towards the ground as far as it
+    /// The fill of a toggle or choice that is on, at rest and under the
+    /// pointer: the accent, held back towards the ground as far as it
     /// stays clearly apart from `value`. The accent itself is left to the
     /// primary action and to small marks (a check, a slider's fill).
     pub value_on: Rgba,
     pub value_on_hover: Rgba,
-    pub value_on_pressed: Rgba,
     /// Text on `value_on`.
     pub value_on_text: Rgba,
     /// The fill of a control that makes something happen outside itself (a
@@ -327,7 +325,6 @@ fn ground_tokens(ground: RgbColor, text: RgbColor, accent: RgbColor) -> GroundTo
         border: o(opaque_blend(text, ground, 0.12)),
         divider: o(opaque_blend(text, ground, 0.2)),
         hover: o(hover),
-        pressed: o(opaque_blend(accent, ground, 0.5)),
         selected: o(selected),
         text_secondary: o(blend_with_contrast(
             text,
@@ -354,7 +351,6 @@ fn ground_tokens(ground: RgbColor, text: RgbColor, accent: RgbColor) -> GroundTo
         value_hover: o(fills.value_hover),
         value_on: o(on),
         value_on_hover: o(opaque_blend(WHITE, on, 0.15)),
-        value_on_pressed: o(opaque_blend(BLACK, on, 0.2)),
         value_on_text: o(palette::contrasting_text_color(on)),
         action: o(fills.action),
         action_hover: o(fills.action_hover),
@@ -622,7 +618,6 @@ fn translucent_washes(g: &mut GroundTokens, ground: RgbColor) {
     g.border = t(g.border);
     g.divider = t(g.divider);
     g.hover = t(g.hover);
-    g.pressed = t(g.pressed);
     g.selected = t(g.selected);
     g.accent_soft = t(g.accent_soft);
     g.accent_strong = t(g.accent_strong);
@@ -926,7 +921,6 @@ mod tests {
                 ("border-hover", g.border_hover),
                 ("divider", g.divider),
                 ("hover", g.hover),
-                ("pressed", g.pressed),
                 ("selected", g.selected),
                 ("text-secondary", g.text_secondary),
                 ("text-disabled", g.text_disabled),
@@ -940,7 +934,6 @@ mod tests {
                 ("value-hover", g.value_hover),
                 ("value-on", g.value_on),
                 ("value-on-hover", g.value_on_hover),
-                ("value-on-pressed", g.value_on_pressed),
                 ("value-on-text", g.value_on_text),
                 ("action", g.action),
                 ("action-hover", g.action_hover),
@@ -1310,7 +1303,6 @@ mod tests {
                     ("border", s.border, b.border),
                     ("divider", s.divider, b.divider),
                     ("hover", s.hover, b.hover),
-                    ("pressed", s.pressed, b.pressed),
                     ("selected", s.selected, b.selected),
                     ("accent_soft", s.accent_soft, b.accent_soft),
                     ("accent_strong", s.accent_strong, b.accent_strong),

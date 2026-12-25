@@ -39,9 +39,7 @@ export component RadioCard inherits Rectangle {
         ? (root.destructive
             ? Tokens.on(Ground.surface).destructive-soft
             : Tokens.on(Ground.surface).selected)
-        : (root.enabled && control.pressed
-            ? Tokens.on(Ground.surface).pressed
-            : (root.enabled && control.has-hover ? Tokens.on(Ground.surface).hover : Tokens.layer));
+        : (root.enabled && control.has-hover ? Tokens.on(Ground.surface).hover : Tokens.layer);
 
     animate border-color {
         duration: Tokens.anim-very-short * 1ms;
@@ -50,6 +48,7 @@ export component RadioCard inherits Rectangle {
 
     control := Pressable {
         enabled: root.enabled;
+        on-press: true;
         clicked => { root.clicked(); }
 
         layout := HorizontalLayout {

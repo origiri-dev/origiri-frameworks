@@ -1,25 +1,14 @@
 VerticalLayout#1 VerticalLayout (0, 0) 360x192 layout=VerticalLayout
 Rectangle#1 Rectangle (16, 16) 328x160
-CollapsiblePanel#1 CollapsiblePanel (16, 16) 220x65
+CollapsiblePanel#1 CollapsiblePanel (16, 16) 30x30
 #1  (16, 16) 0x0
-#2  (16, 16) 0x0
-Raised#1 Raised (16, 16) 220x65
-CollapsiblePanel::body VerticalLayout (16, 16) 220x65 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (24, 24) 204x28 layout=HorizontalLayout
-VerticalLayout#2 VerticalLayout (24, 24) 28x28 layout=VerticalLayout
-ActionIconButton#1 ActionIconButton (24, 24) 28x28 role=Button label="Collapse panel"
-ActionIconButton::frame PressableWash (24, 24) 28x28
-PressableWash::press Pressable (24, 24) 28x28 focused
-Pressable::touch TouchArea (24, 24) 28x28 pressed
-ActionIconButton::glyph Icon (30, 30) 16x16 role=Image
-ToolTipImpl::root Rectangle (38, 46) 106x26
-VerticalLayout#3 VerticalLayout (38, 46) 106x26 layout=VerticalLayout
-StyledText#1 StyledText (47, 52) 88x14
-ToolTip#1 ToolTip (38, 46) 106x26
-ToolTip::frame Raised (38, 46) 106x26
-VerticalLayout#4 VerticalLayout (38, 46) 106x26 layout=VerticalLayout
-ToolTip::label Text (46, 50) 90x18 role=Text label="Collapse panel"
-#3  (24, 24) 28x28
-#4  (24, 24) 0x0
-Text#1 Text (24, 56) 204x17 role=Text label="Panel content"
+Raised#1 Raised (16, 16) 30x30
+ActionIconButton#1 ActionIconButton (17, 17) 28x28 role=Button label="Expand panel"
+ActionIconButton::frame PressableWash (17, 17) 28x28
+PressableWash::press Pressable (17, 17) 28x28
+Pressable::touch TouchArea (17, 17) 28x28
+ActionIconButton::glyph Icon (23, 23) 16x16 role=Image
+#2  (17, 17) 28x28
+#3  (17, 17) 0x0
+#4  (16, 16) 0x0
 Tooltip#1 Tooltip (38, 46) 106x26

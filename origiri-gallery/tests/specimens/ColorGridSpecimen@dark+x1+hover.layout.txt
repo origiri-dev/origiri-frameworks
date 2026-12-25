@@ -6,35 +6,35 @@ ColorGrid::cells Rectangle (16, 16) 192x48
 Rectangle#1 Rectangle (16, 16) 24x24 role=RadioButton label="Color 1"
 Rectangle#2 Rectangle (16, 16) 24x24
 Rectangle#3 Rectangle (17, 17) 22x22
-ColorGrid::cell-touch TouchArea (16, 16) 24x24
+ColorGrid::cell-touch PressArea (16, 16) 24x24
 Rectangle#4 Rectangle (40, 16) 24x24 role=RadioButton label="Color 2"
-ColorGrid::cell-touch TouchArea (40, 16) 24x24
+ColorGrid::cell-touch PressArea (40, 16) 24x24
 Rectangle#5 Rectangle (64, 16) 24x24 role=RadioButton label="Color 3"
-ColorGrid::cell-touch TouchArea (64, 16) 24x24
+ColorGrid::cell-touch PressArea (64, 16) 24x24
 Rectangle#6 Rectangle (88, 16) 24x24 role=RadioButton label="Color 4"
-ColorGrid::cell-touch TouchArea (88, 16) 24x24
+ColorGrid::cell-touch PressArea (88, 16) 24x24
 Rectangle#7 Rectangle (112, 16) 24x24 role=RadioButton label="Color 5"
-ColorGrid::cell-touch TouchArea (112, 16) 24x24
+ColorGrid::cell-touch PressArea (112, 16) 24x24
 Rectangle#8 Rectangle (136, 16) 24x24 role=RadioButton label="Color 6"
-ColorGrid::cell-touch TouchArea (136, 16) 24x24
+ColorGrid::cell-touch PressArea (136, 16) 24x24
 Rectangle#9 Rectangle (160, 16) 24x24 role=RadioButton label="Color 7"
-ColorGrid::cell-touch TouchArea (160, 16) 24x24
+ColorGrid::cell-touch PressArea (160, 16) 24x24
 Rectangle#10 Rectangle (184, 16) 24x24 role=RadioButton label="Color 8"
-ColorGrid::cell-touch TouchArea (184, 16) 24x24
+ColorGrid::cell-touch PressArea (184, 16) 24x24
 Rectangle#11 Rectangle (16, 40) 24x24 role=RadioButton label="Color 9"
-ColorGrid::cell-touch TouchArea (16, 40) 24x24
+ColorGrid::cell-touch PressArea (16, 40) 24x24
 Rectangle#12 Rectangle (40, 40) 24x24 role=RadioButton label="Color 10"
-ColorGrid::cell-touch TouchArea (40, 40) 24x24
+ColorGrid::cell-touch PressArea (40, 40) 24x24
 Rectangle#13 Rectangle (64, 40) 24x24 role=RadioButton label="Color 11"
 Rectangle#14 Rectangle (64, 40) 24x24
 Rectangle#15 Rectangle (66, 42) 20x20
-ColorGrid::cell-touch TouchArea (64, 40) 24x24
+ColorGrid::cell-touch PressArea (64, 40) 24x24
 Rectangle#16 Rectangle (88, 40) 24x24 role=RadioButton label="Color 12"
-ColorGrid::cell-touch TouchArea (88, 40) 24x24
+ColorGrid::cell-touch PressArea (88, 40) 24x24
 Rectangle#17 Rectangle (112, 40) 24x24 role=RadioButton label="Color 13"
-ColorGrid::cell-touch TouchArea (112, 40) 24x24
+ColorGrid::cell-touch PressArea (112, 40) 24x24
 Rectangle#18 Rectangle (136, 40) 24x24 role=RadioButton label="Color 14"
-ColorGrid::cell-touch TouchArea (136, 40) 24x24
+ColorGrid::cell-touch PressArea (136, 40) 24x24
 Rectangle#19 Rectangle (160, 40) 24x24 role=RadioButton label="Color 15"
-ColorGrid::cell-touch TouchArea (160, 40) 24x24
+ColorGrid::cell-touch PressArea (160, 40) 24x24
 #2  (16, 16) 0x0

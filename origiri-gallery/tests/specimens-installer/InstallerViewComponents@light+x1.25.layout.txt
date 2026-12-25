@@ -124,7 +124,7 @@ ComponentGroupCard::header DisclosureHeader (241, 296) 503x40
 DisclosureHeader::band Wash (241, 296) 503x40 role=Button label="LAN Sharing"
 DisclosureHeader::disclosure Disclosure (241, 296) 503x40
 Pressable::touch TouchArea (241, 296) 503x40
-DisclosureHeader::chevron-touch TouchArea (708, 296) 24x40
+DisclosureHeader::chevron-touch PressArea (708, 296) 24x40
 #12  (241, 296) 0x0
 HorizontalLayout#8 HorizontalLayout (241, 296) 503x40 layout=HorizontalLayout
 Text#20 Text (257, 296) 372x40 role=Text label="LAN Sharing"

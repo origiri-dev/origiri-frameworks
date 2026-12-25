@@ -22,6 +22,8 @@ export component ActionIconButton {
     in property <bool> enabled: true;
     // The menu, popup or field it opens is shown.
     in property <bool> open <=> frame.open;
+    // It opens something, or shows and hides it (see `Pressable`).
+    in property <bool> on-press <=> frame.on-press;
     in property <length> size: Tokens.control-height;
     in property <length> icon-size: 16px;
     // The icon at rest and under the pointer, and the tint under it while
@@ -29,7 +31,7 @@ export component ActionIconButton {
     in property <brush> icon-color: Tokens.on(root.ground).text-secondary;
     in property <brush> icon-hover-color: Tokens.text-primary;
     in property <brush> hover-fill: Tokens.on(root.ground).hover;
-    in property <brush> pressed-fill: Tokens.on(root.ground).pressed;
+    in property <brush> pressed-fill: Tokens.on(root.ground).selected;
     in property <length> border-radius: Tokens.corner-radius;
     callback clicked <=> frame.clicked;
 

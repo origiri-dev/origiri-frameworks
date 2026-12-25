@@ -5,22 +5,22 @@ ThemedMenu::flick Flickable (16, 16) 180x120
 #2  (16, 16) 180x269
 ThemedMenu::layout VerticalLayout (16, 16) 180x269 layout=VerticalLayout
 ThemedMenu::row-rect Rectangle (20, 20) 172x28
-Wash#1 Wash (20, 20) 172x28 role=ListItem label="One"
+ThemedMenu::face MenuRow (20, 20) 172x28 role=ListItem label="One"
 HorizontalLayout#1 HorizontalLayout (20, 20) 172x28 layout=HorizontalLayout
 Text#1 Text (28, 20) 156x28 role=Text label="One"
 ThemedMenu::row-touch TouchArea (20, 20) 172x28
 ThemedMenu::row-rect Rectangle (20, 48) 172x28
-Wash#2 Wash (20, 48) 172x28 role=ListItem label="Two"
+ThemedMenu::face MenuRow (20, 48) 172x28 role=ListItem label="Two"
 HorizontalLayout#2 HorizontalLayout (20, 48) 172x28 layout=HorizontalLayout
 Text#2 Text (28, 48) 156x28 role=Text label="Two"
 ThemedMenu::row-touch TouchArea (20, 48) 172x28
 ThemedMenu::row-rect Rectangle (20, 76) 172x28
-Wash#3 Wash (20, 76) 172x28 role=ListItem label="Three"
+ThemedMenu::face MenuRow (20, 76) 172x28 role=ListItem label="Three"
 HorizontalLayout#3 HorizontalLayout (20, 76) 172x28 layout=HorizontalLayout
 Text#3 Text (28, 76) 156x28 role=Text label="Three"
 ThemedMenu::row-touch TouchArea (20, 76) 172x28
 ThemedMenu::row-rect Rectangle (20, 104) 172x28
-Wash#4 Wash (20, 104) 172x28 role=ListItem label="Four"
+ThemedMenu::face MenuRow (20, 104) 172x28 role=ListItem label="Four"
 HorizontalLayout#4 HorizontalLayout (20, 104) 172x28 layout=HorizontalLayout
 Text#4 Text (28, 104) 156x28 role=Text label="Four"
 ThemedMenu::row-touch TouchArea (20, 104) 172x28

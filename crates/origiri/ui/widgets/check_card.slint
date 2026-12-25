@@ -45,10 +45,10 @@ export component CheckCard inherits ButtonFace {
         : root.hovered ? Tokens.on(root.ground).value-hover
         : Tokens.on(root.ground).value;
     hovered: control.has-hover;
-    pressed: control.pressed;
 
     control := Pressable {
         enabled: root.enabled;
+        on-press: true;
         clicked => { root.toggle(); }
 
         layout := HorizontalLayout {

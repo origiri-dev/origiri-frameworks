@@ -15,6 +15,7 @@ export component DropdownButton inherits PressableFace {
     accessible-expandable: root.options.length > 0;
     accessible-expanded: popup.is-open;
     open: popup.is-open;
+    on-press: true;
     clicked => {
         if (root.options.length > 0) {
             popup.show();

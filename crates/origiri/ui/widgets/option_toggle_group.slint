@@ -54,6 +54,7 @@ export component OptionToggleGroup inherits Rectangle {
             height: 100%;
 
             detail-press := Pressable {
+                on-press: true;
                 accessible-role: button;
                 accessible-label: root.options-label;
                 accessible-expandable: true;

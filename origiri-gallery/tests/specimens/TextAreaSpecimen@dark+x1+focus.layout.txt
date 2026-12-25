@@ -2,4 +2,4 @@ VerticalLayout#1 VerticalLayout (0, 0) 280x128 layout=VerticalLayout
 TextArea#1 TextArea (16, 16) 248x96
 HorizontalLayout#1 HorizontalLayout (16, 16) 248x96 layout=HorizontalLayout
 TextArea::input TextInput (24, 24) 232x80 role=TextInput label="Write a note" focused
-TextArea::touch TouchArea (16, 16) 248x96
+TextArea::touch PressArea (16, 16) 248x96

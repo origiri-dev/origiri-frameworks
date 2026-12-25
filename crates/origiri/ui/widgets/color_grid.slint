@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens } from "@origiri/tokens.slint";
 import { Navigable } from "@origiri/behavior/navigable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
@@ -115,14 +116,12 @@ export component ColorGrid {
                     }
                 }
 
-                cell-touch := TouchArea {
+                cell-touch := PressArea {
                     mouse-cursor: pointer;
-                    pointer-event(event) => {
-                        if (event.kind == PointerEventKind.down) {
-                            nav.focus-by-pointer();
-                        }
+                    chosen => {
+                        nav.focus-by-pointer();
+                        root.pick(i);
                     }
-                    clicked => { root.pick(i); }
                 }
             }
         }

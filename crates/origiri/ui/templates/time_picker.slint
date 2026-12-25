@@ -1,6 +1,7 @@
 // TimePicker: a time of day (hour and minute) with inline segmented keyboard entry and a
 // column-scroll popup supporting 24-hour or 12-hour (AM/PM) display.
 
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 import { Raised } from "@origiri/paint/raised.slint";
@@ -31,10 +32,10 @@ component TimeSegmentLabel inherits Rectangle {
         vertical-alignment: center;
     }
 
-    touch := TouchArea {
+    touch := PressArea {
         enabled: root.field-enabled;
         mouse-cursor: root.field-enabled ? MouseCursor.text : default;
-        clicked => { root.activated(); }
+        chosen => { root.activated(); }
     }
 }
 
@@ -89,9 +90,9 @@ component TimeColumn inherits Flickable {
             vertical-alignment: center;
         }
 
-        touch := TouchArea {
+        touch := PressArea {
             mouse-cursor: pointer;
-            clicked => { root.picked(item-val); }
+            chosen => { root.picked(item-val); }
         }
     }
 }
@@ -379,7 +380,7 @@ export component TimePicker inherits FieldFace {
             min-width: segs.preferred-width;
             height: 100%;
 
-            body-touch := TouchArea {
+            body-touch := PressArea {
                 enabled: root.enabled;
                 mouse-cursor: root.enabled ? MouseCursor.text : default;
                 scroll-event(event) => {
@@ -395,7 +396,7 @@ export component TimePicker inherits FieldFace {
                     }
                     reject
                 }
-                clicked => { scope.focus(); }
+                chosen => { scope.focus(); }
             }
 
             segs := HorizontalLayout {
@@ -453,6 +454,7 @@ export component TimePicker inherits FieldFace {
                 accessible-expandable: true;
                 accessible-expanded: popup.is-open;
                 open: popup.is-open;
+                on-press: true;
                 clicked => { root.open(); }
             }
         }
@@ -572,9 +574,9 @@ export component TimePicker inherits FieldFace {
                                 vertical-alignment: center;
                             }
 
-                            p-touch := TouchArea {
+                            p-touch := PressArea {
                                 mouse-cursor: pointer;
-                                clicked => {
+                                chosen => {
                                     root.active-column = 2;
                                     if (idx == 0 && root.is-pm) {
                                         root.set-time(root.hour - 12, root.minute);

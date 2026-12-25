@@ -8,13 +8,13 @@ Flickable#1 Flickable (16, 16) 228x160
 EditableListView::list-layout VerticalLayout (16, 16) 228x160 layout=VerticalLayout
 Wash#1 Wash (20, 20) 220x28 role=ListItem label="Inbox"
 Text#1 Text (28, 20) 204x28 role=Text label="Inbox"
-EditableListView::row-touch TouchArea (20, 20) 220x28 pressed
+EditableListView::row-touch PressArea (20, 20) 220x28 pressed
 Wash#2 Wash (20, 50) 220x28 role=ListItem label="Projects"
 Text#2 Text (28, 50) 204x28 role=Text label="Projects"
-EditableListView::row-touch TouchArea (20, 50) 220x28
+EditableListView::row-touch PressArea (20, 50) 220x28
 Wash#3 Wash (20, 80) 220x28 role=ListItem label="Archive"
 Text#3 Text (28, 80) 204x28 role=Text label="Archive"
-EditableListView::row-touch TouchArea (20, 80) 220x28
+EditableListView::row-touch PressArea (20, 80) 220x28
 #2  (16, 16) 0x0
 VerticalLayout#2 VerticalLayout (248, 16) 28x160 layout=VerticalLayout
 EditableListView::add-btn ListButton (248, 16) 28x28 role=Button label="Add item"

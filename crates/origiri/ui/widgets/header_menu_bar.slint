@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Raised } from "@origiri/paint/raised.slint";
@@ -157,16 +158,14 @@ export component HeaderMenuBar inherits Rectangle {
                     vertical-alignment: center;
                 }
 
-                item-touch := TouchArea {
+                item-touch := PressArea {
                     enabled: item.enabled;
                     mouse-cursor: item.enabled ? pointer : default;
-                    pointer-event(event) => {
-                        if (event.kind == PointerEventKind.down) {
-                            fs.focus-by-pointer();
-                            root.cursor = i;
-                        }
+                    chosen => {
+                        fs.focus-by-pointer();
+                        root.cursor = i;
+                        root.open(i, item-rect.x);
                     }
-                    clicked => { root.open(i, item-rect.x); }
                 }
             }
         }
@@ -195,15 +194,13 @@ export component HeaderMenuBar inherits Rectangle {
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
             }
 
-            more-touch := TouchArea {
+            more-touch := PressArea {
                 mouse-cursor: pointer;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        fs.focus-by-pointer();
-                        root.cursor = root.overflow-index;
-                    }
+                chosen => {
+                    fs.focus-by-pointer();
+                    root.cursor = root.overflow-index;
+                    root.open-overflow(false);
                 }
-                clicked => { root.open-overflow(false); }
             }
         }
     }

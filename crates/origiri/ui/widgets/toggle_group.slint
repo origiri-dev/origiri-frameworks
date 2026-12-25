@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
 import { Wash } from "@origiri/paint/wash.slint";
@@ -158,14 +159,12 @@ export component ToggleGroup inherits NavigableFrame {
                 }
             }
 
-            item-touch := TouchArea {
+            item-touch := PressArea {
                 mouse-cursor: pointer;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        root.focus-by-pointer();
-                    }
+                chosen => {
+                    root.focus-by-pointer();
+                    root.select(item.id);
                 }
-                clicked => { root.select(item.id); }
             }
 
             if root.icon-only: Tooltip {

@@ -1,5 +1,5 @@
-VerticalLayout#1 VerticalLayout (0, 0) 160x96 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 128x28 layout=HorizontalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 280x96 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 248x28 layout=HorizontalLayout
 AdaptiveTextField#1 AdaptiveTextField (16, 16) 28x28
 #1  (16, 16) 0x0
 AdaptiveTextField::collapsed-button PressableWash (16, 16) 28x28 role=Button label="Filter"

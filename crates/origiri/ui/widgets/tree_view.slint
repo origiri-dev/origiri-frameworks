@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { InsertionLine } from "@origiri/paint/insertion_line.slint";
@@ -169,8 +170,9 @@ export component TreeView inherits Rectangle {
         flick := Flickable {
             width: 100%;
             height: 100%;
-            // A drag belongs to the grip, not to the list; the wheel scrolls.
-            interactive: !root.reorderable;
+            // A press is for a row, at once, and a drag for its grip; the wheel
+            // scrolls.
+            interactive: false;
             content-height: rows.preferred-height;
 
             rows := VerticalLayout {
@@ -248,14 +250,12 @@ export component TreeView inherits Rectangle {
                         }
                     }
 
-                    touch := TouchArea {
+                    touch := PressArea {
                         mouse-cursor: pointer;
-                        pointer-event(event) => {
-                            if (event.kind == PointerEventKind.down) {
-                                frame.focus-by-pointer();
-                            }
+                        chosen => {
+                            frame.focus-by-pointer();
+                            root.node-selected(i, node.id);
                         }
-                        clicked => { root.node-selected(i, node.id); }
                     }
 
                     // The root of the tree has nowhere to go.
@@ -276,19 +276,17 @@ export component TreeView inherits Rectangle {
                             height: 100%;
                             horizontal-stretch: 0;
 
-                            if node.is-folder: chevron := TouchArea {
+                            if node.is-folder: chevron := PressArea {
                                 width: 100%;
                                 height: 100%;
                                 mouse-cursor: pointer;
                                 accessible-role: button;
                                 accessible-label: (node.expanded ? "Collapse " : "Expand ") + node.label;
                                 accessible-action-default => { root.node-toggled(i, node.id); }
-                                pointer-event(event) => {
-                                    if (event.kind == PointerEventKind.down) {
-                                        frame.focus-by-pointer();
-                                    }
+                                chosen => {
+                                    frame.focus-by-pointer();
+                                    root.node-toggled(i, node.id);
                                 }
-                                clicked => { root.node-toggled(i, node.id); }
 
                                 Icon {
                                     x: round(((parent.width - self.width) / 2) / 1px) * 1px;

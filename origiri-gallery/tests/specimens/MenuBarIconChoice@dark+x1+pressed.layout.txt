@@ -1,0 +1,13 @@
+VerticalLayout#1 VerticalLayout (0, 0) 480x220 layout=VerticalLayout
+MenuBar#1 MenuBar (16, 16) 448x24 role=TabList
+MenuBar::strip Rectangle (16, 16) 448x24
+#1  (16, 16) 448x24
+#2  (16, 16) 0x0
+MenuBar::row HorizontalLayout (16, 16) 448x24 layout=HorizontalLayout
+#3  (16, 16) 0x0
+MenuBar::btn Wash (16, 16) 52x24 role=Button label="Layers"
+MenuButtonFace#1 MenuButtonFace (16, 16) 52x24
+Text#1 Text (22, 16) 40x24 role=Text label="Layers"
+MenuBar::touch PressArea (16, 16) 52x24 pressed
+MenuBar::fs KeyFocusScope (16, 16) 448x24 focused
+#4  (16, 16) 0x0

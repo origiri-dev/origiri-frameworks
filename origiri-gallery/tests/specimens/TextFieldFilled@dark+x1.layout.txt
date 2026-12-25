@@ -1,7 +1,7 @@
 VerticalLayout#1 VerticalLayout (0, 0) 240x60 layout=VerticalLayout
 TextField#1 TextField (16, 16) 208x28
 #1  (16, 16) 208x28
-TextField::touch TouchArea (16, 16) 208x28
+TextField::touch PressArea (16, 16) 208x28
 HorizontalLayout#1 HorizontalLayout (16, 16) 208x28 layout=HorizontalLayout
 TextField::entry TextEntry (24, 16) 192x28
 #2  (24, 16) 0x0

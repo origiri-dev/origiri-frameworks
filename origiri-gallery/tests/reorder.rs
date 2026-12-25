@@ -211,8 +211,8 @@ fn reorder() {
         ("Reorder@a-onto-itself", ""),
         ("Reorder@a-jitter", ""),
         // Only the handle starts a drag: dragging the row's text moves
-        // nothing (and, released elsewhere, is no click either).
-        ("Reorder@drag-from-text", ""),
+        // nothing (the press selects the row).
+        ("Reorder@drag-from-text", "sel-A"),
         ("Reorder@alt-down-b", "sel-B B->0/2"),
         ("Reorder@alt-up-b", "sel-B B->0/0"),
         ("Reorder@card-click", "select"),

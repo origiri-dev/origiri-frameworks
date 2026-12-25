@@ -32,6 +32,7 @@ export component BottomPanel inherits Rectangle {
             ground: Ground.raised;
             icon: TablerIcons.chevron-up;
             text: "Expand panel";
+            on-press: true;
             clicked => { root.expanded = true; }
         }
     }
@@ -47,6 +48,7 @@ export component BottomPanel inherits Rectangle {
             ground: Ground.raised;
             icon: TablerIcons.chevron-down;
             text: "Collapse panel";
+            on-press: true;
             clicked => { root.expanded = false; }
         }
     }

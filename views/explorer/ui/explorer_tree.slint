@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { ListView } from "std-widgets.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -195,8 +196,6 @@ export component ExplorerTreeView inherits NavigableFrame {
                 accessible-item-selected: row.selected;
                 accessible-action-default => { root.row-activated(i); }
 
-                property <KeyboardModifiers> press-modifiers;
-
                 Rectangle {
                     border-radius: Tokens.corner-radius;
                     background: row.selected ? Tokens.on(Ground.surface).selected
@@ -209,11 +208,10 @@ export component ExplorerTreeView inherits NavigableFrame {
                     pointer-event(event) => {
                         if (event.kind == PointerEventKind.down) {
                             root.focus-by-pointer();
-                            item.press-modifiers = event.modifiers;
+                            if (event.button == PointerEventButton.left) {
+                                root.row-clicked(i, event.modifiers.control, event.modifiers.shift);
+                            }
                         }
-                    }
-                    clicked => {
-                        root.row-clicked(i, item.press-modifiers.control, item.press-modifiers.shift);
                     }
                     double-clicked => { root.row-activated(i); }
                 }
@@ -235,11 +233,11 @@ export component ExplorerTreeView inherits NavigableFrame {
                             x: round(((parent.width - self.width) / 2) / 1px) * 1px;
                             y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         }
-                        if row.is-dir: TouchArea {
+                        if row.is-dir: PressArea {
                             accessible-role: button;
                             accessible-label: row.expanded ? "Collapse " + row.name : "Expand " + row.name;
                             mouse-cursor: pointer;
-                            clicked => {
+                            chosen => {
                                 root.focus-by-pointer();
                                 root.toggled(row.path);
                             }

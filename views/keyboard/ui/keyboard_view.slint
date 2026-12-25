@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
@@ -34,7 +35,7 @@ component Keycap {
         border-color: touch.has-hover
             ? Tokens.on(Ground.surface).border-hover
             : Tokens.on(Ground.surface).border;
-        background: touch.pressed ? Tokens.on(Ground.raised).pressed :
+        background: touch.pressed ? Tokens.on(Ground.raised).selected :
             (root.key.selected ? Tokens.on(Ground.surface).selected :
                 (root.key.highlighted ? Tokens.on(Ground.surface).accent-soft :
                     (touch.has-hover ? Tokens.on(Ground.raised).hover :
@@ -79,14 +80,12 @@ component Keycap {
         }
     }
 
-    touch := TouchArea {
+    touch := PressArea {
         mouse-cursor: pointer;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                fs.focus-by-pointer();
-            }
+        chosen => {
+            fs.focus-by-pointer();
+            root.clicked(root.key.id);
         }
-        clicked => { root.clicked(root.key.id); }
     }
 
     fs := KeyFocusScope {

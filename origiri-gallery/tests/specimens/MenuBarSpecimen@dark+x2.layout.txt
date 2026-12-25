@@ -1,4 +1,4 @@
-VerticalLayout#1 VerticalLayout (0, 0) 360x56 layout=VerticalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 360x140 layout=VerticalLayout
 MenuBar#1 MenuBar (16, 16) 328x24 role=TabList
 MenuBar::strip Rectangle (16, 16) 328x24
 #1  (16, 16) 328x24
@@ -8,11 +8,11 @@ MenuBar::row HorizontalLayout (16, 16) 328x24 layout=HorizontalLayout
 MenuBar::btn Wash (16, 16) 34x24 role=Button label="File"
 MenuButtonFace#1 MenuButtonFace (16, 16) 34x24
 Text#1 Text (22, 16) 22x24 role=Text label="File"
-MenuBar::touch TouchArea (16, 16) 34x24
+MenuBar::touch PressArea (16, 16) 34x24
 #4  (52, 16) 0x0
 MenuBar::btn Wash (52, 16) 37x24 role=Button label="Edit"
 MenuButtonFace#2 MenuButtonFace (52, 16) 37x24
 Text#2 Text (58, 16) 25x24 role=Text label="Edit"
-MenuBar::touch TouchArea (52, 16) 37x24
+MenuBar::touch PressArea (52, 16) 37x24
 MenuBar::fs KeyFocusScope (16, 16) 328x24
 #5  (16, 16) 0x0

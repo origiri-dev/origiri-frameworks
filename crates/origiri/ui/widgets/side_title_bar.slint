@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Raised } from "@origiri/paint/raised.slint";
@@ -104,14 +105,10 @@ export component SideTitleBar inherits NavigableFrame {
         }
     }
 
-    bar-touch := TouchArea {
+    bar-touch := PressArea {
         mouse-cursor: root.hover-index >= 0 ? pointer : default;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.focus-by-pointer();
-            }
-        }
-        clicked => {
+        chosen => {
+            root.focus-by-pointer();
             root.open-menu(root.hover-index);
         }
     }

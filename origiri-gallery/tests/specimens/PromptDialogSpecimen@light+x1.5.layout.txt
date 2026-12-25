@@ -7,7 +7,7 @@ VerticalLayout#3 VerticalLayout (16, 72) 288x126 layout=VerticalLayout
 Text#2 Text (16, 72) 288x21 role=Text label="Name the new folder"
 PromptDialog::text-field TextField (16, 109) 288x28
 #1  (16, 109) 288x28
-TextField::touch TouchArea (16, 109) 288x28
+TextField::touch PressArea (16, 109) 288x28
 HorizontalLayout#1 HorizontalLayout (16, 109) 288x28 layout=HorizontalLayout
 TextField::entry TextEntry (24, 109) 272x28
 #2  (24, 109) 0x0

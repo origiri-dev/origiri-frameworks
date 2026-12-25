@@ -71,11 +71,11 @@ macro_rules! color_token_table {
                 get_on_raised set_on_raised => on_raised;
             ]
             ground_colors: [
-                border, border_hover, divider, hover, pressed, selected,
+                border, border_hover, divider, hover, selected,
                 text_secondary, text_disabled, accent_soft, accent_strong,
                 destructive_soft, destructive_border, success_soft, success_border,
                 value, value_hover, value_on, value_on_hover,
-                value_on_pressed, value_on_text, action, action_hover, entry,
+                value_on_text, action, action_hover, entry,
             ]
         }
     };

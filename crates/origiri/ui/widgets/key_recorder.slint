@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { KeyCombo } from "@origiri/widgets/key_combo.slint";
@@ -90,9 +91,9 @@ export component KeyRecorder inherits Rectangle {
         }
     }
 
-    touch := TouchArea {
+    touch := PressArea {
         mouse-cursor: pointer;
-        clicked => {
+        chosen => {
             if (root.recording) {
                 root.recording = false;
                 root.recording-cancelled();

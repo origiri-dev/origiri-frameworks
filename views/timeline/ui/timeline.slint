@@ -2,6 +2,7 @@
 // positions `origiri-timeline`'s `TimeAxis` computes. None of them knows what
 // lies on the tracks.
 
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
@@ -158,7 +159,8 @@ export component TrackHeader inherits Rectangle {
     callback clicked(KeyboardModifiers);
     callback toggled();
 
-    property <KeyboardModifiers> held;
+    // A press by assistive technology holds no keys.
+    property <KeyboardModifiers> no-modifiers;
 
     height: Tokens.target-min;
     background: Tokens.surface;
@@ -168,7 +170,7 @@ export component TrackHeader inherits Rectangle {
     accessible-item-selected: root.selected;
     accessible-expandable: root.folds;
     accessible-expanded: root.folds && !root.folded;
-    accessible-action-default => { root.clicked(root.held); }
+    accessible-action-default => { root.clicked(root.no-modifiers); }
     accessible-action-expand => { root.toggled(); }
 
     Rectangle {
@@ -177,9 +179,10 @@ export component TrackHeader inherits Rectangle {
 
     header-touch := TouchArea {
         pointer-event(event) => {
-            root.held = event.modifiers;
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.clicked(event.modifiers);
+            }
         }
-        clicked => { root.clicked(root.held); }
         double-clicked => {
             if (root.folds) {
                 root.toggled();
@@ -187,11 +190,11 @@ export component TrackHeader inherits Rectangle {
         }
     }
 
-    if root.folds: fold-touch := TouchArea {
+    if root.folds: fold-touch := PressArea {
         x: 0px;
         width: Tokens.target-min;
         mouse-cursor: pointer;
-        clicked => { root.toggled(); }
+        chosen => { root.toggled(); }
 
         Icon {
             x: round(((parent.width - self.width) / 2) / 1px) * 1px;

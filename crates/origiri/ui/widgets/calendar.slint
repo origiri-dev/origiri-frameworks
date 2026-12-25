@@ -1,6 +1,7 @@
 // Calendar: a compact, self-contained date selector with day/month/year navigation,
 // adjacent-month overflow days, today indicator, configurable week start, and min/max bounds.
 
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -126,10 +127,10 @@ component CalendarDayCell inherits Wash {
         vertical-alignment: center;
     }
 
-    touch := TouchArea {
+    touch := PressArea {
         enabled: root.cell-enabled;
         mouse-cursor: root.cell-enabled ? pointer : default;
-        clicked => { root.picked(); }
+        chosen => { root.picked(); }
     }
 }
 
@@ -259,10 +260,10 @@ export component Calendar inherits VerticalLayout {
                 vertical-alignment: center;
             }
 
-            mode-touch := TouchArea {
+            mode-touch := PressArea {
                 enabled: root.enabled;
                 mouse-cursor: root.enabled ? pointer : default;
-                clicked => {
+                chosen => {
                     if (root.mode == 0) {
                         root.mode = 1;
                     } else if (root.mode == 1) {
@@ -383,10 +384,10 @@ export component Calendar inherits VerticalLayout {
                 vertical-alignment: center;
             }
 
-            m-touch := TouchArea {
+            m-touch := PressArea {
                 enabled: root.enabled;
                 mouse-cursor: root.enabled ? pointer : default;
-                clicked => {
+                chosen => {
                     root.view-month = m + 1;
                     root.mode = 0;
                 }
@@ -427,10 +428,10 @@ export component Calendar inherits VerticalLayout {
                 vertical-alignment: center;
             }
 
-            y-touch := TouchArea {
+            y-touch := PressArea {
                 enabled: root.enabled;
                 mouse-cursor: root.enabled ? pointer : default;
-                clicked => {
+                chosen => {
                     root.view-year = clamp(y-val, 1, 9999);
                     root.mode = 1;
                 }

@@ -1,10 +1,11 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 
 // The tint that shows the state of a borderless region on a ground -- a
-// row, a menu entry, a tab, a crumb, a borderless button: `selected` (it is
-// the chosen one) or `open` (the menu or popup it opens is shown) wins over `pressed`, which wins over `highlighted` (under
-// the pointer, or the keyboard cursor); otherwise it is clear. Drawn in the
-// washes of the `ground` it sits on.
+// row, a menu entry, a tab, a crumb, a borderless button. `selected` (it is
+// the chosen one), `open` (the menu or popup it opens is shown) and `pressed`
+// (what it runs will run on release) look the same and win over `highlighted`
+// (under the pointer, or the keyboard cursor); otherwise it is clear. Drawn in
+// the washes of the `ground` it sits on.
 //
 // It switches at once: it follows the pointer and the keyboard cursor, and
 // a fade would trail behind them.
@@ -17,8 +18,7 @@ export component Wash inherits Rectangle {
     in property <bool> pressed: false;
     in property <bool> highlighted: false;
 
-    background: root.selected || root.open ? Tokens.on(root.ground).selected
-        : root.pressed ? Tokens.on(root.ground).pressed
+    background: root.selected || root.open || root.pressed ? Tokens.on(root.ground).selected
         : root.highlighted ? Tokens.on(root.ground).hover
         : transparent;
     border-radius: Tokens.corner-radius;

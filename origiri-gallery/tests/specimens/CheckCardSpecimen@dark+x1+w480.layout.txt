@@ -1,0 +1,11 @@
+VerticalLayout#1 VerticalLayout (0, 0) 480x89 layout=VerticalLayout
+CheckCard#1 CheckCard (16, 16) 448x57 role=Checkbox label="Enable feature"
+CheckCard::control Pressable (16, 16) 448x57
+Pressable::touch TouchArea (16, 16) 448x57
+CheckCard::layout HorizontalLayout (16, 16) 448x57 layout=HorizontalLayout
+CheckCard::text-col VerticalLayout (24, 24) 406x41 layout=VerticalLayout
+Text#1 Text (24, 24) 406x21 role=Text label="Enable feature"
+Text#2 Text (24, 47) 406x18 role=Text label="A short description of the option"
+Rectangle#1 Rectangle (438, 24) 18x41
+CheckCard::check-circle Rectangle (438, 36) 18x18
+#1  (16, 16) 0x0

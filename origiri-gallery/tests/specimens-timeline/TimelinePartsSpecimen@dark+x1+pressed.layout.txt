@@ -41,7 +41,7 @@ Playhead#1 Playhead (279, 28) 2x96
 TrackHeader#1 TrackHeader (0, 28) 160x24 role=ListItem label="Body"
 Rectangle#23 Rectangle (0, 28) 160x24
 TrackHeader::header-touch TouchArea (0, 28) 160x24
-TrackHeader::fold-touch TouchArea (0, 28) 24x24
+TrackHeader::fold-touch PressArea (0, 28) 24x24
 Icon#1 Icon (5, 33) 14x14 role=Image
 Text#10 Text (24, 28) 132x24 role=Text label="Body"
 TrackHeader#2 TrackHeader (0, 52) 160x24 role=ListItem label="Position"
@@ -52,7 +52,7 @@ Text#11 Text (40, 52) 116x24 role=Text label="Position"
 TrackHeader#3 TrackHeader (0, 76) 160x24 role=ListItem label="Face"
 Rectangle#26 Rectangle (0, 76) 160x24
 TrackHeader::header-touch TouchArea (0, 76) 160x24
-TrackHeader::fold-touch TouchArea (0, 76) 24x24
+TrackHeader::fold-touch PressArea (0, 76) 24x24
 Icon#2 Icon (5, 81) 14x14 role=Image
 Text#12 Text (24, 76) 132x24 role=Text label="Face"
 TimeRangeBar#1 TimeRangeBar (160, 126) 360x24

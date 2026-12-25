@@ -3,6 +3,7 @@ Bar#1 Bar (0, 2) 480x24
 BarStart#1 BarStart (0, 2) 480x24
 HorizontalLayout#1 HorizontalLayout (0, 2) 480x24 layout=HorizontalLayout
 MenuBar#1 MenuBar (4, 2) 73x24 role=TabList
+TouchArea#1 TouchArea (-49996, -49998) 100000x100000
 MenuBar::strip Rectangle (4, 2) 73x24
 #1  (4, 2) 73x24
 #2  (4, 2) 0x0
@@ -11,12 +12,31 @@ MenuBar::row HorizontalLayout (4, 2) 73x24 layout=HorizontalLayout
 MenuBar::btn Wash (4, 2) 34x24 role=Button label="File"
 MenuButtonFace#1 MenuButtonFace (4, 2) 34x24
 Text#1 Text (10, 2) 22x24 role=Text label="File"
-MenuBar::touch TouchArea (4, 2) 34x24 pressed
+MenuBar::touch PressArea (4, 2) 34x24 pressed
 #4  (40, 2) 0x0
 MenuBar::btn Wash (40, 2) 37x24 role=Button label="Edit"
 MenuButtonFace#2 MenuButtonFace (40, 2) 37x24
 Text#2 Text (46, 2) 25x24 role=Text label="Edit"
-MenuBar::touch TouchArea (40, 2) 37x24
-MenuBar::fs KeyFocusScope (4, 2) 73x24 focused
+MenuBar::touch PressArea (40, 2) 37x24
+MenuBar::fs KeyFocusScope (4, 2) 73x24
 #5  (4, 2) 0x0
+MenuBar::popover Rectangle (4, 28) 160x34
+MenuBar::pfs KeyFocusScope (4, 28) 160x34 focused
+#6  (4, 28) 0x0
+#7  (4, 28) 0x0
+MenuBar::col0 MenuColumn (4, 28) 160x34 role=List
+#8  (4, 28) 0x0
+MenuColumn::flick Flickable (4, 28) 160x34
+#9  (4, 28) 160x34
+MenuColumn::entries VerticalLayout (4, 28) 160x34 layout=VerticalLayout
+#10  (8, 32) 0x0
+MenuColumn::row Rectangle (8, 32) 152x26
+MenuRow#1 MenuRow (8, 32) 152x26 role=ListItem label="Open..."
+MenuColumn::entry-touch TouchArea (8, 32) 152x26
+#11  (8, 32) 0x0
+MenuColumn::entry-content HorizontalLayout (8, 32) 152x26 layout=HorizontalLayout
+Text#3 Text (16, 32) 136x26 role=Text label="Open..."
+#12  (4, 28) 0x0
+#13  (4, 28) 0x0
+#14  (4, 28) 0x0
 Separator#1 Separator (0, 27) 480x1

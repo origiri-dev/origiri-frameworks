@@ -26,6 +26,7 @@ export component CheckBox {
 
     control := Pressable {
         enabled: root.enabled;
+        on-press: true;
         clicked => {
             root.checked = !root.checked;
             root.toggled(root.checked);
@@ -39,7 +40,6 @@ export component CheckBox {
         checked: root.checked;
         enabled: root.enabled;
         hovered: control.has-hover;
-        pressed: control.pressed;
     }
 
     FocusRing {

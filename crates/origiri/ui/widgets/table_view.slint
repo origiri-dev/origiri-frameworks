@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { ListView } from "std-widgets.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -54,6 +55,7 @@ export component TableView inherits Rectangle {
                     ground: Ground.surface;
                     border-radius: 0px;
                     focus-ring-inset: true;
+                    on-press: true;
                     clicked => { root.sort-requested(i); }
                     width: root.widths[i];
 
@@ -159,14 +161,12 @@ export component TableView inherits Rectangle {
                         highlighted: row-touch.has-hover;
                         border-radius: 0px;
 
-                        row-touch := TouchArea {
+                        row-touch := PressArea {
                             mouse-cursor: root.resizing ? col-resize : default;
-                            pointer-event(event) => {
-                                if (event.kind == PointerEventKind.down) {
-                                    rows-nav.focus-by-pointer();
-                                }
+                            chosen => {
+                                rows-nav.focus-by-pointer();
+                                root.row-clicked(r);
                             }
-                            clicked => { root.row-clicked(r); }
                             double-clicked => { root.row-double-clicked(r); }
                         }
 

@@ -1,4 +1,4 @@
-VerticalLayout#1 VerticalLayout (0, 0) 232x60 layout=VerticalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 232x180 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 200x28 layout=HorizontalLayout
 DropdownButton#1 DropdownButton (16, 16) 200x28 role=Combobox label="Choose a theme"
 PressableFace::press Pressable (16, 16) 200x28 focused

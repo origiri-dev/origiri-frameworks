@@ -11,7 +11,7 @@ MenuBar::row HorizontalLayout (4, 2) 34x24 layout=HorizontalLayout
 MenuBar::btn Wash (4, 2) 34x24 role=Button label="File"
 MenuButtonFace#1 MenuButtonFace (4, 2) 34x24
 Text#1 Text (10, 2) 22x24 role=Text label="File"
-MenuBar::touch TouchArea (4, 2) 34x24
+MenuBar::touch PressArea (4, 2) 34x24
 MenuBar::fs KeyFocusScope (4, 2) 34x24 focused
 #4  (4, 2) 0x0
 FocusRing#1 FocusRing (4, 2) 34x24

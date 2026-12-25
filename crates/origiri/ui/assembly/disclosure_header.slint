@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
@@ -57,16 +58,14 @@ export component DisclosureHeader inherits Rectangle {
 
             // Centered on the chevron column at the trailing edge of the row
             // below, as wide as a minimum target.
-            if root.collapsible: chevron-touch := TouchArea {
+            if root.collapsible: chevron-touch := PressArea {
                 x: parent.width - root.trailing-inset - round(((root.chevron-width + Tokens.target-min) / 2) / 1px) * 1px;
                 width: Tokens.target-min;
                 mouse-cursor: MouseCursor.pointer;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        disclosure.focus-by-pointer();
-                    }
+                chosen => {
+                    disclosure.focus-by-pointer();
+                    disclosure.expand(!root.expanded);
                 }
-                clicked => { disclosure.expand(!root.expanded); }
             }
 
             // A header usually sits flush in a clipping frame: the ring is

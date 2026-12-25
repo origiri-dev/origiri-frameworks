@@ -17,10 +17,10 @@ ToggleGroup::item-btn Wash (294, 18) 67x24 role=RadioButton label="English"
 #4  (294, 18) 67x24
 HorizontalLayout#2 HorizontalLayout (294, 18) 67x24 layout=HorizontalLayout
 Text#2 Text (302, 18) 51x24 role=Text label="English"
-ToggleGroup::item-touch TouchArea (294, 18) 67x24 pressed
+ToggleGroup::item-touch PressArea (294, 18) 67x24 pressed
 ToggleGroup::item-btn Wash (361, 18) 61x24 role=RadioButton label="日本語"
 #5  (361, 18) 61x24
 HorizontalLayout#3 HorizontalLayout (361, 18) 61x24 layout=HorizontalLayout
 Text#3 Text (369, 18) 45x24 role=Text label="日本語"
-ToggleGroup::item-touch TouchArea (361, 18) 61x24
+ToggleGroup::item-touch PressArea (361, 18) 61x24
 #6  (292, 16) 0x0

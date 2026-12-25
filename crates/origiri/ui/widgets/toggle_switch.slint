@@ -33,6 +33,7 @@ export component ToggleSwitch {
 
     // The whole row is the control: its content sits above its hit area.
     control := Pressable {
+        on-press: true;
         clicked => { root.toggle(); }
 
         layout := HorizontalLayout {
@@ -62,7 +63,7 @@ export component ToggleSwitch {
                     animate background { duration: Tokens.anim-short * 1ms; }
 
                     knob := Rectangle {
-                        width: control.pressed ? 20px : 16px;
+                        width: 16px;
                         height: 16px;
                         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                         x: root.checked ? parent.width - self.width - track.pad : track.pad;
@@ -71,10 +72,6 @@ export component ToggleSwitch {
                         animate x {
                             duration: Tokens.anim-short * 1ms;
                             easing: cubic-bezier(0.2, 0.9, 0.3, 1.0);
-                        }
-                        animate width {
-                            duration: Tokens.anim-very-short * 1ms;
-                            easing: ease-out;
                         }
                     }
                 }

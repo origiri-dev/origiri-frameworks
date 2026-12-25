@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { ActionIconButton } from "action_icon_button.slint";
@@ -33,10 +34,10 @@ export component SearchField inherits FieldFace {
     focused: entry.has-focus;
     hovered: touch.has-hover;
 
-    touch := TouchArea {
+    touch := PressArea {
         enabled: root.enabled;
         mouse-cursor: MouseCursor.text;
-        clicked => { entry.focus(); }
+        chosen => { entry.focus(); }
 
         HorizontalLayout {
             padding-left: Tokens.spacing-medium;

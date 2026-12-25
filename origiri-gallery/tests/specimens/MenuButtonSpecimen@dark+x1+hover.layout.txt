@@ -1,5 +1,5 @@
-VerticalLayout#1 VerticalLayout (0, 0) 160x96 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 128x28 layout=HorizontalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 220x180 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 188x28 layout=HorizontalLayout
 MenuButton#1 MenuButton (16, 16) 28x28 role=Button label="Menu"
 ActionIconButton#1 ActionIconButton (16, 16) 28x28 label="Menu"
 ActionIconButton::frame PressableWash (16, 16) 28x28

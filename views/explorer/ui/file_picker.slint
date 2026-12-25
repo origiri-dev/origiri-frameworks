@@ -167,6 +167,7 @@ export component FilePickerView inherits Rectangle {
                             icon: TablerIcons.folder-plus;
                             text: "New folder";
                             open: root.creating-folder;
+                            on-press: true;
                             ground: Ground.surface;
                             clicked => {
                                 root.creating-folder = !root.creating-folder;

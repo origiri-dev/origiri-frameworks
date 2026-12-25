@@ -23,19 +23,19 @@ HeaderMenuBar::row HorizontalLayout (16, 16) 279x28 layout=HorizontalLayout
 #7  (20, 18) 0x0
 HeaderMenuBar::item-rect Wash (20, 18) 42x24 role=Button label="File"
 HeaderMenuBar::item-label Text (20, 18) 42x24 role=Text label="File"
-HeaderMenuBar::item-touch TouchArea (20, 18) 42x24
+HeaderMenuBar::item-touch PressArea (20, 18) 42x24
 #8  (64, 18) 0x0
 HeaderMenuBar::item-rect Wash (64, 18) 45x24 role=Button label="Edit"
 HeaderMenuBar::item-label Text (64, 18) 45x24 role=Text label="Edit"
-HeaderMenuBar::item-touch TouchArea (64, 18) 45x24
+HeaderMenuBar::item-touch PressArea (64, 18) 45x24
 #9  (111, 18) 0x0
 HeaderMenuBar::item-rect Wash (111, 18) 51x24 role=Button label="View"
 HeaderMenuBar::item-label Text (111, 18) 51x24 role=Text label="View"
-HeaderMenuBar::item-touch TouchArea (111, 18) 51x24
+HeaderMenuBar::item-touch PressArea (111, 18) 51x24
 #10  (164, 18) 0x0
 HeaderMenuBar::more Wash (164, 18) 28x24 role=Button label="More menus"
 Icon#1 Icon (171, 23) 14x14 role=Image
-HeaderMenuBar::more-touch TouchArea (164, 18) 28x24
+HeaderMenuBar::more-touch PressArea (164, 18) 28x24
 HeaderMenuBar::fs KeyFocusScope (16, 16) 200x28
 #11  (16, 16) 0x0
 Separator#1 Separator (16, 43) 200x1

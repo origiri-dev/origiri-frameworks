@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { Bar, BarStart, BarEnd } from "bar.slint";
@@ -93,10 +94,10 @@ export component SplitHost inherits Rectangle {
                 y: parent.height - self.height;
             }
 
-            header-click := TouchArea {
+            header-click := PressArea {
                 width: parent.width;
                 height: parent.height;
-                clicked => { root.set-active-leaf(cell.child-id >= 0 ? cell.child-id : cell.id); }
+                chosen => { root.set-active-leaf(cell.child-id >= 0 ? cell.child-id : cell.id); }
             }
 
             Bar {
@@ -145,8 +146,8 @@ export component SplitHost inherits Rectangle {
             clip: true;
             background: cell.active ? Tokens.on(Ground.surface).hover : Tokens.surface;
 
-            TouchArea {
-                clicked => { root.select-tab(cell.id, cell.index); }
+            PressArea {
+                chosen => { root.select-tab(cell.id, cell.index); }
             }
 
             Text {
@@ -185,9 +186,9 @@ export component SplitHost inherits Rectangle {
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
             }
 
-            rail-touch := TouchArea {
+            rail-touch := PressArea {
                 mouse-cursor: pointer;
-                clicked => { root.toggle-drawer(cell.id); }
+                chosen => { root.toggle-drawer(cell.id); }
             }
         }
     }

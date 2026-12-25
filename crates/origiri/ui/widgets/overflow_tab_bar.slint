@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Raised } from "@origiri/paint/raised.slint";
@@ -120,9 +121,9 @@ export component OverflowTabBar inherits NavigableFrame {
                     hovered: tab-touch.has-hover;
                 }
 
-                tab-touch := TouchArea {
+                tab-touch := PressArea {
                     mouse-cursor: pointer;
-                    clicked => {
+                    chosen => {
                         root.focus-by-pointer();
                         root.select(i);
                     }
@@ -165,9 +166,9 @@ export component OverflowTabBar inherits NavigableFrame {
             background: Tokens.accent;
         }
 
-        more-touch := TouchArea {
+        more-touch := PressArea {
             mouse-cursor: pointer;
-            clicked => { more-popup.show(); }
+            chosen => { more-popup.show(); }
         }
     }
 

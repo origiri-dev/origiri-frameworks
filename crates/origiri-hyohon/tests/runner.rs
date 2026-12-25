@@ -139,7 +139,7 @@ fn press_reaches_reports_a_focus_scope_swallowing_the_press() {
     let report = Hyohon::new(fixtures())
         .specimens("press")
         .probes([Interaction::Pressed])
-        .observe(observe::PressReaches)
+        .observe(observe::PressReaches::default())
         .run();
     assert!(report.errors.is_empty(), "{:?}", report.errors);
     let keys: Vec<_> = report.findings.iter().map(|f| f.key.as_str()).collect();

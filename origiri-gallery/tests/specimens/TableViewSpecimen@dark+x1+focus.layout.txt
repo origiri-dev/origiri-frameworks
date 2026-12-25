@@ -46,7 +46,7 @@ ListView#1 ListView (16, 46) 368x130 role=List
 ScrollView::flickable Flickable (16, 46) 368x130
 #7  (16, 46) 368x0
 Wash#1 Wash (16, 46) 368x28 role=ListItem label="notes.md"
-TableView::row-touch TouchArea (16, 46) 368x28
+TableView::row-touch PressArea (16, 46) 368x28
 HorizontalLayout#5 HorizontalLayout (16, 46) 368x28 layout=HorizontalLayout
 Rectangle#9 Rectangle (16, 46) 160x28
 #8  (16, 46) 160x28
@@ -58,7 +58,7 @@ Rectangle#11 Rectangle (256, 46) 120x28
 #10  (256, 46) 120x28
 Text#6 Text (260, 46) 112x28 role=Text label="Today"
 Wash#2 Wash (16, 74) 368x28 role=ListItem label="photo.png"
-TableView::row-touch TouchArea (16, 74) 368x28
+TableView::row-touch PressArea (16, 74) 368x28
 HorizontalLayout#6 HorizontalLayout (16, 74) 368x28 layout=HorizontalLayout
 Rectangle#12 Rectangle (16, 74) 160x28
 #11  (16, 74) 160x28
@@ -70,7 +70,7 @@ Rectangle#14 Rectangle (256, 74) 120x28
 #13  (256, 74) 120x28
 Text#9 Text (260, 74) 112x28 role=Text label="Yesterday"
 Wash#3 Wash (16, 102) 368x28 role=ListItem label="todo.txt"
-TableView::row-touch TouchArea (16, 102) 368x28
+TableView::row-touch PressArea (16, 102) 368x28
 HorizontalLayout#7 HorizontalLayout (16, 102) 368x28 layout=HorizontalLayout
 Rectangle#15 Rectangle (16, 102) 160x28
 #14  (16, 102) 160x28

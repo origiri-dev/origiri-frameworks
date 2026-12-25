@@ -9,12 +9,12 @@ MenuBar::row HorizontalLayout (16, 16) 448x24 layout=HorizontalLayout
 MenuBar::btn Wash (16, 16) 34x24 role=Button label="File"
 MenuButtonFace#1 MenuButtonFace (16, 16) 34x24
 Text#1 Text (22, 16) 22x24 role=Text label="File"
-MenuBar::touch TouchArea (16, 16) 34x24
+MenuBar::touch PressArea (16, 16) 34x24
 #4  (52, 16) 0x0
 MenuBar::btn Wash (52, 16) 37x24 role=Button label="Edit"
 MenuButtonFace#2 MenuButtonFace (52, 16) 37x24
 Text#2 Text (58, 16) 25x24 role=Text label="Edit"
-MenuBar::touch TouchArea (52, 16) 37x24
+MenuBar::touch PressArea (52, 16) 37x24
 MenuBar::fs KeyFocusScope (16, 16) 448x24
 #5  (16, 16) 0x0
 MenuBar::popover Rectangle (52, 42) 160x34
@@ -28,7 +28,7 @@ MenuColumn::flick Flickable (52, 42) 160x34
 MenuColumn::entries VerticalLayout (52, 42) 160x34 layout=VerticalLayout
 #10  (56, 46) 0x0
 MenuColumn::row Rectangle (56, 46) 152x26
-Wash#1 Wash (56, 46) 152x26 role=ListItem label="Undo"
+MenuRow#1 MenuRow (56, 46) 152x26 role=ListItem label="Undo"
 MenuColumn::entry-touch TouchArea (56, 46) 152x26
 #11  (56, 46) 0x0
 MenuColumn::entry-content HorizontalLayout (56, 46) 152x26 layout=HorizontalLayout

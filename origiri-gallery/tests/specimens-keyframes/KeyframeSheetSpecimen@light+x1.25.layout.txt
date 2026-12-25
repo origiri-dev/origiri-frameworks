@@ -38,7 +38,7 @@ Text#10 Text (24, 28) 132x24 role=Text label="All keys"
 TrackHeader#2 TrackHeader (0, 52) 160x24 role=ListItem label="Body"
 Rectangle#14 Rectangle (0, 52) 160x24
 TrackHeader::header-touch TouchArea (0, 52) 160x24
-TrackHeader::fold-touch TouchArea (0, 52) 24x24
+TrackHeader::fold-touch PressArea (0, 52) 24x24
 Icon#1 Icon (5, 57) 14x14 role=Image
 Text#11 Text (24, 52) 132x24 role=Text label="Body"
 TrackHeader#3 TrackHeader (0, 76) 160x24 role=ListItem label="Position X"
@@ -54,7 +54,7 @@ Text#13 Text (40, 100) 116x24 role=Text label="Shape"
 TrackHeader#5 TrackHeader (0, 124) 160x24 role=ListItem label="Events"
 Rectangle#19 Rectangle (0, 124) 160x24
 TrackHeader::header-touch TouchArea (0, 124) 160x24
-TrackHeader::fold-touch TouchArea (0, 124) 24x24
+TrackHeader::fold-touch PressArea (0, 124) 24x24
 Icon#2 Icon (5, 129) 14x14 role=Image
 Text#14 Text (24, 124) 132x24 role=Text label="Events"
 Rectangle#20 Rectangle (159, 28) 1x192

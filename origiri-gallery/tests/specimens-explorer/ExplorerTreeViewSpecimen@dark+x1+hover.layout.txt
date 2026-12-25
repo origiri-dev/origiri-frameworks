@@ -26,7 +26,7 @@ ExplorerTreeView::area TouchArea (0, 28) 520x28
 HorizontalLayout#2 HorizontalLayout (0, 28) 520x28 layout=HorizontalLayout
 Rectangle#9 Rectangle (4, 28) 24x28
 Icon#1 Icon (9, 35) 14x14 role=Image
-TouchArea#1 TouchArea (4, 28) 24x28 role=Button label="Collapse docs"
+PressArea#1 PressArea (4, 28) 24x28 role=Button label="Collapse docs"
 VerticalLayout#2 VerticalLayout (32, 28) 16x28 layout=VerticalLayout
 Icon#2 Icon (32, 34) 16x16 role=Image
 Text#4 Text (52, 28) 263x28 role=Text label="docs"

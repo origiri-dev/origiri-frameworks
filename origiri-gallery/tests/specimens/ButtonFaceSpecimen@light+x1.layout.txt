@@ -1,29 +1,29 @@
-VerticalLayout#1 VerticalLayout (0, 0) 408x144 layout=VerticalLayout
-HorizontalLayout#1 HorizontalLayout (16, 16) 376x32 layout=HorizontalLayout
-ButtonFace#1 ButtonFace (16, 16) 72x32
-Text#1 Text (29, 23) 46x18 role=Text label="Normal"
-ButtonFace#2 ButtonFace (92, 16) 72x32
-Text#2 Text (109.5, 23) 37x18 role=Text label="Hover"
-ButtonFace#3 ButtonFace (168, 16) 72x32
-Text#3 Text (180, 23) 48x18 role=Text label="Pressed"
-ButtonFace#4 ButtonFace (244, 16) 72x32
-Text#4 Text (253.5, 23) 53x18 role=Text label="Selected"
-ButtonFace#5 ButtonFace (320, 16) 72x32
-Text#5 Text (329.5, 23) 53x18 role=Text label="Disabled"
-HorizontalLayout#2 HorizontalLayout (16, 56) 376x32 layout=HorizontalLayout
-ButtonFace#6 ButtonFace (16, 56) 72x32
-Text#6 Text (27.5, 63) 49x18 role=Text label="Primary"
-ButtonFace#7 ButtonFace (92, 56) 72x32
-Text#7 Text (109.5, 63) 37x18 role=Text label="Hover"
-ButtonFace#8 ButtonFace (168, 56) 72x32
-Text#8 Text (180, 63) 48x18 role=Text label="Pressed"
-ButtonFace#9 ButtonFace (244, 56) 72x32
-Text#9 Text (260.5, 63) 39x18 role=Text label="Delete"
-ButtonFace#10 ButtonFace (320, 56) 72x32
-Text#10 Text (337.5, 63) 37x18 role=Text label="Hover"
-HorizontalLayout#3 HorizontalLayout (16, 96) 376x32 layout=HorizontalLayout
-PressableFace#1 PressableFace (16, 96) 96x32 role=Button label="Press"
-PressableFace::press Pressable (16, 96) 96x32
-Pressable::touch TouchArea (16, 96) 96x32
-Text#11 Text (45, 101.5) 38x21 role=Text label="Press"
-#1  (16, 96) 0x0
+VerticalLayout#1 VerticalLayout (0, 0) 408x132 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (16, 16) 376x28 layout=HorizontalLayout
+ButtonFace#1 ButtonFace (16, 16) 72x28
+Text#1 Text (29, 21) 46x18 role=Text label="Normal"
+ButtonFace#2 ButtonFace (92, 16) 72x28
+Text#2 Text (109.5, 21) 37x18 role=Text label="Hover"
+ButtonFace#3 ButtonFace (168, 16) 72x28
+Text#3 Text (180, 21) 48x18 role=Text label="Pressed"
+ButtonFace#4 ButtonFace (244, 16) 72x28
+Text#4 Text (253.5, 21) 53x18 role=Text label="Selected"
+ButtonFace#5 ButtonFace (320, 16) 72x28
+Text#5 Text (329.5, 21) 53x18 role=Text label="Disabled"
+HorizontalLayout#2 HorizontalLayout (16, 52) 376x28 layout=HorizontalLayout
+ButtonFace#6 ButtonFace (16, 52) 72x28
+Text#6 Text (27.5, 57) 49x18 role=Text label="Primary"
+ButtonFace#7 ButtonFace (92, 52) 72x28
+Text#7 Text (109.5, 57) 37x18 role=Text label="Hover"
+ButtonFace#8 ButtonFace (168, 52) 72x28
+Text#8 Text (180, 57) 48x18 role=Text label="Pressed"
+ButtonFace#9 ButtonFace (244, 52) 72x28
+Text#9 Text (260.5, 57) 39x18 role=Text label="Delete"
+ButtonFace#10 ButtonFace (320, 52) 72x28
+Text#10 Text (337.5, 57) 37x18 role=Text label="Hover"
+HorizontalLayout#3 HorizontalLayout (16, 88) 376x28 layout=HorizontalLayout
+PressableFace#1 PressableFace (16, 88) 96x28 role=Button label="Press"
+PressableFace::press Pressable (16, 88) 96x28
+Pressable::touch TouchArea (16, 88) 96x28
+Text#11 Text (45, 91.5) 38x21 role=Text label="Press"
+#1  (16, 88) 0x0

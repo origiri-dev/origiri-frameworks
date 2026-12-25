@@ -9,21 +9,21 @@ MenuBar::row HorizontalLayout (16, 16) 223x24 layout=HorizontalLayout
 MenuBar::btn Wash (16, 16) 34x24 role=Button label="File"
 MenuButtonFace#1 MenuButtonFace (16, 16) 34x24
 Text#1 Text (22, 16) 22x24 role=Text label="File"
-MenuBar::touch TouchArea (16, 16) 34x24
+MenuBar::touch PressArea (16, 16) 34x24
 #4  (52, 16) 0x0
 MenuBar::btn Wash (52, 16) 37x24 role=Button label="Edit"
 MenuButtonFace#2 MenuButtonFace (52, 16) 37x24
 Text#2 Text (58, 16) 25x24 role=Text label="Edit"
-MenuBar::touch TouchArea (52, 16) 37x24
+MenuBar::touch PressArea (52, 16) 37x24
 #5  (91, 16) 0x0
 MenuBar::btn Wash (91, 16) 41x24 role=Button label="View"
 MenuButtonFace#3 MenuButtonFace (91, 16) 41x24
 Text#3 Text (97, 16) 29x24 role=Text label="View"
-MenuBar::touch TouchArea (91, 16) 41x24
+MenuBar::touch PressArea (91, 16) 41x24
 #6  (134, 16) 0x0
 MenuBar::more Wash (134, 16) 24x24 role=Button label="More menus"
 Icon#1 Icon (140, 22) 13x13 role=Image
-MenuBar::more-touch TouchArea (134, 16) 24x24
+MenuBar::more-touch PressArea (134, 16) 24x24
 MenuBar::fs KeyFocusScope (16, 16) 168x24 focused
 #7  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 168x24

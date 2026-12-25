@@ -77,7 +77,7 @@ HorizontalLayout#8 HorizontalLayout (257, 156) 471x28 layout=HorizontalLayout
 VerticalLayout#10 VerticalLayout (257, 156) 387x28 layout=VerticalLayout
 InstallerWelcomePage::dir-field TextField (257, 156) 387x28
 #4  (257, 156) 387x28
-TextField::touch TouchArea (257, 156) 387x28
+TextField::touch PressArea (257, 156) 387x28
 HorizontalLayout#9 HorizontalLayout (257, 156) 387x28 layout=HorizontalLayout
 TextField::entry TextEntry (265, 156) 371x28
 #5  (265, 156) 0x0
@@ -113,12 +113,12 @@ ToggleGroup::item-btn Wash (598, 238) 67x24 role=RadioButton label="English"
 #11  (598, 238) 67x24
 HorizontalLayout#11 HorizontalLayout (598, 238) 67x24 layout=HorizontalLayout
 Text#19 Text (606, 238) 51x24 role=Text label="English"
-ToggleGroup::item-touch TouchArea (598, 238) 67x24
+ToggleGroup::item-touch PressArea (598, 238) 67x24
 ToggleGroup::item-btn Wash (665, 238) 61x24 role=RadioButton label="日本語"
 #12  (665, 238) 61x24
 HorizontalLayout#12 HorizontalLayout (665, 238) 61x24 layout=HorizontalLayout
 Text#20 Text (673, 238) 45x24 role=Text label="日本語"
-ToggleGroup::item-touch TouchArea (665, 238) 61x24
+ToggleGroup::item-touch PressArea (665, 238) 61x24
 #13  (596, 236) 0x0
 #14  (241, 81) 0x0
 #15  (241, 81) 0x0

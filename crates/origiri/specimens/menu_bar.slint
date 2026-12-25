@@ -12,7 +12,9 @@ export { Tokens }
 export component MenuBarSpecimen inherits Window {
     in property <[MenuBarMenu]> menus: [{ id: "file", label: "File", items: [{ id: "new", label: "New", enabled: true }, { id: "open", label: "Open", enabled: true }] }, { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }];
 
+    // Room for what a press opens.
     preferred-width: 360px;
+    preferred-height: 140px;
     background: Tokens.background;
 
     VerticalLayout {
@@ -62,6 +64,12 @@ export component MenuBarToggles inherits MenuBarNested {
 // A menu that picks one of its entries.
 export component MenuBarChoice inherits MenuBarNested {
     menus: [{ id: "type", label: "Layers", choice: "layers", items: [{ id: "color", label: "Color", enabled: true }, { id: "layers", label: "Layers", enabled: true }] }];
+    init => { MenuState.open("specimen", 0); }
+}
+
+// The same with icons: the current one's row is filled.
+export component MenuBarIconChoice inherits MenuBarNested {
+    menus: [{ id: "type", label: "Layers", choice: "layers", items: [{ id: "color", label: "Color", icon: TablerIcons.palette, has-icon: true, enabled: true }, { id: "layers", label: "Layers", icon: TablerIcons.stack, has-icon: true, enabled: true }] }];
     init => { MenuState.open("specimen", 0); }
 }
 
@@ -123,7 +131,9 @@ export component MenuBarLongItemOpen inherits Window {
 export component MenuBarPinned inherits Window {
     in property <[MenuBarMenu]> menus: [{ id: "type", label: "Explorer", icon: TablerIcons.folder, has-icon: true, chevron: true, bold: true, pinned: true, items: [{ id: "grid", label: "File grid", enabled: true }] }, { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo", enabled: true }] }, { id: "view", label: "View", items: [{ id: "zoom", label: "Zoom", enabled: true }] }];
 
+    // Room for what a press opens.
     preferred-width: 240px;
+    preferred-height: 180px;
     background: Tokens.background;
 
     VerticalLayout {

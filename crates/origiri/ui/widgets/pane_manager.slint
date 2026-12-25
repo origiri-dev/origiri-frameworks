@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -83,6 +84,8 @@ export component PaneManager inherits NavigableFrame {
     }
 
     Flickable {
+        // A press is for a row, at once; the wheel scrolls.
+        interactive: false;
         content-height: list.preferred-height;
 
         list := VerticalLayout {
@@ -103,14 +106,10 @@ export component PaneManager inherits NavigableFrame {
                 accessible-action-default => { root.activate(i); }
                 height: 28px;
 
-                touch := TouchArea {
+                touch := PressArea {
                     mouse-cursor: row.leaf-id >= 0 ? pointer : default;
-                    pointer-event(event) => {
-                        if (event.kind == PointerEventKind.down) {
-                            root.focus-by-pointer();
-                        }
-                    }
-                    clicked => {
+                    chosen => {
+                        root.focus-by-pointer();
                         if row.leaf-id >= 0 {
                             root.action(row.node-id, row.leaf-id, "activate");
                         }

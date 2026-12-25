@@ -96,7 +96,7 @@ Pressable::touch TouchArea (690, 173) 38x24 pressed
 ToggleSwitch::layout HorizontalLayout (690, 173) 38x24 layout=HorizontalLayout
 VerticalLayout#14 VerticalLayout (690, 173) 38x24 layout=VerticalLayout
 ToggleSwitch::track Track (690, 174) 38x22
-ToggleSwitch::knob Rectangle (705, 177) 20x16
+ToggleSwitch::knob Rectangle (709, 177) 16x16
 #7  (690, 173) 0x0
 VerticalLayout#15 VerticalLayout (257, 222) 471x50 layout=VerticalLayout
 Separator#4 Separator (257, 222) 471x1
@@ -124,7 +124,7 @@ ComponentGroupCard::header DisclosureHeader (241, 296) 503x40
 DisclosureHeader::band Wash (241, 296) 503x40 role=Button label="LAN Sharing"
 DisclosureHeader::disclosure Disclosure (241, 296) 503x40
 Pressable::touch TouchArea (241, 296) 503x40
-DisclosureHeader::chevron-touch TouchArea (708, 296) 24x40
+DisclosureHeader::chevron-touch PressArea (708, 296) 24x40
 #12  (241, 296) 0x0
 HorizontalLayout#8 HorizontalLayout (241, 296) 503x40 layout=HorizontalLayout
 Text#20 Text (257, 296) 372x40 role=Text label="LAN Sharing"

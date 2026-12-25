@@ -67,6 +67,7 @@ export component AdaptiveToggleGroup inherits Rectangle {
         accessible-expandable: true;
         accessible-expanded: popup.is-open;
         open: popup.is-open;
+        on-press: true;
         clicked => { popup.show(); }
         key-pressed(event) => {
             if (event.text == Key.DownArrow) {

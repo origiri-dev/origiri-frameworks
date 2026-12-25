@@ -6,7 +6,7 @@ DisclosureHeader#1 DisclosureHeader (16, 16) 98x40
 DisclosureHeader::band Wash (16, 16) 98x40 role=Button label="Display"
 DisclosureHeader::disclosure Disclosure (16, 16) 98x40 focused
 Pressable::touch TouchArea (16, 16) 98x40 pressed
-DisclosureHeader::chevron-touch TouchArea (78, 16) 24x40
+DisclosureHeader::chevron-touch PressArea (78, 16) 24x40
 #2  (16, 16) 0x0
 HorizontalLayout#1 HorizontalLayout (16, 16) 98x40 layout=HorizontalLayout
 Text#1 Text (32, 16) 42x40 role=Text label="Display"

@@ -7,7 +7,7 @@ Section::header DisclosureHeader (16, 16) 288x40
 DisclosureHeader::band Wash (16, 16) 288x40 role=Button label="Appearance"
 DisclosureHeader::disclosure Disclosure (16, 16) 288x40
 Pressable::touch TouchArea (16, 16) 288x40
-DisclosureHeader::chevron-touch TouchArea (268, 16) 24x40
+DisclosureHeader::chevron-touch PressArea (268, 16) 24x40
 #2  (16, 16) 0x0
 HorizontalLayout#1 HorizontalLayout (16, 16) 288x40 layout=HorizontalLayout
 Text#1 Text (32, 16) 232x40 role=Text label="Appearance"

@@ -99,11 +99,13 @@ export component TabBar inherits NavigableFrame {
                 pointer-event(event) => {
                     if (event.kind == PointerEventKind.down) {
                         root.focus-by-pointer();
+                        if (event.button == PointerEventButton.left) {
+                            root.select(i);
+                        }
                     } else if (tab.closable && event.kind == PointerEventKind.up && event.button == PointerEventButton.middle) {
                         root.tab-closed(i, tab.id);
                     }
                 }
-                clicked => { root.select(i); }
             }
 
             // Directly in the tab, so the tab reports its content's width

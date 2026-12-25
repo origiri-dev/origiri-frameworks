@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+use std::sync::Mutex;
+
 use super::{Findings, Observation};
 use crate::condition::Condition;
 use crate::frame::Frame;
@@ -10,14 +13,30 @@ use crate::interaction::{Interaction, pointer_target};
 ///
 /// A `TextInput` under the point that took focus counts too: it handles the
 /// pointer itself (placing the cursor), above a field's background
-/// `TouchArea`.
+/// `TouchArea`. So does a press that changed what is shown: the element it hit
+/// may be gone (a button that unfolds the panel it stands for).
 ///
 /// When none is, something above took the press. The classic case is a
 /// `FocusScope` laid over (or inside) the `TouchArea` with
 /// `focus-on-click` left on: it takes focus on the first press and
 /// consumes it, so every click needs two.
 #[derive(Default)]
-pub struct PressReaches;
+pub struct PressReaches {
+    /// What each frame without a probe shows, by its key.
+    at_rest: Mutex<HashMap<String, Shown>>,
+}
+
+/// The visible elements of a frame: label and place.
+type Shown = Vec<(String, (f32, f32, f32, f32))>;
+
+fn shown(frame: &Frame<'_>) -> Shown {
+    frame
+        .elements
+        .iter()
+        .filter(|e| !e.is_empty())
+        .map(|e| (e.label.clone(), e.visible_rect()))
+        .collect()
+}
 
 impl Observation for PressReaches {
     fn rule(&self) -> &'static str {
@@ -25,6 +44,10 @@ impl Observation for PressReaches {
     }
 
     fn observe(&self, frame: &Frame<'_>, findings: &mut Findings<'_>) {
+        if frame.probe.is_none() {
+            self.at_rest.lock().unwrap().insert(frame.key.clone(), shown(frame));
+            return;
+        }
         if frame.probe.as_deref() != Some(Interaction::Pressed.label().as_str()) {
             return;
         }
@@ -50,7 +73,13 @@ impl Observation for PressReaches {
             .iter()
             .filter(under_point)
             .any(|e| e.focused && e.is_a("TextInput"));
-        if !reachable || pressed || text_input_took_it {
+        let changed = self
+            .at_rest
+            .lock()
+            .unwrap()
+            .get(&frame.base_key)
+            .is_some_and(|rest| *rest != shown(frame));
+        if !reachable || pressed || text_input_took_it || changed {
             return;
         }
         let taken_by = frame

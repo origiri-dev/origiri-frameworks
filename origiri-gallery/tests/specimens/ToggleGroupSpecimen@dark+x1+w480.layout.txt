@@ -8,15 +8,15 @@ ToggleGroup::item-btn Wash (18, 18) 57x24 role=RadioButton label="Alpha"
 #1  (18, 18) 57x24
 HorizontalLayout#2 HorizontalLayout (18, 18) 57x24 layout=HorizontalLayout
 Text#1 Text (26, 18) 41x24 role=Text label="Alpha"
-ToggleGroup::item-touch TouchArea (18, 18) 57x24
+ToggleGroup::item-touch PressArea (18, 18) 57x24
 ToggleGroup::item-btn Wash (75, 18) 48x24 role=RadioButton label="Beta"
 #2  (75, 18) 48x24
 HorizontalLayout#3 HorizontalLayout (75, 18) 48x24 layout=HorizontalLayout
 Text#2 Text (83, 18) 32x24 role=Text label="Beta"
-ToggleGroup::item-touch TouchArea (75, 18) 48x24
+ToggleGroup::item-touch PressArea (75, 18) 48x24
 ToggleGroup::item-btn Wash (123, 18) 72x24 role=RadioButton label="Gamma"
 #3  (123, 18) 72x24
 HorizontalLayout#4 HorizontalLayout (123, 18) 72x24 layout=HorizontalLayout
 Text#3 Text (131, 18) 56x24 role=Text label="Gamma"
-ToggleGroup::item-touch TouchArea (123, 18) 72x24
+ToggleGroup::item-touch PressArea (123, 18) 72x24
 #4  (16, 16) 0x0

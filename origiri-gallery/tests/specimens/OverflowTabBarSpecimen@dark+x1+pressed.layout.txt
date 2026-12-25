@@ -1,6 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 540x68 layout=VerticalLayout
 OverflowTabBar#1 OverflowTabBar (16, 16) 508x36 role=TabList
-NavigableFrame::nav Navigable (16, 16) 508x36
+NavigableFrame::nav Navigable (16, 16) 508x36 focused
 OverflowTabBar::underline Rectangle (16, 50) 48x2
 OverflowTabBar::strip Rectangle (16, 16) 508x36
 #1  (16, 16) 508x36
@@ -9,7 +9,7 @@ OverflowTabBar::row HorizontalLayout (16, 16) 508x36 layout=HorizontalLayout
 OverflowTabBar::tab-item Wash (16, 16) 48x36 role=Tab label="Files"
 TabLabel#1 TabLabel (16, 16) 48x36 layout=HorizontalLayout
 Text#1 Text (24, 16) 32x36 role=Text label="Files"
-OverflowTabBar::tab-touch TouchArea (16, 16) 48x36 pressed
+OverflowTabBar::tab-touch PressArea (16, 16) 48x36 pressed
 #3  (64, 16) 0x0
 OverflowTabBar::tab-item Wash (64, 16) 84x36 role=Tab label="Search"
 TabLabel#2 TabLabel (64, 16) 84x36 layout=HorizontalLayout
@@ -17,20 +17,20 @@ Text#2 Text (72, 16) 48x36 role=Text label="Search"
 VerticalLayout#2 VerticalLayout (124, 16) 16x36 layout=VerticalLayout
 Rectangle#1 Rectangle (124, 26) 16x16
 TabLabel::badge-text Text (124, 26) 16x16 role=Text label="3"
-OverflowTabBar::tab-touch TouchArea (64, 16) 84x36
+OverflowTabBar::tab-touch PressArea (64, 16) 84x36
 #4  (148, 16) 0x0
 OverflowTabBar::tab-item Wash (148, 16) 68x36 role=Tab label="Outline"
 TabLabel#3 TabLabel (148, 16) 68x36 layout=HorizontalLayout
 Text#3 Text (156, 16) 52x36 role=Text label="Outline"
-OverflowTabBar::tab-touch TouchArea (148, 16) 68x36
+OverflowTabBar::tab-touch PressArea (148, 16) 68x36
 #5  (216, 16) 0x0
 OverflowTabBar::tab-item Wash (216, 16) 83x36 role=Tab label="Problems"
 TabLabel#4 TabLabel (216, 16) 83x36 layout=HorizontalLayout
 Text#4 Text (224, 16) 67x36 role=Text label="Problems"
-OverflowTabBar::tab-touch TouchArea (216, 16) 83x36
+OverflowTabBar::tab-touch PressArea (216, 16) 83x36
 #6  (299, 16) 0x0
 OverflowTabBar::tab-item Wash (299, 16) 78x36 role=Tab label="Terminal"
 TabLabel#5 TabLabel (299, 16) 78x36 layout=HorizontalLayout
 Text#5 Text (307, 16) 62x36 role=Text label="Terminal"
-OverflowTabBar::tab-touch TouchArea (299, 16) 78x36
+OverflowTabBar::tab-touch PressArea (299, 16) 78x36
 #7  (16, 16) 0x0

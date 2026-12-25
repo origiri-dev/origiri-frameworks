@@ -3,10 +3,17 @@ Bar#1 Bar (16, 16) 448x28
 BarStart#1 BarStart (16, 16) 448x28
 HorizontalLayout#1 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
 VerticalLayout#2 VerticalLayout (20, 16) 28x28 layout=VerticalLayout
+ThemedMenu::col0 Raised (20, 44) 180x8 role=List
+#1  (20, 44) 0x0
+ThemedMenu::flick Flickable (20, 44) 180x8
+#2  (20, 44) 180x8
+ThemedMenu::layout VerticalLayout (20, 44) 180x8 layout=VerticalLayout
+ThemedMenu::menu-fs FocusScope (20, 44) 180x8 focused
+#3  (20, 44) 0x0
 MenuButton#1 MenuButton (20, 16) 28x28 role=Button label="Menu"
 ActionIconButton#1 ActionIconButton (20, 16) 28x28 label="Menu"
 ActionIconButton::frame PressableWash (20, 16) 28x28
-PressableWash::press Pressable (20, 16) 28x28 focused
+PressableWash::press Pressable (20, 16) 28x28
 Pressable::touch TouchArea (20, 16) 28x28 pressed
 ActionIconButton::glyph Icon (26, 22) 16x16 role=Image
 ToolTipImpl::root Rectangle (34, 34) 50x26
@@ -16,8 +23,8 @@ ToolTip#1 ToolTip (34, 34) 50x26
 ToolTip::frame Raised (34, 34) 50x26
 VerticalLayout#4 VerticalLayout (34, 34) 50x26 layout=VerticalLayout
 ToolTip::label Text (42, 38) 34x18 role=Text label="Menu"
-#1  (20, 16) 28x28
-#2  (20, 16) 0x0
+#4  (20, 16) 28x28
+#5  (20, 16) 0x0
 VerticalLayout#5 VerticalLayout (52, 16) 50x28 layout=VerticalLayout
 IconStack#1 IconStack (52, 22) 50x16
 Icon#1 Icon (52, 22) 16x16 role=Image
@@ -26,4 +33,5 @@ Icon#3 Icon (86, 22) 16x16 role=Image
 BarCenter#1 BarCenter (16, 16) 448x28
 HorizontalLayout#2 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
 Text#1 Text (196.5, 16) 87x28 role=Text label="Centered Title"
+MenuButton::menu ThemedMenu (20, 44) 180x8
 Tooltip#1 Tooltip (34, 34) 50x26

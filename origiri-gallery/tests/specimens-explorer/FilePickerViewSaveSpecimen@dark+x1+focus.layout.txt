@@ -65,12 +65,12 @@ ToggleGroup::item-btn Wash (553, 6) 47x24 role=RadioButton label="Tree"
 #10  (553, 6) 47x24
 HorizontalLayout#5 HorizontalLayout (553, 6) 47x24 layout=HorizontalLayout
 Text#3 Text (561, 6) 31x24 role=Text label="Tree"
-ToggleGroup::item-touch TouchArea (553, 6) 47x24
+ToggleGroup::item-touch PressArea (553, 6) 47x24
 ToggleGroup::item-btn Wash (600, 6) 46x24 role=RadioButton label="Grid"
 #11  (600, 6) 46x24
 HorizontalLayout#6 HorizontalLayout (600, 6) 46x24 layout=HorizontalLayout
 Text#4 Text (608, 6) 30x24 role=Text label="Grid"
-ToggleGroup::item-touch TouchArea (600, 6) 46x24
+ToggleGroup::item-touch PressArea (600, 6) 46x24
 #12  (551, 4) 0x0
 VerticalLayout#9 VerticalLayout (652, 4) 28x28 layout=VerticalLayout
 ActionIconButton#4 ActionIconButton (652, 4) 28x28 role=Button label="New folder"
@@ -120,7 +120,7 @@ Rectangle#4 Rectangle (0, 61) 187x28
 Rectangle#5 Rectangle (0, 61) 187x28
 HorizontalLayout#7 HorizontalLayout (0, 61) 187x28 layout=HorizontalLayout
 Rectangle#6 Rectangle (4, 61) 179x28
-ExplorerPlacesView::area TouchArea (4, 61) 179x28 role=Button label="Home"
+ExplorerPlacesView::area PressArea (4, 61) 179x28 role=Button label="Home"
 HorizontalLayout#8 HorizontalLayout (4, 61) 179x28 layout=HorizontalLayout
 VerticalLayout#15 VerticalLayout (8, 61) 16x28 layout=VerticalLayout
 Icon#1 Icon (8, 67) 16x16 role=Image
@@ -130,7 +130,7 @@ Rectangle#7 Rectangle (0, 89) 187x28
 Rectangle#8 Rectangle (0, 89) 187x28
 HorizontalLayout#9 HorizontalLayout (0, 89) 187x28 layout=HorizontalLayout
 Rectangle#9 Rectangle (4, 89) 179x28
-ExplorerPlacesView::area TouchArea (4, 89) 179x28 role=Button label="Desktop"
+ExplorerPlacesView::area PressArea (4, 89) 179x28 role=Button label="Desktop"
 HorizontalLayout#10 HorizontalLayout (4, 89) 179x28 layout=HorizontalLayout
 VerticalLayout#17 VerticalLayout (8, 89) 16x28 layout=VerticalLayout
 Icon#2 Icon (8, 95) 16x16 role=Image
@@ -140,7 +140,7 @@ Rectangle#10 Rectangle (0, 117) 187x28
 Rectangle#11 Rectangle (0, 117) 187x28
 HorizontalLayout#11 HorizontalLayout (0, 117) 187x28 layout=HorizontalLayout
 Rectangle#12 Rectangle (4, 117) 179x28
-ExplorerPlacesView::area TouchArea (4, 117) 179x28 role=Button label="Documents"
+ExplorerPlacesView::area PressArea (4, 117) 179x28 role=Button label="Documents"
 HorizontalLayout#12 HorizontalLayout (4, 117) 179x28 layout=HorizontalLayout
 VerticalLayout#19 VerticalLayout (8, 117) 16x28 layout=VerticalLayout
 Icon#3 Icon (8, 123) 16x16 role=Image
@@ -152,7 +152,7 @@ Rectangle#14 Rectangle (0, 169) 187x28
 Rectangle#15 Rectangle (0, 169) 187x28
 HorizontalLayout#13 HorizontalLayout (0, 169) 187x28 layout=HorizontalLayout
 Rectangle#16 Rectangle (4, 169) 151x28
-ExplorerPlacesView::area TouchArea (4, 169) 151x28 role=Button label="Pictures"
+ExplorerPlacesView::area PressArea (4, 169) 151x28 role=Button label="Pictures"
 HorizontalLayout#14 HorizontalLayout (4, 169) 151x28 layout=HorizontalLayout
 VerticalLayout#21 VerticalLayout (8, 169) 16x28 layout=VerticalLayout
 Icon#4 Icon (8, 175) 16x16 role=Image
@@ -209,7 +209,7 @@ ExplorerTreeView::area TouchArea (193, 65) 587x28
 HorizontalLayout#18 HorizontalLayout (193, 65) 587x28 layout=HorizontalLayout
 Rectangle#26 Rectangle (197, 65) 24x28
 Icon#6 Icon (202, 72) 14x14 role=Image
-TouchArea#1 TouchArea (197, 65) 24x28 role=Button label="Expand docs"
+PressArea#1 PressArea (197, 65) 24x28 role=Button label="Expand docs"
 VerticalLayout#25 VerticalLayout (225, 65) 16x28 layout=VerticalLayout
 Icon#7 Icon (225, 71) 16x16 role=Image
 Text#15 Text (245, 65) 330x28 role=Text label="docs"
@@ -227,7 +227,7 @@ Text#18 Text (8, 391.5) 42x21 role=Text label="Name"
 VerticalLayout#28 VerticalLayout (58, 388) 431x28 layout=VerticalLayout
 TextField#1 TextField (58, 388) 431x28
 #34  (58, 388) 431x28
-TextField::touch TouchArea (58, 388) 431x28
+TextField::touch PressArea (58, 388) 431x28
 HorizontalLayout#20 HorizontalLayout (58, 388) 431x28 layout=HorizontalLayout
 TextField::entry TextEntry (66, 388) 415x28
 #35  (66, 388) 0x0

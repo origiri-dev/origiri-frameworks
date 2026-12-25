@@ -1,0 +1,61 @@
+PaneGrounds#1 PaneGrounds (16, 16) 400x160
+Rectangle#1 Rectangle (16, 16) 178x160
+Rectangle#2 Rectangle (16, 16) 178x160
+Rectangle#3 Rectangle (16, 16) 178x32
+Rectangle#4 Rectangle (16, 48) 178x128
+Rectangle#5 Rectangle (194, 16) 4x160
+Rectangle#6 Rectangle (198, 16) 218x160
+Rectangle#7 Rectangle (198, 16) 218x160
+Rectangle#8 Rectangle (198, 16) 218x32
+Rectangle#9 Rectangle (198, 48) 218x128
+SplitHost#1 SplitHost (16, 16) 400x160
+Rectangle#10 Rectangle (16, 16) 178x160
+Rectangle#11 Rectangle (16, 16) 178x160
+Rectangle#12 Rectangle (16, 16) 178x32
+Rectangle#13 Rectangle (16, 16) 178x32
+Separator#1 Separator (16, 47) 178x1
+SplitHost::header-click PressArea (16, 16) 178x32
+Bar#1 Bar (16, 16) 178x32
+BarStart#1 BarStart (16, 16) 178x32
+HorizontalLayout#1 HorizontalLayout (16, 16) 178x32 layout=HorizontalLayout
+Text#1 Text (20, 16) 25x32 role=Text label="Left"
+BarEnd#1 BarEnd (16, 16) 178x32
+HorizontalLayout#2 HorizontalLayout (16, 16) 178x32 layout=HorizontalLayout
+ActionIconButton#1 ActionIconButton (166, 16) 24x24 role=Button label="Maximize pane"
+ActionIconButton::frame PressableWash (166, 16) 24x24
+PressableWash::press Pressable (166, 16) 24x24
+Pressable::touch TouchArea (166, 16) 24x24
+ActionIconButton::glyph Icon (171, 21) 14x14 role=Image
+#1  (166, 16) 24x24
+#2  (166, 16) 0x0
+Rectangle#14 Rectangle (16, 46) 178x2
+Rectangle#15 Rectangle (16, 48) 178x128
+Rectangle#16 Rectangle (194, 16) 4x160
+TouchArea#1 TouchArea (194, 16) 4x160
+#3  (194, 16) 0x0
+#4  (195, 91) 0x0
+Rectangle#17 Rectangle (195, 91) 2x2
+#5  (195, 95) 0x0
+Rectangle#18 Rectangle (195, 95) 2x2
+#6  (195, 99) 0x0
+Rectangle#19 Rectangle (195, 99) 2x2
+Rectangle#20 Rectangle (198, 16) 218x160
+Rectangle#21 Rectangle (198, 16) 218x160
+Rectangle#22 Rectangle (198, 16) 218x32
+Rectangle#23 Rectangle (198, 16) 218x32
+Separator#2 Separator (198, 47) 218x1
+SplitHost::header-click PressArea (198, 16) 218x32
+Bar#2 Bar (198, 16) 218x32
+BarStart#2 BarStart (198, 16) 218x32
+HorizontalLayout#3 HorizontalLayout (198, 16) 218x32 layout=HorizontalLayout
+Text#2 Text (202, 16) 34x32 role=Text label="Right"
+BarEnd#2 BarEnd (198, 16) 218x32
+HorizontalLayout#4 HorizontalLayout (198, 16) 218x32 layout=HorizontalLayout
+ActionIconButton#2 ActionIconButton (388, 16) 24x24 role=Button label="Maximize pane"
+ActionIconButton::frame PressableWash (388, 16) 24x24
+PressableWash::press Pressable (388, 16) 24x24
+Pressable::touch TouchArea (388, 16) 24x24
+ActionIconButton::glyph Icon (393, 21) 14x14 role=Image
+#7  (388, 16) 24x24
+#8  (388, 16) 0x0
+Rectangle#24 Rectangle (198, 48) 218x128

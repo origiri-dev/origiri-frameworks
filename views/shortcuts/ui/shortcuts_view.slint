@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import {
     ActionButton,
@@ -493,9 +494,9 @@ export component ShortcutsView inherits Rectangle {
                         border-radius: Tokens.corner-radius;
                         background: header-touch.has-hover ? Tokens.on(Ground.surface).hover : transparent;
 
-                        header-touch := TouchArea {
+                        header-touch := PressArea {
                             mouse-cursor: pointer;
-                            clicked => { root.toggle-category-section(group.category); }
+                            chosen => { root.toggle-category-section(group.category); }
                         }
 
                         HorizontalLayout {
@@ -544,8 +545,8 @@ export component ShortcutsView inherits Rectangle {
                                 : (row.has-conflict ? Tokens.on(Ground.surface).destructive-soft
                                     : (row-touch.has-hover ? Tokens.on(Ground.surface).hover : Tokens.surface));
 
-                            row-touch := TouchArea {
-                                clicked => { root.select-action(row.id); }
+                            row-touch := PressArea {
+                                chosen => { root.select-action(row.id); }
                             }
 
                             row-layout := HorizontalLayout {
@@ -600,9 +601,9 @@ export component ShortcutsView inherits Rectangle {
                                                 ? Tokens.on(Ground.surface).selected
                                                 : Tokens.layer;
 
-                                            chip-touch := TouchArea {
+                                            chip-touch := PressArea {
                                                 mouse-cursor: pointer;
-                                                clicked => {
+                                                chosen => {
                                                     root.capture-live-hint = "";
                                                     root.edit-binding(row.id, bi);
                                                 }

@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 import { TextEntry } from "@origiri/assembly/text_entry.slint";
@@ -28,10 +29,10 @@ export component TextField inherits FieldFace {
     clip: true;
 
     // Around the entry, which takes the presses on the text itself.
-    touch := TouchArea {
+    touch := PressArea {
         enabled: root.enabled;
         mouse-cursor: MouseCursor.text;
-        clicked => { entry.focus(); }
+        chosen => { entry.focus(); }
 
         HorizontalLayout {
             padding-left: Tokens.spacing-medium;

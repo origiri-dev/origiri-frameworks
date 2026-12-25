@@ -11,6 +11,8 @@ export enum ButtonEmphasis { normal, primary, destructive }
 // for containment and brightens on hover (leaving accent borders to
 // `FocusRing`).
 //
+// It switches at once, like a `Wash`.
+//
 // Its content (label, icon) is the children; `foreground()` is the color
 // that reads on the face in its current state.
 export component ButtonFace inherits Rectangle {
@@ -25,6 +27,8 @@ export component ButtonFace inherits Rectangle {
     // label keeps its color (nothing was chosen).
     in property <bool> open: false;
     in property <bool> hovered: false;
+    // Held down: what it runs will run on release. Only what makes something
+    // happen has this state (see `Pressable`).
     in property <bool> pressed: false;
     in property <bool> enabled: true;
 
@@ -49,19 +53,9 @@ export component ButtonFace inherits Rectangle {
     background: !root.enabled ? transparent
         : root.emphasis == ButtonEmphasis.primary ? (root.pressed ? Tokens.accent-pressed : root.hovered ? Tokens.accent-hover : Tokens.accent)
         : root.emphasis == ButtonEmphasis.destructive ? (root.pressed ? Tokens.destructive-pressed : root.hovered ? Tokens.destructive-hover : Tokens.destructive)
-        : root.selected ? (root.pressed ? Tokens.on(root.ground).value-on-pressed : root.hovered ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
-        : root.pressed ? Tokens.on(root.ground).pressed
-        : root.open ? Tokens.on(root.ground).selected
+        : root.selected ? (root.hovered ? Tokens.on(root.ground).value-on-hover : Tokens.on(root.ground).value-on)
+        : root.open || root.pressed ? Tokens.on(root.ground).selected
         : root.holds-value ? (root.hovered ? Tokens.on(root.ground).value-hover : Tokens.on(root.ground).value)
         : root.hovered ? Tokens.on(root.ground).action-hover
         : Tokens.on(root.ground).action;
-
-    animate background {
-        duration: Tokens.anim-very-short * 1ms;
-        easing: ease-out;
-    }
-    animate border-color {
-        duration: Tokens.anim-very-short * 1ms;
-        easing: ease-out;
-    }
 }

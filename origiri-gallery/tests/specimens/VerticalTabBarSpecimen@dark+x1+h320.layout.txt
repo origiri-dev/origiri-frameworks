@@ -7,12 +7,12 @@ Wash#1 Wash (16, 16) 168x32 role=Tab label="General"
 #1  (16, 16) 168x32
 TabLabel#1 TabLabel (16, 16) 168x32 layout=HorizontalLayout
 Text#1 Text (24, 16) 55x32 role=Text label="General"
-VerticalTabBar::tab-touch TouchArea (16, 16) 168x32
+VerticalTabBar::tab-touch PressArea (16, 16) 168x32
 Wash#2 Wash (16, 48) 168x32 role=Tab label="Appearance"
 #2  (16, 48) 168x32
 TabLabel#2 TabLabel (16, 48) 168x32 layout=HorizontalLayout
 Text#2 Text (24, 48) 83x32 role=Text label="Appearance"
-VerticalTabBar::tab-touch TouchArea (16, 48) 168x32
+VerticalTabBar::tab-touch PressArea (16, 48) 168x32
 Wash#3 Wash (16, 80) 168x32 role=Tab label="Keyboard"
 #3  (16, 80) 168x32
 TabLabel#3 TabLabel (16, 80) 168x32 layout=HorizontalLayout
@@ -20,10 +20,10 @@ Text#3 Text (24, 80) 68x32 role=Text label="Keyboard"
 VerticalLayout#2 VerticalLayout (96, 80) 16x32 layout=VerticalLayout
 Rectangle#1 Rectangle (96, 88) 16x16
 TabLabel::badge-text Text (96, 88) 16x16 role=Text label="2"
-VerticalTabBar::tab-touch TouchArea (16, 80) 168x32
+VerticalTabBar::tab-touch PressArea (16, 80) 168x32
 Wash#4 Wash (16, 112) 168x32 role=Tab label="Plugins"
 #4  (16, 112) 168x32
 TabLabel#4 TabLabel (16, 112) 168x32 layout=HorizontalLayout
 Text#4 Text (24, 112) 52x32 role=Text label="Plugins"
-VerticalTabBar::tab-touch TouchArea (16, 112) 168x32
+VerticalTabBar::tab-touch PressArea (16, 112) 168x32
 #5  (16, 16) 0x0

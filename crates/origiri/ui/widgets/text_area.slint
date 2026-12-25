@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 
@@ -40,9 +41,9 @@ export component TextArea inherits FieldFace {
         font-size: Tokens.font-size-normal;
     }
 
-    touch := TouchArea {
+    touch := PressArea {
         enabled: root.enabled;
         mouse-cursor: MouseCursor.text;
-        clicked => { input.focus(); }
+        chosen => { input.focus(); }
     }
 }

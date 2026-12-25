@@ -11,6 +11,8 @@ import { Pressable } from "@origiri/behavior/pressable.slint";
 // reported with `toggled` (only when `collapsible`), and the owner sets
 // `expanded` from it.
 export component Disclosure inherits Pressable {
+    on-press: true;
+
     in property <bool> collapsible: false;
     in property <bool> selectable: false;
     in property <bool> selected: false;

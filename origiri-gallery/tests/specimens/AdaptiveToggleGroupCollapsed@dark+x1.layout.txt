@@ -1,4 +1,4 @@
-VerticalLayout#1 VerticalLayout (0, 0) 200x60 layout=VerticalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 200x180 layout=VerticalLayout
 AdaptiveToggleGroup#1 AdaptiveToggleGroup (16, 16) 168x28
 #1  (100, 30) 0x0
 #2  (100, 30) 0x0

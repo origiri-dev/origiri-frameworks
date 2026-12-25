@@ -11,17 +11,17 @@ ToggleGroup::item-btn Wash (18, 18) 48x24 role=RadioButton label="Wire"
 #2  (18, 18) 48x24
 HorizontalLayout#2 HorizontalLayout (18, 18) 48x24 layout=HorizontalLayout
 Text#1 Text (26, 18) 32x24 role=Text label="Wire"
-ToggleGroup::item-touch TouchArea (18, 18) 48x24
+ToggleGroup::item-touch PressArea (18, 18) 48x24
 ToggleGroup::item-btn Wash (66, 18) 52x24 role=RadioButton label="Solid"
 #3  (66, 18) 52x24
 HorizontalLayout#3 HorizontalLayout (66, 18) 52x24 layout=HorizontalLayout
 Text#2 Text (74, 18) 36x24 role=Text label="Solid"
-ToggleGroup::item-touch TouchArea (66, 18) 52x24
+ToggleGroup::item-touch PressArea (66, 18) 52x24
 ToggleGroup::item-btn Wash (118, 18) 67x24 role=RadioButton label="Render"
 #4  (118, 18) 67x24
 HorizontalLayout#4 HorizontalLayout (118, 18) 67x24 layout=HorizontalLayout
 Text#3 Text (126, 18) 51x24 role=Text label="Render"
-ToggleGroup::item-touch TouchArea (118, 18) 67x24
+ToggleGroup::item-touch PressArea (118, 18) 67x24
 #5  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 171x28
 Rectangle#1 Rectangle (14, 14) 175x32

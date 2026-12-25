@@ -18,6 +18,8 @@ export component ActionButton {
     in property <bool> enabled: true;
     // How much it stands out (`primary`, `destructive`; `normal` by default).
     in property <ButtonEmphasis> emphasis <=> frame.emphasis;
+    // It opens something, or shows and hides it (see `Pressable`).
+    in property <bool> on-press <=> frame.on-press;
     callback clicked <=> frame.clicked;
 
     accessible-role: button;

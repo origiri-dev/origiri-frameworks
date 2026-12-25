@@ -1,14 +1,30 @@
-VerticalLayout#1 VerticalLayout (0, 0) 200x60 layout=VerticalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 200x180 layout=VerticalLayout
+Raised#1 Raised (16, 48) 168x96
+VerticalLayout#2 VerticalLayout (16, 48) 168x96 layout=VerticalLayout
+Wash#1 Wash (20, 52) 160x28
+#1  (20, 52) 0x0
+Icon#1 Icon (28, 60) 12x12 role=Image
+Text#1 Text (44, 52) 128x28 role=Text label="Alpha"
+AdaptiveToggleGroup::itemArea TouchArea (20, 52) 160x28
+Wash#2 Wash (20, 82) 160x28
+#2  (20, 82) 0x0
+Text#2 Text (44, 82) 128x28 role=Text label="Beta"
+AdaptiveToggleGroup::itemArea TouchArea (20, 82) 160x28
+Wash#3 Wash (20, 112) 160x28
+#3  (20, 112) 0x0
+Text#3 Text (44, 112) 128x28 role=Text label="Gamma"
+AdaptiveToggleGroup::itemArea TouchArea (20, 112) 160x28
 AdaptiveToggleGroup#1 AdaptiveToggleGroup (16, 16) 168x28
-#1  (100, 30) 0x0
-#2  (100, 30) 0x0
-#3  (100, 30) 0x0
-#4  (16, 16) 0x0
+#4  (100, 30) 0x0
+#5  (100, 30) 0x0
+#6  (100, 30) 0x0
+#7  (16, 16) 0x0
 AdaptiveToggleGroup::dropdown PressableFace (16, 16) 168x28 role=Combobox label="Alpha"
-PressableFace::press Pressable (16, 16) 168x28 focused
+PressableFace::press Pressable (16, 16) 168x28
 Pressable::touch TouchArea (16, 16) 168x28 pressed
 HorizontalLayout#1 HorizontalLayout (16, 16) 168x28 layout=HorizontalLayout
-Text#1 Text (24, 16) 134x28 role=Text label="Alpha"
+Text#4 Text (24, 16) 134x28 role=Text label="Alpha"
 Rectangle#1 Rectangle (162, 16) 14x28
-Icon#1 Icon (163, 24) 12x12 role=Image
-#5  (16, 16) 0x0
+Icon#2 Icon (163, 24) 12x12 role=Image
+#8  (16, 16) 0x0
+AdaptiveToggleGroup::popup PopupWindow (16, 48) 168x96

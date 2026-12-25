@@ -6,13 +6,19 @@ import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 // without making the focus visible; Tab focus makes it visible
 // (`focus-visible`).
 //
+// What runs something is clicked by the release, so that moving away calls
+// it off, and is `pressed` until then. What changes a state or opens
+// something is clicked by the press itself (`on-press`): the new state is the
+// answer, so it is never `pressed`.
+//
 // It draws nothing and fills its parent: place it under the content, so
 // controls among the content take their own presses. It takes Space and
 // Return before anyone else (`capture-key-pressed`); other keys reach the
 // standard `key-pressed`.
 export component Pressable inherits KeyFocusScope {
     out property <bool> has-hover <=> touch.has-hover;
-    out property <bool> pressed <=> touch.pressed;
+    in property <bool> on-press: false;
+    out property <bool> pressed: touch.pressed && !root.on-press;
 
     callback clicked();
 
@@ -42,8 +48,15 @@ export component Pressable inherits KeyFocusScope {
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down && root.enabled) {
                 root.focus-by-pointer();
+                if (root.on-press && event.button == PointerEventButton.left) {
+                    root.activate();
+                }
             }
         }
-        clicked => { root.activate(); }
+        clicked => {
+            if (!root.on-press) {
+                root.activate();
+            }
+        }
     }
 }

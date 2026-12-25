@@ -4,25 +4,25 @@ ColorSwatchRow::nav Navigable (16, 16) 248x58 focused
 ColorSwatchRow::swatch-flow FlexboxLayout (16, 16) 248x58 layout=FlexboxLayout
 Rectangle#1 Rectangle (16, 16) 26x26 role=RadioButton label="Color 1"
 Rectangle#2 Rectangle (13, 13) 32x32
-ColorSwatchRow::swatch-touch TouchArea (16, 16) 26x26
+ColorSwatchRow::swatch-touch PressArea (16, 16) 26x26
 Rectangle#3 Rectangle (48, 16) 26x26 role=RadioButton label="Color 2"
-ColorSwatchRow::swatch-touch TouchArea (48, 16) 26x26
+ColorSwatchRow::swatch-touch PressArea (48, 16) 26x26
 Rectangle#4 Rectangle (80, 16) 26x26 role=RadioButton label="Color 3"
-ColorSwatchRow::swatch-touch TouchArea (80, 16) 26x26
+ColorSwatchRow::swatch-touch PressArea (80, 16) 26x26
 Rectangle#5 Rectangle (112, 16) 26x26 role=RadioButton label="Color 4"
-ColorSwatchRow::swatch-touch TouchArea (112, 16) 26x26
+ColorSwatchRow::swatch-touch PressArea (112, 16) 26x26
 Rectangle#6 Rectangle (144, 16) 26x26 role=RadioButton label="Color 5"
-ColorSwatchRow::swatch-touch TouchArea (144, 16) 26x26
+ColorSwatchRow::swatch-touch PressArea (144, 16) 26x26
 Rectangle#7 Rectangle (176, 16) 26x26 role=RadioButton label="Color 6"
-ColorSwatchRow::swatch-touch TouchArea (176, 16) 26x26
+ColorSwatchRow::swatch-touch PressArea (176, 16) 26x26
 Rectangle#8 Rectangle (208, 16) 26x26 role=RadioButton label="Color 7"
-ColorSwatchRow::swatch-touch TouchArea (208, 16) 26x26
+ColorSwatchRow::swatch-touch PressArea (208, 16) 26x26
 Rectangle#9 Rectangle (16, 48) 26x26 role=RadioButton label="Color 8"
-ColorSwatchRow::swatch-touch TouchArea (16, 48) 26x26
+ColorSwatchRow::swatch-touch PressArea (16, 48) 26x26
 Rectangle#10 Rectangle (48, 48) 26x26 role=RadioButton label="Color 9"
-ColorSwatchRow::swatch-touch TouchArea (48, 48) 26x26
+ColorSwatchRow::swatch-touch PressArea (48, 48) 26x26
 Rectangle#11 Rectangle (80, 48) 26x26 role=RadioButton label="Color 10"
-ColorSwatchRow::swatch-touch TouchArea (80, 48) 26x26
+ColorSwatchRow::swatch-touch PressArea (80, 48) 26x26
 #1  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 248x58
 Rectangle#12 Rectangle (14, 14) 252x62

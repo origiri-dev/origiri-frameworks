@@ -7,7 +7,7 @@ Section::header DisclosureHeader (16, 16) 288x32
 DisclosureHeader::band Wash (16, 16) 288x32 role=Button label="Appearance"
 DisclosureHeader::disclosure Disclosure (16, 16) 288x32 focused
 Pressable::touch TouchArea (16, 16) 288x32
-DisclosureHeader::chevron-touch TouchArea (276, 16) 24x32
+DisclosureHeader::chevron-touch PressArea (276, 16) 24x32
 #2  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 288x32
 Rectangle#1 Rectangle (16, 16) 288x32

@@ -165,7 +165,7 @@ fn tree() {
             drag("c-top-of-root", 4, top(0) + 2.0),
             drag("c-onto-itself", 4, top(4) + 14.0),
             drag("c-below-the-tree", 4, 350.0),
-            // The root has no grip.
+            // The root has no grip: the press selects it, and nothing moves.
             drag("root-onto-b", 0, top(3) + 14.0),
         ])
         .probes([
@@ -202,7 +202,7 @@ fn tree() {
         ("c-top-of-root", "4->inside-0"),
         ("c-onto-itself", ""),
         ("c-below-the-tree", ""),
-        ("root-onto-b", ""),
+        ("root-onto-b", "sel-root"),
         ("select-c", "sel-c"),
         ("keys-up", "sel-c sel-b"),
         ("keys-left-to-parent", "sel-a1 sel-a"),

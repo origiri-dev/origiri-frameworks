@@ -1,16 +1,18 @@
-VerticalLayout#1 VerticalLayout (0, 0) 320x72 layout=VerticalLayout
-Section#1 Section (16, 16) 288x40 role=Groupbox label="Appearance"
-Section::card CollapsibleCard (16, 16) 288x40
-#1  (16, 16) 288x40
+VerticalLayout#1 VerticalLayout (0, 0) 320x140 layout=VerticalLayout
+Section#1 Section (16, 16) 288x73 role=Groupbox label="Appearance"
+Section::card CollapsibleCard (16, 16) 288x73
+#1  (16, 16) 288x73
 Card::content VerticalLayout (16, 16) 288x73 layout=VerticalLayout
 Section::header DisclosureHeader (16, 16) 288x40
 DisclosureHeader::band Wash (16, 16) 288x40 role=Button label="Appearance"
 DisclosureHeader::disclosure Disclosure (16, 16) 288x40 focused
 Pressable::touch TouchArea (16, 16) 288x40 pressed
-DisclosureHeader::chevron-touch TouchArea (268, 16) 24x40
+DisclosureHeader::chevron-touch PressArea (268, 16) 24x40
 #2  (16, 16) 0x0
 HorizontalLayout#1 HorizontalLayout (16, 16) 288x40 layout=HorizontalLayout
 Text#1 Text (32, 16) 232x40 role=Text label="Appearance"
 Rectangle#1 Rectangle (272, 16) 16x40
 Icon#1 Icon (274, 30) 12x12 role=Image
 #3  (16, 16) 0x0
+VerticalLayout#2 VerticalLayout (16, 56) 288x33 layout=VerticalLayout
+Text#2 Text (32, 56) 256x17 role=Text label="Section content"

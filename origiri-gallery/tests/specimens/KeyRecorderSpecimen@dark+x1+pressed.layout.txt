@@ -1,0 +1,7 @@
+VerticalLayout#1 VerticalLayout (0, 0) 260x60 layout=VerticalLayout
+KeyRecorder#1 KeyRecorder (16, 16) 228x28 role=Button label="Recording shortcut"
+KeyRecorder::scope FocusScope (16, 16) 228x28 focused
+KeyRecorder::touch PressArea (16, 16) 228x28 pressed
+KeyRecorder::row HorizontalLayout (16, 16) 228x28 layout=HorizontalLayout
+Text#1 Text (74, 16) 112x28 role=Text label="Press keys (Esc)..."
+#1  (16, 16) 0x0

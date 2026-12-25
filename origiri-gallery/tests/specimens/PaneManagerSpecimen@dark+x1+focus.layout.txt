@@ -5,7 +5,7 @@ Flickable#1 Flickable (16, 16) 248x200
 #1  (16, 16) 248x123
 PaneManager::list VerticalLayout (16, 16) 248x123 layout=VerticalLayout
 Wash#1 Wash (20, 20) 240x28 role=ListItem label="Split"
-PaneManager::touch TouchArea (20, 20) 240x28
+PaneManager::touch PressArea (20, 20) 240x28
 HorizontalLayout#1 HorizontalLayout (20, 20) 240x28 layout=HorizontalLayout
 VerticalLayout#2 VerticalLayout (24, 20) 14x28 layout=VerticalLayout
 Icon#1 Icon (24, 27) 14x14 role=Image
@@ -20,7 +20,7 @@ ActionIconButton::glyph Icon (236, 26) 16x16 role=Image
 #2  (232, 22) 24x24
 #3  (232, 22) 0x0
 Wash#2 Wash (20, 49) 240x28 role=ListItem label="Notes"
-PaneManager::touch TouchArea (20, 49) 240x28
+PaneManager::touch PressArea (20, 49) 240x28
 HorizontalLayout#2 HorizontalLayout (20, 49) 240x28 layout=HorizontalLayout
 VerticalLayout#4 VerticalLayout (40, 49) 14x28 layout=VerticalLayout
 Icon#2 Icon (40, 56) 14x14 role=Image
@@ -35,7 +35,7 @@ ActionIconButton::glyph Icon (236, 55) 16x16 role=Image
 #4  (232, 51) 24x24
 #5  (232, 51) 0x0
 Wash#3 Wash (20, 78) 240x28 role=ListItem label="Tabs"
-PaneManager::touch TouchArea (20, 78) 240x28
+PaneManager::touch PressArea (20, 78) 240x28
 HorizontalLayout#3 HorizontalLayout (20, 78) 240x28 layout=HorizontalLayout
 VerticalLayout#6 VerticalLayout (40, 78) 14x28 layout=VerticalLayout
 Icon#3 Icon (40, 85) 14x14 role=Image
@@ -50,7 +50,7 @@ ActionIconButton::glyph Icon (236, 84) 16x16 role=Image
 #6  (232, 80) 24x24
 #7  (232, 80) 0x0
 Wash#4 Wash (20, 107) 240x28 role=ListItem label="Board"
-PaneManager::touch TouchArea (20, 107) 240x28
+PaneManager::touch PressArea (20, 107) 240x28
 HorizontalLayout#4 HorizontalLayout (20, 107) 240x28 layout=HorizontalLayout
 VerticalLayout#8 VerticalLayout (56, 107) 14x28 layout=VerticalLayout
 Icon#4 Icon (56, 114) 14x14 role=Image

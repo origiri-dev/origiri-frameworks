@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -74,6 +75,8 @@ export component EditableListView inherits Rectangle {
             border-radius: Tokens.corner-radius;
 
             Flickable {
+                // A press is for a row, at once; the wheel scrolls.
+                interactive: false;
                 x: 0px;
                 y: 0px;
                 width: parent.width;
@@ -108,14 +111,12 @@ export component EditableListView inherits Rectangle {
                             overflow: elide;
                         }
 
-                        row-touch := TouchArea {
+                        row-touch := PressArea {
                             mouse-cursor: pointer;
-                            pointer-event(event) => {
-                                if (event.kind == PointerEventKind.down) {
-                                    list-area.focus-by-pointer();
-                                }
+                            chosen => {
+                                list-area.focus-by-pointer();
+                                root.current-index = i;
                             }
-                            clicked => { root.current-index = i; }
                         }
                     }
                 }

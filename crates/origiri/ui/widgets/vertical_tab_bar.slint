@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { TabItem, TabLabel } from "@origiri/paint/tab_label.slint";
@@ -84,14 +85,12 @@ export component VerticalTabBar inherits NavigableFrame {
                 hovered: tab-touch.has-hover;
             }
 
-            tab-touch := TouchArea {
+            tab-touch := PressArea {
                 mouse-cursor: pointer;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        root.focus-by-pointer();
-                    }
+                chosen => {
+                    root.focus-by-pointer();
+                    root.select(i);
                 }
-                clicked => { root.select(i); }
             }
         }
     }

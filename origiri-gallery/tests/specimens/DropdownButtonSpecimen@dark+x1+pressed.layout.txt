@@ -1,10 +1,22 @@
-VerticalLayout#1 VerticalLayout (0, 0) 232x60 layout=VerticalLayout
+VerticalLayout#1 VerticalLayout (0, 0) 232x180 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 200x28 layout=HorizontalLayout
+Raised#1 Raised (16, 48) 200x96
+VerticalLayout#2 VerticalLayout (16, 48) 200x96 layout=VerticalLayout
+Wash#1 Wash (20, 52) 192x28
+Text#1 Text (28, 52) 176x28 role=Text label="Light"
+DropdownButton::itemArea TouchArea (20, 52) 192x28
+Wash#2 Wash (20, 82) 192x28
+Text#2 Text (28, 82) 176x28 role=Text label="Dark"
+DropdownButton::itemArea TouchArea (20, 82) 192x28
+Wash#3 Wash (20, 112) 192x28
+Text#3 Text (28, 112) 176x28 role=Text label="System"
+DropdownButton::itemArea TouchArea (20, 112) 192x28
 DropdownButton#1 DropdownButton (16, 16) 200x28 role=Combobox label="Choose a theme"
-PressableFace::press Pressable (16, 16) 200x28 focused
+PressableFace::press Pressable (16, 16) 200x28
 Pressable::touch TouchArea (16, 16) 200x28 pressed
 HorizontalLayout#2 HorizontalLayout (16, 16) 200x28 layout=HorizontalLayout
-Text#1 Text (24, 16) 166x28 role=Text label="Choose a theme"
+Text#4 Text (24, 16) 166x28 role=Text label="Choose a theme"
 Rectangle#1 Rectangle (194, 16) 14x28
 Icon#1 Icon (195, 24) 12x12 role=Image
 #1  (16, 16) 0x0
+DropdownButton::popup PopupWindow (16, 48) 200x96

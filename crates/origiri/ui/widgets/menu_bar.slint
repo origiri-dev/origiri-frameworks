@@ -1,3 +1,4 @@
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Raised } from "@origiri/paint/raised.slint";
@@ -5,7 +6,7 @@ import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { MenuState } from "menu_state.slint";
 import { Separator } from "@origiri/paint/separator.slint";
-import { MenuItemKind, MenuLead, MenuLeadRoom } from "@origiri/paint/menu_lead.slint";
+import { MenuItemKind, MenuLead, MenuLeadRoom, MenuLook, MenuRow } from "@origiri/paint/menu_lead.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { KeyCombo } from "key_combo.slint";
 
@@ -108,6 +109,7 @@ component MenuColumn inherits Raised {
                 property <bool> lit: (row.pointed || root.open-child == j || row.cursor-here) && entry.enabled;
                 property <bool> submenu: entry.kind == MenuItemKind.submenu;
                 property <bool> checked: row.kind == entry.kind ? entry.checked : entry.id == root.choice;
+                property <bool> filled: MenuLook.fills(row.kind, row.checked, entry.has-icon);
                 visible: row.mine;
                 height: !row.mine ? 0px : (row.separator ? 9px : 26px);
                 preferred-width: (!row.mine || row.separator) ? 0px : entry-content.preferred-width;
@@ -128,8 +130,8 @@ component MenuColumn inherits Raised {
                     y: round(((parent.height - self.height) / 2) / 1px) * 1px;
                 }
 
-                if !row.separator: Wash {
-                    ground: Ground.raised;
+                if !row.separator: MenuRow {
+                    filled: row.filled;
                     highlighted: row.lit;
                     accessible-role: list-item;
                     accessible-label: entry.label;
@@ -179,7 +181,7 @@ component MenuColumn inherits Raised {
                     Text {
                         horizontal-stretch: 1;
                         text: entry.label;
-                        color: !entry.enabled ? Tokens.on(Ground.raised).text-disabled : Tokens.text-primary;
+                        color: MenuLook.ink(row.filled, entry.enabled);
                         font-size: Tokens.font-size-small;
                         vertical-alignment: center;
                     }
@@ -801,16 +803,12 @@ export component MenuBar inherits Rectangle {
                     menu: menu;
                 }
 
-                touch := TouchArea {
+                touch := PressArea {
                     enabled: btn.interactive;
                     mouse-cursor: btn.interactive ? pointer : default;
-                    pointer-event(event) => {
-                        if (event.kind == PointerEventKind.down) {
-                            fs.focus-by-pointer();
-                            root.cursor = i;
-                        }
-                    }
-                    clicked => {
+                    chosen => {
+                        fs.focus-by-pointer();
+                        root.cursor = i;
                         if (!btn.interactive) {
                             return;
                         }
@@ -861,15 +859,11 @@ export component MenuBar inherits Rectangle {
                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
             }
 
-            more-touch := TouchArea {
+            more-touch := PressArea {
                 mouse-cursor: pointer;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) {
-                        fs.focus-by-pointer();
-                        root.cursor = root.overflow-index;
-                    }
-                }
-                clicked => {
+                chosen => {
+                    fs.focus-by-pointer();
+                    root.cursor = root.overflow-index;
                     if root.overflow-open {
                         root.close();
                     } else {

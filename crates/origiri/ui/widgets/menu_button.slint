@@ -35,6 +35,7 @@ export component MenuButton inherits Rectangle {
         text: root.text;
         icon-size: root.icon-size;
         open: menu.is-open;
+        on-press: true;
         clicked => { menu.show(); }
     }
 

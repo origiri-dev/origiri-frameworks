@@ -37,11 +37,17 @@ fn at(x: f32, y: f32) -> slint::LogicalPosition {
     slint::LogicalPosition::new(x, y)
 }
 
-fn click(stage: &Stage, x: f32, y: f32) {
+fn press(stage: &Stage, x: f32, y: f32) {
     let window = stage.window();
     let (position, button) = (at(x, y), PointerEventButton::Left);
     window.dispatch_event(WindowEvent::PointerMoved { position });
     window.dispatch_event(WindowEvent::PointerPressed { position, button });
+}
+
+fn click(stage: &Stage, x: f32, y: f32) {
+    press(stage, x, y);
+    let window = stage.window();
+    let (position, button) = (at(x, y), PointerEventButton::Left);
     window.dispatch_event(WindowEvent::PointerReleased { position, button });
     stage.advance(16);
 }
@@ -76,6 +82,21 @@ impl Condition for Act {
     }
 }
 
+/// Presses a point and does not let go.
+struct Hold(&'static str, (f32, f32));
+
+impl Condition for Hold {
+    fn label(&self) -> String {
+        self.0.into()
+    }
+
+    fn act(&self, stage: &Stage) -> Result<(), String> {
+        press(stage, self.1.0, self.1.1);
+        stage.advance(16);
+        Ok(())
+    }
+}
+
 type Case = (&'static str, &'static [(f32, f32)], &'static [&'static str], &'static str);
 
 /// What to do, and the log it leaves.
@@ -94,6 +115,16 @@ const CASES: &[Case] = &[
     ("tools", &[(16.0, 442.0)], &["Down"], "brush eraser"),
 ];
 
+/// What a press leaves in the log before it is released: what changes a state
+/// has done it, what runs something waits.
+const HELD: &[(&str, (f32, f32), &str)] = &[
+    ("held-check", (12.0, 162.0), "on"),
+    ("held-labeled-check", (50.0, 212.0), "on"),
+    ("held-toggle", (16.0, 266.0), "on"),
+    ("held-tools", (16.0, 442.0), "brush"),
+    ("held-action", (16.0, 316.0), ""),
+];
+
 #[test]
 fn controls() {
     let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
@@ -102,6 +133,7 @@ fn controls() {
         .library_paths(origiri_build::library_paths())
         .specimens("origiri-gallery/tests/fixtures/controls")
         .probes(CASES.iter().map(|&(label, clicks, keys, _)| Act { label, clicks, keys }))
+        .probes(HELD.iter().map(|&(label, point, _)| Hold(label, point)))
         .observe(record.clone())
         .run()
         .assert_clean();
@@ -109,7 +141,9 @@ fn controls() {
     let seen = record.0.lock().unwrap();
     let mismatches: Vec<_> = CASES
         .iter()
-        .filter_map(|(label, .., want)| {
+        .map(|(label, .., want)| (label, want))
+        .chain(HELD.iter().map(|(label, _, want)| (label, want)))
+        .filter_map(|(label, want)| {
             let got = seen.get(&format!("Controls@{label}")).map(String::as_str);
             (got != Some(want)).then(|| format!("{label}: want {want:?}, got {got:?}"))
         })

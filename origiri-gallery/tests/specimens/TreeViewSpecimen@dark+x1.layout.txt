@@ -7,17 +7,17 @@ TreeView::flick Flickable (0, 0) 320x240
 TreeView::rows VerticalLayout (0, 0) 320x156 layout=VerticalLayout
 #3  (4, 4) 312x28
 TreeView::row Wash (4, 4) 312x28 role=ListItem label="Character"
-TreeView::touch TouchArea (4, 4) 312x28
+TreeView::touch PressArea (4, 4) 312x28
 HorizontalLayout#1 HorizontalLayout (4, 4) 312x28 layout=HorizontalLayout
 Rectangle#1 Rectangle (32, 4) 24x28
-TreeView::chevron TouchArea (32, 4) 24x28 role=Button label="Collapse Character"
+TreeView::chevron PressArea (32, 4) 24x28 role=Button label="Collapse Character"
 Icon#1 Icon (38, 12) 12x12 role=Image
 Rectangle#2 Rectangle (60, 4) 14x28
 Icon#2 Icon (60, 11) 14x14 role=Image
 Text#1 Text (78, 4) 234x28 role=Text label="Character"
 #4  (4, 34) 312x28
 TreeView::row Wash (4, 34) 312x28 role=ListItem label="Head"
-TreeView::touch TouchArea (4, 34) 312x28
+TreeView::touch PressArea (4, 34) 312x28
 ReorderHandle#1 ReorderHandle (6, 34) 24x28
 Grip#1 Grip (15, 43) 6x10
 Rectangle#3 Rectangle (15, 43) 2x2
@@ -28,12 +28,12 @@ Rectangle#7 Rectangle (15, 51) 2x2
 Rectangle#8 Rectangle (19, 51) 2x2
 HorizontalLayout#2 HorizontalLayout (4, 34) 312x28 layout=HorizontalLayout
 Rectangle#9 Rectangle (48, 34) 24x28
-TreeView::chevron TouchArea (48, 34) 24x28 role=Button label="Collapse Head"
+TreeView::chevron PressArea (48, 34) 24x28 role=Button label="Collapse Head"
 Icon#3 Icon (54, 42) 12x12 role=Image
 Text#2 Text (76, 34) 236x28 role=Text label="Head"
 #5  (4, 64) 312x28
 TreeView::row Wash (4, 64) 312x28 role=ListItem label="Lineart"
-TreeView::touch TouchArea (4, 64) 312x28
+TreeView::touch PressArea (4, 64) 312x28
 ReorderHandle#2 ReorderHandle (6, 64) 24x28
 Grip#2 Grip (15, 73) 6x10
 Rectangle#10 Rectangle (15, 73) 2x2
@@ -50,7 +50,7 @@ Text#3 Text (110, 64) 164x28 role=Text label="Lineart"
 Text#4 Text (278, 64) 34x28 role=Text label="100%"
 #6  (4, 94) 312x28
 TreeView::row Wash (4, 94) 312x28 role=ListItem label="Body"
-TreeView::touch TouchArea (4, 94) 312x28
+TreeView::touch PressArea (4, 94) 312x28
 ReorderHandle#3 ReorderHandle (6, 94) 24x28
 Grip#3 Grip (15, 103) 6x10
 Rectangle#18 Rectangle (15, 103) 2x2
@@ -61,12 +61,12 @@ Rectangle#22 Rectangle (15, 111) 2x2
 Rectangle#23 Rectangle (19, 111) 2x2
 HorizontalLayout#4 HorizontalLayout (4, 94) 312x28 layout=HorizontalLayout
 Rectangle#24 Rectangle (48, 94) 24x28
-TreeView::chevron TouchArea (48, 94) 24x28 role=Button label="Expand Body"
+TreeView::chevron PressArea (48, 94) 24x28 role=Button label="Expand Body"
 Icon#5 Icon (54, 102) 12x12 role=Image
 Text#5 Text (76, 94) 236x28 role=Text label="Body"
 #7  (4, 124) 312x28
 TreeView::row Wash (4, 124) 312x28 role=ListItem label="Background"
-TreeView::touch TouchArea (4, 124) 312x28
+TreeView::touch PressArea (4, 124) 312x28
 ReorderHandle#4 ReorderHandle (6, 124) 24x28
 Grip#4 Grip (15, 133) 6x10
 Rectangle#25 Rectangle (15, 133) 2x2

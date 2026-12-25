@@ -1,6 +1,7 @@
 // DatePicker: a calendar date (year, month, day) with inline segmented keyboard entry and
 // a Calendar popup.
 
+import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 import { Raised } from "@origiri/paint/raised.slint";
@@ -31,10 +32,10 @@ component SegmentLabel inherits Rectangle {
         vertical-alignment: center;
     }
 
-    touch := TouchArea {
+    touch := PressArea {
         enabled: root.field-enabled;
         mouse-cursor: root.field-enabled ? MouseCursor.text : default;
-        clicked => { root.activated(); }
+        chosen => { root.activated(); }
     }
 }
 
@@ -306,7 +307,7 @@ export component DatePicker inherits FieldFace {
             min-width: segs.preferred-width;
             height: 100%;
 
-            body-touch := TouchArea {
+            body-touch := PressArea {
                 enabled: root.enabled;
                 mouse-cursor: root.enabled ? MouseCursor.text : default;
                 scroll-event(event) => {
@@ -322,7 +323,7 @@ export component DatePicker inherits FieldFace {
                     }
                     reject
                 }
-                clicked => { scope.focus(); }
+                chosen => { scope.focus(); }
             }
 
             segs := HorizontalLayout {
@@ -382,6 +383,7 @@ export component DatePicker inherits FieldFace {
                 accessible-expandable: true;
                 accessible-expanded: popup.is-open;
                 open: popup.is-open;
+                on-press: true;
                 clicked => { root.open(); }
             }
         }
