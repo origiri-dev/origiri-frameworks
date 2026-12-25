@@ -4,21 +4,21 @@ use super::VariantInfo;
 use crate::environment::ColorScheme;
 
 // Source: Blender default theme (Blender 4.x / 5.x `userdef_default_theme.c` & `Blender_Dark.xml` / `Blender_Light.xml`)
-// base = editor/properties background (#303030), window = gutter/dark background (#1d1d1d),
-// button = panel/widget surface (#3d3d3d), alternate_base = inset fields (#222222),
-// text = #e6e6e6, light = elevated button (#545454).
+// base = window = console/info editor background (#1d1d1d),
+// button = properties editor background (#303030), alternate_base = inset fields (#222222),
+// text = #e6e6e6, light = panel background (#3d3d3d).
 // Default accent is Blender Blue (#4772b3).
 pub const BLENDER_DARK: PalettePreset = PalettePreset {
     window: RgbColor::new(0x1d, 0x1d, 0x1d),
     window_text: RgbColor::new(0xe6, 0xe6, 0xe6),
-    base: RgbColor::new(0x30, 0x30, 0x30),
+    base: RgbColor::new(0x1d, 0x1d, 0x1d),
     alternate_base: RgbColor::new(0x22, 0x22, 0x22),
     text: RgbColor::new(0xe6, 0xe6, 0xe6),
-    button: RgbColor::new(0x3d, 0x3d, 0x3d),
+    button: RgbColor::new(0x30, 0x30, 0x30),
     button_text: RgbColor::new(0xe6, 0xe6, 0xe6),
     tooltip_base: RgbColor::new(0x1d, 0x1d, 0x1d),
     tooltip_text: RgbColor::new(0xd9, 0xd9, 0xd9),
-    light: RgbColor::new(0x54, 0x54, 0x54),
+    light: RgbColor::new(0x3d, 0x3d, 0x3d),
 };
 
 pub const BLENDER_LIGHT: PalettePreset = PalettePreset {

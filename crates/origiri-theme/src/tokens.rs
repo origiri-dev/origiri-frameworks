@@ -1362,8 +1362,8 @@ mod tests {
     #[test]
     fn the_fills_of_blender_dark_are_blenders() {
         let settings = fixed(SchemeVariant::from_id("blender/dark").unwrap());
-        let g = resolve(&settings, &Environment::default()).colors.on_surface;
-        // Its default theme: numbers and toggles 54, menus 28, text fields 1d.
+        let g = resolve(&settings, &Environment::default()).colors.on_raised;
+        // Its default theme, on a panel (3d): numbers and toggles 54, menus 28, text fields 1d.
         for (ours, theirs) in [(g.value, 0x54_u8), (g.action, 0x28), (g.entry, 0x1d)] {
             assert!(ours.r.abs_diff(theirs) <= 4, "{ours:?} is not {theirs:#x}");
         }
