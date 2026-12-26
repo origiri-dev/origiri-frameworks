@@ -250,7 +250,7 @@ pub struct LayoutView {
     pub maximized_leaf: Option<i32>,
     /// The folded drawer whose current pane is shown over the others.
     pub overlay: Option<i32>,
-    /// The user may change the layout: groups have their grip, "+" and menu.
+    /// The user may change the layout: groups have their grip and menu.
     pub editable: bool,
 }
 
@@ -620,13 +620,16 @@ fn layout_node(
     }
 }
 
-/// What a child of a split that takes no share of it has instead, else 0.
-fn fixed_size_px(node: &PaneNode, metrics: &LayoutMetrics) -> f32 {
+/// What a child of a split that takes no share of it has instead, else 0. In a
+/// split of columns, toolbars are some (`column`).
+fn fixed_size_px(node: &PaneNode, metrics: &LayoutMetrics, column: bool) -> f32 {
     match node {
         PaneNode::Drawer {
             expanded: false, ..
         } => metrics.collapsed_drawer_size(),
-        PaneNode::Toolbar { size, lines, .. } => metrics.toolbars.thickness(*size, *lines),
+        PaneNode::Toolbar { size, lines, .. } => {
+            metrics.toolbars.thickness(*size, *lines, column)
+        }
         _ => 0.0,
     }
 }
@@ -681,7 +684,7 @@ fn layout_split(
     let last = children.len().saturating_sub(1);
     let fixed: Vec<f32> = (children.iter().enumerate())
         .map(|(i, c)| {
-            let size = fixed_size_px(&c.node, metrics);
+            let size = fixed_size_px(&c.node, metrics, is_column(orientation));
             // A toolbar has its thickness for itself, beside the gaps.
             let gaps = f32::from(u8::from(i > 0) + u8::from(i < last)) * gap / 2.0;
             if c.node.is_toolbar() {
@@ -788,14 +791,14 @@ fn layout_tabs(
     let (lead, trail) = if view.editable {
         (GROUP_GRIP, bar_h * 2.0)
     } else {
-        (0.0, 0.0)
+        (0.0, bar_h)
     };
+    let end = rect.x + rect.w;
+    let add = Rect::new(end - trail, rect.y, bar_h, bar_h);
+    out.push(PaneRect::new(id, add, 2, CellKind::TabAdd));
     if view.editable {
-        let end = rect.x + rect.w;
         let grip = Rect::new(rect.x, rect.y, lead, bar_h);
         out.push(PaneRect::new(id, grip, 2, CellKind::GroupGrip));
-        let add = Rect::new(end - bar_h * 2.0, rect.y, bar_h, bar_h);
-        out.push(PaneRect::new(id, add, 2, CellKind::TabAdd));
         let menu = Rect::new(end - bar_h, rect.y, bar_h, bar_h);
         let mut menu = PaneRect::new(id, menu, 2, CellKind::GroupMenu);
         menu.active = !children.is_empty();

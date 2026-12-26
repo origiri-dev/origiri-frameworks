@@ -209,7 +209,7 @@ fn a_lock_takes_the_grips_away() {
     let count = dividers();
     app.invoke_pane_lock("layout".into());
     picture(app, "layout-locked");
-    assert!(part(app, "group-grip").is_none() && part(app, "tab-add").is_none());
+    assert!(part(app, "group-grip").is_none() && part(app, "tab-add").is_some());
     assert!(app.get_pane_status().layout_locked && !app.get_pane_status().size_locked);
     // A tab does not come along with the pointer.
     let from = page.at(&cell(app, "tab-label", "Kanban Board").unwrap(), 30.0, 15.0);

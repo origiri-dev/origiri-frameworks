@@ -179,8 +179,8 @@ pub struct Cell {
 pub enum PaneLock {
     #[default]
     None,
-    /// Where the panes are. Tabs are chosen, drawers folded, panes maximized
-    /// and their views switched all the same.
+    /// Where the panes are. Tabs are chosen and added, drawers folded, panes
+    /// maximized and their views switched all the same.
     Layout,
     /// Their sizes too.
     LayoutAndSize,
@@ -196,7 +196,6 @@ impl PaneEvent {
                 | Self::CloseTabs { .. }
                 | Self::CloseGroup { .. }
                 | Self::MoveToWindow { .. }
-                | Self::AddTab { .. }
                 | Self::InsertToolbar { .. }
                 | Self::DragMove { .. }
                 | Self::DragEnd
@@ -1975,6 +1974,15 @@ mod tests {
                 index: 1
             }
         ));
+        // A tab more is no other layout: there is still a "+".
+        assert!(panes.cells(MAIN).iter().any(|c| c.kind == CellKind::TabAdd));
+        assert!(panes.apply(
+            MAIN,
+            PaneEvent::AddTab {
+                group: 10,
+                view: "colors".into()
+            }
+        ));
         assert!(resize(&mut panes));
         panes.set_lock(PaneLock::LayoutAndSize);
         assert!(!resize(&mut panes));
@@ -2071,7 +2079,7 @@ mod tests {
             (Rect::new(2.0, 2.0, 996.0, 40.0), false)
         );
         let (tools, column) = bar(&panes, "tools");
-        assert!(column && tools.w == 40.0 && tools.y == 46.0, "{tools:?}");
+        assert!(column && tools.w == 32.0 && tools.y == 46.0, "{tools:?}");
         let sizes =
             |panes: &Panes| ["canvas", "colors"].map(|v| cell(panes, CellKind::Content, v).rect.w);
         let [canvas, colors] = sizes(&panes);
@@ -2311,9 +2319,9 @@ mod tests {
         let width = |panes: &Panes| bar(panes, "tools").0.w;
         let set = |size| PaneEvent::SetToolbarSize { toolbar: 21, size };
         assert!(panes.apply(MAIN, set(ToolbarSize::Small)));
-        assert_eq!(width(&panes), 36.0);
+        assert_eq!(width(&panes), 28.0);
         assert!(panes.apply(MAIN, set(ToolbarSize::Large)));
-        assert_eq!(width(&panes), 48.0);
+        assert_eq!(width(&panes), 40.0);
         // Two columns of large controls, and no third one.
         panes.apply(
             MAIN,
@@ -2327,7 +2335,7 @@ mod tests {
                 width(&panes),
                 cell(&panes, CellKind::Content, "tools").lines
             ),
-            (84.0, 2)
+            (76.0, 2)
         );
         panes.apply(
             MAIN,

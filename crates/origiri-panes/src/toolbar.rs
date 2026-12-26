@@ -29,14 +29,16 @@ pub enum ToolbarSize {
 pub struct ToolbarMetrics {
     /// One of medium size.
     pub medium: f32,
-    /// The small spacing: what a bar leaves around its controls, and what those
-    /// of one size are larger than those of the size before (twice, for the
-    /// large ones).
+    /// The small spacing: what a row leaves above and below its controls, and
+    /// what those of one size are larger than those of the size before (twice,
+    /// for the large ones).
     pub step: f32,
 }
 
 impl ToolbarMetrics {
-    pub fn thickness(self, size: ToolbarSize, lines: u8) -> f32 {
+    /// A column is as wide as its controls: they are icons in a square of their
+    /// own already, where a row has fields and buttons with a frame.
+    pub fn thickness(self, size: ToolbarSize, lines: u8, column: bool) -> f32 {
         // A press needs as much room in a small one as in a medium one.
         let least = self.medium - self.step * 3.0;
         let (first, line) = match size {
@@ -44,7 +46,8 @@ impl ToolbarMetrics {
             ToolbarSize::Medium => (self.medium, least),
             ToolbarSize::Large => (self.medium + self.step * 2.0, least + self.step * 2.0),
         };
-        first + line * f32::from(lines.max(1) - 1)
+        let around = if column { self.step * 2.0 } else { 0.0 };
+        first - around + line * f32::from(lines.max(1) - 1)
     }
 }
 
