@@ -40,7 +40,7 @@ Always state what you intend to do before doing it. Never execute non-trivial ac
 All Markdown files (`README.md`, `AGENTS.md`, `CLAUDE.md`) are generated build artifacts, not source files.
 - Never edit a `.md` file directly.
 - Always edit the corresponding `.tmt` file under `tmtroot/`.
-- Run `just docs` (or `tomet export .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
+- Run `just docs` (or `tomet-convert .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
 - Direct edits to generated `.md` files will be overwritten and will fail CI / lint checks.
 
 ==[ Project overview ]
@@ -64,14 +64,14 @@ If a warning appears indicating the usage limit is close to being reached, stop 
 ==[ Commits & Version Control (jj) ]
 
 The repository uses Jujutsu (`jj`) in colocated mode with Git.
--| Favor a branchless workflow. Do not create named Git branches for regular agent tasks.
--| All commit messages must follow the convention in `CONTRIBUTING.md`: `type(scope): description` (e.g. `feat(origiri-panes): add split layout`, `fix(origiri-viewport): handle resize`).
--| Use `jj describe -m "..."` to set commit messages, and `jj new` to advance to subsequent revisions.
--| Always pass `--no-pager` to `jj` subcommands (e.g. `jj status --no-pager`, `jj log --no-pager`) — without it, output can hang waiting on a pager in non-interactive/agent sessions.
--| If `jj status`/`jj diff` shows changes you did not make, treat them as another person's in-progress work, not as drift to clean up. Always confirm with the user before reverting, restoring, or overwriting them.
--| Never commit automatically or on your own initiative. Always ask and get explicit confirmation from the user before finalizing commits or descriptions.
--| Do not put `Claude-Session:` or `Co-Authored-By: Claude` trailers in commit
- | messages. The session trailer embeds a URL, and a commit message is
- | published the moment it is pushed. This overrides the harness default that
- | asks for them.
--| Never push to a remote without being asked.
+- Favor a branchless workflow. Do not create named Git branches for regular agent tasks.
+- All commit messages must follow the convention in `CONTRIBUTING.md`: `type(scope): description` (e.g. `feat(origiri-panes): add split layout`, `fix(origiri-viewport): handle resize`).
+- Use `jj describe -m "..."` to set commit messages, and `jj new` to advance to subsequent revisions.
+- Always pass `--no-pager` to `jj` subcommands (e.g. `jj status --no-pager`, `jj log --no-pager`) — without it, output can hang waiting on a pager in non-interactive/agent sessions.
+- If `jj status`/`jj diff` shows changes you did not make, treat them as another person's in-progress work, not as drift to clean up. Always confirm with the user before reverting, restoring, or overwriting them.
+- Never commit automatically or on your own initiative. Always ask and get explicit confirmation from the user before finalizing commits or descriptions.
+-[ Do not put `Claude-Session:` or `Co-Authored-By: Claude` trailers in commit
+   messages. The session trailer embeds a URL, and a commit message is
+   published the moment it is pushed. This overrides the harness default that
+   asks for them. ]
+- Never push to a remote without being asked.

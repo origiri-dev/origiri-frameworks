@@ -29,20 +29,11 @@
       "commit": "a98d630f79fd92920b76e852d7b5b5ede356a245"
     },
     ".gitignore": {
-      "sha256": "4a964d6d630b05e0d548bce0e085e614db8692b77aa4166238da9ac570042ec5",
+      "sha256": "e6ada6bca95b50919b24819d7b27e94c86fa635489a75a3225ff55f14fb427b9",
       "source": {
         "git": "https://github.com/kakusika/commonfiles.git",
         "rev": "main",
-        "path": "base/.gitignore"
-      },
-      "commit": "a98d630f79fd92920b76e852d7b5b5ede356a245"
-    },
-    "CLAUDE.md": {
-      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
-      "source": {
-        "git": "https://github.com/kakusika/commonfiles.git",
-        "rev": "main",
-        "path": "origiri/CLAUDE.md"
+        "path": "origiri/.gitignore"
       },
       "commit": "a98d630f79fd92920b76e852d7b5b5ede356a245"
     },
@@ -64,15 +55,6 @@
       },
       "commit": "a98d630f79fd92920b76e852d7b5b5ede356a245"
     },
-    "nix/dev.nix": {
-      "sha256": "8e2271d3854edc01cf087d35733e6fb5bdbcd3ecabb6aa4455ce410ccd90feeb",
-      "source": {
-        "git": "https://github.com/kakusika/commonfiles.git",
-        "rev": "main",
-        "path": "origiri/nix/dev.nix"
-      },
-      "commit": "a98d630f79fd92920b76e852d7b5b5ede356a245"
-    },
     "nix/formatter.nix": {
       "sha256": "988d93a52b73f9ed46649acf7932c3c163c127f22c66c15d9fa2924e7fd6c31b",
       "source": {
@@ -83,13 +65,13 @@
       "commit": "a98d630f79fd92920b76e852d7b5b5ede356a245"
     },
     "tmtroot/schema/catasto@0.1.0.blueprint.ctmt": {
-      "sha256": "4e723aac057079cf32c49321320ff85c7e5ff02b261b061c9a563370271bf306",
+      "sha256": "3ac7bb3003570b140b32ffd6b61c5f9bcbb83be18b6b32f770432000ecbfbabd",
       "source": {
         "git": "https://github.com/tomet-lang/fs-catasto.git",
         "rev": "main",
         "path": "tmtroot/schema/catasto@0.1.0.blueprint.ctmt"
       },
-      "commit": "eb28aacc196c30f9ae45e20fabaf123da3267442"
+      "commit": "9fac90d14dd756e240115300dab1488aec500f44"
     },
     "tmtroot/schema/catasto@0.1.0.vocabulary.tmt": {
       "sha256": "5286fd67b4df2e7629ccd70ae12b1156e97a5870abfbc025678e9c2fe52c4d17",
@@ -98,27 +80,27 @@
         "rev": "main",
         "path": "tmtroot/schema/catasto@0.1.0.vocabulary.tmt"
       },
-      "commit": "eb28aacc196c30f9ae45e20fabaf123da3267442"
+      "commit": "9fac90d14dd756e240115300dab1488aec500f44"
     },
     "tmtroot/schema/rust@0.1.0.vocabulary.tmt": {
-      "sha256": "a34a84db3416f5647ad877ba312973c42a8240adc17c73cc6841121d0c1acd02",
+      "sha256": "4976803c5a9bfce4301e3cdd01652b78d458653b835999f13455367b5b15dd94",
       "source": {
         "git": "https://github.com/tomet-lang/vocabularies.git",
         "rev": "main",
         "path": "vocabularies/rust/rust@0.1.0.vocabulary.tmt"
       },
-      "commit": "373d3b5ba079666d9af19250c0c05d198b723330"
+      "commit": "0b94fa0aaf29150476960b115cab0aafa900be0b"
     },
     "tmtroot/schema/writ@0.1.0.vocabulary.tmt": {
-      "sha256": "65273b2ab397a2261ef9932c7a4bc3620c36e08dd7a2e3fd546851fca17e37da",
+      "sha256": "b5c16e9c6c1366ce1cd1c7767eaf838c0947bf1cd3c93675b55bf8e3d7b912f8",
       "source": {
         "git": "https://github.com/tomet-lang/vocabularies.git",
         "rev": "main",
         "path": "vocabularies/writ/writ@0.1.0.vocabulary.tmt"
       },
-      "commit": "373d3b5ba079666d9af19250c0c05d198b723330"
+      "commit": "0b94fa0aaf29150476960b115cab0aafa900be0b"
     },
-    "vault.config.tmt": {
+    "vault.ctmt": {
       "sha256": "ca3fb1f45095af0d726a5cbfd15928ed728b201e9989889dc1b9638a5b86a84d",
       "source": {
         "git": "https://github.com/kakusika/commonfiles.git",
