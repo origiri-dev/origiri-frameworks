@@ -7,13 +7,13 @@ ScrollableTabBar::inner TabBar (16, 16) 508x36 role=TabList
 NavigableFrame::nav Navigable (16, 16) 508x36 focused
 TabBar::underline Rectangle (16, 50) 77.4x2
 TabBar::row HorizontalLayout (16, 16) 508x36 layout=HorizontalLayout
-Wash#1 Wash (16, 16) 77.4x36 role=Tab label="Files"
+TabBar::face Wash (16, 16) 77.4x36 role=Tab label="Files"
 #2  (16, 16) 77.4x36
 TabBar::tab-touch TouchArea (16, 16) 77.4x36
 HorizontalLayout#2 HorizontalLayout (16, 16) 77.4x36 layout=HorizontalLayout
 TabLabel#1 TabLabel (38.7, 16) 32x36
 Text#1 Text (38.7, 16) 32x36 role=Text label="Files"
-Wash#2 Wash (93.4, 16) 113.4x36 role=Tab label="Search"
+TabBar::face Wash (93.4, 16) 113.4x36 role=Tab label="Search"
 #3  (93.4, 16) 113.4x36
 TabBar::tab-touch TouchArea (93.4, 16) 113.4x36
 HorizontalLayout#3 HorizontalLayout (93.4, 16) 113.4x36 layout=HorizontalLayout
@@ -22,19 +22,19 @@ Text#2 Text (116.100006, 16) 48x36 role=Text label="Search"
 VerticalLayout#2 VerticalLayout (168.1, 16) 16x36 layout=VerticalLayout
 Rectangle#1 Rectangle (168.1, 26) 16x16
 TabLabel::badge-text Text (168.1, 26) 16x16 role=Text label="3"
-Wash#3 Wash (206.8, 16) 97.4x36 role=Tab label="Outline"
+TabBar::face Wash (206.8, 16) 97.4x36 role=Tab label="Outline"
 #4  (206.8, 16) 97.4x36
 TabBar::tab-touch TouchArea (206.8, 16) 97.4x36
 HorizontalLayout#4 HorizontalLayout (206.8, 16) 97.4x36 layout=HorizontalLayout
 TabLabel#3 TabLabel (229.5, 16) 52x36
 Text#3 Text (229.5, 16) 52x36 role=Text label="Outline"
-Wash#4 Wash (304.2, 16) 112.4x36 role=Tab label="Problems"
+TabBar::face Wash (304.2, 16) 112.4x36 role=Tab label="Problems"
 #5  (304.2, 16) 112.4x36
 TabBar::tab-touch TouchArea (304.2, 16) 112.4x36
 HorizontalLayout#5 HorizontalLayout (304.2, 16) 112.4x36 layout=HorizontalLayout
 TabLabel#4 TabLabel (326.90002, 16) 67x36
 Text#4 Text (326.90002, 16) 67x36 role=Text label="Problems"
-Wash#5 Wash (416.6, 16) 107.4x36 role=Tab label="Terminal"
+TabBar::face Wash (416.6, 16) 107.4x36 role=Tab label="Terminal"
 #6  (416.6, 16) 107.4x36
 TabBar::tab-touch TouchArea (416.6, 16) 107.4x36
 HorizontalLayout#6 HorizontalLayout (416.6, 16) 107.4x36 layout=HorizontalLayout

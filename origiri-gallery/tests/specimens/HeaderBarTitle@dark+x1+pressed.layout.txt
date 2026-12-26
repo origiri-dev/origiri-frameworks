@@ -54,4 +54,3 @@ Pressable::touch TouchArea (452, 2) 24x24
 ActionIconButton::glyph Icon (456, 6) 16x16 role=Image
 #16  (452, 2) 24x24
 #17  (452, 2) 0x0
-Separator#1 Separator (0, 27) 480x1

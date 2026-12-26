@@ -1,0 +1,10 @@
+import { ToggleGroup } from "toggle_group.slint";
+
+// Picks one tool out of a toolbar's: icons side by side on the bar's own
+// ground, with only the chosen one filled. Several of them make up a bar, with a
+// `ToolBarSeparator` or a `Separator` in between. A setting with a few values is
+// a `ToggleGroup`, whose frame says that they belong together.
+export component ToolPicker inherits ToggleGroup {
+    icon-only: true;
+    framed: false;
+}

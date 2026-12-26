@@ -1,0 +1,44 @@
+// Specimens for ToolPicker (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import { ToolPicker } from "@origiri/widgets/tool_picker.slint";
+import { ToggleItem } from "@origiri/widgets/toggle_group.slint";
+
+export { Tokens }
+export component ToolPickerSpecimen inherits Window {
+    in property <int> lines: 1;
+    in property <Orientation> orientation: Orientation.vertical;
+    property <[ToggleItem]> tools: [
+        { id: "pen", label: "Pen", icon: TablerIcons.pencil, has-icon: true },
+        { id: "brush", label: "Brush", icon: TablerIcons.brush, has-icon: true },
+        { id: "eraser", label: "Eraser", icon: TablerIcons.eraser, has-icon: true },
+        { id: "zoom", label: "Zoom", icon: TablerIcons.zoom-in, has-icon: true },
+    ];
+
+    background: Tokens.background;
+
+    VerticalLayout {
+        padding: Tokens.spacing-large;
+        alignment: start;
+
+        HorizontalLayout {
+            alignment: start;
+
+            ToolPicker {
+                orientation: root.orientation;
+                lines: root.lines;
+                items: root.tools;
+                selected-id: "brush";
+            }
+        }
+    }
+}
+
+export component ToolPickerRow inherits ToolPickerSpecimen {
+    orientation: Orientation.horizontal;
+}
+
+export component ToolPickerTwoColumns inherits ToolPickerSpecimen {
+    lines: 2;
+}

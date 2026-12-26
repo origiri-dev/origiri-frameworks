@@ -165,10 +165,24 @@ export component PopupMenu inherits PopoverWindow {
                     property <bool> cursor-here: i == root.cursor;
                     property <bool> is-open-submenu: i == root.open-submenu-index;
                     height: row.kind == MenuItemKind.separator ? 9px : 28px;
+                    // What is under a condition below does not count: this does.
+                    preferred-width: row.kind == MenuItemKind.separator ? 0px : needed.preferred-width;
+
+                    needed := HorizontalLayout {
+                        visible: false;
+                        padding-left: Tokens.spacing-medium + leads.preferred-width;
+                        padding-right: Tokens.spacing-medium + (row.kind == MenuItemKind.submenu ? Tokens.spacing-small + Tokens.mark-size : 0px);
+
+                        Text {
+                            text: row.label;
+                            font-size: Tokens.font-size-normal;
+                        }
+                    }
 
                     changed is-open-submenu => {
                         if (self.is-open-submenu) {
-                            root.open-submenu-y = max(0px, self.y + flick.content-y);
+                            // The first entry is on a line with this one
+                            root.open-submenu-y = max(0px, self.y + flick.content-y - Tokens.spacing-small);
                         }
                     }
 

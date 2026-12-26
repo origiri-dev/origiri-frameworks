@@ -71,6 +71,9 @@ component MenuColumn inherits MenuPanel {
     in property <length> column-max-height: 420px;
     // What the entries need, for sizing the popover.
     out property <length> content-width: entries.preferred-width;
+    // Where the column of the open submenu hangs so that its first entry is on
+    // a line with the one it belongs to.
+    out property <length> child-y;
     // (entry index, whether it opens a submenu): the pointer is over an entry.
     callback hovered(int, bool);
     // (entry index): a leaf entry was clicked.
@@ -118,6 +121,19 @@ component MenuColumn inherits MenuPanel {
                 visible: row.mine;
                 height: !row.mine ? 0px : (row.separator ? 9px : 26px);
                 preferred-width: (!row.mine || row.separator) ? 0px : entry-content.preferred-width;
+
+                // Its place while its submenu is open (one value, so one handler
+                // watches it; it moves when the column scrolls).
+                property <length> place: row.mine && root.open-child == j ? self.y + flick.content-y : -1px;
+
+                function report() {
+                    if (row.mine && root.open-child == j) {
+                        root.child-y = self.place - Tokens.spacing-small;
+                    }
+                }
+
+                init => { self.report(); }
+                changed place => { self.report(); }
 
                 // Keep the keyboard cursor in view (`entries` padding included).
                 changed cursor-here => {
@@ -384,6 +400,8 @@ export component MenuBar inherits Rectangle {
     // Absolute x (window coordinates) the popover must not extend past;
     // it is pulled back to the left when it would.
     in property <length> container-right: 100000px;
+    // Absolute y a submenu must not extend past; it is moved up when it would.
+    in property <length> container-bottom: 100000px;
     // (menu id, entry id). A toggle or a radio entry leaves its menu open; any
     // other entry closes it first.
     callback triggered(string, string);
@@ -934,6 +952,16 @@ export component MenuBar inherits Rectangle {
         property <length> level1-x: popover.level0-x + popover.col0-w - popover.overlap;
         property <length> level2-x: popover.level1-x + popover.col1-w - popover.overlap;
         property <length> level3-x: popover.level2-x + popover.col2-w - popover.overlap;
+        // y of level 1 / level 2 / level 3: beside the entry they belong to.
+        property <length> room: root.container-bottom - root.absolute-position.y - root.height - 2px;
+        property <length> level1-y: popover.kept(col0.child-y, col1.height);
+        property <length> level2-y: popover.kept(popover.level1-y + col1.child-y, col2.height);
+        property <length> level3-y: popover.kept(popover.level2-y + col2.child-y, col3.height);
+
+        // As close to `y` as a column of this height stays within the container.
+        pure function kept(y: length, height: length) -> length {
+            max(0px, min(y, popover.room - height))
+        }
 
         // Pulled back left to stay within `container-right`, but never
         // past the window's left edge.
@@ -990,7 +1018,7 @@ export component MenuBar inherits Rectangle {
 
         col1 := MenuColumn {
             x: popover.level1-x;
-            y: 0px;
+            y: popover.level1-y;
             width: popover.col1-w;
             visible: root.shown-menu >= 0 && MenuState.sub0 >= 0;
             items: root.shown-items;
@@ -1007,7 +1035,7 @@ export component MenuBar inherits Rectangle {
 
         col2 := MenuColumn {
             x: popover.level2-x;
-            y: 0px;
+            y: popover.level2-y;
             width: popover.col2-w;
             visible: root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0;
             items: root.shown-items;
@@ -1024,7 +1052,7 @@ export component MenuBar inherits Rectangle {
 
         col3 := MenuColumn {
             x: popover.level3-x;
-            y: 0px;
+            y: popover.level3-y;
             width: popover.col3-w;
             visible: !popover.ov && root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0 && MenuState.sub2 >= 0;
             items: root.shown-items;

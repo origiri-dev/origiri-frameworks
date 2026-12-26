@@ -27,6 +27,8 @@ export component ToggleGroup inherits NavigableFrame {
     in property <[ToggleItem]> items: [];
     in-out property <string> selected-id;
     in property <bool> icon-only: false;
+    // Without it, the segments are on the bare ground (`ToolPicker`).
+    in property <bool> framed: true;
     // Its height as a row; a column is as wide where it has icons only.
     in property <length> size: Tokens.control-height;
     in property <length> icon-size: root.icon-only ? 16px : 14px;
@@ -38,7 +40,7 @@ export component ToggleGroup inherits NavigableFrame {
 
     count: root.items.length;
     current: root.selected-index;
-    columns: root.lines > 1 ? root.per-line : 0;
+    columns: root.line-count > 1 ? root.per-line : 0;
     moved(index) => { root.select(root.items[index].id); }
 
     function select(id: string) {
@@ -49,9 +51,11 @@ export component ToggleGroup inherits NavigableFrame {
     // Leaves each segment the minimum target of the control's height.
     property <length> pad: root.size > Tokens.target-min ? Tokens.spacing-small / 2 : 0px;
     property <length> segment: root.size - root.pad * 2;
-    property <length> across: root.size + (root.lines - 1) * root.segment;
+    // At least one line, and none that stays empty.
+    property <int> line-count: max(1, min(root.lines, root.items.length));
+    property <length> across: root.size + (root.line-count - 1) * root.segment;
     // How many segments are side by side.
-    property <int> per-line: root.vertical ? root.lines : ceil(root.items.length / root.lines);
+    property <int> per-line: root.vertical ? root.line-count : max(1, ceil(root.items.length / root.line-count));
     property <bool> vertical: root.orientation == Orientation.vertical;
     height: root.vertical ? segments.preferred-height : root.across;
     // As wide as its segments; a narrower group elides the labels. A column
@@ -60,9 +64,9 @@ export component ToggleGroup inherits NavigableFrame {
     preferred-width: root.vertical && root.icon-only ? root.across : segments.preferred-width;
     min-width: 0px;
     max-width: self.preferred-width;
-    background: Tokens.on(root.ground).value;
+    background: root.framed ? Tokens.on(root.ground).value : transparent;
     border-radius: Tokens.corner-radius-large;
-    border-width: Tokens.border-width;
+    border-width: root.framed ? Tokens.border-width : 0px;
     border-color: Tokens.on(root.ground).border;
 
     // Which segment is chosen and where: it reports itself (segments differ in

@@ -442,9 +442,11 @@ export component PaneHeader inherits Rectangle {
     in property <PaneStatus> status;
     in property <[MenuEntry]> picker-items: [];
     in property <bool> has-windows;
-    // The top left corner of the panes, and their right edge, in the window.
+    // The top left corner of the panes, and their right and bottom edges, in
+    // the window.
     in property <Point> origin;
     in property <length> container-right;
+    in property <length> container-bottom;
     // What the view's own options take at the right end (`PaneOptions`).
     in property <length> options-width;
 
@@ -576,6 +578,7 @@ export component PaneHeader inherits Rectangle {
                     height: Tokens.target-min;
                     owner: "pane-" + root.cell.id;
                     container-right: root.container-right;
+                    container-bottom: root.container-bottom;
                     menus: root.header-menus(root.cell.menus);
                     closed => { root.menu-closed(); }
                     triggered(menu-id, item-id) => {

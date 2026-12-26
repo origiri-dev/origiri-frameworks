@@ -9,9 +9,10 @@ import { Bar } from "bar.slint";
 // `ActionIconButton` of that size) with a little air above and below. The controls
 // fill the row, so they need no centering.
 //
-// `ground` is what it sits on: an in-window layer, or the window's own
-// ground (a title bar, through which a system backdrop shows). The only line
-// it draws is the one under it.
+// `ground` is what it sits on: an in-window layer, with a line under it that
+// ends it, or the window's own ground (a title bar, through which a system
+// backdrop shows; panes that have frames below it). That goes on around it, as
+// around a `StatusBar`, so there is no line.
 //
 // A popover that hangs below it (a `MenuBar`'s) needs the bar's `z` above
 // what follows it, and no clipping parent.
@@ -32,7 +33,7 @@ export component HeaderBar inherits Rectangle {
         @children
     }
 
-    Separator {
+    if root.ground != Ground.background: Separator {
         ground: root.ground;
         y: parent.height - self.height;
     }

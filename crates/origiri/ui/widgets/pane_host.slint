@@ -289,6 +289,7 @@ export component PaneHost inherits Rectangle {
             options-width: root.options-width(cell.view-type);
             origin: root.absolute-position;
             container-right: root.absolute-position.x + root.width;
+            container-bottom: root.absolute-position.y + root.height;
             event(e) => { root.event(e); }
             header-menu-action(view, action, pane) => { root.header-menu-action(view, action, pane); }
             menu-closed => { root.menu-closed(); }
@@ -344,6 +345,7 @@ export component PaneHost inherits Rectangle {
             owner: "tabs-" + cell.id;
             ground: Ground.background;
             container-right: root.absolute-position.x + root.width;
+            container-bottom: root.absolute-position.y + root.height;
             menus: [
                 {
                     id: "add-tab",
@@ -664,6 +666,7 @@ export component PaneOverlay inherits Rectangle {
             options-width: root.options-width(cell.view-type);
             origin: root.absolute-position;
             container-right: root.absolute-position.x + root.width;
+            container-bottom: root.absolute-position.y + root.height;
             event(e) => { root.event(e); }
             header-menu-action(view, action, pane) => { root.header-menu-action(view, action, pane); }
             menu-closed => { root.menu-closed(); }

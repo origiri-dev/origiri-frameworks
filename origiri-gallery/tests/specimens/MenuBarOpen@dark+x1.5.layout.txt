@@ -57,29 +57,29 @@ MenuColumn::entry-touch TouchArea (20, 107) 152x26
 MenuColumn::entry-content HorizontalLayout (20, 107) 152x26 layout=HorizontalLayout
 Text#5 Text (28, 107) 136x26 role=Text label="Quit"
 #20  (16, 42) 0x0
-MenuBar::col1 MenuColumn (172, 42) 160x60 role=List
-TouchArea#3 TouchArea (172, 42) 160x60
-#21  (172, 42) 0x0
-MenuColumn::flick Flickable (172, 42) 160x60
-#22  (172, 42) 160x60
-MenuColumn::entries VerticalLayout (172, 42) 160x60 layout=VerticalLayout
-#23  (176, 46) 0x0
-#24  (176, 46) 0x0
-#25  (176, 46) 0x0
-MenuColumn::row Rectangle (176, 46) 152x26
-MenuRow#4 MenuRow (176, 46) 152x26 role=ListItem label="notes.md"
-MenuColumn::entry-touch TouchArea (176, 46) 152x26
-#26  (176, 46) 0x0
-MenuColumn::entry-content HorizontalLayout (176, 46) 152x26 layout=HorizontalLayout
-Text#6 Text (184, 46) 136x26 role=Text label="notes.md"
-#27  (176, 72) 0x0
+MenuBar::col1 MenuColumn (172, 68) 160x60 role=List
+TouchArea#3 TouchArea (172, 68) 160x60
+#21  (172, 68) 0x0
+MenuColumn::flick Flickable (172, 68) 160x60
+#22  (172, 68) 160x60
+MenuColumn::entries VerticalLayout (172, 68) 160x60 layout=VerticalLayout
+#23  (176, 72) 0x0
+#24  (176, 72) 0x0
+#25  (176, 72) 0x0
 MenuColumn::row Rectangle (176, 72) 152x26
-MenuRow#5 MenuRow (176, 72) 152x26 role=ListItem label="todo.md"
+MenuRow#4 MenuRow (176, 72) 152x26 role=ListItem label="notes.md"
 MenuColumn::entry-touch TouchArea (176, 72) 152x26
-#28  (176, 72) 0x0
+#26  (176, 72) 0x0
 MenuColumn::entry-content HorizontalLayout (176, 72) 152x26 layout=HorizontalLayout
-Text#7 Text (184, 72) 136x26 role=Text label="todo.md"
-#29  (176, 98) 0x0
-#30  (176, 98) 0x0
+Text#6 Text (184, 72) 136x26 role=Text label="notes.md"
+#27  (176, 98) 0x0
+MenuColumn::row Rectangle (176, 98) 152x26
+MenuRow#5 MenuRow (176, 98) 152x26 role=ListItem label="todo.md"
+MenuColumn::entry-touch TouchArea (176, 98) 152x26
+#28  (176, 98) 0x0
+MenuColumn::entry-content HorizontalLayout (176, 98) 152x26 layout=HorizontalLayout
+Text#7 Text (184, 98) 136x26 role=Text label="todo.md"
+#29  (176, 124) 0x0
+#30  (176, 124) 0x0
 #31  (16, 42) 0x0
 #32  (16, 42) 0x0

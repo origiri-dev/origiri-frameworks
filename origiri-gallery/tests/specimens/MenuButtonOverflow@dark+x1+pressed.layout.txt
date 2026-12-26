@@ -7,24 +7,28 @@ PopupMenu::flick Flickable (16, 44) 180x101
 #2  (16, 44) 180x101
 PopupMenu::layout VerticalLayout (16, 44) 180x101 layout=VerticalLayout
 PopupMenu::row-rect Rectangle (20, 48) 172x28
+#3  (20, 48) 0x0
 PopupMenu::face MenuRow (20, 48) 172x28 role=ListItem label="New file"
 HorizontalLayout#2 HorizontalLayout (20, 48) 172x28 layout=HorizontalLayout
 Text#1 Text (28, 48) 156x28 role=Text label="New file"
 PopupMenu::row-touch TouchArea (20, 48) 172x28
 PopupMenu::row-rect Rectangle (20, 76) 172x28
+#4  (20, 76) 0x0
 PopupMenu::face MenuRow (20, 76) 172x28 role=ListItem label="Open..."
 HorizontalLayout#3 HorizontalLayout (20, 76) 172x28 layout=HorizontalLayout
 Text#2 Text (28, 76) 156x28 role=Text label="Open..."
 PopupMenu::row-touch TouchArea (20, 76) 172x28
 PopupMenu::row-rect Rectangle (20, 104) 172x9
+#5  (20, 104) 0x0
 Separator#1 Separator (20, 108) 172x1
 PopupMenu::row-rect Rectangle (20, 113) 172x28
+#6  (20, 113) 0x0
 PopupMenu::face MenuRow (20, 113) 172x28 role=ListItem label="Quit"
 HorizontalLayout#4 HorizontalLayout (20, 113) 172x28 layout=HorizontalLayout
 Text#3 Text (28, 113) 156x28 role=Text label="Quit"
 PopupMenu::row-touch TouchArea (20, 113) 172x28
 PopupMenu::menu-fs FocusScope (16, 44) 180x101 focused
-#3  (16, 44) 0x0
+#7  (16, 44) 0x0
 MenuButton#1 MenuButton (16, 16) 28x28 role=Button label="More actions"
 ActionIconButton#1 ActionIconButton (16, 16) 28x28 label="More actions"
 ActionIconButton::frame PressableWash (16, 16) 28x28
@@ -38,7 +42,7 @@ ToolTip#1 ToolTip (30, 38) 95x26
 ToolTip::frame Overlay (30, 38) 95x26
 VerticalLayout#3 VerticalLayout (30, 38) 95x26 layout=VerticalLayout
 ToolTip::label Text (38, 42) 79x18 role=Text label="More actions"
-#4  (16, 16) 28x28
-#5  (16, 16) 0x0
+#8  (16, 16) 28x28
+#9  (16, 16) 0x0
 MenuButton::menu PopupMenu (16, 44) 180x101
 Tooltip#1 Tooltip (30, 38) 95x26
