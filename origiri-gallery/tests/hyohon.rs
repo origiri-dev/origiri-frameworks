@@ -257,7 +257,7 @@ fn menu_keys() -> Vec<Only<Keys>> {
     vec![
         // The open menu has focus; walking past the cap scrolls the cursor
         // into view.
-        Only::specimens(["ThemedMenuLong"], Keys::new("keys-scroll", [DownArrow; 8])),
+        Only::specimens(["PopupMenuLong"], Keys::new("keys-scroll", [DownArrow; 8])),
         // Down opens the focused menu on its first entry, Down moves on,
         // Right opens the submenu on its first entry.
         Only::specimens(
@@ -393,7 +393,7 @@ fn symmetric_padding() -> observe::SymmetricPadding {
     observe::SymmetricPadding::default()
         .vertical("MenuColumn", ["MenuColumn::row"])
         .vertical("OverflowColumn", ["OverflowColumn::row"])
-        .vertical("ThemedMenu::flick", ["ThemedMenu::row-rect"])
+        .vertical("PopupMenu::flick", ["PopupMenu::row-rect"])
         .vertical("HeaderMenuBar::titles", ["HeaderMenuBar::entry"])
         .vertical("VerticalTabBar", ["VerticalTabBar::tab-touch"])
         .vertical("ToggleGroup", ["ToggleGroup::item-btn"])

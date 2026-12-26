@@ -385,8 +385,8 @@ export component MenuBar inherits Rectangle {
     // Absolute x (window coordinates) the popover must not extend past;
     // it is pulled back to the left when it would.
     in property <length> container-right: 100000px;
-    // (menu id, entry id). A toggle leaves its menu open; any other entry
-    // closes it first.
+    // (menu id, entry id). A toggle or a radio entry leaves its menu open; any
+    // other entry closes it first.
     callback triggered(string, string);
     // The menu that was open is gone, by a choice or without one: where the
     // app gives the keyboard back to its own content.

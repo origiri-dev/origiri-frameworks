@@ -3,12 +3,12 @@ Bar#1 Bar (16, 16) 448x28
 BarStart#1 BarStart (16, 16) 448x28
 HorizontalLayout#1 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
 VerticalLayout#2 VerticalLayout (20, 16) 28x28 layout=VerticalLayout
-ThemedMenu::col0 Overlay (20, 44) 180x8 role=List
+PopupMenu::col0 Overlay (20, 44) 180x8 role=List
 #1  (20, 44) 0x0
-ThemedMenu::flick Flickable (20, 44) 180x8
+PopupMenu::flick Flickable (20, 44) 180x8
 #2  (20, 44) 180x8
-ThemedMenu::layout VerticalLayout (20, 44) 180x8 layout=VerticalLayout
-ThemedMenu::menu-fs FocusScope (20, 44) 180x8 focused
+PopupMenu::layout VerticalLayout (20, 44) 180x8 layout=VerticalLayout
+PopupMenu::menu-fs FocusScope (20, 44) 180x8 focused
 #3  (20, 44) 0x0
 MenuButton#1 MenuButton (20, 16) 28x28 role=Button label="Menu"
 ActionIconButton#1 ActionIconButton (20, 16) 28x28 label="Menu"
@@ -33,5 +33,5 @@ Icon#3 Icon (86, 22) 16x16 role=Image
 BarCenter#1 BarCenter (16, 16) 448x28
 HorizontalLayout#2 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
 Text#1 Text (196.5, 16) 87x28 role=Text label="Centered Title"
-MenuButton::menu ThemedMenu (20, 44) 180x8
+MenuButton::menu PopupMenu (20, 44) 180x8
 Tooltip#1 Tooltip (34, 34) 50x26

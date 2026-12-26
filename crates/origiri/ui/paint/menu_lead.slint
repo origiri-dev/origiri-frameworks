@@ -26,10 +26,12 @@ export global MenuLook {
         kind == MenuItemKind.radio && checked && has-icon
     }
 
-    // Whether choosing an entry closes its menu: a check box stays open, for
-    // several are often set in a row.
+    // Whether choosing an entry closes its menu. What sets something (a toggle,
+    // a radio entry) leaves it open: several are often set in a row, and a
+    // choice is seen before it is settled on. A menu that is itself one choice
+    // (`MenuBarMenu.choice`) has entries of kind `action`, and closes.
     public pure function closes(kind: MenuItemKind) -> bool {
-        kind != MenuItemKind.toggle
+        kind != MenuItemKind.toggle && kind != MenuItemKind.radio
     }
 
     // The color of a row's icon and label.

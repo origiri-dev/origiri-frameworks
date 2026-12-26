@@ -10,21 +10,12 @@ import {
 } from "@origiri/paint/menu_lead.slint";
 import { Separator } from "@origiri/paint/separator.slint";
 
-// Theme-styled context menu -- ported from origiri/qml/widgets/menus/
-// ThemedMenu.qml + ThemedSubMenu.qml (merged into this one component,
-// see below).
+// A menu that opens where it is asked to: below a button, beside an icon, at
+// the pointer. (The menus of a bar are a `MenuBar`'s.)
 //
-// QML's `ThemedSubMenu` recurses into itself for arbitrary-depth
-// submenu nesting, via a same-type `Loader { source: "ThemedSubMenu.qml"
-// }` trick specifically to dodge QML's "recursive type instantiation"
-// compile error. Slint has no equivalent escape hatch -- no recursive
-// or self-referencing components at all (the same fundamental gap
-// `origiri_slint::layout`'s own header comment already documents for
-// the pane tree itself). This is a **bounded 2-level menu** instead:
-// top-level entries (`MenuItemKind`), where a
-// `submenu` entry carries a flat `[SubmenuEntry]` that cannot itself
-// nest further. Any origiri QML menu needing 3+ levels of nesting has
-// no Slint equivalent here.
+// It has two levels: an entry (`MenuItemKind`) of kind `submenu` carries a
+// flat `[SubmenuEntry]`, which cannot nest further, for Slint has no
+// recursive components.
 //
 // `has-icon` on both structs is a separate explicit flag rather than
 // inferring "no icon" from some sentinel `image` value (Slint's
@@ -52,13 +43,14 @@ export struct MenuItemEntry {
     submenu: [SubmenuEntry],
 }
 
-export component ThemedMenu inherits PopupWindow {
+export component PopupMenu inherits PopupWindow {
     in property <[MenuItemEntry]> items: [];
     // Taller menus scroll (like MenuBar columns) instead of leaving the
     // window.
     in property <length> column-max-height: 420px;
     // Fired with the top-level item's own index for a row that
-    // is no submenu. A toggle leaves the menu open.
+    // is no submenu. A toggle or a radio entry leaves the menu open
+    // (`MenuLook.closes`), so its `items` follow what it sets.
     callback triggered(int);
     // Fired with (top-level submenu index, sub-item index) for a row
     // inside that submenu's own flat list.

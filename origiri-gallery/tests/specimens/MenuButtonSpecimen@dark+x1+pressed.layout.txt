@@ -1,28 +1,28 @@
 VerticalLayout#1 VerticalLayout (0, 0) 220x180 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 188x28 layout=HorizontalLayout
-ThemedMenu::col0 Overlay (16, 44) 180x101 role=List
+PopupMenu::col0 Overlay (16, 44) 180x101 role=List
 #1  (16, 44) 0x0
-ThemedMenu::flick Flickable (16, 44) 180x101
+PopupMenu::flick Flickable (16, 44) 180x101
 #2  (16, 44) 180x101
-ThemedMenu::layout VerticalLayout (16, 44) 180x101 layout=VerticalLayout
-ThemedMenu::row-rect Rectangle (20, 48) 172x28
-ThemedMenu::face MenuRow (20, 48) 172x28 role=ListItem label="New file"
+PopupMenu::layout VerticalLayout (16, 44) 180x101 layout=VerticalLayout
+PopupMenu::row-rect Rectangle (20, 48) 172x28
+PopupMenu::face MenuRow (20, 48) 172x28 role=ListItem label="New file"
 HorizontalLayout#2 HorizontalLayout (20, 48) 172x28 layout=HorizontalLayout
 Text#1 Text (28, 48) 156x28 role=Text label="New file"
-ThemedMenu::row-touch TouchArea (20, 48) 172x28
-ThemedMenu::row-rect Rectangle (20, 76) 172x28
-ThemedMenu::face MenuRow (20, 76) 172x28 role=ListItem label="Open..."
+PopupMenu::row-touch TouchArea (20, 48) 172x28
+PopupMenu::row-rect Rectangle (20, 76) 172x28
+PopupMenu::face MenuRow (20, 76) 172x28 role=ListItem label="Open..."
 HorizontalLayout#3 HorizontalLayout (20, 76) 172x28 layout=HorizontalLayout
 Text#2 Text (28, 76) 156x28 role=Text label="Open..."
-ThemedMenu::row-touch TouchArea (20, 76) 172x28
-ThemedMenu::row-rect Rectangle (20, 104) 172x9
+PopupMenu::row-touch TouchArea (20, 76) 172x28
+PopupMenu::row-rect Rectangle (20, 104) 172x9
 Separator#1 Separator (20, 108) 172x1
-ThemedMenu::row-rect Rectangle (20, 113) 172x28
-ThemedMenu::face MenuRow (20, 113) 172x28 role=ListItem label="Quit"
+PopupMenu::row-rect Rectangle (20, 113) 172x28
+PopupMenu::face MenuRow (20, 113) 172x28 role=ListItem label="Quit"
 HorizontalLayout#4 HorizontalLayout (20, 113) 172x28 layout=HorizontalLayout
 Text#3 Text (28, 113) 156x28 role=Text label="Quit"
-ThemedMenu::row-touch TouchArea (20, 113) 172x28
-ThemedMenu::menu-fs FocusScope (16, 44) 180x101 focused
+PopupMenu::row-touch TouchArea (20, 113) 172x28
+PopupMenu::menu-fs FocusScope (16, 44) 180x101 focused
 #3  (16, 44) 0x0
 MenuButton#1 MenuButton (16, 16) 28x28 role=Button label="Menu"
 ActionIconButton#1 ActionIconButton (16, 16) 28x28 label="Menu"
@@ -39,5 +39,5 @@ VerticalLayout#3 VerticalLayout (30, 38) 50x26 layout=VerticalLayout
 ToolTip::label Text (38, 42) 34x18 role=Text label="Menu"
 #4  (16, 16) 28x28
 #5  (16, 16) 0x0
-MenuButton::menu ThemedMenu (16, 44) 180x101
+MenuButton::menu PopupMenu (16, 44) 180x101
 Tooltip#1 Tooltip (30, 38) 50x26

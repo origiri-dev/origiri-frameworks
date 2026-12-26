@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use origiri_hyohon::{Condition, Findings, Frame, Hyohon, Observation, Stage};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 
-/// The fixture's log per frame.
+/// The fixture's log per frame, then the radio marks that show.
 #[derive(Clone, Default)]
 struct Record(Arc<Mutex<BTreeMap<String, String>>>);
 
@@ -29,7 +29,14 @@ impl Observation for Record {
             .unwrap_or_default()
             .trim()
             .to_string();
-        self.0.lock().unwrap().insert(frame.key.clone(), log);
+        // The rows of an open menu whose radio mark is on, by their middle.
+        let marks = frame
+            .elements
+            .iter()
+            .filter(|e| e.in_popup && (e.width, e.height) == (8.0, 8.0));
+        let marks: Vec<_> = marks.map(|e| format!("mark-{}", e.y + 4.0)).collect();
+        let seen = [vec![log], marks].concat().join(" ");
+        self.0.lock().unwrap().insert(frame.key.clone(), seen);
     }
 }
 
@@ -159,7 +166,8 @@ const CASES: &[Case] = &[
         "menu-keys",
         &[(214.0, 264.0)],
         &["Down", " ", " ", "Down", " ", " "],
-        "grid-on grid-off run",
+        // The last key opens it again.
+        "grid-on grid-off run mark-352",
     ),
     (
         "bar",
@@ -177,6 +185,43 @@ const CASES: &[Case] = &[
         &[(215.0, 464.0)],
         &["Down", " ", " ", "Down", " "],
         "grid-on grid-off closed run",
+    ),
+    // So does a choice of several...
+    (
+        "menu-radio",
+        &[
+            (214.0, 264.0),
+            (260.0, 384.0),
+            (260.0, 356.0),
+            (260.0, 328.0),
+        ],
+        &[],
+        "board list run",
+    ),
+    (
+        "bar-radio",
+        &[
+            (215.0, 464.0),
+            (260.0, 577.0),
+            (260.0, 551.0),
+            (260.0, 523.0),
+        ],
+        &[],
+        "board list closed run",
+    ),
+    // The marks of a toolbar's menu follow what is chosen in it.
+    (
+        "toolbar-menu",
+        &[(16.0, 554.0), (90.0, 374.0), (90.0, 439.0)],
+        &[],
+        "size-2-lines-0 size-0-lines-2 mark-374 mark-439",
+    ),
+    // ...but not a menu that is itself the choice.
+    (
+        "bar-choice",
+        &[(325.0, 464.0), (350.0, 523.0)],
+        &[],
+        "closed erase",
     ),
     (
         "bar-away",

@@ -3,6 +3,7 @@
 
 import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
+import { PaneMenu, PaneMenuKind } from "@origiri/widgets/pane_parts.slint";
 import {
     ActionIconButton,
     AdaptiveActionGroup,
@@ -25,6 +26,8 @@ export component Controls inherits Window {
     // The owner of the toggle: it accepts being turned on, not off.
     property <bool> locked: false;
     property <bool> grid: false;
+    property <string> layout: "list";
+    property <string> mode: "draw";
 
     width: 400px;
     height: 600px;
@@ -128,7 +131,7 @@ export component Controls inherits Window {
         }
     }
 
-    // Menus with check boxes and an action.
+    // Menus with a check box, an action and a choice of two.
     MenuButton {
         x: 200px;
         y: 250px;
@@ -137,10 +140,16 @@ export component Controls inherits Window {
         items: [
             { kind: MenuItemKind.toggle, label: "Grid", enabled: true, checked: root.grid },
             { kind: MenuItemKind.action, label: "Run", enabled: true },
+            { kind: MenuItemKind.radio, label: "List", enabled: true, checked: root.layout == "list" },
+            { kind: MenuItemKind.radio, label: "Board", enabled: true, checked: root.layout == "board" },
         ];
         triggered(i) => {
             if (i == 0) {
                 root.grid = !root.grid;
+            } else if (i > 1) {
+                root.layout = i == 2 ? "list" : "board";
+                root.log += " " + root.layout;
+                return;
             }
             root.log += i == 1 ? " run" : root.grid ? " grid-on" : " grid-off";
         }
@@ -159,16 +168,74 @@ export component Controls inherits Window {
                 items: [
                     { kind: MenuItemKind.toggle, id: "grid", label: "Grid", enabled: true, checked: root.grid },
                     { kind: MenuItemKind.action, id: "run", label: "Run", enabled: true },
+                    {
+                        kind: MenuItemKind.radio,
+                        id: "list",
+                        label: "List",
+                        enabled: true,
+                        checked: root.layout == "list"
+                    },
+                    {
+                        kind: MenuItemKind.radio,
+                        id: "board",
+                        label: "Board",
+                        enabled: true,
+                        checked: root.layout == "board"
+                    },
                 ],
             }
         ];
         triggered(_menu, id) => {
             if (id == "grid") {
                 root.grid = !root.grid;
+            } else if (id != "run") {
+                root.layout = id;
+                root.log += " " + id;
+                return;
             }
             root.log += id == "run" ? " run" : root.grid ? " grid-on" : " grid-off";
         }
         closed => { root.log += " closed"; }
+    }
+
+    // A menu that is one choice.
+    MenuBar {
+        x: 310px;
+        y: 450px;
+        width: 80px;
+        height: 28px;
+        owner: "mode";
+        menus: [
+            {
+                id: "mode",
+                label: "Mode",
+                choice: root.mode,
+                items: [
+                    { id: "draw", label: "Draw", enabled: true },
+                    { id: "erase", label: "Erase", enabled: true },
+                ],
+            }
+        ];
+        triggered(_menu, id) => {
+            root.mode = id;
+            root.log += " " + id;
+        }
+        closed => { root.log += " closed"; }
+    }
+
+    // The menu of a toolbar, which keeps what it was opened on.
+    ActionIconButton {
+        x: 0px;
+        y: 540px;
+        icon: TablerIcons.tools;
+        text: "Toolbar";
+        clicked => {
+            toolbar-menu.open({ kind: PaneMenuKind.toolbar, size: 1, lines: 1, max-lines: 2 }, 40px, 300px);
+        }
+    }
+
+    toolbar-menu := PaneMenu {
+        event(e) => { root.log += " size-" + e.size + "-lines-" + e.lines; }
     }
 
     Rectangle {

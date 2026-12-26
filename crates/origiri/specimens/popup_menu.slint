@@ -1,13 +1,13 @@
-// Specimens for ThemedMenu (run by origiri-hyohon).
+// Specimens for PopupMenu (run by origiri-hyohon).
 
 import { Tokens } from "@origiri/tokens.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
-import { ThemedMenu, MenuItemEntry } from "@origiri/widgets/themed_menu.slint";
+import { PopupMenu, MenuItemEntry } from "@origiri/widgets/popup_menu.slint";
 
 import { MenuItemKind } from "@origiri/paint/menu_lead.slint";
 
 export { Tokens }
-export component ThemedMenuSpecimen inherits Window {
+export component PopupMenuSpecimen inherits Window {
     in property <[MenuItemEntry]> items: [
         { label: "Cut", icon: TablerIcons.cut, has-icon: true, enabled: true },
         { kind: MenuItemKind.toggle, label: "Snap", enabled: true, checked: true },
@@ -36,7 +36,7 @@ export component ThemedMenuSpecimen inherits Window {
         Rectangle {
             height: 220px;
 
-            menu := ThemedMenu {
+            menu := PopupMenu {
                 x: 0px;
                 y: 0px;
                 items: root.items;
@@ -50,7 +50,7 @@ export component ThemedMenuSpecimen inherits Window {
 
 // More items than the cap: the menu scrolls, and the keyboard cursor
 // stays in view.
-export component ThemedMenuLong inherits Window {
+export component PopupMenuLong inherits Window {
     in property <[MenuItemEntry]> items: [
         { label: "One", enabled: true },
         { label: "Two", enabled: true },
@@ -75,7 +75,7 @@ export component ThemedMenuLong inherits Window {
         Rectangle {
             height: 120px;
 
-            menu := ThemedMenu {
+            menu := PopupMenu {
                 x: 0px;
                 y: 0px;
                 items: root.items;

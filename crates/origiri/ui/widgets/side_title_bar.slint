@@ -3,7 +3,7 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { Overlay } from "@origiri/paint/overlay.slint";
 import { Icon } from "@origiri-icons/icons.slint";
-import { ThemedMenu, MenuItemEntry } from "themed_menu.slint";
+import { PopupMenu, MenuItemEntry } from "popup_menu.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 
@@ -17,7 +17,7 @@ export struct SideMenuEntry {
 // Vertical, icon-only bar meant to replace a horizontal menu bar. Hovering
 // anywhere over the bar reveals every icon's name at once, so the whole bar
 // can be scanned without hovering each icon in turn. Clicking an icon opens
-// that entry's items in a ThemedMenu to the right of the icon.
+// that entry's items in a PopupMenu to the right of the icon.
 //
 // A single TouchArea covers the bar and maps the pointer to an entry by
 // position, so hover state is bar-wide rather than per button.
@@ -128,7 +128,7 @@ export component SideTitleBar inherits NavigableFrame {
         }
     }
 
-    menu := ThemedMenu {
+    menu := PopupMenu {
         x: root.width;
         y: root.pad + max(0, root.open-index) * root.step;
         items: root.open-index >= 0 ? root.menus[root.open-index].items : [];

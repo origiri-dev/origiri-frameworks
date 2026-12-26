@@ -7,7 +7,7 @@ import { Overlay } from "@origiri/paint/overlay.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { Bar, BarStart, BarEnd } from "bar.slint";
 import { MenuBar, MenuBarMenu, MenuEntry } from "menu_bar.slint";
-import { ThemedMenu, MenuItemEntry, SubmenuEntry } from "themed_menu.slint";
+import { PopupMenu, MenuItemEntry, SubmenuEntry } from "popup_menu.slint";
 import { MenuItemKind } from "@origiri/paint/menu_lead.slint";
 import { Separator } from "@origiri/paint/separator.slint";
 import { ActionIconButton } from "action_icon_button.slint";
@@ -318,6 +318,8 @@ export component PaneMenu inherits Rectangle {
         entry("Close Drawer", TablerIcons.x, true),
     ];
 
+    // The menu stays open when a size or a number of lines is chosen, so its
+    // target, taken when it opened, follows.
     function run(i: int) {
         let id = root.target.id;
         let group = root.target.group;
@@ -334,8 +336,10 @@ export component PaneMenu inherits Rectangle {
                 });
             }
         } else if (root.target.kind == PaneMenuKind.toolbar && i < 3) {
+            root.target.size = i;
             root.event({ kind: PaneEventKind.set-toolbar-size, id: id, size: i });
         } else if (root.target.kind == PaneMenuKind.toolbar && i < root.items.length - 1) {
+            root.target.lines = i - 3;
             root.event({ kind: PaneEventKind.set-toolbar-lines, id: id, lines: i - 3 });
         } else if (root.target.kind == PaneMenuKind.divider) {
             root.event({
@@ -365,7 +369,7 @@ export component PaneMenu inherits Rectangle {
         popup.show();
     }
 
-    popup := ThemedMenu {
+    popup := PopupMenu {
         x: root.at-x;
         y: root.at-y;
         items: root.items;

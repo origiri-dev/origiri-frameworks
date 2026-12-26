@@ -1,8 +1,8 @@
 import { Tokens } from "@origiri/tokens.slint";
 import { ActionIconButton } from "action_icon_button.slint";
-import { ThemedMenu, MenuItemEntry } from "themed_menu.slint";
+import { PopupMenu, MenuItemEntry } from "popup_menu.slint";
 
-// An icon button that opens a ThemedMenu directly below it: the app menu
+// An icon button that opens a PopupMenu directly below it: the app menu
 // (a "≡" icon), or an item's "⋯" menu of rare and destructive actions (see
 // `Card`'s header convention). It has no icon of its own -- the icon says
 // which kind of menu it is; `text` says it in words (its tooltip and its
@@ -12,7 +12,7 @@ export component MenuButton inherits Rectangle {
     in property <string> text;
     in property <length> icon-size: 16px;
     in property <[MenuItemEntry]> items: [];
-    // Same signals as ThemedMenu.
+    // Same signals as PopupMenu.
     callback triggered(int);
     callback submenu-triggered(int, int);
 
@@ -39,7 +39,7 @@ export component MenuButton inherits Rectangle {
         clicked => { menu.show(); }
     }
 
-    menu := ThemedMenu {
+    menu := PopupMenu {
         x: 0px;
         y: parent.height;
         items: root.items;

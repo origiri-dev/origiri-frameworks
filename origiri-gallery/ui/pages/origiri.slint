@@ -37,7 +37,7 @@ import {
     StatusBar,
     TableView,
     MenuItemKind,
-    ThemedMenu,
+    PopupMenu,
     ToastHost,
     ToggleGroup,
     ToggleIconButton,
@@ -52,6 +52,7 @@ export component OrigiriPage inherits Rectangle {
 
     property <float> demo-number: 16;
     property <string> view-type: "grid";
+    property <int> menu-choice: 0;
     property <bool> demo-toggle: true;
     property <bool> demo-detail-toggle: false;
 
@@ -770,7 +771,7 @@ export component OrigiriPage inherits Rectangle {
                     VerticalLayout {
                             spacing: Tokens.spacing-small;
                             Text {
-                                text: "ThemedMenu & Dialogs";
+                                text: "PopupMenu & Dialogs";
                                 font-weight: 600;
                                 font-size: Tokens.font-size-small;
                                 color: Tokens.on(Ground.background).text-secondary;
@@ -783,11 +784,11 @@ export component OrigiriPage inherits Rectangle {
                                 VerticalLayout {
                                     alignment: center;
                                     open-menu-btn := ActionButton {
-                                        text: "Open ThemedMenu";
+                                        text: "Open PopupMenu";
                                         clicked => { menu.show(); }
                                     }
 
-                                    menu := ThemedMenu {
+                                    menu := PopupMenu {
                                         x: 0px;
                                         y: open-menu-btn.height;
                                         items: [
@@ -812,13 +813,21 @@ export component OrigiriPage inherits Rectangle {
                                                 label: "Convert to",
                                                 enabled: true,
                                                 submenu: [
-                                                    { kind: MenuItemKind.radio, label: "Board", enabled: true, checked: true },
-                                                    { kind: MenuItemKind.radio, label: "Calendar", enabled: true, checked: false },
+                                                    { kind: MenuItemKind.radio, label: "Board", enabled: true, checked: root.menu-choice == 0 },
+                                                    {
+                                                        kind: MenuItemKind.radio,
+                                                        label: "Calendar",
+                                                        enabled: true,
+                                                        checked: root.menu-choice == 1
+                                                    },
                                                 ]
                                             },
                                         ];
-                                        triggered(i) => { root.status = "ThemedMenu: triggered(" + i + ")"; }
-                                        submenu-triggered(i, j) => { root.status = "ThemedMenu: submenu-triggered(" + i + ", " + j + ")"; }
+                                        triggered(i) => { root.status = "PopupMenu: triggered(" + i + ")"; }
+                                        submenu-triggered(i, j) => {
+                                            root.menu-choice = j;
+                                            root.status = "PopupMenu: submenu-triggered(" + i + ", " + j + ")";
+                                        }
                                     }
                                 }
 
