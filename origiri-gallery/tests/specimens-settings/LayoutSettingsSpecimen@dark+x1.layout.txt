@@ -50,64 +50,58 @@ PressableFace::press Pressable (232, 444) 66x28
 Pressable::touch TouchArea (232, 444) 66x28
 ActionButton::label Text (240, 444) 50x28 role=Text label="Move..."
 #6  (232, 444) 0x0
-ActionButton#1 ActionButton (302, 444) 108x28 role=Button label="Make Drawer"
-ActionButton::frame PressableFace (302, 444) 108x28
-PressableFace::press Pressable (302, 444) 108x28
-Pressable::touch TouchArea (302, 444) 108x28
-ActionButton::label Text (310, 444) 92x28 role=Text label="Make Drawer"
+ActionButton#1 ActionButton (302, 444) 55x28 role=Button label="Close"
+ActionButton::frame PressableFace (302, 444) 55x28
+PressableFace::press Pressable (302, 444) 55x28
+Pressable::touch TouchArea (302, 444) 55x28
+ActionButton::label Text (310, 444) 39x28 role=Text label="Close"
 #7  (302, 444) 0x0
-ActionButton#2 ActionButton (414, 444) 55x28 role=Button label="Close"
-ActionButton::frame PressableFace (414, 444) 55x28
-PressableFace::press Pressable (414, 444) 55x28
-Pressable::touch TouchArea (414, 444) 55x28
-ActionButton::label Text (422, 444) 39x28 role=Text label="Close"
-#8  (414, 444) 0x0
-#9  (16, 16) 0x0
+#8  (16, 16) 0x0
 SettingRow#2 SettingRow (16, 494) 608x36
-#10  (16, 494) 608x36
+#9  (16, 494) 608x36
 SettingRow::content HorizontalLayout (16, 498) 600x28 layout=HorizontalLayout
 VerticalLayout#4 VerticalLayout (16, 498) 200x28 layout=VerticalLayout
 Text#10 Text (16, 498) 200x28 role=Text label="Lock"
 VerticalLayout#5 VerticalLayout (232, 498) 384x28 layout=VerticalLayout
 HorizontalLayout#2 HorizontalLayout (232, 498) 384x28 layout=HorizontalLayout
 AdaptiveToggleGroup#1 AdaptiveToggleGroup (232, 498) 241x28
+#10  (352.5, 512) 0x0
 #11  (352.5, 512) 0x0
 #12  (352.5, 512) 0x0
-#13  (352.5, 512) 0x0
-#14  (232, 498) 0x0
+#13  (232, 498) 0x0
 AdaptiveToggleGroup::toggle ToggleGroup (232, 498) 241x28 role=RadioGroup
 NavigableFrame::nav Navigable (232, 498) 241x28
 ToggleGroup::raised Raised (234, 500) 37x24
 ToggleGroup::segments GridLayout (232, 498) 241x28 layout=GridLayout
 ToggleGroup::item-btn Wash (234, 500) 37x24 role=RadioButton label="Off"
-#15  (234, 500) 37x24
+#14  (234, 500) 37x24
 HorizontalLayout#3 HorizontalLayout (234, 500) 37x24 layout=HorizontalLayout
 Text#11 Text (242, 500) 21x24 role=Text label="Off"
 ToggleGroup::item-touch PressArea (234, 500) 37x24
 ToggleGroup::item-btn Wash (271, 500) 65x24 role=RadioButton label="Layout"
-#16  (271, 500) 65x24
+#15  (271, 500) 65x24
 HorizontalLayout#4 HorizontalLayout (271, 500) 65x24 layout=HorizontalLayout
 Text#12 Text (279, 500) 49x24 role=Text label="Layout"
 ToggleGroup::item-touch PressArea (271, 500) 65x24
 ToggleGroup::item-btn Wash (336, 500) 135x24 role=RadioButton label="Layout and Sizes"
-#17  (336, 500) 135x24
+#16  (336, 500) 135x24
 HorizontalLayout#5 HorizontalLayout (336, 500) 135x24 layout=HorizontalLayout
 Text#13 Text (344, 500) 119x24 role=Text label="Layout and Sizes"
 ToggleGroup::item-touch PressArea (336, 500) 135x24
-#18  (232, 498) 0x0
-#19  (16, 16) 0x0
+#17  (232, 498) 0x0
+#18  (16, 16) 0x0
 SettingRow#3 SettingRow (16, 530) 608x72
-#20  (16, 530) 608x72
+#19  (16, 530) 608x72
 SettingRow::content HorizontalLayout (16, 534) 600x64 layout=HorizontalLayout
 VerticalLayout#6 VerticalLayout (16, 534) 200x64 layout=VerticalLayout
 Text#14 Text (16, 534) 200x28 role=Text label="Default layout"
 Text#15 Text (16, 562) 200x36 role=Text label="Also brings back panes that are in windows of their own."
 VerticalLayout#7 VerticalLayout (232, 534) 384x64 layout=VerticalLayout
 HorizontalLayout#6 HorizontalLayout (232, 534) 384x28 layout=HorizontalLayout
-ActionButton#3 ActionButton (232, 534) 69x28 role=Button label="Restore"
+ActionButton#2 ActionButton (232, 534) 69x28 role=Button label="Restore"
 ActionButton::frame PressableFace (232, 534) 69x28
 PressableFace::press Pressable (232, 534) 69x28
 Pressable::touch TouchArea (232, 534) 69x28
 ActionButton::label Text (240, 534) 53x28 role=Text label="Restore"
-#21  (232, 534) 0x0
+#20  (232, 534) 0x0
 focus order: NavigableFrame::nav -> PressableFace::press

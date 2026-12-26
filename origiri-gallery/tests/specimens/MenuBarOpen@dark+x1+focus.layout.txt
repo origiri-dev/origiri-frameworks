@@ -19,7 +19,7 @@ MenuBar::fs KeyFocusScope (16, 16) 448x24 focused
 #5  (16, 16) 0x0
 FocusRing#1 FocusRing (16, 16) 448x24
 Rectangle#1 Rectangle (14, 14) 452x28
-MenuBar::popover Rectangle (16, 42) 316x95
+MenuBar::popover Rectangle (16, 42) 160x95
 MenuBar::pfs KeyFocusScope (16, 42) 316x95
 #6  (16, 42) 0x0
 #7  (16, 42) 0x0

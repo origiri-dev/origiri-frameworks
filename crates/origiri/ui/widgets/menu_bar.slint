@@ -942,16 +942,27 @@ export component MenuBar inherits Rectangle {
         property <length> col1-w: (root.shown-menu >= 0 && MenuState.sub0 >= 0) ? max(160px, col1.content-width) : 0px;
         property <length> col2-w: (root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0) ? max(160px, col2.content-width) : 0px;
         property <length> col3-w: (!popover.ov && root.shown-menu >= 0 && MenuState.sub0 >= 0 && MenuState.sub1 >= 0 && MenuState.sub2 >= 0) ? max(160px, col3.content-width) : 0px;
-        property <length> total-width: (popover.ov ? popover.first-width : 0px)
-            + (popover.col0-w > 0px ? popover.col0-w - (popover.ov ? popover.overlap : 0px) : 0px)
-            + (popover.col1-w > 0px ? popover.col1-w - popover.overlap : 0px)
-            + (popover.col2-w > 0px ? popover.col2-w - popover.overlap : 0px)
-            + (popover.col3-w > 0px ? popover.col3-w - popover.overlap : 0px);
         // x of entry level 0 / level 1 / level 2 / level 3.
-        property <length> level0-x: popover.ov ? popover.first-width - popover.overlap : 0px;
-        property <length> level1-x: popover.level0-x + popover.col0-w - popover.overlap;
-        property <length> level2-x: popover.level1-x + popover.col1-w - popover.overlap;
-        property <length> level3-x: popover.level2-x + popover.col2-w - popover.overlap;
+        property <length> level0-x: popover.ov ? popover.beside(0px, popover.first-width, popover.col0-w) : 0px;
+        property <length> level1-x: popover.beside(popover.level0-x, popover.col0-w, popover.col1-w);
+        property <length> level2-x: popover.beside(popover.level1-x, popover.col1-w, popover.col2-w);
+        property <length> level3-x: popover.beside(popover.level2-x, popover.col2-w, popover.col3-w);
+        // The edges of the container.
+        property <length> right-edge: root.container-right - root.absolute-position.x - popover.x;
+        property <length> left-edge: -root.absolute-position.x - popover.x;
+
+        // Where the column of a submenu is, `width` wide: at the right of the one it
+        // belongs to, or at its left where there is no room. Where there is none
+        // either, over it on the side with more.
+        pure function beside(x: length, parent-width: length, width: length) -> length {
+            let right = x + parent-width - popover.overlap;
+            let left = x + popover.overlap - width;
+            right + width <= popover.right-edge ? right
+                : left >= popover.left-edge ? left
+                : popover.right-edge - x - parent-width >= x - popover.left-edge ? max(popover.left-edge, popover.right-edge - width)
+                : popover.left-edge
+        }
+
         // y of level 1 / level 2 / level 3: beside the entry they belong to.
         property <length> room: root.container-bottom - root.absolute-position.y - root.height - 2px;
         property <length> level1-y: popover.kept(col0.child-y, col1.height);
@@ -964,19 +975,26 @@ export component MenuBar inherits Rectangle {
         }
 
         // Pulled back left to stay within `container-right`, but never
-        // past the window's left edge.
-        x: max(-root.absolute-position.x, min(root.overflow-open ? root.more-x : root.open-x, root.container-right - root.absolute-position.x - self.total-width));
+        // past the window's left edge. It does not move for a submenu.
+        x: max(-root.absolute-position.x, min(root.overflow-open ? root.more-x : root.open-x, root.container-right - root.absolute-position.x - popover.first-width));
         y: root.height + 2px;
-        width: self.total-width;
+        width: popover.first-width;
         height: popover.ov ? ovcol.height : col0.height;
 
         // Keyboard focus moves into the menu while it is open.
         init => { pfs.focus(); }
 
+        // Over all columns that are open.
         pfs := KeyFocusScope {
-            x: 0px;
+            x: min(0px, popover.level0-x, popover.level1-x, popover.level2-x, popover.level3-x);
             y: 0px;
-            width: popover.total-width;
+            width: max(
+                popover.first-width,
+                popover.level0-x + popover.col0-w,
+                popover.level1-x + popover.col1-w,
+                popover.level2-x + popover.col2-w,
+                popover.level3-x + popover.col3-w,
+            ) - self.x;
             height: parent.height;
             key-pressed(event) => {
                 root.key(event)

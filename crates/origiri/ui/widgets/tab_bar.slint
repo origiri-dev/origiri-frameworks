@@ -50,7 +50,6 @@ export component TabBar inherits NavigableFrame {
         y: parent.height - self.height;
         width: root.current-width;
         height: 2px;
-        border-radius: 1px;
         background: Tokens.accent;
 
         animate x {
@@ -68,6 +67,9 @@ export component TabBar inherits NavigableFrame {
         alignment: root.stretch-tabs ? stretch : start;
 
         for tab[i] in root.tabs: face := Wash {
+            // Square where the line of the current one is.
+            border-bottom-left-radius: 0px;
+            border-bottom-right-radius: 0px;
             ground: root.ground;
             highlighted: i != root.current-index && tab-touch.has-hover;
             // A narrow bar elides the titles: keep each tab's content inside it.

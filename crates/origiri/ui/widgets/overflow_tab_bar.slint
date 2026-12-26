@@ -49,7 +49,6 @@ export component OverflowTabBar inherits NavigableFrame {
         y: parent.height - self.height;
         width: root.current-width;
         height: 2px;
-        border-radius: 1px;
         background: Tokens.accent;
 
         animate x {
@@ -74,6 +73,9 @@ export component OverflowTabBar inherits NavigableFrame {
             alignment: start;
 
             for tab[i] in root.tabs: tab-item := Wash {
+                // Square where the line of the current one is.
+                border-bottom-left-radius: 0px;
+                border-bottom-right-radius: 0px;
                 ground: root.ground;
                 highlighted: i != root.current-index && tab-touch.has-hover;
                 property <bool> fits: !root.overflowing || self.x + self.width <= root.limit;
@@ -133,6 +135,8 @@ export component OverflowTabBar inherits NavigableFrame {
     }
 
     if root.overflowing && root.width >= root.more-width: more-btn := Wash {
+        border-bottom-left-radius: 0px;
+        border-bottom-right-radius: 0px;
         ground: root.ground;
         x: max(0px, min(root.more-x, root.width - root.more-width));
         y: 0px;
@@ -162,7 +166,6 @@ export component OverflowTabBar inherits NavigableFrame {
             y: parent.height - self.height;
             width: parent.width;
             height: 2px;
-            border-radius: 1px;
             background: Tokens.accent;
         }
 

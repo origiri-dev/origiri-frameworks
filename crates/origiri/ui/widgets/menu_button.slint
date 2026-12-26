@@ -12,6 +12,10 @@ export component MenuButton inherits Rectangle {
     in property <string> text;
     in property <length> icon-size: 16px;
     in property <[MenuItemEntry]> items: [];
+    // Absolute x and y (window coordinates) the menu must not extend past, as of a
+    // `MenuBar`.
+    in property <length> container-right: 100000px;
+    in property <length> container-bottom: 100000px;
     // Same signals as PopupMenu.
     callback triggered(int);
     callback submenu-triggered(int, int);
@@ -40,8 +44,14 @@ export component MenuButton inherits Rectangle {
     }
 
     menu := PopupMenu {
-        x: 0px;
-        y: parent.height;
+        at-y: root.height;
+        anchor-height: root.height;
+        room: {
+            left: -root.absolute-position.x,
+            top: -root.absolute-position.y,
+            right: root.container-right - root.absolute-position.x,
+            bottom: root.container-bottom - root.absolute-position.y,
+        };
         items: root.items;
         triggered(i) => { root.triggered(i); }
         submenu-triggered(i, j) => { root.submenu-triggered(i, j); }

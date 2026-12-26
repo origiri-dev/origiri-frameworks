@@ -30,6 +30,10 @@ export struct SideMenuEntry {
 export component SideTitleBar inherits NavigableFrame {
     in property <[SideMenuEntry]> menus: [];
     // Fired with (entry index, item index) for a row that is no submenu.
+    // Absolute x and y (window coordinates) the menu must not extend past, as of a
+    // `MenuBar`.
+    in property <length> container-right: 100000px;
+    in property <length> container-bottom: 100000px;
     callback triggered(int, int);
 
     // Entry whose menu was opened last (drives the menu's item list).
@@ -129,8 +133,14 @@ export component SideTitleBar inherits NavigableFrame {
     }
 
     menu := PopupMenu {
-        x: root.width;
-        y: root.pad + max(0, root.open-index) * root.step;
+        at-x: root.width;
+        at-y: root.pad + max(0, root.open-index) * root.step;
+        room: {
+            left: -root.absolute-position.x,
+            top: -root.absolute-position.y,
+            right: root.container-right - root.absolute-position.x,
+            bottom: root.container-bottom - root.absolute-position.y,
+        };
         items: root.open-index >= 0 ? root.menus[root.open-index].items : [];
         triggered(i) => { root.triggered(root.open-index, i); }
     }

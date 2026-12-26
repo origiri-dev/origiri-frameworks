@@ -14,6 +14,10 @@ import { Separator } from "@origiri/paint/separator.slint";
 // A menu that opens where it is asked to: below a button, beside an icon, at
 // the pointer. (The menus of a bar are a `MenuBar`'s.)
 //
+// It stays in the `room` it is given: where there is none below, it opens above
+// what it hangs from, and a submenu goes to the left of its entry where there is
+// none at the right. The menu itself does not move for its submenu.
+//
 // It has two levels: an entry (`MenuItemKind`) of kind `submenu` carries a
 // flat `[SubmenuEntry]`, which cannot nest further, for Slint has no
 // recursive components.
@@ -44,10 +48,27 @@ export struct MenuItemEntry {
     submenu: [SubmenuEntry],
 }
 
+// The room a menu has, in the coordinates of what it is in.
+export struct MenuRoom {
+    left: length,
+    top: length,
+    right: length,
+    bottom: length,
+}
+
 export component PopupMenu inherits PopoverWindow {
     in property <[MenuItemEntry]> items: [];
-    // Taller menus scroll (like MenuBar columns) instead of leaving the
-    // window.
+    // What the menu is about, where that is not to be seen (it was opened with the
+    // right button): above the entries, with a line under it.
+    in property <string> heading;
+    // Where its top left corner goes: the pointer, or the lower left corner of a
+    // button, which is `anchor-height` high.
+    in property <length> at-x: 0px;
+    in property <length> at-y: 0px;
+    in property <length> anchor-height: 0px;
+    in property <MenuRoom> room: { left: -100000px, top: -100000px, right: 100000px, bottom: 100000px };
+    // Taller menus scroll (like MenuBar columns), as do those that are higher than
+    // the room.
     in property <length> column-max-height: 420px;
     // Fired with the top-level item's own index for a row that
     // is no submenu. A toggle or a radio entry leaves the menu open
@@ -56,6 +77,8 @@ export component PopupMenu inherits PopoverWindow {
     // Fired with (top-level submenu index, sub-item index) for a row
     // inside that submenu's own flat list.
     callback submenu-triggered(int, int);
+    // The entry under the pointer or the keyboard cursor, or -1.
+    callback pointed(int);
 
     // Keyboard: the menu takes focus when it opens; Up/Down move a cursor
     // (drawn like hover, separators skipped), Right/Enter/Space open a
@@ -70,8 +93,30 @@ export component PopupMenu inherits PopoverWindow {
         ? root.items[root.open-submenu-index].submenu : [];
 
     property <length> col0-width: max(180px, layout.preferred-width + Tokens.spacing-small * 2);
-    property <length> col0-height: min(layout.preferred-height, root.column-max-height);
+    property <length> col0-height: min(layout.preferred-height, root.column-max-height, root.room.bottom - root.room.top);
     property <length> col1-width: max(160px, sub-layout.preferred-width + Tokens.spacing-small * 2);
+    property <length> col1-height: min(sub-layout.preferred-height, root.column-max-height, root.room.bottom - root.room.top);
+
+    // Where the menu is, and its submenu, in the coordinates of `at-x`. The
+    // submenu overlaps it by the menu's outer item padding, so that the cascade
+    // reads clearly without covering row content.
+    property <length> menu-x: max(root.room.left, min(root.at-x, root.room.right - root.col0-width));
+    property <length> above: root.at-y - root.anchor-height - root.col0-height;
+    property <length> menu-y: root.at-y + root.col0-height <= root.room.bottom ? root.at-y
+        : root.above >= root.room.top ? root.above
+        : max(root.room.top, root.room.bottom - root.col0-height);
+    property <bool> has-submenu: root.open-submenu-index >= 0;
+    property <length> right-x: root.menu-x + root.col0-width - Tokens.spacing-small;
+    property <length> left-x: root.menu-x + Tokens.spacing-small - root.col1-width;
+    property <length> sub-x: root.right-x + root.col1-width <= root.room.right ? root.right-x
+        : root.left-x >= root.room.left ? root.left-x
+        // Over the menu, on the side with more room.
+        : root.room.right - root.menu-x - root.col0-width >= root.menu-x - root.room.left ? root.room.right - root.col1-width
+        : root.room.left;
+    property <length> sub-y: max(root.room.top, min(root.menu-y + root.open-submenu-y, root.room.bottom - root.col1-height));
+
+    x: root.has-submenu ? min(root.menu-x, root.sub-x) : root.menu-x;
+    y: root.has-submenu ? min(root.menu-y, root.sub-y) : root.menu-y;
 
     function step-cursor(delta: int) {
         // Separators are never adjacent, so one extra hop skips them.
@@ -79,6 +124,15 @@ export component PopupMenu inherits PopoverWindow {
         let next = step >= 0 && step < root.items.length && root.items[step].kind == MenuItemKind.separator ? step + delta : step;
         if (next >= 0 && next < root.items.length) {
             root.cursor = next;
+            root.pointed(next);
+        }
+    }
+
+    function step-sub-cursor(delta: int) {
+        let step = root.sub-cursor + delta;
+        let next = step >= 0 && step < root.open-submenu-items.length && root.open-submenu-items[step].kind == MenuItemKind.separator ? step + delta : step;
+        if (next >= 0 && next < root.open-submenu-items.length) {
+            root.sub-cursor = next;
         }
     }
 
@@ -107,6 +161,7 @@ export component PopupMenu inherits PopoverWindow {
         if (root.open-submenu-index >= 0
             && sub-index >= 0
             && sub-index < root.open-submenu-items.length
+            && root.open-submenu-items[sub-index].kind != MenuItemKind.separator
             && root.open-submenu-items[sub-index].enabled) {
             let closes = MenuLook.closes(root.open-submenu-items[sub-index].kind);
             root.submenu-triggered(root.open-submenu-index, sub-index);
@@ -119,10 +174,8 @@ export component PopupMenu inherits PopoverWindow {
     // The popup needs a size of its own: on close, Slint repaints only the
     // area the popup covered, and an unsized popup covers nothing, leaving a
     // stale image of the menu behind.
-    // Overlap child submenus by the menu's outer item padding so the cascade
-    // hierarchy reads clearly without covering row content.
-    width: root.open-submenu-index >= 0 ? root.col0-width - Tokens.spacing-small + root.col1-width : root.col0-width;
-    height: root.open-submenu-index >= 0 ? max(root.col0-height, root.open-submenu-y + sub-panel.height) : root.col0-height;
+    width: root.has-submenu ? max(root.menu-x + root.col0-width, root.sub-x + root.col1-width) - min(root.menu-x, root.sub-x) : root.col0-width;
+    height: root.has-submenu ? max(root.menu-y + root.col0-height, root.sub-y + root.col1-height) - min(root.menu-y, root.sub-y) : root.col0-height;
 
     // Close when clicking transparent slack around the submenu column.
     if root.open-submenu-index >= 0: TouchArea {
@@ -137,8 +190,8 @@ export component PopupMenu inherits PopoverWindow {
         // Explicit x/y: a popup has no size of its own, and a child
         // without them is centered in it, which would center the menu on the
         // popup's (x, y) instead of hanging it from there.
-        x: 0px;
-        y: 0px;
+        x: root.has-submenu ? root.menu-x - min(root.menu-x, root.sub-x) : 0px;
+        y: root.has-submenu ? root.menu-y - min(root.menu-y, root.sub-y) : 0px;
         width: root.col0-width;
         height: root.col0-height;
 
@@ -160,6 +213,28 @@ export component PopupMenu inherits PopoverWindow {
 
             layout := VerticalLayout {
                 padding: Tokens.spacing-small;
+
+                if root.heading != "": HorizontalLayout {
+                    height: 28px;
+                    padding-left: Tokens.spacing-medium;
+                    padding-right: Tokens.spacing-medium;
+
+                    Text {
+                        text: root.heading;
+                        color: Tokens.on(Ground.overlay).text-secondary;
+                        font-size: Tokens.font-size-normal;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.heading != "": Rectangle {
+                    height: 9px;
+
+                    Separator {
+                        ground: Ground.overlay;
+                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    }
+                }
 
                 for row[i] in root.items: row-rect := Rectangle {
                     property <bool> cursor-here: i == root.cursor;
@@ -257,6 +332,7 @@ export component PopupMenu inherits PopoverWindow {
                             enabled: row.enabled;
                             mouse-cursor: row.enabled ? pointer : default;
                             changed has-hover => {
+                                root.pointed(self.has-hover ? i : -1);
                                 if (self.has-hover) {
                                     if (row.kind == MenuItemKind.submenu) {
                                         root.open-submenu(i, false);
@@ -291,15 +367,11 @@ export component PopupMenu inherits PopoverWindow {
             key-pressed(event) => {
                 if (root.open-submenu-index >= 0) {
                     if (event.text == Key.DownArrow) {
-                        if (root.sub-cursor + 1 < root.open-submenu-items.length) {
-                            root.sub-cursor += 1;
-                        }
+                        root.step-sub-cursor(1);
                         return accept;
                     }
                     if (event.text == Key.UpArrow) {
-                        if (root.sub-cursor > 0) {
-                            root.sub-cursor -= 1;
-                        }
+                        root.step-sub-cursor(-1);
                         return accept;
                     }
                     if (event.text == Key.LeftArrow) {
@@ -345,12 +417,12 @@ export component PopupMenu inherits PopoverWindow {
         }
     }
 
-    sub-panel := MenuPanel {
-        visible: root.open-submenu-index >= 0;
-        x: root.col0-width - Tokens.spacing-small;
-        y: root.open-submenu-y;
+    MenuPanel {
+        visible: root.has-submenu;
+        x: root.sub-x - min(root.menu-x, root.sub-x);
+        y: root.sub-y - min(root.menu-y, root.sub-y);
         width: root.col1-width;
-        height: sub-layout.preferred-height;
+        height: root.col1-height;
 
         sub-leads := VerticalLayout {
             visible: false;
@@ -361,45 +433,88 @@ export component PopupMenu inherits PopoverWindow {
             }
         }
 
-        sub-layout := VerticalLayout {
-            padding: Tokens.spacing-small;
-            spacing: Tokens.spacing-small / 2;
+        sub-flick := Flickable {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            content-height: sub-layout.preferred-height;
 
-            for sub[j] in root.open-submenu-items: sub-face := MenuRow {
-                filled: MenuLook.fills(sub.kind, sub.checked, sub.has-icon);
-                highlighted: sub-touch.has-hover || j == root.sub-cursor;
-                height: 28px;
+            sub-layout := VerticalLayout {
+                padding: Tokens.spacing-small;
 
-                if sub-leads.preferred-width > 0px: MenuLead {
-                    x: Tokens.spacing-medium;
-                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                    kind: sub.kind;
-                    checked: sub.checked;
-                    icon: sub.icon;
-                    has-icon: sub.has-icon;
-                    enabled: sub.enabled;
-                    hovered: parent.highlighted && sub.enabled;
-                }
+                for sub[j] in root.open-submenu-items: Rectangle {
+                    property <bool> cursor-here: j == root.sub-cursor;
+                    height: sub.kind == MenuItemKind.separator ? 9px : 28px;
+                    // What is under a condition below does not count: this does.
+                    preferred-width: sub.kind == MenuItemKind.separator ? 0px : sub-needed.preferred-width;
 
-                HorizontalLayout {
-                    padding-left: Tokens.spacing-medium + sub-leads.preferred-width;
-                    padding-right: Tokens.spacing-medium;
-                    spacing: Tokens.spacing-small;
+                    sub-needed := HorizontalLayout {
+                        visible: false;
+                        padding-left: Tokens.spacing-medium + sub-leads.preferred-width;
+                        padding-right: Tokens.spacing-medium;
 
-                    Text {
-                        text: sub.label;
-                        color: MenuLook.ink(sub-face.filled, sub.enabled);
-                        font-size: Tokens.font-size-normal;
-                        vertical-alignment: center;
-                        horizontal-stretch: 1;
+                        Text {
+                            text: sub.label;
+                            font-size: Tokens.font-size-normal;
+                        }
                     }
-                }
 
-                sub-touch := TouchArea {
-                    enabled: sub.enabled;
-                    mouse-cursor: sub.enabled ? pointer : default;
-                    clicked => {
-                        root.choose-sub(j);
+                    changed cursor-here => {
+                        if self.cursor-here {
+                            if self.y + self.height > sub-flick.height - sub-flick.content-y {
+                                sub-flick.content-y = sub-flick.height - self.y - self.height - Tokens.spacing-small;
+                            } else if self.y < -sub-flick.content-y {
+                                sub-flick.content-y = Tokens.spacing-small - self.y;
+                            }
+                        }
+                    }
+
+                    if sub.kind == MenuItemKind.separator: Separator {
+                        ground: Ground.overlay;
+                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    }
+
+                    if sub.kind != MenuItemKind.separator: sub-face := MenuRow {
+                        filled: MenuLook.fills(sub.kind, sub.checked, sub.has-icon);
+                        highlighted: sub-touch.has-hover || j == root.sub-cursor;
+                        height: 28px;
+                        accessible-role: list-item;
+                        accessible-label: sub.label;
+                        accessible-enabled: sub.enabled;
+                        accessible-checkable: sub.kind == MenuItemKind.toggle || sub.kind == MenuItemKind.radio;
+                        accessible-checked: sub.checked;
+                        accessible-action-default => { root.choose-sub(j); }
+
+                        if sub-leads.preferred-width > 0px: MenuLead {
+                            x: Tokens.spacing-medium;
+                            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                            kind: sub.kind;
+                            checked: sub.checked;
+                            icon: sub.icon;
+                            has-icon: sub.has-icon;
+                            enabled: sub.enabled;
+                            hovered: parent.highlighted && sub.enabled;
+                        }
+
+                        HorizontalLayout {
+                            padding-left: Tokens.spacing-medium + sub-leads.preferred-width;
+                            padding-right: Tokens.spacing-medium;
+
+                            Text {
+                                text: sub.label;
+                                color: MenuLook.ink(sub-face.filled, sub.enabled);
+                                font-size: Tokens.font-size-normal;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                        }
+
+                        sub-touch := TouchArea {
+                            enabled: sub.enabled;
+                            mouse-cursor: sub.enabled ? pointer : default;
+                            clicked => { root.choose-sub(j); }
+                        }
                     }
                 }
             }

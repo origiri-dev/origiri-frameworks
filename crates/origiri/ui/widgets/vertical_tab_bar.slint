@@ -45,7 +45,6 @@ export component VerticalTabBar inherits NavigableFrame {
         y: root.current-index * root.tab-height;
         width: 2px;
         height: root.tab-height;
-        border-radius: 1px;
         background: Tokens.accent;
 
         animate y {
@@ -62,6 +61,9 @@ export component VerticalTabBar inherits NavigableFrame {
         alignment: start;
 
         for tab[i] in root.tabs: Wash {
+            // Square where the line of the current one is.
+            border-top-left-radius: 0px;
+            border-bottom-left-radius: 0px;
             ground: root.ground;
             highlighted: i != root.current-index && tab-touch.has-hover;
             height: root.tab-height;

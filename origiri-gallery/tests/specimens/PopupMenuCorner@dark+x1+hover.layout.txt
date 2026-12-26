@@ -1,0 +1,34 @@
+PopupMenu::col0 MenuPanel (240, 44) 180x92 role=List
+TouchArea#1 TouchArea (240, 44) 180x92
+#1  (240, 44) 0x0
+PopupMenu::flick Flickable (240, 44) 180x92
+#2  (240, 44) 180x92
+PopupMenu::layout VerticalLayout (240, 44) 180x92 layout=VerticalLayout
+PopupMenu::row-rect Rectangle (244, 48) 172x28
+#3  (244, 48) 0x0
+PopupMenu::face MenuRow (244, 48) 172x28 role=ListItem label="Cut"
+MenuLead#1 MenuLead (252, 53) 18x18
+Icon#1 Icon (253, 54) 16x16 role=Image
+HorizontalLayout#1 HorizontalLayout (244, 48) 172x28 layout=HorizontalLayout
+Text#1 Text (278, 48) 130x28 role=Text label="Cut"
+PopupMenu::row-touch TouchArea (244, 48) 172x28
+PopupMenu::row-rect Rectangle (244, 76) 172x28
+#4  (244, 76) 0x0
+PopupMenu::face MenuRow (244, 76) 172x28 role=ListItem label="Copy"
+MenuLead#2 MenuLead (252, 81) 18x18
+HorizontalLayout#2 HorizontalLayout (244, 76) 172x28 layout=HorizontalLayout
+Text#2 Text (278, 76) 130x28 role=Text label="Copy"
+PopupMenu::row-touch TouchArea (244, 76) 172x28
+PopupMenu::row-rect Rectangle (244, 104) 172x28
+#5  (244, 104) 0x0
+PopupMenu::face MenuRow (244, 104) 172x28 role=ListItem label="More"
+MenuLead#3 MenuLead (252, 109) 18x18
+HorizontalLayout#3 HorizontalLayout (244, 104) 172x28 layout=HorizontalLayout
+Text#3 Text (278, 104) 114x28 role=Text label="More"
+VerticalLayout#1 VerticalLayout (396, 104) 12x28 layout=VerticalLayout
+Icon#2 Icon (396, 112) 12x12 role=Image
+PopupMenu::row-touch TouchArea (244, 104) 172x28
+PopupMenu::menu-fs FocusScope (240, 44) 180x92 focused
+#6  (240, 44) 0x0
+PopupMenuCorner::button Rectangle (376, 136) 28x28
+PopupMenuCorner::menu PopupMenu (240, 44) 180x92

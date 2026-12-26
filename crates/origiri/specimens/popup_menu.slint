@@ -37,8 +37,6 @@ export component PopupMenuSpecimen inherits Window {
             height: 220px;
 
             menu := PopupMenu {
-                x: 0px;
-                y: 0px;
                 items: root.items;
                 // The caller caps the menu to the space it has: here, the
                 // slot. Longer lists scroll inside the menu.
@@ -76,11 +74,54 @@ export component PopupMenuLong inherits Window {
             height: 120px;
 
             menu := PopupMenu {
-                x: 0px;
-                y: 0px;
                 items: root.items;
                 column-max-height: parent.height;
             }
+        }
+    }
+}
+
+// Where there is no room below it opens above what it hangs from, and where
+// there is none at the right its submenu goes to the left.
+export component PopupMenuCorner inherits Window {
+    in property <[MenuItemEntry]> items: [
+        { label: "Cut", icon: TablerIcons.cut, has-icon: true, enabled: true },
+        { label: "Copy", enabled: true },
+        {
+            kind: MenuItemKind.submenu,
+            label: "More",
+            enabled: true,
+            submenu: [
+                { label: "Board", enabled: true },
+                { kind: MenuItemKind.separator },
+                { kind: MenuItemKind.radio, label: "Calendar", enabled: true, checked: true },
+            ]
+        },
+    ];
+
+    preferred-width: 420px;
+    preferred-height: 180px;
+    background: Tokens.background;
+    init => { menu.show(); }
+
+    button := Rectangle {
+        x: parent.width - self.width - Tokens.spacing-large;
+        y: parent.height - self.height - Tokens.spacing-large;
+        width: 28px;
+        height: 28px;
+        border-width: 1px;
+        border-color: Tokens.accent;
+
+        menu := PopupMenu {
+            at-y: button.height;
+            anchor-height: button.height;
+            room: {
+                left: -button.x,
+                top: -button.y,
+                right: root.width - button.x,
+                bottom: root.height - button.y,
+            };
+            items: root.items;
         }
     }
 }

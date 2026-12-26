@@ -27,7 +27,7 @@ Icon#1 Icon (140, 22) 13x13 role=Image
 MenuBar::more-touch PressArea (134, 16) 24x24
 MenuBar::fs KeyFocusScope (16, 16) 168x24
 #7  (16, 16) 0x0
-MenuBar::popover Rectangle (134, 42) 316x60
+MenuBar::popover Rectangle (134, 42) 160x60
 MenuBar::pfs KeyFocusScope (134, 42) 316x60 focused
 #8  (134, 42) 0x0
 MenuBar::ovcol OverflowColumn (134, 42) 160x60 role=List
