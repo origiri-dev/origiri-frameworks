@@ -17,6 +17,9 @@ export component TabBar inherits NavigableFrame {
     in property <length> tab-max-width: 100000px;
     callback tab-selected(int, string);
     callback tab-closed(int, string);
+    // A right click on a tab, whichever is the current one, in the bar's own
+    // coordinates, so a caller can place a menu at the pointer.
+    callback tab-context-menu-requested(int, length, length);
 
     accessible-role: tab-list;
 
@@ -64,7 +67,7 @@ export component TabBar inherits NavigableFrame {
         height: parent.height;
         alignment: root.stretch-tabs ? stretch : start;
 
-        for tab[i] in root.tabs: Wash {
+        for tab[i] in root.tabs: face := Wash {
             ground: root.ground;
             highlighted: i != root.current-index && tab-touch.has-hover;
             // A narrow bar elides the titles: keep each tab's content inside it.
@@ -101,6 +104,8 @@ export component TabBar inherits NavigableFrame {
                         root.focus-by-pointer();
                         if (event.button == PointerEventButton.left) {
                             root.select(i);
+                        } else if (event.button == PointerEventButton.right) {
+                            root.tab-context-menu-requested(i, face.x + self.mouse-x, face.y + self.mouse-y);
                         }
                     } else if (tab.closable && event.kind == PointerEventKind.up && event.button == PointerEventButton.middle) {
                         root.tab-closed(i, tab.id);

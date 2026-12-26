@@ -15,6 +15,8 @@ export component ScrollableTabBar inherits Rectangle {
     in property <length> tab-max-width: 100000px;
     callback tab-selected(int, string);
     callback tab-closed(int, string);
+    // As a `TabBar`'s, in this bar's coordinates.
+    callback tab-context-menu-requested(int, length, length);
 
     height: 36px;
     preferred-width: inner.preferred-width;
@@ -64,6 +66,9 @@ export component ScrollableTabBar inherits Rectangle {
                 tab-max-width: root.tab-max-width;
                 tab-selected(i, id) => { root.tab-selected(i, id); }
                 tab-closed(i, id) => { root.tab-closed(i, id); }
+                tab-context-menu-requested(i, x, y) => {
+                    root.tab-context-menu-requested(i, flick.x + flick.content-x + x, flick.y + y);
+                }
             }
         }
 
