@@ -3,7 +3,8 @@ Bar#1 Bar (16, 16) 448x28
 BarStart#1 BarStart (16, 16) 448x28
 HorizontalLayout#1 HorizontalLayout (16, 16) 448x28 layout=HorizontalLayout
 VerticalLayout#2 VerticalLayout (20, 16) 28x28 layout=VerticalLayout
-PopupMenu::col0 Overlay (20, 44) 180x8 role=List
+PopupMenu::col0 MenuPanel (20, 44) 180x8 role=List
+TouchArea#1 TouchArea (20, 44) 180x8
 #1  (20, 44) 0x0
 PopupMenu::flick Flickable (20, 44) 180x8
 #2  (20, 44) 180x8

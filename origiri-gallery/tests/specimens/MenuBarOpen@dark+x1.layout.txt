@@ -22,6 +22,7 @@ MenuBar::pfs KeyFocusScope (16, 42) 316x95 focused
 #6  (16, 42) 0x0
 #7  (16, 42) 0x0
 MenuBar::col0 MenuColumn (16, 42) 160x95 role=List
+TouchArea#2 TouchArea (16, 42) 160x95
 #8  (16, 42) 0x0
 MenuColumn::flick Flickable (16, 42) 160x95
 #9  (16, 42) 160x95
@@ -57,6 +58,7 @@ MenuColumn::entry-content HorizontalLayout (20, 107) 152x26 layout=HorizontalLay
 Text#5 Text (28, 107) 136x26 role=Text label="Quit"
 #20  (16, 42) 0x0
 MenuBar::col1 MenuColumn (172, 42) 160x60 role=List
+TouchArea#3 TouchArea (172, 42) 160x60
 #21  (172, 42) 0x0
 MenuColumn::flick Flickable (172, 42) 160x60
 #22  (172, 42) 160x60

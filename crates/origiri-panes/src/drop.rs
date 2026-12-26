@@ -1,25 +1,16 @@
-// Edge-zone drop-to-split, ported from origiri/qml/pane/core/
-// PaneDropOverlay.qml + PaneView.qml's requestDrop/split_pane/split_root
-// mutation logic. Extends the existing cross-group tab drag gesture (a
-// consumer's own pointer-tracking + drag-ended handling) rather than being
-// a separate drag mode -- the only new piece is interpreting *where* the
-// same drop point lands (see `compute_zone`) and, based on that, either
-// merging into a tabs group (already-existing behavior, generalized here
-// to also handle a bare-Pane target), or wrapping the target in a new
-// split/drawer.
-//
-// Not ported from origiri: root-drawer-* zones.
+// Where a dragged pane lands, and landing there: a point on the layout is a
+// place among the tabs of a group (`find_tab_strip_target`), or a zone of the
+// pane or group under it (`compute_zone`), which joins it or splits it.
 
 use crate::layout::{CellKind, PaneRect, Rect};
 use crate::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
 use crate::toolbar::{ToolbarDirection, fair_share, pair};
 
-// PaneDropOverlay.qml: `rootEdge = 24`, `drawerEdge = 16`; leaf-local
-// left/right/top/bottom band width is `min(w,h)*0.28`, capped at 90.
+/// How near the edge of the window a drop goes beside all there is.
 const ROOT_EDGE: f32 = 24.0;
-const DRAWER_EDGE: f32 = 16.0;
-const MAX_LEAF_EDGE: f32 = 90.0;
-const LEAF_EDGE_FRACTION: f32 = 0.28;
+/// The part of a leaf, in its middle and in each direction, where a drop joins
+/// its tabs.
+const JOINING_PART: f32 = 1.0 / 3.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DropZone {
@@ -28,13 +19,19 @@ pub enum DropZone {
     Right,
     Top,
     Bottom,
-    DrawerTop,
-    DrawerBottom,
+}
+
+impl DropZone {
+    /// It goes to the left or right, so what lands there is a column.
+    pub fn is_column(self) -> bool {
+        matches!(self, Self::Left | Self::Right)
+    }
 }
 
 /// Returns the drop zone for a point, plus whether it's a root-window-edge
 /// zone (which applies at the whole tree's root, ignoring which leaf was
-/// actually hovered) rather than a leaf-local one.
+/// actually hovered) rather than a leaf-local one. On a leaf it is the middle,
+/// or else the edge the point is nearest to for the leaf's shape.
 pub fn compute_zone(
     leaf_rect: Rect,
     viewport_w: f32,
@@ -55,29 +52,20 @@ pub fn compute_zone(
         return (DropZone::Bottom, true);
     }
 
-    let lx = x - leaf_rect.x;
-    let ly = y - leaf_rect.y;
-    let edge = (leaf_rect.w.min(leaf_rect.h) * LEAF_EDGE_FRACTION).min(MAX_LEAF_EDGE);
-
-    if lx < edge {
-        return (DropZone::Left, false);
+    let across = (x - leaf_rect.x) / leaf_rect.w.max(1.0);
+    let down = (y - leaf_rect.y) / leaf_rect.h.max(1.0);
+    let in_middle = |part: f32| (part - 0.5).abs() < JOINING_PART / 2.0;
+    if in_middle(across) && in_middle(down) {
+        return (DropZone::Center, false);
     }
-    if lx > leaf_rect.w - edge {
-        return (DropZone::Right, false);
-    }
-    if ly < DRAWER_EDGE {
-        return (DropZone::DrawerTop, false);
-    }
-    if ly > leaf_rect.h - DRAWER_EDGE {
-        return (DropZone::DrawerBottom, false);
-    }
-    if ly < edge {
-        return (DropZone::Top, false);
-    }
-    if ly > leaf_rect.h - edge {
-        return (DropZone::Bottom, false);
-    }
-    (DropZone::Center, false)
+    let edges = [
+        (DropZone::Left, across),
+        (DropZone::Right, 1.0 - across),
+        (DropZone::Top, down),
+        (DropZone::Bottom, 1.0 - down),
+    ];
+    let nearest = edges.into_iter().min_by(|a, b| a.1.total_cmp(&b.1));
+    (nearest.map_or(DropZone::Center, |(zone, _)| zone), false)
 }
 
 /// The zone of a leaf a dragged toolbar goes to: the nearest edge it may lie
@@ -95,64 +83,16 @@ pub fn toolbar_zone(leaf: Rect, direction: ToolbarDirection, x: f32, y: f32) -> 
     nearest.map_or(DropZone::Center, |(zone, ..)| zone)
 }
 
-// PaneDropOverlay.qml's own visual: a 6px accent line along the relevant
-// edge for any non-center zone, or a translucent fill over the whole leaf
-// for `center`.
-pub const HIGHLIGHT_LINE_THICKNESS: f32 = 6.0;
-
-/// The rectangle a drop-zone highlight should be drawn at -- a thin strip
-/// along the appropriate edge of the leaf (or, for a root-window-edge
-/// zone, the whole viewport) for every zone except `Center`, which
-/// highlights the entire leaf.
-pub fn highlight_rect(
-    zone: DropZone,
-    is_root: bool,
-    leaf_rect: Rect,
-    viewport_w: f32,
-    viewport_h: f32,
-) -> Rect {
-    if matches!(zone, DropZone::Center) {
-        return leaf_rect;
-    }
-    let (base, w, h) = if is_root {
-        (
-            Rect::new(0.0, 0.0, viewport_w, viewport_h),
-            viewport_w,
-            viewport_h,
-        )
-    } else {
-        (leaf_rect, leaf_rect.w, leaf_rect.h)
-    };
+/// The part of a leaf a drop takes: all of it to join its tabs, or else a
+/// strip along the edge of the zone, `thickness` wide.
+pub fn landing_rect(zone: DropZone, leaf: Rect, thickness: f32) -> Rect {
+    let (w, h) = (thickness.min(leaf.w), thickness.min(leaf.h));
     match zone {
-        DropZone::Center => unreachable!(),
-        DropZone::Left => Rect::new(base.x, base.y, HIGHLIGHT_LINE_THICKNESS, h),
-        DropZone::Right => Rect::new(
-            base.x + w - HIGHLIGHT_LINE_THICKNESS,
-            base.y,
-            HIGHLIGHT_LINE_THICKNESS,
-            h,
-        ),
-        DropZone::Top | DropZone::DrawerTop => {
-            Rect::new(base.x, base.y, w, HIGHLIGHT_LINE_THICKNESS)
-        }
-        DropZone::Bottom | DropZone::DrawerBottom => Rect::new(
-            base.x,
-            base.y + h - HIGHLIGHT_LINE_THICKNESS,
-            w,
-            HIGHLIGHT_LINE_THICKNESS,
-        ),
-    }
-}
-
-pub fn zone_str(zone: DropZone) -> &'static str {
-    match zone {
-        DropZone::Center => "center",
-        DropZone::Left => "left",
-        DropZone::Right => "right",
-        DropZone::Top => "top",
-        DropZone::Bottom => "bottom",
-        DropZone::DrawerTop => "drawer-top",
-        DropZone::DrawerBottom => "drawer-bottom",
+        DropZone::Center => leaf,
+        DropZone::Left => Rect { w, ..leaf },
+        DropZone::Right => Rect::new(leaf.x + leaf.w - w, leaf.y, w, leaf.h),
+        DropZone::Top => Rect { h, ..leaf },
+        DropZone::Bottom => Rect::new(leaf.x, leaf.y + leaf.h - h, leaf.w, h),
     }
 }
 
@@ -291,44 +231,43 @@ fn apply_index_drop_inner(
         _ => index,
     };
 
-    let dragged = match source {
-        DragSource::Group {
-            group_id,
-            index: from_index,
-        } => {
-            let Some(source_group) = root.find_node_mut(group_id) else {
-                return false;
-            };
-            match extract_child(source_group, from_index) {
-                Some(node) => node,
-                None => return false,
-            }
-        }
-        DragSource::Standalone { node_id } => match extract_standalone(root, node_id) {
-            Some(node) => node,
-            None => return false,
-        },
+    let Some(dragged) = extract(root, &source) else {
+        return false;
     };
-
     let Some(target) = root.find_node_mut(target_group_id) else {
         // Target vanished mid-drag -- put it back rather than lose it.
-        match source {
-            DragSource::Group {
-                group_id,
-                index: from_index,
-            } => {
-                if let Some(source_group) = root.find_node_mut(group_id) {
-                    reinsert_child(source_group, from_index, dragged);
-                }
-            }
-            DragSource::Standalone { .. } => {
-                let _ = apply_split_root(root, "horizontal", false, dragged);
-            }
-        }
+        put_back(root, &source, dragged);
         return false;
     };
     reinsert_child(target, index, dragged);
     true
+}
+
+/// Takes what is dragged out of the tree.
+fn extract(root: &mut PaneNode, source: &DragSource) -> Option<PaneNode> {
+    match source {
+        DragSource::Group { group_id, index } => {
+            extract_child(root.find_node_mut(*group_id)?, *index)
+        }
+        DragSource::Standalone { node_id } => extract_standalone(root, *node_id),
+        DragSource::New { node } => Some(node.clone()),
+    }
+}
+
+/// Undoes [`extract`] when there is nowhere to go: a pane of its own, whose
+/// place may be gone, goes to the right of all others.
+fn put_back(root: &mut PaneNode, source: &DragSource, dragged: PaneNode) {
+    match source {
+        DragSource::Group { group_id, index } => {
+            if let Some(group) = root.find_node_mut(*group_id) {
+                reinsert_child(group, *index, dragged);
+            }
+        }
+        DragSource::Standalone { .. } => {
+            let _ = apply_split_root(root, "horizontal", false, dragged);
+        }
+        DragSource::New { .. } => {}
+    }
 }
 
 fn placeholder() -> PaneNode {
@@ -600,71 +539,18 @@ fn apply_split(
     }
 }
 
-fn insert_in_drawer(
-    node: &mut PaneNode,
-    target_id: i32,
-    before: bool,
-    new_drawer_id: i32,
-    slot: &mut Option<PaneNode>,
-) -> bool {
-    if node.id() == Some(target_id) {
-        let Some(new_node) = slot.take() else {
-            return false;
-        };
-        let old = std::mem::replace(node, placeholder());
-        let (new, mut old) = (as_children(new_node), as_children(old));
-        let at = if before { 0 } else { old.len() };
-        old.splice(at..at, new);
-        let (children, current_index) = (old, at);
-        *node = PaneNode::Drawer {
-            id: new_drawer_id,
-            children,
-            current_index,
-            expanded: true,
-            horizontal: false,
-            overlay_size: None,
-        };
-        return true;
-    }
-
-    match node {
-        PaneNode::Split { children, .. } => children
-            .iter_mut()
-            .any(|c| insert_in_drawer(&mut c.node, target_id, before, new_drawer_id, slot)),
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children
-            .iter_mut()
-            .any(|c| insert_in_drawer(&mut c.node, target_id, before, new_drawer_id, slot)),
-        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => false,
-    }
-}
-
-// drawer-top/bottom: wraps target in a new vertical drawer (expanded),
-// dragged pane first (top) or last (bottom).
-fn apply_drawer(
-    root: &mut PaneNode,
-    target_id: i32,
-    before: bool,
-    dragged: PaneNode,
-    new_drawer_id: i32,
-) -> Result<(), PaneNode> {
-    let mut slot = Some(dragged);
-    if insert_in_drawer(root, target_id, before, new_drawer_id, &mut slot) {
-        Ok(())
-    } else {
-        Err(slot.take().unwrap())
-    }
-}
-
 /// Where a dragged node is being extracted from -- a tab/rail child inside
 /// a Tabs/Drawer group (the pre-existing drag gesture), or a node sitting
 /// directly as a Split child, dragged as a whole unit via its own grip
 /// (`PaneHeader`'s grip for a bare pane, a `DrawerRail`'s grip for an
 /// entire Drawer node -- either way, `node_id` names whatever node id is
-/// being moved, not necessarily a `Pane`).
-#[derive(Debug, Clone, Copy)]
+/// being moved, not necessarily a `Pane`). `New` is in no layout yet; its id
+/// has to be one the tree does not have.
+#[derive(Debug, Clone, PartialEq)]
 pub enum DragSource {
     Group { group_id: i32, index: usize },
     Standalone { node_id: i32 },
+    New { node: PaneNode },
 }
 
 // Mirrors `pane_tree::remove_standalone_node`'s search/collapse/
@@ -783,20 +669,8 @@ fn apply_drop_inner(
         _ => {}
     }
 
-    let dragged = match source {
-        DragSource::Group { group_id, index } => {
-            let Some(source_group) = root.find_node_mut(group_id) else {
-                return false;
-            };
-            match extract_child(source_group, index) {
-                Some(node) => node,
-                None => return false,
-            }
-        }
-        DragSource::Standalone { node_id } => match extract_standalone(root, node_id) {
-            Some(node) => node,
-            None => return false,
-        },
+    let Some(dragged) = extract(root, &source) else {
+        return false;
     };
 
     let result = match zone {
@@ -805,27 +679,12 @@ fn apply_drop_inner(
         DropZone::Right => apply_split(root, target_leaf_id, "horizontal", false, dragged, is_root),
         DropZone::Top => apply_split(root, target_leaf_id, "vertical", true, dragged, is_root),
         DropZone::Bottom => apply_split(root, target_leaf_id, "vertical", false, dragged, is_root),
-        DropZone::DrawerTop => apply_drawer(root, target_leaf_id, true, dragged, new_id),
-        DropZone::DrawerBottom => apply_drawer(root, target_leaf_id, false, dragged, new_id),
     };
 
     match result {
         Ok(()) => true,
         Err(dragged) => {
-            match source {
-                DragSource::Group { group_id, index } => {
-                    if let Some(source_group) = root.find_node_mut(group_id) {
-                        reinsert_child(source_group, index, dragged);
-                    }
-                }
-                DragSource::Standalone { .. } => {
-                    // Best-effort fallback -- always succeeds regardless of
-                    // the current root's shape, at the cost of not
-                    // restoring the exact original position. Only reachable
-                    // if the resolved target vanished mid-drag.
-                    let _ = apply_split_root(root, "horizontal", false, dragged);
-                }
-            }
+            put_back(root, &source, dragged);
             false
         }
     }
@@ -849,11 +708,29 @@ mod tests {
         let (zone, _) = compute_zone(leaf, 1000.0, 1000.0, 295.0, 200.0);
         assert_eq!(zone, DropZone::Right);
 
-        let (zone, _) = compute_zone(leaf, 1000.0, 1000.0, 200.0, 108.0);
-        assert_eq!(zone, DropZone::DrawerTop);
+        // Up to the very edge.
+        for y in [100.0, 108.0, 130.0] {
+            let (zone, _) = compute_zone(leaf, 1000.0, 1000.0, 200.0, y);
+            assert_eq!(zone, DropZone::Top, "{y}");
+        }
 
         let (zone, _) = compute_zone(leaf, 1000.0, 1000.0, 200.0, 200.0);
         assert_eq!(zone, DropZone::Center);
+    }
+
+    #[test]
+    fn only_the_middle_third_joins_however_large_the_leaf() {
+        for (w, h) in [(150.0, 150.0), (390.0, 796.0), (1500.0, 300.0)] {
+            let leaf = Rect::new(100.0, 100.0, w, h);
+            let zone = |across: f32, down: f32| {
+                compute_zone(leaf, 4000.0, 4000.0, 100.0 + w * across, 100.0 + h * down).0
+            };
+            assert_eq!(zone(0.35, 0.65), DropZone::Center);
+            assert_eq!(zone(0.3, 0.5), DropZone::Left);
+            assert_eq!(zone(0.7, 0.5), DropZone::Right);
+            assert_eq!(zone(0.5, 0.3), DropZone::Top);
+            assert_eq!(zone(0.5, 0.7), DropZone::Bottom);
+        }
     }
 
     #[test]
@@ -1129,47 +1006,6 @@ mod tests {
             assert_eq!(children[1].node.id(), Some(1));
         } else {
             panic!("expected a new vertical Split at the root");
-        }
-    }
-
-    #[test]
-    fn apply_drop_drawer_zone_wraps_in_new_drawer() {
-        let mut tree = PaneTree::new(Some(PaneNode::Tabs {
-            id: 10,
-            current_index: 0,
-            children: vec![
-                GroupChild {
-                    node: pane(1, "board"),
-                },
-                GroupChild {
-                    node: pane(2, "table"),
-                },
-            ],
-        }));
-
-        assert!(apply_drop(
-            &mut tree,
-            DragSource::Group {
-                group_id: 10,
-                index: 0
-            },
-            10,
-            DropZone::DrawerTop,
-            false
-        ));
-
-        if let Some(PaneNode::Drawer {
-            children,
-            expanded,
-            current_index,
-            ..
-        }) = &tree.root
-        {
-            assert!(expanded);
-            assert_eq!(*current_index, 0);
-            assert_eq!(children[0].node.id(), Some(1));
-        } else {
-            panic!("expected a new Drawer root");
         }
     }
 

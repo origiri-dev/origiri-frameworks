@@ -1,4 +1,5 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
+import { PopoverWindow } from "@origiri/behavior/popover_window.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
 import { TextEntry } from "@origiri/assembly/text_entry.slint";
@@ -91,12 +92,11 @@ export component AdaptiveTextField inherits FieldFace {
         }
     }
 
-    collapsed-popup := PopupWindow {
+    collapsed-popup := PopoverWindow {
         x: 0px;
         y: root.height + Tokens.spacing-small;
         width: 220px;
         height: Tokens.control-height;
-        close-policy: PopupClosePolicy.close-on-click-outside;
         init => { popup-input.focus(); }
 
         popup-input := TextField {

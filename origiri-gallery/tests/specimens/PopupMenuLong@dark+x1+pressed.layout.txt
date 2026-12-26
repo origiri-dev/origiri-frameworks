@@ -1,5 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 260x152 layout=VerticalLayout
-PopupMenu::col0 Overlay (0, 0) 180x120 role=List
+PopupMenu::col0 MenuPanel (0, 0) 180x120 role=List
+TouchArea#1 TouchArea (0, 0) 180x120
 #1  (0, 0) 0x0
 PopupMenu::flick Flickable (0, 0) 180x120
 #2  (0, 0) 180x269
@@ -8,7 +9,7 @@ PopupMenu::row-rect Rectangle (4, 4) 172x28
 PopupMenu::face MenuRow (4, 4) 172x28 role=ListItem label="One"
 HorizontalLayout#1 HorizontalLayout (4, 4) 172x28 layout=HorizontalLayout
 Text#1 Text (12, 4) 156x28 role=Text label="One"
-PopupMenu::row-touch TouchArea (4, 4) 172x28 pressed
+PopupMenu::row-touch TouchArea (4, 4) 172x28
 PopupMenu::row-rect Rectangle (4, 32) 172x28
 PopupMenu::face MenuRow (4, 32) 172x28 role=ListItem label="Two"
 HorizontalLayout#2 HorizontalLayout (4, 32) 172x28 layout=HorizontalLayout
@@ -18,7 +19,7 @@ PopupMenu::row-rect Rectangle (4, 60) 172x28
 PopupMenu::face MenuRow (4, 60) 172x28 role=ListItem label="Three"
 HorizontalLayout#3 HorizontalLayout (4, 60) 172x28 layout=HorizontalLayout
 Text#3 Text (12, 60) 156x28 role=Text label="Three"
-PopupMenu::row-touch TouchArea (4, 60) 172x28
+PopupMenu::row-touch TouchArea (4, 60) 172x28 pressed
 PopupMenu::row-rect Rectangle (4, 88) 172x28
 PopupMenu::face MenuRow (4, 88) 172x28 role=ListItem label="Four"
 HorizontalLayout#4 HorizontalLayout (4, 88) 172x28 layout=HorizontalLayout

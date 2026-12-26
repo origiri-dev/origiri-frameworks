@@ -1,0 +1,43 @@
+// Specimens for the layout rows (run by origiri-hyohon).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { LayoutPartKind, LayoutSettings, PaneLayout } from "../ui/layout.slint";
+
+export { Tokens }
+export component LayoutSettingsSpecimen inherits Window {
+    in property <int> selected: 4;
+    in property <bool> dropping: false;
+
+    preferred-width: 640px;
+    preferred-height: 640px;
+    background: Tokens.layer;
+
+    init => {
+        PaneLayout.aspect = 0.6;
+        PaneLayout.parts = [
+            { kind: LayoutPartKind.toolbar, title: "Tools", id: 1, column: true, x: 0px, y: 0px, width: 28px, height: 360px },
+            { kind: LayoutPartKind.pane, title: "Canvas", id: 2, x: 28px, y: 0px, width: 372px, height: 360px },
+            { kind: LayoutPartKind.tabs, id: 3, x: 400px, y: 0px, width: 200px, height: 180px },
+            { kind: LayoutPartKind.tab, title: "Colors", id: 4, current: true, x: 410px, y: 10px, width: 180px, height: 28px },
+            { kind: LayoutPartKind.tab, title: "Brushes", id: 5, x: 410px, y: 38px, width: 180px, height: 28px },
+            { kind: LayoutPartKind.pane, title: "Layers", id: 6, x: 400px, y: 180px, width: 200px, height: 180px },
+        ];
+        PaneLayout.views = [{ id: "history", title: "History" }, { id: "navigator", title: "Navigator" }];
+        PaneLayout.selected = root.selected;
+        PaneLayout.selected-title = "Brushes";
+        PaneLayout.destinations = [{ label: "Window", enabled: true }];
+        PaneLayout.can-close = true;
+        PaneLayout.drop = { shown: root.dropping, joins: true, x: 28px, y: 0px, width: 372px, height: 360px };
+    }
+
+    LayoutSettings {
+        x: Tokens.spacing-large;
+        y: Tokens.spacing-large;
+        width: parent.width - Tokens.spacing-large * 2;
+        height: self.preferred-height;
+    }
+}
+
+export component LayoutSettingsDropping inherits LayoutSettingsSpecimen {
+    dropping: true;
+}

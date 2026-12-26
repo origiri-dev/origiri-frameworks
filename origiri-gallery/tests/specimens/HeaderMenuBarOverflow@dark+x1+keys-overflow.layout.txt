@@ -1,7 +1,7 @@
 VerticalLayout#1 VerticalLayout (0, 0) 420x180 layout=VerticalLayout
 HorizontalLayout#1 HorizontalLayout (16, 16) 388x28 layout=HorizontalLayout
-Overlay#1 Overlay (164, 44) 160x64 role=List
-HeaderMenuBar::titles VerticalLayout (164, 44) 160x64 layout=VerticalLayout
+Overlay#1 Overlay (164, 44) 160x64
+HeaderMenuBar::titles VerticalLayout (164, 44) 160x64 layout=VerticalLayout role=List
 #1  (168, 48) 0x0
 #2  (168, 48) 0x0
 #3  (168, 48) 0x0
@@ -39,4 +39,4 @@ HeaderMenuBar::more-touch PressArea (164, 18) 28x24
 HeaderMenuBar::fs KeyFocusScope (16, 16) 200x28
 #11  (16, 16) 0x0
 Separator#1 Separator (16, 43) 200x1
-HeaderMenuBar::more-popup PopupWindow (164, 44) 160x64
+HeaderMenuBar::more-popup Popover (164, 44) 160x64

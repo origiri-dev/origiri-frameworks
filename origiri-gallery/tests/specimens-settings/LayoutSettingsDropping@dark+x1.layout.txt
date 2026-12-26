@@ -1,0 +1,116 @@
+LayoutSettings#1 LayoutSettings (16, 16) 608x586
+#1  (16, 16) 0x0
+SettingBlock#1 SettingBlock (16, 16) 608x424
+#2  (16, 16) 608x424
+SettingBlock::content VerticalLayout (16, 16) 608x416 layout=VerticalLayout
+LayoutSettings::editor NavigableFrame (16, 16) 608x416 role=List label="Layout"
+NavigableFrame::nav Navigable (16, 16) 608x416
+LayoutSettings::content VerticalLayout (16, 16) 608x416 layout=VerticalLayout
+VerticalLayout#1 VerticalLayout (16, 384) 608x48 layout=VerticalLayout
+Text#1 Text (16, 384) 608x24 role=Text label="Not in the layout: drag them in"
+LayoutSettings::grid CellGrid (16, 408) 600x24
+LayoutSettings::chip Piece (16, 408) 117x24 role=ListItem label="History"
+Text#2 Text (20, 408) 109x24 role=Text label="History"
+Piece::area PaneDragArea (16, 408) 117x24
+LayoutSettings::chip Piece (137, 408) 117x24 role=ListItem label="Navigator"
+Text#3 Text (141, 408) 109x24 role=Text label="Navigator"
+Piece::area PaneDragArea (137, 408) 117x24
+LayoutSettings::map Rectangle (16, 16) 600x360
+LayoutSettings::piece Piece (18, 18) 24x356 role=ListItem label="Tools"
+Icon#1 Icon (23, 189) 14x14 role=Image
+Piece::area PaneDragArea (18, 18) 24x356
+LayoutSettings::piece Piece (46, 18) 368x356 role=ListItem label="Canvas"
+Text#4 Text (50, 18) 360x356 role=Text label="Canvas"
+Piece::area PaneDragArea (46, 18) 368x356
+LayoutSettings::piece Piece (418, 18) 196x176 role=ListItem label="Tab group"
+Piece::area PaneDragArea (418, 18) 196x176
+LayoutSettings::piece Piece (427, 27) 178x26 role=ListItem label="Colors"
+Text#5 Text (431, 27) 170x26 role=Text label="Colors"
+Piece::area PaneDragArea (427, 27) 178x26
+LayoutSettings::piece Piece (427, 55) 178x26 role=ListItem label="Brushes"
+Text#6 Text (431, 55) 170x26 role=Text label="Brushes"
+Piece::area PaneDragArea (427, 55) 178x26
+LayoutSettings::piece Piece (418, 198) 196x176 role=ListItem label="Layers"
+Text#7 Text (422, 198) 188x176 role=Text label="Layers"
+Piece::area PaneDragArea (418, 198) 196x176
+PaneDropMark#1 PaneDropMark (44, 16) 372x360
+Overlay#1 Overlay (187, 24) 86x24
+PaneDropMark::label Text (187, 24) 86x24 role=Text label="Add to tabs"
+#3  (16, 16) 0x0
+#4  (16, 16) 0x0
+SettingRow#1 SettingRow (16, 440) 608x54
+#5  (16, 440) 608x54
+SettingRow::content HorizontalLayout (16, 444) 600x46 layout=HorizontalLayout
+VerticalLayout#2 VerticalLayout (16, 444) 200x46 layout=VerticalLayout
+Text#8 Text (16, 444) 200x28 role=Text label="Selected"
+Text#9 Text (16, 472) 200x18 role=Text label="Brushes"
+VerticalLayout#3 VerticalLayout (232, 444) 384x46 layout=VerticalLayout
+HorizontalLayout#1 HorizontalLayout (232, 444) 384x28 layout=HorizontalLayout
+LayoutSettings::move-button Rectangle (232, 444) 66x28
+LayoutSettings::move ActionButton (232, 444) 66x28 role=Button label="Move..."
+ActionButton::frame PressableFace (232, 444) 66x28
+PressableFace::press Pressable (232, 444) 66x28
+Pressable::touch TouchArea (232, 444) 66x28
+ActionButton::label Text (240, 444) 50x28 role=Text label="Move..."
+#6  (232, 444) 0x0
+ActionButton#1 ActionButton (302, 444) 108x28 role=Button label="Make Drawer"
+ActionButton::frame PressableFace (302, 444) 108x28
+PressableFace::press Pressable (302, 444) 108x28
+Pressable::touch TouchArea (302, 444) 108x28
+ActionButton::label Text (310, 444) 92x28 role=Text label="Make Drawer"
+#7  (302, 444) 0x0
+ActionButton#2 ActionButton (414, 444) 55x28 role=Button label="Close"
+ActionButton::frame PressableFace (414, 444) 55x28
+PressableFace::press Pressable (414, 444) 55x28
+Pressable::touch TouchArea (414, 444) 55x28
+ActionButton::label Text (422, 444) 39x28 role=Text label="Close"
+#8  (414, 444) 0x0
+#9  (16, 16) 0x0
+SettingRow#2 SettingRow (16, 494) 608x36
+#10  (16, 494) 608x36
+SettingRow::content HorizontalLayout (16, 498) 600x28 layout=HorizontalLayout
+VerticalLayout#4 VerticalLayout (16, 498) 200x28 layout=VerticalLayout
+Text#10 Text (16, 498) 200x28 role=Text label="Lock"
+VerticalLayout#5 VerticalLayout (232, 498) 384x28 layout=VerticalLayout
+HorizontalLayout#2 HorizontalLayout (232, 498) 384x28 layout=HorizontalLayout
+AdaptiveToggleGroup#1 AdaptiveToggleGroup (232, 498) 241x28
+#11  (352.5, 512) 0x0
+#12  (352.5, 512) 0x0
+#13  (352.5, 512) 0x0
+#14  (232, 498) 0x0
+AdaptiveToggleGroup::toggle ToggleGroup (232, 498) 241x28 role=RadioGroup
+NavigableFrame::nav Navigable (232, 498) 241x28
+ToggleGroup::raised Raised (234, 500) 37x24
+ToggleGroup::segments GridLayout (232, 498) 241x28 layout=GridLayout
+ToggleGroup::item-btn Wash (234, 500) 37x24 role=RadioButton label="Off"
+#15  (234, 500) 37x24
+HorizontalLayout#3 HorizontalLayout (234, 500) 37x24 layout=HorizontalLayout
+Text#11 Text (242, 500) 21x24 role=Text label="Off"
+ToggleGroup::item-touch PressArea (234, 500) 37x24
+ToggleGroup::item-btn Wash (271, 500) 65x24 role=RadioButton label="Layout"
+#16  (271, 500) 65x24
+HorizontalLayout#4 HorizontalLayout (271, 500) 65x24 layout=HorizontalLayout
+Text#12 Text (279, 500) 49x24 role=Text label="Layout"
+ToggleGroup::item-touch PressArea (271, 500) 65x24
+ToggleGroup::item-btn Wash (336, 500) 135x24 role=RadioButton label="Layout and Sizes"
+#17  (336, 500) 135x24
+HorizontalLayout#5 HorizontalLayout (336, 500) 135x24 layout=HorizontalLayout
+Text#13 Text (344, 500) 119x24 role=Text label="Layout and Sizes"
+ToggleGroup::item-touch PressArea (336, 500) 135x24
+#18  (232, 498) 0x0
+#19  (16, 16) 0x0
+SettingRow#3 SettingRow (16, 530) 608x72
+#20  (16, 530) 608x72
+SettingRow::content HorizontalLayout (16, 534) 600x64 layout=HorizontalLayout
+VerticalLayout#6 VerticalLayout (16, 534) 200x64 layout=VerticalLayout
+Text#14 Text (16, 534) 200x28 role=Text label="Default layout"
+Text#15 Text (16, 562) 200x36 role=Text label="Also brings back panes that are in windows of their own."
+VerticalLayout#7 VerticalLayout (232, 534) 384x64 layout=VerticalLayout
+HorizontalLayout#6 HorizontalLayout (232, 534) 384x28 layout=HorizontalLayout
+ActionButton#3 ActionButton (232, 534) 69x28 role=Button label="Restore"
+ActionButton::frame PressableFace (232, 534) 69x28
+PressableFace::press Pressable (232, 534) 69x28
+Pressable::touch TouchArea (232, 534) 69x28
+ActionButton::label Text (240, 534) 53x28 role=Text label="Restore"
+#21  (232, 534) 0x0
+focus order: NavigableFrame::nav -> PressableFace::press

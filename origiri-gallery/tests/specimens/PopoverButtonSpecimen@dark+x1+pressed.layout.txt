@@ -23,4 +23,4 @@ Text#2 Text (44, 16) 58x28 role=Text label="Shading"
 Rectangle#2 Rectangle (106, 16) 12x28
 Icon#2 Icon (106, 24) 12x12 role=Image
 #3  (16, 16) 0x0
-PopoverButton::popup PopupWindow (16, 48) 240x40
+PopoverButton::popup Popover (16, 48) 240x40

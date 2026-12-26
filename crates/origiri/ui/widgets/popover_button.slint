@@ -1,6 +1,6 @@
 import { PopoverBody } from "@origiri/assembly/popover_body.slint";
 import { Tokens } from "@origiri/tokens.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
@@ -72,22 +72,18 @@ export component PopoverButton inherits PressableFace {
         }
     }
 
-    popup := PopupWindow {
+    popup := Popover {
         x: 0px;
         y: root.height + Tokens.spacing-small;
         width: root.popover-width;
-        close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Overlay {
+        PopoverBody {
             width: 100%;
-            PopoverBody {
-                width: 100%;
-                enabled: root.enabled;
-                VerticalLayout {
-                    padding: Tokens.spacing-medium;
-                    spacing: Tokens.spacing-small;
-                    @children
-                }
+            enabled: root.enabled;
+            VerticalLayout {
+                padding: Tokens.spacing-medium;
+                spacing: Tokens.spacing-small;
+                @children
             }
         }
     }

@@ -18,7 +18,7 @@ import { Overlay } from "@origiri/paint/overlay.slint";
 // Modal: a click outside neither closes it nor reaches what is behind it
 // (the desktop convention). Escape cancels: it calls `cancelled()` and
 // closes, so the caller always learns that the dialog went away.
-export component ModalDialog inherits PopupWindow {
+export component ModalDialog inherits PopupWindow { // lint-allow: a press outside does not answer it
     in property <string> title: "";
     in property <length> dialog-width: 260px;
     // Escape, or a composing dialog's cancel button (via `cancel()`).

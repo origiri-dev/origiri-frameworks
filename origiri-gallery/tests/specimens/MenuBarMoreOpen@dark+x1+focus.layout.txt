@@ -33,6 +33,7 @@ MenuBar::popover Rectangle (134, 42) 160x60
 MenuBar::pfs KeyFocusScope (134, 42) 160x60
 #8  (134, 42) 0x0
 MenuBar::ovcol OverflowColumn (134, 42) 160x60 role=List
+TouchArea#2 TouchArea (134, 42) 160x60
 OverflowColumn::entries VerticalLayout (134, 42) 160x60 layout=VerticalLayout
 #9  (138, 46) 0x0
 #10  (138, 46) 0x0

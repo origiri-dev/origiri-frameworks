@@ -119,14 +119,14 @@ pub fn render_all(
     for &(tab_index, slug) in TABS {
         app.set_current_tab(tab_index);
 
-        app.invoke_set_variant("dark".into());
+        show_theme(&app, "dark");
         frame(
             format!("{tab_index:02}-{slug}-dark.png"),
             DESKTOP_WIDTH,
             DESKTOP_HEIGHT,
         )?;
 
-        app.invoke_set_variant("light".into());
+        show_theme(&app, "light");
         frame(
             format!("{tab_index:02}-{slug}-light.png"),
             DESKTOP_WIDTH,
@@ -134,7 +134,7 @@ pub fn render_all(
         )?;
     }
 
-    app.invoke_set_variant("dark".into());
+    show_theme(&app, "dark");
     for &(tab_index, slug) in NARROW_TABS {
         app.set_current_tab(tab_index);
         frame(
@@ -208,4 +208,10 @@ fn write_png(
     }
     png_writer.write_image_data(&raw)?;
     Ok(())
+}
+
+/// Chooses Origiri's light or dark theme.
+fn show_theme(app: &AppWindow, mode: &str) {
+    app.set_settings_theme_mode(mode.into());
+    app.invoke_set_look();
 }

@@ -1,5 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { PopoverWindow } from "@origiri/behavior/popover_window.slint";
+import { MenuPanel } from "@origiri/assembly/menu_panel.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import {
     MenuItemKind,
@@ -43,7 +44,7 @@ export struct MenuItemEntry {
     submenu: [SubmenuEntry],
 }
 
-export component PopupMenu inherits PopupWindow {
+export component PopupMenu inherits PopoverWindow {
     in property <[MenuItemEntry]> items: [];
     // Taller menus scroll (like MenuBar columns) instead of leaving the
     // window.
@@ -55,8 +56,6 @@ export component PopupMenu inherits PopupWindow {
     // Fired with (top-level submenu index, sub-item index) for a row
     // inside that submenu's own flat list.
     callback submenu-triggered(int, int);
-
-    close-policy: PopupClosePolicy.close-on-click-outside;
 
     // Keyboard: the menu takes focus when it opens; Up/Down move a cursor
     // (drawn like hover, separators skipped), Right/Enter/Space open a
@@ -134,15 +133,14 @@ export component PopupMenu inherits PopupWindow {
         clicked => { root.close(); }
     }
 
-    col0 := Overlay {
-        // Explicit x/y: a PopupWindow has no size of its own, and a child
+    col0 := MenuPanel {
+        // Explicit x/y: a popup has no size of its own, and a child
         // without them is centered in it, which would center the menu on the
         // popup's (x, y) instead of hanging it from there.
         x: 0px;
         y: 0px;
         width: root.col0-width;
         height: root.col0-height;
-        accessible-role: list;
 
         leads := VerticalLayout {
             visible: false;
@@ -333,7 +331,7 @@ export component PopupMenu inherits PopupWindow {
         }
     }
 
-    sub-panel := Overlay {
+    sub-panel := MenuPanel {
         visible: root.open-submenu-index >= 0;
         x: root.col0-width - Tokens.spacing-small;
         y: root.open-submenu-y;

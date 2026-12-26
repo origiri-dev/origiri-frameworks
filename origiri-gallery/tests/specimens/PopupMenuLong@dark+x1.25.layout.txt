@@ -1,5 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 260x152 layout=VerticalLayout
-PopupMenu::col0 Overlay (16, 16) 180x120 role=List
+PopupMenu::col0 MenuPanel (16, 16) 180x120 role=List
+TouchArea#1 TouchArea (16, 16) 180x120
 #1  (16, 16) 0x0
 PopupMenu::flick Flickable (16, 16) 180x120
 #2  (16, 16) 180x269

@@ -6,12 +6,9 @@ import {
     PaneHost,
     PaneCell,
     PaneEvent,
-    PaneManager,
     PaneOverlay,
     MenuEntry,
-    PaneOutlineRow,
     PaneStatus,
-    CollapsiblePanel,
     StatusBar,
     ToggleGroup,
     ToolbarSizes,
@@ -159,7 +156,6 @@ export component PaneArea inherits Rectangle {
 // Live showcase of Origiri Pane Layout System (PaneHost, split panes, tabs, drawer).
 export component PanePage inherits Rectangle {
     in-out property <[PaneCell]> cells: [];
-    in property <[PaneOutlineRow]> outline: [];
     in property <PaneStatus> panes;
     in-out property <string> status: "Drag dividers or switch tabs to interact with PaneHost.";
 
@@ -167,7 +163,6 @@ export component PanePage inherits Rectangle {
     callback reset();
     // "none", "layout" or "size".
     callback lock(string);
-    callback manager-action(int, int, string);
 
     VerticalLayout {
         // Top banner hint
@@ -240,25 +235,6 @@ export component PanePage inherits Rectangle {
                 cells: root.cells;
                 status: root.panes;
                 event(e) => { root.pane-event(e); }
-            }
-
-            // Structure viewer: flat outline of the pane tree
-            CollapsiblePanel {
-                x: parent.width - self.width - Tokens.spacing-medium;
-                y: 44px;
-                panel-width: 260px;
-
-                Text {
-                    text: "Pane structure";
-                    font-weight: 700;
-                    color: Tokens.text-primary;
-                }
-
-                PaneManager {
-                    height: 220px;
-                    rows: root.outline;
-                    action(node, leaf, name) => { root.manager-action(node, leaf, name); }
-                }
             }
         }
 

@@ -1,0 +1,12 @@
+import { Overlay } from "@origiri/paint/overlay.slint";
+
+// The surface of a menu's column. A press that hits nothing to choose (a
+// separator, the padding, a disabled entry) ends here: it must not reach what
+// is under the menu, which closes it.
+export component MenuPanel inherits Overlay {
+    accessible-role: list;
+
+    TouchArea { }
+
+    @children
+}

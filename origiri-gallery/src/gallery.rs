@@ -1,25 +1,23 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use origiri_panes::outline::{OutlineKind, OutlineRow, outline};
 use origiri_panes::pane_tree::{GroupChild, PaneNode, SplitChild};
 use origiri_panes::registry::{ViewDef, ViewRegistry};
 use origiri_panes::toolbar::ToolbarDirection;
-use origiri_panes::workspace::{MAIN, PaneEvent, PaneLock, Panes};
+use origiri_panes::workspace::{PaneLock, Panes};
+use origiri_settings::{ThemeChoice, theme_options};
 use origiri_theme::palette::RgbColor;
-use origiri_theme::palette::presets::SchemeVariant;
 use origiri_theme::{
-    Accent, AnimationSpeed, BorderWidth, ColorScheme, Coloring, CornerRadius, Look, MaterialChoice,
-    ThemeSettings, WindowMaterial,
+    Accent, AnimationSpeed, BorderWidth, ColorScheme, Coloring, CornerRadius, Environment, Look,
+    MaterialChoice, MaterialSupport, Platform, ThemeSettings, WindowMaterial,
 };
 use origiri_workspace::Workspace;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
     AppWindow, BreadcrumbSegment, EditableListEntry, ExplorerPlace, ExplorerTreeRow, FileGridCell,
-    KeyboardKey, OverlayDemoIcons, PaletteSlotData, PaneOutlineRow, PieItemData, PlacedElement,
-    RadialItemData, RichTextActionChip, RichTextTagChip, RichTextTallCard, Tokens, theme,
-    viewport_demo,
+    KeyboardKey, OverlayDemoIcons, PaletteSlotData, PieItemData, PlacedElement, RadialItemData,
+    RichTextActionChip, RichTextTagChip, RichTextTallCard, Tokens, theme, viewport_demo,
 };
 
 /// Holds long-lived resources (such as repeating timers) required by the
@@ -97,29 +95,6 @@ fn create_demo_tree() -> PaneNode {
     }
 }
 
-fn to_outline_row(r: &OutlineRow) -> PaneOutlineRow {
-    PaneOutlineRow {
-        depth: r.depth as i32,
-        kind: SharedString::from(match r.kind {
-            OutlineKind::Pane => "pane",
-            OutlineKind::Tabs => "tabs",
-            OutlineKind::Drawer => "drawer",
-            OutlineKind::Split => "split",
-            OutlineKind::Toolbar => "toolbar",
-        }),
-        node_id: r.node_id.unwrap_or(-1),
-        leaf_id: r.enclosing_leaf_id.unwrap_or(-1),
-        title: SharedString::from(r.title.as_str()),
-        view_type: SharedString::from(r.view_type.as_str()),
-        child_count: r.child_count as i32,
-        horizontal: r.horizontal,
-        expanded: r.expanded,
-        is_current_tab: r.is_current_tab,
-        // The gallery keeps no active-leaf state of its own.
-        active: false,
-    }
-}
-
 /// The gallery's panes. They are not saved.
 fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<AppWindow> {
     let registry = ViewRegistry::new(vec![
@@ -139,18 +114,7 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
         },
     );
 
-    {
-        let app = app.as_weak();
-        workspace.on_shown(move |panes| {
-            if let Some(app) = app.upgrade() {
-                let rows: Vec<PaneOutlineRow> = outline(panes.root(MAIN))
-                    .iter()
-                    .map(to_outline_row)
-                    .collect();
-                app.set_pane_outline(ModelRc::new(VecModel::from(rows)));
-            }
-        });
-    }
+    workspace.connect_layout_settings();
     {
         let workspace = workspace.clone();
         app.on_pane_reset(move || workspace.update(Panes::reset));
@@ -164,31 +128,6 @@ fn setup_panes(app: &AppWindow, appearance: &theme::Appearance) -> Workspace<App
                 _ => PaneLock::None,
             };
             workspace.update(|panes| panes.set_lock(lock));
-        });
-    }
-    // The structure viewer.
-    {
-        let workspace = workspace.clone();
-        let app_weak = app.as_weak();
-        app.on_manager_action(move |node, leaf, name| {
-            match name.as_str() {
-                "activate" => workspace.apply(PaneEvent::Activate { leaf }),
-                "toggle-expanded" => workspace.apply(PaneEvent::ToggleDrawer { drawer: node }),
-                "convert-to-drawer" | "convert-to-tabs" => {
-                    workspace.apply(PaneEvent::ConvertGroup { group: node })
-                }
-                // A pane in a group closes as a tab; one of its own is its leaf.
-                "close" => workspace.apply(PaneEvent::ClosePane {
-                    pane: node,
-                    group: (leaf != node).then_some(leaf),
-                }),
-                "close-all-tabs" => workspace.apply(PaneEvent::CloseTabs { group: node }),
-                "close-group" => workspace.apply(PaneEvent::CloseGroup { group: node }),
-                _ => {}
-            }
-            if let Some(app) = app_weak.upgrade() {
-                app.set_pane_message(format!("Manager: {name} (node {node}, leaf {leaf})").into());
-            }
         });
     }
     workspace
@@ -343,24 +282,28 @@ fn parse_material(mode: &str) -> MaterialChoice {
 /// Shows `appearance`'s settings on the settings page's pickers.
 fn show_settings(app: &AppWindow, appearance: &theme::Appearance) {
     let settings = appearance.settings();
-    let (scheme, variant) = match &settings.look {
-        Look::Fixed(Coloring::Scheme(variant)) => (variant.scheme().id, Some(*variant)),
-        Look::Fixed(Coloring::Material(_)) => ("material", None),
-        Look::LightDark { .. } => ("light-dark", None),
-        Look::System => ("system", None),
+    let (mode, chosen) = match &settings.look {
+        Look::Fixed(Coloring::Scheme(theme)) if theme.info().color_scheme.is_dark() => {
+            ("dark", vec![theme])
+        }
+        Look::Fixed(Coloring::Scheme(theme)) => ("light", vec![theme]),
+        Look::LightDark {
+            light: Coloring::Scheme(light),
+            dark: Coloring::Scheme(dark),
+        } => ("system", vec![light, dark]),
+        _ => ("system", Vec::new()),
     };
-    let variants: Vec<crate::ToggleItem> = variant
-        .iter()
-        .flat_map(|chosen| chosen.scheme().variants)
-        .map(|info| crate::ToggleItem {
-            id: info.id.into(),
-            label: info.name.into(),
-            ..Default::default()
-        })
-        .collect();
-    app.set_settings_scheme(scheme.into());
-    app.set_settings_variants(ModelRc::new(VecModel::from(variants)));
-    app.set_settings_variant(variant.map_or("", |variant| variant.info().id).into());
+    app.set_settings_theme_mode(mode.into());
+    if mode == "system" {
+        app.set_settings_theme_system_colors(chosen.is_empty());
+    }
+    for theme in chosen {
+        if theme.info().color_scheme.is_dark() {
+            app.set_settings_theme_dark(theme.id().into());
+        } else {
+            app.set_settings_theme_light(theme.id().into());
+        }
+    }
     show_accent(app, settings.accent, appearance.system().accent);
 }
 
@@ -375,6 +318,33 @@ fn setup_settings(app: &AppWindow, appearance: &theme::Appearance, on_theme_chan
         .into(),
     );
     app.set_platform_backdrop_supported(origiri_windows::backdrop::is_supported());
+    let themes = |kind| {
+        let themes: Vec<crate::ThemeOption> = theme_options(kind)
+            .into_iter()
+            .map(|t| {
+                let color = |c: RgbColor| slint::Color::from_rgb_u8(c.r, c.g, c.b);
+                crate::ThemeOption {
+                    id: t.id.into(),
+                    name: t.name.into(),
+                    background: color(t.background),
+                    surface: color(t.surface),
+                    accent: color(t.accent),
+                }
+            })
+            .collect();
+        ModelRc::new(VecModel::from(themes))
+    };
+    app.set_settings_light_themes(themes(ColorScheme::Light));
+    app.set_settings_dark_themes(themes(ColorScheme::Dark));
+    let choice = ThemeChoice::default();
+    app.set_settings_theme_light(choice.light.into());
+    app.set_settings_theme_dark(choice.dark.into());
+    let env = Environment {
+        platform: Platform::current(),
+        system,
+        materials: MaterialSupport::NONE,
+    };
+    app.set_settings_system_has_colors(env.has_own_colors());
     show_settings(app, appearance);
 
     // Every picker edits the settings; the appearance shows the result and
@@ -397,23 +367,23 @@ fn setup_settings(app: &AppWindow, appearance: &theme::Appearance, on_theme_chan
         move |value: SharedString| edit(&|st: &mut ThemeSettings| change(st, value.as_str()))
     };
 
-    app.on_set_scheme(on_value(|st, id| {
-        st.look = match id {
-            "system" => Look::System,
-            "light-dark" => Look::default(),
-            id => SchemeVariant::all()
-                .find(|variant| variant.scheme().id == id)
-                .map_or(Look::System, |variant| Look::Fixed(variant.into())),
-        };
-    }));
-
-    app.on_set_variant(on_value(|st, id| {
-        if let Look::Fixed(Coloring::Scheme(shown)) = st.look
-            && let Some(variant) = SchemeVariant::from_id(&format!("{}/{id}", shown.scheme().id))
-        {
-            st.look = Look::Fixed(variant.into());
-        }
-    }));
+    {
+        let edit = edit.clone();
+        let app_weak = app.as_weak();
+        app.on_set_look(move || {
+            let Some(app) = app_weak.upgrade() else {
+                return;
+            };
+            let choice = ThemeChoice {
+                mode: app.get_settings_theme_mode().into(),
+                system_colors: app.get_settings_theme_system_colors(),
+                light: app.get_settings_theme_light().into(),
+                dark: app.get_settings_theme_dark().into(),
+                ..ThemeChoice::default()
+            };
+            edit(&|st: &mut ThemeSettings| st.look = choice.to_settings().look);
+        });
+    }
 
     app.on_set_accent(on_value(|st, hex| {
         st.accent = RgbColor::from_hex(hex).map_or(Accent::Look, Accent::Custom);

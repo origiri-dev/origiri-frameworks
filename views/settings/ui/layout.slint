@@ -1,0 +1,373 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
+import { CellGrid } from "@origiri/assembly/cell_grid.slint";
+import {
+    PaneDragArea,
+    PaneDragLabel,
+    PaneDrop,
+    PaneDropMark,
+} from "@origiri/widgets/pane_parts.slint";
+import { ActionButton } from "@origiri/widgets/action_button.slint";
+import { MenuItemEntry, PopupMenu } from "@origiri/widgets/popup_menu.slint";
+import {
+    AdaptiveToggleGroup,
+} from "@origiri/templates/adaptive_toggle_group.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { SettingBlock, SettingRow } from "settings.slint";
+
+export enum LayoutPartKind { pane, tabs, drawer, toolbar, tab }
+
+// A part of the layout on the map (`origiri_panes::workspace::map::MapPart`).
+export struct LayoutPart {
+    kind: LayoutPartKind,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+    id: int,
+    title: string,
+    // The tab its group shows.
+    current: bool,
+    // A toolbar that is a column.
+    column: bool,
+}
+
+// A view the layout does not have.
+export struct LayoutView {
+    id: string,
+    title: string,
+}
+
+// The layout of the app's panes, for `LayoutSettings`. An app connects it with
+// `origiri_workspace::layout_settings!` and otherwise leaves it alone.
+export global PaneLayout {
+    // The height of the panes in the window, for a width of 1.
+    in-out property <float> aspect: 0.6;
+    in-out property <[LayoutPart]> parts: [];
+    in-out property <[LayoutView]> views: [];
+    // What is chosen: an index of `parts`, and after those of `views`.
+    in-out property <int> selected: -1;
+    in-out property <string> selected-title;
+    in-out property <PaneDrop> drop;
+    // Where the chosen one can go: a submenu for each place.
+    in-out property <[MenuItemEntry]> destinations: [];
+    in-out property <bool> can-convert;
+    in-out property <bool> can-close;
+    // "none", "layout" or "size".
+    in-out property <string> lock: "none";
+
+    // The map is this large.
+    callback resized(length, length);
+    callback select(int);
+    // One of them (as in `selected`) is dragged over a point of the map.
+    callback drag(int, length, length);
+    callback drag-end();
+    callback drag-cancel();
+    // An entry of a submenu of `destinations` was chosen.
+    callback place(int, int);
+    // Tabs to a drawer, or back.
+    callback convert();
+    callback close();
+    callback set-lock(string);
+    callback reset();
+}
+
+// Something on the map that is chosen by a press, and dragged.
+component Piece inherits Rectangle {
+    in property <int> index;
+    in property <string> title;
+    in property <Point> origin;
+    out property <bool> hovered: area.has-hover;
+    out property <bool> chosen: root.index == PaneLayout.selected;
+    callback pressed();
+    callback dragged(length, length);
+    callback dropped();
+    callback cancelled();
+
+    accessible-role: list-item;
+    accessible-label: root.title;
+    accessible-item-index: root.index;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.chosen;
+    accessible-action-default => { PaneLayout.select(root.index); }
+
+    border-radius: Tokens.corner-radius;
+
+    @children
+
+    area := PaneDragArea {
+        origin: root.origin;
+        mouse-cursor: PaneLayout.lock != "none" ? MouseCursor.default : self.dragging ? MouseCursor.grabbing : MouseCursor.grab;
+        pressed-down => { root.pressed(); }
+        dragged(x, y) => {
+            if (PaneLayout.lock == "none") {
+                root.dragged(x, y);
+            }
+        }
+        dropped => { root.dropped(); }
+        cancelled => { root.cancelled(); }
+    }
+}
+
+// The rows of the layout: a map of the panes, on which they are dragged to
+// where they should be, with the views that are nowhere below it; what else
+// can be done with the chosen one; the lock; and the way back.
+//
+// Keyboard: the map and the views are one Tab stop, the arrows choose; "Move"
+// then puts the chosen one anywhere a drag could.
+export component LayoutSettings inherits VerticalLayout {
+    alignment: start;
+
+    // The drag in progress.
+    property <bool> dragging: false;
+    property <string> drag-label;
+    property <length> drag-x;
+    property <length> drag-y;
+
+    SettingBlock {
+        keywords: "layout panes workspace arrange tabs drawer toolbar dock position";
+
+        editor := NavigableFrame {
+            property <length> map-width: min(root.width, 600px);
+            property <length> map-height: max(160px, min(420px, round(self.map-width * PaneLayout.aspect / 1px) * 1px));
+            property <{ width: length, height: length }> map-size: { width: self.map-width, height: self.map-height };
+
+            function report() {
+                PaneLayout.resized(self.map-width, self.map-height);
+            }
+
+            function drag(index: int, title: string, x: length, y: length) {
+                root.dragging = true;
+                root.drag-label = title;
+                root.drag-x = x;
+                root.drag-y = y;
+                PaneLayout.drag(index, x, y);
+            }
+
+            init => { self.report(); }
+            changed map-size => { self.report(); }
+
+            accessible-role: AccessibleRole.list;
+            accessible-label: "Layout";
+            count: PaneLayout.parts.length + PaneLayout.views.length;
+            current: PaneLayout.selected;
+            moved(i) => { PaneLayout.select(i); }
+            height: content.preferred-height;
+            border-radius: Tokens.corner-radius;
+
+            content := VerticalLayout {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                spacing: Tokens.spacing-medium;
+                alignment: start;
+
+                map := Rectangle {
+                    width: editor.map-width;
+                    height: editor.map-height;
+                    background: Tokens.background;
+                    border-radius: Tokens.corner-radius;
+
+                    for part[i] in PaneLayout.parts: piece := Piece {
+                        property <bool> is-tab: part.kind == LayoutPartKind.tab;
+                        property <bool> is-group: part.kind == LayoutPartKind.tabs || part.kind == LayoutPartKind.drawer;
+                        // A column is too narrow for its name.
+                        property <bool> as-icon: part.kind == LayoutPartKind.toolbar && part.column;
+                        // A line of the ground stays between the parts.
+                        property <length> gap: self.is-tab ? 1px : 2px;
+
+                        index: i;
+                        title: self.is-group ? (part.kind == LayoutPartKind.tabs ? "Tab group" : "Drawer") : part.title;
+                        origin: map.absolute-position;
+                        x: round((part.x + self.gap) / 1px) * 1px;
+                        y: round((part.y + self.gap) / 1px) * 1px;
+                        width: max(1px, round((part.x + part.width - self.gap) / 1px) * 1px - self.x);
+                        height: max(1px, round((part.y + part.height - self.gap) / 1px) * 1px - self.y);
+                        background: self.is-tab ? (part.current ? Tokens.on(Ground.raised).selected : Tokens.on(Ground.raised).hover)
+                            : self.is-group ? Tokens.surface : Tokens.surface-raised;
+                        border-width: self.chosen ? 2px : Tokens.border-width; // lint-allow: the chosen one is ringed at any border width
+                        border-color: self.chosen ? Tokens.accent
+                            : self.hovered ? Tokens.on(Ground.surface).border-hover
+                            : Tokens.on(Ground.surface).border;
+                        pressed => {
+                            editor.focus-by-pointer();
+                            PaneLayout.select(i);
+                        }
+                        dragged(x, y) => { editor.drag(i, self.title, x, y); }
+                        dropped => {
+                            root.dragging = false;
+                            PaneLayout.drag-end();
+                        }
+                        cancelled => {
+                            root.dragging = false;
+                            PaneLayout.drag-cancel();
+                        }
+
+                        if !piece.is-group && !piece.as-icon: Text {
+                            x: Tokens.spacing-small;
+                            width: max(0px, parent.width - Tokens.spacing-small * 2);
+                            height: 100%;
+                            text: part.title;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-small;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if piece.as-icon: Icon {
+                            x: round((parent.width - self.width) / 2 / 1px) * 1px;
+                            y: round((parent.height - self.height) / 2 / 1px) * 1px;
+                            width: 14px;
+                            height: 14px;
+                            source: TablerIcons.tools;
+                            colorize: Tokens.text-primary;
+                        }
+                    }
+
+                    if PaneLayout.drop.shown: PaneDropMark {
+                        drop: PaneLayout.drop;
+                    }
+
+                    if root.dragging: PaneDragLabel {
+                        x: root.drag-x - 20px;
+                        y: root.drag-y - 10px;
+                        text: root.drag-label;
+                    }
+                }
+
+                if PaneLayout.views.length > 0: VerticalLayout {
+                    // Under what is dragged from here.
+                    z: -1;
+                    alignment: start;
+
+                    Text {
+                        height: Tokens.target-min;
+                        text: PaneLayout.lock == "none" ? "Not in the layout: drag them in" : "Not in the layout";
+                        color: Tokens.on(Ground.surface).text-secondary;
+                        font-size: Tokens.font-size-small;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    grid := CellGrid {
+                        x: 0px;
+                        width: editor.map-width;
+                        count: PaneLayout.views.length;
+                        cell-size: 112px;
+                        max-columns: 5;
+                        cell-height: Tokens.target-min;
+                        gap: Tokens.spacing-small;
+
+                        for view[i] in PaneLayout.views: chip := Piece {
+                            index: PaneLayout.parts.length + i;
+                            title: view.title;
+                            origin: map.absolute-position;
+                            x: grid.x-of(i);
+                            y: grid.y-of(i);
+                            width: grid.width-of(i);
+                            height: grid.height-of(i);
+                            background: Tokens.surface-raised;
+                            border-width: self.chosen ? 2px : Tokens.border-width; // lint-allow: the chosen one is ringed at any border width
+                            border-color: self.chosen ? Tokens.accent
+                                : self.hovered ? Tokens.on(Ground.surface).border-hover
+                                : Tokens.on(Ground.surface).border;
+                            pressed => {
+                                editor.focus-by-pointer();
+                                PaneLayout.select(self.index);
+                            }
+                            dragged(x, y) => { editor.drag(self.index, view.title, x, y); }
+                            dropped => {
+                                root.dragging = false;
+                                PaneLayout.drag-end();
+                            }
+                            cancelled => {
+                                root.dragging = false;
+                                PaneLayout.drag-cancel();
+                            }
+
+                            Text {
+                                x: Tokens.spacing-small;
+                                width: max(0px, parent.width - Tokens.spacing-small * 2);
+                                height: 100%;
+                                text: view.title;
+                                color: Tokens.text-primary;
+                                font-size: Tokens.font-size-small;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    SettingRow {
+        property <bool> any: PaneLayout.selected >= 0;
+        property <LayoutPartKind> kind: self.any && PaneLayout.selected < PaneLayout.parts.length ? PaneLayout.parts[PaneLayout.selected].kind : LayoutPartKind.pane;
+
+        label: "Selected";
+        description: self.any ? PaneLayout.selected-title : "Choose a pane above.";
+        keywords: "layout panes move close tabs drawer";
+
+        move-button := Rectangle {
+            width: move.preferred-width;
+            height: Tokens.control-height;
+
+            move := ActionButton {
+                width: parent.width;
+                text: "Move...";
+                enabled: PaneLayout.destinations.length > 0 && PaneLayout.lock == "none";
+                on-press: true;
+                clicked => { places.show(); }
+            }
+
+            places := PopupMenu {
+                x: 0px;
+                y: parent.height;
+                items: PaneLayout.destinations;
+                submenu-triggered(i, j) => { PaneLayout.place(i, j); }
+            }
+        }
+
+        ActionButton {
+            text: parent.kind == LayoutPartKind.drawer ? "Make Tabs" : "Make Drawer";
+            enabled: PaneLayout.can-convert;
+            clicked => { PaneLayout.convert(); }
+        }
+
+        ActionButton {
+            text: "Close";
+            enabled: PaneLayout.can-close;
+            clicked => { PaneLayout.close(); }
+        }
+    }
+
+    SettingRow {
+        label: "Lock";
+        keywords: "layout panes fix size";
+
+        AdaptiveToggleGroup {
+            items: [
+                { id: "none", label: "Off" },
+                { id: "layout", label: "Layout" },
+                { id: "size", label: "Layout and Sizes" },
+            ];
+            selected-id: PaneLayout.lock;
+            selected(id) => { PaneLayout.set-lock(id); }
+        }
+    }
+
+    SettingRow {
+        label: "Default layout";
+        description: "Also brings back panes that are in windows of their own.";
+        keywords: "layout panes reset restore initial";
+
+        ActionButton {
+            text: "Restore";
+            clicked => { PaneLayout.reset(); }
+        }
+    }
+}

@@ -1,5 +1,6 @@
 //! Every widget that opens a popup stays tinted while the popup is shown and
-//! is back to rest once it closes, however it closes.
+//! is back to rest once it closes, however it closes. A press inside that
+//! chooses nothing does not close it.
 //!
 //! Runs as its own test binary: hyohon installs its own headless platform.
 
@@ -157,6 +158,116 @@ fn triggers_show_their_open_popup() {
             if left > 0.0 {
                 wrong.push(format!("{trigger}: still changed after {close:?} ({left})"));
             }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Opens a popup, presses in it, and leaves with the pointer.
+struct Press {
+    name: &'static str,
+    trigger: (f32, f32),
+    at: &'static [(f32, f32)],
+    stays: bool,
+}
+
+impl Condition for Press {
+    fn label(&self) -> String {
+        self.name.to_string()
+    }
+
+    fn act(&self, stage: &Stage) -> Result<(), String> {
+        click(stage, self.trigger);
+        for at in self.at {
+            click(stage, *at);
+        }
+        move_to(stage, (1290.0, 790.0));
+        stage.advance(500);
+        Ok(())
+    }
+}
+
+/// Where in the fixture the triggers are.
+const MENU: (f32, f32) = (14.0, 14.0);
+const BAR: (f32, f32) = (414.0, 14.0);
+const DROPDOWN: (f32, f32) = (700.0, 14.0);
+const TOGGLE: (f32, f32) = (850.0, 14.0);
+const COLOR: (f32, f32) = (1014.0, 14.0);
+
+#[test]
+fn only_a_choice_or_a_press_outside_closes_a_popup() {
+    let press = |name, trigger, at, stays| Press {
+        name,
+        trigger,
+        at,
+        stays,
+    };
+    let presses = || {
+        vec![
+            press("menu-padding", MENU, &[(60.0, 30.0)], true),
+            press("menu-separator", MENU, &[(60.0, 64.0)], true),
+            press("menu-disabled", MENU, &[(60.0, 83.0)], true),
+            press("menu-radio", MENU, &[(60.0, 111.0)], true),
+            press("menu-run", MENU, &[(60.0, 139.0)], false),
+            // With its submenu open beside it.
+            press("submenu", MENU, &[(60.0, 46.0)], true),
+            press(
+                "submenu-separator",
+                MENU,
+                &[(60.0, 46.0), (60.0, 64.0)],
+                true,
+            ),
+            press(
+                "submenu-disabled",
+                MENU,
+                &[(60.0, 46.0), (60.0, 83.0)],
+                true,
+            ),
+            press(
+                "submenu-own-disabled",
+                MENU,
+                &[(60.0, 46.0), (220.0, 50.0)],
+                true,
+            ),
+            press("submenu-run", MENU, &[(60.0, 46.0), (220.0, 80.0)], false),
+            press(
+                "submenu-beside",
+                MENU,
+                &[(60.0, 46.0), (220.0, 160.0)],
+                false,
+            ),
+            press("bar-padding", BAR, &[(460.0, 32.0)], true),
+            press("bar-disabled", BAR, &[(460.0, 47.0)], true),
+            press("bar-separator", BAR, &[(460.0, 64.0)], true),
+            press("bar-check", BAR, &[(460.0, 82.0)], true),
+            press("bar-run", BAR, &[(460.0, 108.0)], false),
+            press("bar-outside", BAR, &[(460.0, 300.0)], false),
+            press("dropdown-padding", DROPDOWN, &[(700.0, 34.0)], true),
+            press("dropdown-pick", DROPDOWN, &[(700.0, 50.0)], false),
+            press("toggle-padding", TOGGLE, &[(850.0, 34.0)], true),
+            press("toggle-pick", TOGGLE, &[(850.0, 80.0)], false),
+            press("color-wheel", COLOR, &[(1110.0, 130.0)], true),
+            press("color-padding", COLOR, &[(1110.0, 31.0)], true),
+            press("color-outside", COLOR, &[(900.0, 600.0)], false),
+        ]
+    };
+    let pictures = Pictures::default();
+    Hyohon::new(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
+        .library_paths(origiri_build::library_paths())
+        .specimens("origiri-gallery/tests/fixtures/popup_press")
+        .probes(presses())
+        .observe(pictures.clone())
+        .run()
+        .assert_clean();
+
+    let pictures = pictures.0.lock().unwrap();
+    let rest = &pictures["PopupPress"];
+    let mut wrong = Vec::new();
+    for press in presses() {
+        let shown = &pictures[&format!("PopupPress@{}", press.name)];
+        let tinted = changed(rest, shown, press.trigger);
+        if (tinted > 0.5) != press.stays {
+            wrong.push(format!("{}: open is {}", press.name, !press.stays));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));

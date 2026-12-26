@@ -19,4 +19,4 @@ Text#4 Text (24, 16) 166x28 role=Text label="Choose a theme"
 Rectangle#1 Rectangle (194, 16) 14x28
 Icon#1 Icon (195, 24) 12x12 role=Image
 #1  (16, 16) 0x0
-DropdownButton::popup PopupWindow (16, 48) 200x96
+DropdownButton::popup Popover (16, 48) 200x96

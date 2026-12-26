@@ -1,7 +1,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
@@ -204,80 +204,72 @@ export component HeaderMenuBar inherits Rectangle {
         }
     }
 
-    more-popup := PopupWindow {
+    more-popup := Popover {
         x: root.more-x;
         y: root.height;
         width: max(160px, titles.preferred-width);
         height: titles.preferred-height;
-        close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Overlay {
-            x: 0px;
-            y: 0px;
-            width: parent.width;
-            height: parent.height;
+        titles := VerticalLayout {
             accessible-role: list;
+            padding: Tokens.spacing-small;
 
-            titles := VerticalLayout {
-                padding: Tokens.spacing-small;
+            for item[i] in root.items: entry := Wash {
+                ground: Ground.overlay;
+                highlighted: (entry-touch.has-hover || root.list-cursor == i) && item.enabled;
+                property <bool> listed: i >= root.hidden-from;
+                visible: entry.listed;
+                height: entry.listed ? 28px : 0px;
+                accessible-role: list-item;
+                accessible-label: item.label;
+                accessible-enabled: item.enabled;
+                accessible-item-selected: root.list-cursor == i;
 
-                for item[i] in root.items: entry := Wash {
-                    ground: Ground.overlay;
-                    highlighted: (entry-touch.has-hover || root.list-cursor == i) && item.enabled;
-                    property <bool> listed: i >= root.hidden-from;
-                    visible: entry.listed;
-                    height: entry.listed ? 28px : 0px;
-                    accessible-role: list-item;
-                    accessible-label: item.label;
-                    accessible-enabled: item.enabled;
-                    accessible-item-selected: root.list-cursor == i;
+                HorizontalLayout {
+                    padding-left: Tokens.spacing-medium;
+                    padding-right: Tokens.spacing-medium;
 
-                    HorizontalLayout {
-                        padding-left: Tokens.spacing-medium;
-                        padding-right: Tokens.spacing-medium;
-
-                        Text {
-                            text: item.label;
-                            color: item.enabled ? Tokens.text-primary : Tokens.on(Ground.overlay).text-disabled;
-                            font-size: Tokens.font-size-normal;
-                            vertical-alignment: center;
-                        }
+                    Text {
+                        text: item.label;
+                        color: item.enabled ? Tokens.text-primary : Tokens.on(Ground.overlay).text-disabled;
+                        font-size: Tokens.font-size-normal;
+                        vertical-alignment: center;
                     }
+                }
 
-                    entry-touch := TouchArea {
-                        enabled: item.enabled;
-                        mouse-cursor: item.enabled ? pointer : default;
-                        clicked => {
-                            more-popup.close();
-                            root.open(i, root.more-x);
-                        }
+                entry-touch := TouchArea {
+                    enabled: item.enabled;
+                    mouse-cursor: item.enabled ? pointer : default;
+                    clicked => {
+                        more-popup.close();
+                        root.open(i, root.more-x);
                     }
                 }
             }
+        }
 
-            list-fs := FocusScope {
-                init => { self.focus(); }
-                key-pressed(event) => {
-                    if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
-                        let down = event.text == Key.DownArrow;
-                        let at = root.list-cursor < 0 ? (down ? root.hidden-from : root.items.length - 1) : root.list-cursor + (down ? 1 : -1);
-                        if (at >= root.hidden-from && at < root.items.length) {
-                            root.list-cursor = at;
-                        }
-                        return accept;
+        list-fs := FocusScope {
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
+                    let down = event.text == Key.DownArrow;
+                    let at = root.list-cursor < 0 ? (down ? root.hidden-from : root.items.length - 1) : root.list-cursor + (down ? 1 : -1);
+                    if (at >= root.hidden-from && at < root.items.length) {
+                        root.list-cursor = at;
                     }
-                    if ((event.text == Key.Return || event.text == Key.Space) && root.list-cursor >= 0) {
-                        more-popup.close();
-                        root.open(root.list-cursor, root.more-x);
-                        return accept;
-                    }
-                    if (event.text == Key.Escape) {
-                        more-popup.close();
-                        fs.focus();
-                        return accept;
-                    }
-                    reject
+                    return accept;
                 }
+                if ((event.text == Key.Return || event.text == Key.Space) && root.list-cursor >= 0) {
+                    more-popup.close();
+                    root.open(root.list-cursor, root.more-x);
+                    return accept;
+                }
+                if (event.text == Key.Escape) {
+                    more-popup.close();
+                    fs.focus();
+                    return accept;
+                }
+                reject
             }
         }
     }

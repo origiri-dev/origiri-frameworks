@@ -1,8 +1,9 @@
 //! What an app needs besides its own code to offer a settings screen: Slint
 //! parts (`@origiri-settings/settings.slint`: the frame with its sections
-//! and search, rows, and the pickers of a look and an accent), the search
-//! they use ([`matches`]), and the theme as something to store and to show
-//! ([`ThemeChoice`]).
+//! and search, rows, and the pickers of a theme and an accent;
+//! `@origiri-settings/layout.slint`: the layout of the panes, which
+//! `origiri-workspace` connects), the search they use ([`matches`]), and the
+//! theme as something to store and to show ([`ThemeChoice`]).
 //!
 //! It is not a settings screen. Which settings there are, their order and
 //! the file they are kept in are the app's.
@@ -15,7 +16,7 @@ pub const UI_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/ui");
 
 mod theme;
 
-pub use theme::{ACCENT_SWATCHES, LookFamily, LookPreview, ThemeChoice, look_families};
+pub use theme::{ACCENT_SWATCHES, ThemeChoice, ThemeOption, theme_options};
 
 /// Whether a setting described by `words` is one the user searches for with
 /// `text`: every word of the text is part of the description, in any order

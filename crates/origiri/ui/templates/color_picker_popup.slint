@@ -1,5 +1,5 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { ActionButton } from "@origiri/widgets/action_button.slint";
 import { TextField } from "@origiri/widgets/text_field.slint";
 import { ColorSwatchRow } from "@origiri/widgets/color_swatch_row.slint";
@@ -17,7 +17,7 @@ import { ColorWheel } from "@origiri/templates/color_picker.slint";
 // mutation, as everywhere else in this workspace. A consumer should only
 // refresh `hex-text` in response to a *non*-hex-field change (a wheel drag,
 // a swatch pick) to avoid fighting the user's own in-progress typing.
-export component ColorPickerPopup inherits PopupWindow {
+export component ColorPickerPopup inherits Popover {
     in-out property <color> selected-color: #3b82f6;
     in property <string> hex-text: "#3b82f6";
     callback color-accepted(color);
@@ -45,85 +45,81 @@ export component ColorPickerPopup inherits PopupWindow {
     // a content-sized popup was centered on it and hung off its left edge.
     width: 220px;
 
-    Overlay {
-        clip: true;
+    VerticalLayout {
+        padding: Tokens.spacing-medium;
+        spacing: Tokens.spacing-small;
 
-        VerticalLayout {
-            padding: Tokens.spacing-medium;
+        ColorWheel {
+            height: self.width;
+            color <=> root.selected-color;
+        }
+
+        Rectangle {
+            height: 32px;
+            border-radius: Tokens.corner-radius;
+            background: root.selected-color;
+            border-width: Tokens.border-width;
+            border-color: Tokens.on(Ground.overlay).border;
+        }
+
+        // Five to a row, centered: the fifteen presets fill three rows.
+        HorizontalLayout {
+            alignment: center;
+
+            ColorSwatchRow { // lint-allow: the only child: the row is exactly its height
+                ground: Ground.overlay;
+                swatches: root.preset-colors;
+                columns: 5;
+                selected-color: root.selected-color;
+                picked(i) => { root.selected-color = root.preset-colors[i]; }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: Tokens.spacing-medium;
+
+            Text {
+                text: "Hex";
+                color: Tokens.on(Ground.overlay).text-secondary;
+                font-size: Tokens.font-size-small;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                hex-input := TextField {
+                    ground: Ground.overlay;
+                    text: root.hex-text;
+                    placeholder-text: "#rrggbb";
+                    edited(text) => { root.hex-edited(text); }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
             spacing: Tokens.spacing-small;
 
-            ColorWheel {
-                height: self.width;
-                color <=> root.selected-color;
-            }
-
-            Rectangle {
-                height: 32px;
-                border-radius: Tokens.corner-radius;
-                background: root.selected-color;
-                border-width: Tokens.border-width;
-                border-color: Tokens.on(Ground.overlay).border;
-            }
-
-            // Five to a row, centered: the fifteen presets fill three rows.
-            HorizontalLayout {
+            VerticalLayout {
                 alignment: center;
-
-                ColorSwatchRow { // lint-allow: the only child: the row is exactly its height
+                ActionButton {
                     ground: Ground.overlay;
-                    swatches: root.preset-colors;
-                    columns: 5;
-                    selected-color: root.selected-color;
-                    picked(i) => { root.selected-color = root.preset-colors[i]; }
+                    text: "Cancel";
+                    clicked => { root.close(); }
                 }
             }
 
-            HorizontalLayout {
-                spacing: Tokens.spacing-medium;
-
-                Text {
-                    text: "Hex";
-                    color: Tokens.on(Ground.overlay).text-secondary;
-                    font-size: Tokens.font-size-small;
-                    font-weight: 600;
-                    vertical-alignment: center;
-                }
-
-                VerticalLayout {
-                    alignment: center;
-                    horizontal-stretch: 1;
-                    hex-input := TextField {
-                        ground: Ground.overlay;
-                        text: root.hex-text;
-                        placeholder-text: "#rrggbb";
-                        edited(text) => { root.hex-edited(text); }
-                    }
-                }
-            }
-
-            HorizontalLayout {
-                alignment: end;
-                spacing: Tokens.spacing-small;
-
-                VerticalLayout {
-                    alignment: center;
-                    ActionButton {
-                        ground: Ground.overlay;
-                        text: "Cancel";
-                        clicked => { root.close(); }
-                    }
-                }
-
-                VerticalLayout {
-                    alignment: center;
-                    ActionButton {
-                        ground: Ground.overlay;
-                        text: "OK";
-                        emphasis: primary;
-                        clicked => {
-                            root.color-accepted(root.selected-color);
-                            root.close();
-                        }
+            VerticalLayout {
+                alignment: center;
+                ActionButton {
+                    ground: Ground.overlay;
+                    text: "OK";
+                    emphasis: primary;
+                    clicked => {
+                        root.color-accepted(root.selected-color);
+                        root.close();
                     }
                 }
             }

@@ -31,6 +31,7 @@ MenuBar::popover Rectangle (134, 42) 316x60
 MenuBar::pfs KeyFocusScope (134, 42) 316x60 focused
 #8  (134, 42) 0x0
 MenuBar::ovcol OverflowColumn (134, 42) 160x60 role=List
+TouchArea#2 TouchArea (134, 42) 160x60
 OverflowColumn::entries VerticalLayout (134, 42) 160x60 layout=VerticalLayout
 #9  (138, 46) 0x0
 #10  (138, 46) 0x0
@@ -51,6 +52,7 @@ Icon#3 Icon (271, 79) 12x12 role=Image
 OverflowColumn::touch TouchArea (138, 72) 152x26
 #14  (134, 42) 0x0
 MenuBar::col0 MenuColumn (290, 42) 160x34 role=List
+TouchArea#3 TouchArea (290, 42) 160x34
 #15  (290, 42) 0x0
 MenuColumn::flick Flickable (290, 42) 160x34
 #16  (290, 42) 160x34

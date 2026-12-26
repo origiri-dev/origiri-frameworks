@@ -22,6 +22,7 @@ MenuBar::pfs KeyFocusScope (52, 42) 160x34 focused
 #6  (52, 42) 0x0
 #7  (52, 42) 0x0
 MenuBar::col0 MenuColumn (52, 42) 160x34 role=List
+TouchArea#2 TouchArea (52, 42) 160x34
 #8  (52, 42) 0x0
 MenuColumn::flick Flickable (52, 42) 160x34
 #9  (52, 42) 160x34

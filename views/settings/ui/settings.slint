@@ -1,8 +1,9 @@
-import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
-import { CellGrid } from "@origiri/assembly/cell_grid.slint";
+import { PressableFace } from "@origiri/assembly/pressable_face.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
+import { Wash } from "@origiri/paint/wash.slint";
 import {
     ActionIconButton,
     AdaptiveTextField,
@@ -11,6 +12,7 @@ import {
     ColorSwatchRow,
     SearchField,
     TabItem,
+    ToggleSwitch,
     VerticalTabBar,
 } from "@origiri/widgets.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -326,276 +328,230 @@ export component SettingBlock inherits Rectangle {
     }
 }
 
-// A look the user can choose, with the colors its picture is drawn in.
-export struct LookOption {
+// A theme the user can choose, with the colors it is known by
+// (`origiri_settings::ThemeOption`).
+export struct ThemeOption {
     id: string,
     name: string,
     background: color,
     surface: color,
-    text: color,
     accent: color,
-    // What reads on the accent.
-    on-accent: color,
 }
 
-// The looks of one family.
-export struct LookFamily {
-    name: string,
-    // How many there are in the families before it.
-    first: int,
-    looks: [LookOption],
-}
+// The colors of a theme, as small as they can still be told apart.
+component ThemeSwatch inherits Rectangle {
+    in property <ThemeOption> theme;
 
-// A small sign beside a look's name.
-component Mark inherits Rectangle {
-    in property <image> icon <=> face.source;
-
-    width: 14px;
+    width: 36px;
     height: 100%;
 
-    face := Icon {
+    Rectangle {
         y: round((parent.height - self.height) / 2 / 1px) * 1px;
-        width: 14px;
-        height: 14px;
-        colorize: Tokens.text-primary;
+        height: 16px;
+        border-radius: 4px;
+        border-width: 1px; // lint-allow: a theme's own background may be the page's
+        border-color: Tokens.on(Ground.surface).border;
+        background: root.theme.background;
+        clip: true;
+
+        Rectangle {
+            x: 12px;
+            y: 1px;
+            width: 12px;
+            height: parent.height - 2px;
+            background: root.theme.surface;
+        }
+
+        Rectangle {
+            x: 24px;
+            y: 1px;
+            width: 11px;
+            height: parent.height - 2px;
+            background: root.theme.accent;
+        }
     }
 }
 
-// Picks a look by its picture, family by family. The pictures share the width,
-// up to four side by side, and the columns run through all families.
-//
-// Keyboard: one Tab stop; Left/Right go from look to look, Up/Down from family
-// to family.
-export component LookPicker inherits NavigableFrame {
-    in property <[LookFamily]> families: [];
+// Picks a theme from a list that opens below: its colors and its name. A
+// theme is shown at once while the list is open, so the arrow keys try them.
+export component ThemePicker inherits PressableFace {
+    in property <[ThemeOption]> options: [];
     in-out property <string> selected-id;
-    // Where the look follows the system: what is chosen for a light one, and
-    // for a dark one. Each shows a mark.
-    in property <string> light-id;
-    in property <string> dark-id;
-    callback selected(string);
+    // What it picks, for assistive technology.
+    in property <string> label;
+    callback picked(string);
 
-    property <length> picture-height: 76px;
-    // The chosen look, and its family.
-    property <int> selected-index: -1;
-    property <int> selected-family: -1;
+    property <int> current: -1;
+    property <length> row-height: 28px;
+    property <length> list-height: root.options.length * root.row-height + Tokens.spacing-small * 2;
 
-    pure function family-of(index: int, from: int) -> int {
-        // Families are few: unrolled, for Slint functions cannot loop.
-        holds(index, from) ? from : holds(index, from + 1) ? from + 1 : holds(index, from + 2) ? from + 2
-            : holds(index, from + 3) ? from + 3 : -1
-    }
-
-    pure function holds(index: int, family: int) -> bool {
-        family < root.families.length && index >= root.families[family].first
-            && index < root.families[family].first + root.families[family].looks.length
-    }
-
-    function pick-at(index: int) {
-        let near = root.family-of(index, 0);
-        let family = near >= 0 ? near : root.family-of(index, 4);
-        let at = family >= 0 ? family : root.family-of(index, 8);
-        if (at >= 0) {
-            root.pick(root.families[at].looks[index - root.families[at].first].id);
+    function pick(id: string) {
+        if (root.selected-id != id) {
+            root.selected-id = id;
+            root.picked(id);
         }
     }
 
-    function pick(id: string) {
-        root.selected-id = id;
-        root.selected(id);
-    }
-
-    accessible-role: radio-group;
-    count: root.families.length > 0 ? root.families[root.families.length - 1].first + root.families[root.families.length - 1].looks.length : 0;
-    current: root.selected-index;
-    moved(index) => { root.pick-at(index); }
+    accessible-role: combobox;
+    accessible-label: root.label;
+    accessible-value: root.current >= 0 ? root.options[root.current].name : "";
+    accessible-expandable: true;
+    accessible-expanded: popup.is-open;
+    open: popup.is-open;
+    on-press: true;
+    clicked => { popup.show(); }
     key-pressed(event) => {
-        let to = root.selected-family + (event.text == Key.DownArrow ? 1 : event.text == Key.UpArrow ? -1 : 0);
-        if (to != root.selected-family && to >= 0 && to < root.families.length) {
-            root.pick(root.families[to].looks[0].id);
+        if (event.text == Key.DownArrow) {
+            popup.show();
             return accept;
         }
         reject
     }
 
-    horizontal-stretch: 1;
-    min-width: 128px;
-    height: column.preferred-height;
+    height: Tokens.control-height;
+    preferred-width: 300px;
+    max-width: self.preferred-width;
+    min-width: 0px;
 
-    column := VerticalLayout {
-        x: 0px;
-        y: 0px;
-        width: parent.width;
+    // Which of them is the chosen one.
+    for option[i] in root.options: Rectangle {
+        property <bool> chosen: option.id == root.selected-id;
+        width: 0px;
+        height: 0px;
+
+        function report() {
+            if (self.chosen) {
+                root.current = i;
+            } else if (root.current == i) {
+                root.current = -1;
+            }
+        }
+
+        init => { self.report(); }
+        changed chosen => { self.report(); }
+    }
+
+    HorizontalLayout {
+        padding-left: Tokens.spacing-medium;
+        padding-right: Tokens.spacing-medium;
         spacing: Tokens.spacing-medium;
-        alignment: start;
 
-        for family[f] in root.families: VerticalLayout {
-            spacing: Tokens.spacing-small;
+        if root.current >= 0: ThemeSwatch {
+            theme: root.options[root.current];
+        }
 
-            Text {
-                height: Tokens.target-min;
-                text: family.name;
-                color: Tokens.text-primary;
-                font-size: Tokens.font-size-normal;
-                font-weight: 600;
-                vertical-alignment: center;
+        Text {
+            height: 100%;
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.current >= 0 ? root.options[root.current].name : "";
+            color: root.foreground();
+            font-size: Tokens.font-size-normal;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        Rectangle {
+            width: Tokens.mark-size;
+            height: 100%;
+
+            Icon {
+                y: round((parent.height - self.height) / 2 / 1px) * 1px;
+                source: TablerIcons.chevron-down;
+                colorize: Tokens.on(root.ground).text-secondary;
+                width: Tokens.mark-size;
+                height: Tokens.mark-size;
+            }
+        }
+    }
+
+    popup := Popover {
+        x: 0px;
+        y: root.height + 4px;
+        width: root.width;
+        height: min(root.list-height, 320px);
+
+        list := NavigableFrame {
+            function show-current() {
+                let top = root.current * root.row-height + Tokens.spacing-small;
+                if (root.current >= 0 && top + flick.content-y < 0px) {
+                    flick.content-y = -(top - Tokens.spacing-small);
+                } else if (root.current >= 0 && top + root.row-height + flick.content-y > flick.height) {
+                    flick.content-y = flick.height - top - root.row-height - Tokens.spacing-small;
+                }
             }
 
-            grid := CellGrid {
-                x: 0px;
-                width: min(root.width, 800px);
-                count: family.looks.length;
-                cell-size: 128px;
-                max-columns: 4;
-                cell-height: root.picture-height + Tokens.target-min;
-                gap: Tokens.spacing-large;
+            property <int> shown: root.current;
 
-                for look[i] in family.looks: card := Rectangle {
-                    property <bool> chosen: look.id == root.selected-id;
-                    property <int> index: family.first + i;
-                    x: grid.x-of(i);
-                    y: grid.y-of(i);
-                    width: grid.width-of(i);
-                    height: grid.height-of(i);
-                    accessible-role: radio-button;
-                    accessible-label: family.name + " " + look.name;
-                    accessible-checkable: true;
-                    accessible-checked: self.chosen;
-                    accessible-action-default => { root.pick(look.id); }
+            init => {
+                self.focus();
+                self.show-current();
+            }
+            changed shown => { self.show-current(); }
 
-                    function report() {
-                        if (self.chosen) {
-                            root.selected-index = self.index;
-                            root.selected-family = f;
-                        } else if (root.selected-index == self.index) {
-                            root.selected-index = -1;
-                            root.selected-family = -1;
-                        }
+            accessible-role: AccessibleRole.list;
+            focus-ring-inset: true;
+            orientation: Orientation.vertical;
+            count: root.options.length;
+            current: root.current;
+            moved(i) => { root.pick(root.options[i].id); }
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == Key.Space || event.text == Key.Escape) {
+                    popup.close();
+                    return accept;
+                }
+                reject
+            }
+
+            flick := Flickable {
+                width: 100%;
+                height: 100%;
+                content-width: self.width;
+                content-height: root.list-height;
+
+                for option[i] in root.options: Wash {
+                    x: Tokens.spacing-small;
+                    y: Tokens.spacing-small + i * root.row-height;
+                    width: flick.width - Tokens.spacing-small * 2;
+                    height: root.row-height;
+                    ground: Ground.overlay;
+                    selected: i == root.current;
+                    highlighted: touch.has-hover;
+                    accessible-role: list-item;
+                    accessible-label: option.name;
+                    accessible-item-selectable: true;
+                    accessible-item-selected: i == root.current;
+                    accessible-action-default => {
+                        root.pick(option.id);
+                        popup.close();
                     }
 
-                    init => { self.report(); }
-                    changed chosen => { self.report(); }
-
-                    touch := PressArea {
+                    touch := TouchArea {
                         mouse-cursor: pointer;
-                        chosen => {
-                            root.focus-by-pointer();
-                            root.pick(look.id);
+                        clicked => {
+                            root.pick(option.id);
+                            popup.close();
                         }
                     }
 
-                    // The picture: a window with a pane, text in it and a
-                    // button. A ring keeps it apart from the page.
-                    Rectangle {
-                        y: 0px;
-                        width: parent.width;
-                        height: root.picture-height;
-                        border-radius: Tokens.corner-radius-large;
-                        border-width: card.chosen ? 2px : Tokens.border-width; // lint-allow: the chosen one is ringed at any border width
-                        border-color: card.chosen ? Tokens.accent
-                            : touch.has-hover ? Tokens.on(Ground.surface).border-hover
-                            : Tokens.on(Ground.surface).border;
-
-                        Rectangle {
-                            x: 3px;
-                            y: 3px;
-                            width: parent.width - 6px;
-                            height: parent.height - 6px;
-                            border-radius: Tokens.corner-radius;
-                            background: look.background;
-                            clip: true;
-
-                            Rectangle {
-                                x: 12px;
-                                y: 12px;
-                                width: parent.width - self.x;
-                                height: parent.height - self.y;
-                                border-top-left-radius: Tokens.corner-radius;
-                                background: look.surface;
-
-                                Text {
-                                    x: 10px;
-                                    y: 8px;
-                                    height: 24px;
-                                    text: "Aa";
-                                    color: look.text;
-                                    font-size: 18px;
-                                    font-weight: 600;
-                                    vertical-alignment: center;
-                                }
-
-                                Rectangle {
-                                    x: 44px;
-                                    y: 14px;
-                                    width: max(0px, parent.width - 56px);
-                                    height: 4px;
-                                    border-radius: 2px;
-                                    background: look.text;
-                                    opacity: 0.7;
-                                }
-
-                                Rectangle {
-                                    x: 44px;
-                                    y: 23px;
-                                    width: max(0px, (parent.width - 56px) * 0.6);
-                                    height: 4px;
-                                    border-radius: 2px;
-                                    background: look.text;
-                                    opacity: 0.4;
-                                }
-
-                                Rectangle {
-                                    x: 10px;
-                                    y: 36px;
-                                    width: 40px;
-                                    height: 14px;
-                                    border-radius: 3px;
-                                    background: look.accent;
-
-                                    Rectangle {
-                                        width: 20px;
-                                        height: 3px;
-                                        x: 10px;
-                                        y: round((parent.height - self.height) / 2 / 1px) * 1px;
-                                        border-radius: 1px;
-                                        background: look.on-accent;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Its name, and whether it is chosen for a light or a dark
-                    // system.
                     HorizontalLayout {
-                        y: root.picture-height;
-                        width: parent.width;
-                        height: Tokens.target-min;
                         padding-left: Tokens.spacing-small;
                         padding-right: Tokens.spacing-small;
-                        spacing: Tokens.spacing-small;
+                        spacing: Tokens.spacing-medium;
+
+                        ThemeSwatch {
+                            theme: option;
+                        }
 
                         Text {
+                            height: 100%;
                             horizontal-stretch: 1;
                             min-width: 0px;
-                            text: look.name;
+                            text: option.name;
                             color: Tokens.text-primary;
-                            font-size: Tokens.font-size-small;
-                            font-weight: card.chosen ? 700 : 400;
+                            font-size: Tokens.font-size-normal;
                             vertical-alignment: center;
                             overflow: elide;
-                        }
-
-                        if look.id == root.light-id: Mark {
-                            icon: TablerIcons.sun;
-                        }
-
-                        if look.id == root.dark-id: Mark {
-                            icon: TablerIcons.moon;
-                        }
-
-                        if card.chosen && root.light-id == "" && root.dark-id == "": Mark {
-                            icon: TablerIcons.check;
                         }
                     }
                 }
@@ -604,76 +560,77 @@ export component LookPicker inherits NavigableFrame {
     }
 }
 
-// The rows of the look: the system's, one for good, or one for a light system
-// and one for a dark one. The names are those of `origiri_settings::ThemeChoice`.
+// The rows of the theme: light, dark or as the system is, and which theme that
+// is. Only what has an effect is there. The names are those of
+// `origiri_settings::ThemeChoice`.
 export component LookSettings inherits VerticalLayout {
-    // Every one there is (`origiri_settings::look_families`).
-    in property <[LookFamily]> families: [];
+    // Every one there is (`origiri_settings::theme_options`).
+    in property <[ThemeOption]> light-themes: [];
+    in property <[ThemeOption]> dark-themes: [];
     // The system has colors of its own (`Environment::has_own_colors`).
     in property <bool> system-has-colors: true;
-    in-out property <string> look;
-    in-out property <string> fixed;
+    in-out property <string> mode;
+    in-out property <bool> system-colors;
     in-out property <string> light;
     in-out property <string> dark;
     callback changed-by-user();
 
-    // Which of the two is being chosen.
-    property <string> half: "light";
+    property <bool> own-themes: root.mode != "system" || !root.system-colors;
 
     alignment: start;
 
     SettingRow {
-        label: "Theme";
-        description: root.look == "system" && !root.system-has-colors ? "This system publishes no colors, so Origiri's are shown." : "";
-        keywords: "look color scheme palette mode light dark brightness";
+        label: "Appearance";
+        keywords: "theme mode light dark system brightness";
 
         AdaptiveToggleGroup {
             items: [
                 { id: "system", label: "System" },
-                { id: "fixed", label: "Fixed" },
-                { id: "light-dark", label: "Light and Dark" },
+                { id: "light", label: "Light", icon: TablerIcons.sun, has-icon: true },
+                { id: "dark", label: "Dark", icon: TablerIcons.moon, has-icon: true },
             ];
-            selected-id <=> root.look;
+            selected-id <=> root.mode;
             selected => { root.changed-by-user(); }
         }
     }
 
-    if root.look == "light-dark": SettingRow {
-        label: "Choose for";
-        keywords: "theme look color scheme palette mode light dark";
+    if root.mode == "system": SettingRow {
+        label: "System colors";
+        description: root.system-colors && !root.system-has-colors ? "This system publishes no colors, so Origiri's are shown." : "";
+        keywords: "theme color scheme palette desktop";
 
-        AdaptiveToggleGroup {
-            items: [
-                { id: "light", label: "Light system", icon: TablerIcons.sun, has-icon: true },
-                { id: "dark", label: "Dark system", icon: TablerIcons.moon, has-icon: true },
-            ];
-            selected-id <=> root.half;
+        VerticalLayout {
+            alignment: center;
+
+            ToggleSwitch {
+                accessible-label: "System colors";
+                checked <=> root.system-colors;
+                toggled => { root.changed-by-user(); }
+            }
         }
     }
 
-    if root.look == "fixed" || root.look == "light-dark": SettingBlock {
-        keywords: "theme look color scheme palette mode light dark brightness";
+    if root.own-themes && root.mode != "dark": SettingRow {
+        label: "Light theme";
+        keywords: "look color scheme palette";
 
-        if root.look == "fixed": LookPicker {
-            families: root.families;
-            selected-id <=> root.fixed;
-            selected => { root.changed-by-user(); }
-        }
-
-        if root.look == "light-dark" && root.half == "light": LookPicker {
-            families: root.families;
-            light-id: root.light;
-            dark-id: root.dark;
+        ThemePicker {
+            label: "Light theme";
+            options: root.light-themes;
             selected-id <=> root.light;
-            selected => { root.changed-by-user(); }
+            picked => { root.changed-by-user(); }
         }
+    }
 
-        if root.look == "light-dark" && root.half == "dark": LookPicker {
-            families: root.families;
-            light-id: root.light;
-            dark-id: root.dark;
+    if root.own-themes && root.mode != "light": SettingRow {
+        label: "Dark theme";
+        keywords: "look color scheme palette";
+
+        ThemePicker {
+            label: "Dark theme";
+            options: root.dark-themes;
             selected-id <=> root.dark;
-            selected => { root.changed-by-user(); }
+            picked => { root.changed-by-user(); }
         }
     }
 }

@@ -16,6 +16,7 @@ import {
     PaneDragArea,
     PaneDragLabel,
     PaneDrop,
+    PaneDropMark,
     PaneEvent,
     PaneEventKind,
     PaneHeader,
@@ -59,6 +60,7 @@ export component PaneGrounds inherits Rectangle {
         }
 
         if cell.kind == "toolbar": Rectangle {
+            border-radius: Tokens.corner-radius;
             background: root.over-picture ? Tokens.surface.with-alpha(root.background-pane-opacity) : Tokens.layer;
         }
     }
@@ -479,14 +481,9 @@ export component PaneHost inherits Rectangle {
         }
     }
 
-    if root.status.drop.shown: Rectangle {
-        x: root.status.drop.x;
-        y: root.status.drop.y;
-        width: root.status.drop.width;
-        height: root.status.drop.height;
+    if root.status.drop.shown: PaneDropMark {
         z: 1998;
-        border-width: Tokens.border-width * 3;
-        border-color: root.status.drop.joins ? Tokens.accent-hover : Tokens.accent;
+        drop: root.status.drop;
     }
 
     if root.dragging: PaneDragLabel {

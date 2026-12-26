@@ -22,5 +22,5 @@ VerticalLayout#3 VerticalLayout (30, 38) 48x26 layout=VerticalLayout
 ToolTip::label Text (38, 42) 32x18 role=Text label="Filter"
 #4  (16, 16) 28x28
 #5  (16, 16) 0x0
-AdaptiveTextField::collapsed-popup PopupWindow (16, 48) 220x28
+AdaptiveTextField::collapsed-popup PopoverWindow (16, 48) 220x28
 Tooltip#1 Tooltip (30, 38) 48x26

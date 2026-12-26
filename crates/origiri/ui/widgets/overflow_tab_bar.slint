@@ -1,7 +1,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { TabItem, TabLabel } from "@origiri/paint/tab_label.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
@@ -172,57 +172,54 @@ export component OverflowTabBar inherits NavigableFrame {
         }
     }
 
-    more-popup := PopupWindow {
+    more-popup := Popover {
         x: min(root.more-x, root.width - self.width);
         y: root.height + 2px;
         width: max(180px, popup-layout.preferred-width + Tokens.spacing-small * 2);
-        close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Overlay {
-            popup-layout := VerticalLayout {
-                padding: Tokens.spacing-small;
-                spacing: 0px;
+        popup-layout := VerticalLayout {
+            padding: Tokens.spacing-small;
+            spacing: 0px;
 
-                for tab[i] in root.tabs: Rectangle {
-                    visible: i >= root.hidden-from;
-                    height: i >= root.hidden-from ? (i == root.hidden-from ? 28px : 28px + round((Tokens.spacing-small / 2) / 1px) * 1px) : 0px;
+            for tab[i] in root.tabs: Rectangle {
+                visible: i >= root.hidden-from;
+                height: i >= root.hidden-from ? (i == root.hidden-from ? 28px : 28px + round((Tokens.spacing-small / 2) / 1px) * 1px) : 0px;
 
-                    if i >= root.hidden-from: Wash {
-                        ground: Ground.overlay;
-                        selected: i == root.current-index;
-                        highlighted: item-touch.has-hover;
-                        x: 0px;
-                        y: i == root.hidden-from ? 0px : round((Tokens.spacing-small / 2) / 1px) * 1px;
-                        width: 100%;
-                        height: 28px;
+                if i >= root.hidden-from: Wash {
+                    ground: Ground.overlay;
+                    selected: i == root.current-index;
+                    highlighted: item-touch.has-hover;
+                    x: 0px;
+                    y: i == root.hidden-from ? 0px : round((Tokens.spacing-small / 2) / 1px) * 1px;
+                    width: 100%;
+                    height: 28px;
 
-                        Icon {
-                            source: TablerIcons.check;
-                            visible: i == root.current-index;
-                            colorize: Tokens.accent;
-                            x: Tokens.spacing-medium;
-                            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                            width: Tokens.mark-size;
-                            height: Tokens.mark-size;
-                        }
+                    Icon {
+                        source: TablerIcons.check;
+                        visible: i == root.current-index;
+                        colorize: Tokens.accent;
+                        x: Tokens.spacing-medium;
+                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                        width: Tokens.mark-size;
+                        height: Tokens.mark-size;
+                    }
 
-                        Text {
-                            text: tab.title;
-                            color: Tokens.text-primary;
-                            font-size: Tokens.font-size-normal;
-                            vertical-alignment: center;
-                            x: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
-                            width: parent.width - Tokens.spacing-medium * 2 - Tokens.mark-size - Tokens.spacing-small;
-                            height: 100%;
-                            overflow: elide;
-                        }
+                    Text {
+                        text: tab.title;
+                        color: Tokens.text-primary;
+                        font-size: Tokens.font-size-normal;
+                        vertical-alignment: center;
+                        x: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
+                        width: parent.width - Tokens.spacing-medium * 2 - Tokens.mark-size - Tokens.spacing-small;
+                        height: 100%;
+                        overflow: elide;
+                    }
 
-                        item-touch := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => {
-                                root.select(i);
-                                more-popup.close();
-                            }
+                    item-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.select(i);
+                            more-popup.close();
                         }
                     }
                 }

@@ -1,0 +1,11 @@
+import { PopoverWindow } from "@origiri/behavior/popover_window.slint";
+import { Overlay } from "@origiri/paint/overlay.slint";
+
+// Something that opens over the window (`PopoverWindow`) on the surface of
+// what floats (`Overlay`), which it fills. Its children sit on
+// `Ground.overlay`; their insets are the composer's.
+export component Popover inherits PopoverWindow {
+    Overlay {
+        @children
+    }
+}

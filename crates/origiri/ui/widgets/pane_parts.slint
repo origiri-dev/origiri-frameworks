@@ -49,11 +49,13 @@ export struct PaneCell {
     max-lines: int,
 }
 
-// Where a dragged pane would land.
+// Where a dragged pane would land: the part of the layout it would take.
 export struct PaneDrop {
     shown: bool,
     // It joins the tabs of the pane under it, rather than going beside it.
     joins: bool,
+    // It goes between two tabs: this is the line there.
+    inserts: bool,
     x: length,
     y: length,
     width: length,
@@ -394,6 +396,39 @@ export component PaneDragLabel inherits Overlay {
         horizontal-alignment: center;
         vertical-alignment: center;
         overflow: elide;
+    }
+}
+
+// Where what is dragged would land, over the panes.
+export component PaneDropMark inherits Rectangle {
+    in property <PaneDrop> drop;
+
+    x: root.drop.x;
+    y: root.drop.y;
+    width: root.drop.width;
+    height: root.drop.height;
+    border-radius: root.drop.inserts ? 0px : Tokens.corner-radius;
+    border-width: root.drop.inserts ? 0px : 2px; // lint-allow: it is outlined at any border width
+    border-color: Tokens.accent;
+    background: root.drop.inserts ? Tokens.accent : Tokens.accent.with-alpha(0.3);
+
+    if root.drop.joins: Overlay {
+        x: round((parent.width - self.width) / 2 / 1px) * 1px;
+        // Clear of the pointer, which is in the middle to join.
+        y: min(Tokens.spacing-medium, parent.height - self.height);
+        width: min(parent.width, ceil(label.preferred-width / 1px) * 1px + Tokens.spacing-medium * 2);
+        height: min(parent.height, 24px);
+
+        label := Text {
+            width: 100%;
+            height: 100%;
+            text: "Add to tabs";
+            color: Tokens.text-primary;
+            font-size: Tokens.font-size-small;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
     }
 }
 

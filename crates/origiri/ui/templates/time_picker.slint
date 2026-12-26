@@ -4,7 +4,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { Wash } from "@origiri/paint/wash.slint";
 import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
@@ -460,10 +460,9 @@ export component TimePicker inherits FieldFace {
         }
     }
 
-    popup := PopupWindow {
+    popup := Popover {
         x: (root.width - self.width) / 2;
         y: root.height + 4px;
-        close-policy: PopupClosePolicy.close-on-click-outside;
         width: root.col-width * 2 + root.colon-width
             + (root.use-24-hour ? 0px : root.ampm-width + Tokens.spacing-small)
             + Tokens.spacing-small * 2;
@@ -471,175 +470,170 @@ export component TimePicker inherits FieldFace {
             + root.footer-height
             + Tokens.spacing-small * 3;
 
-        Overlay {
-            width: 100%;
-            height: 100%;
-
-            FocusScope {
-                init => { self.focus(); }
-                key-pressed(event) => {
-                    if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
-                        root.move-popup(event.text == Key.UpArrow ? -1 : 1);
-                        hours.reveal();
-                        minutes.reveal();
-                        return accept;
-                    }
-                    if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
-                        let max-col = root.use-24-hour ? 1 : 2;
-                        root.active-column = clamp(
-                            root.active-column + (event.text == Key.LeftArrow ? -1 : 1),
-                            0,
-                            max-col,
-                        );
-                        return accept;
-                    }
-                    if (event.text == Key.Return || event.text == Key.Escape) {
-                        popup.close();
-                        return accept;
-                    }
-                    reject
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
+                    root.move-popup(event.text == Key.UpArrow ? -1 : 1);
+                    hours.reveal();
+                    minutes.reveal();
+                    return accept;
                 }
+                if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                    let max-col = root.use-24-hour ? 1 : 2;
+                    root.active-column = clamp(
+                        root.active-column + (event.text == Key.LeftArrow ? -1 : 1),
+                        0,
+                        max-col,
+                    );
+                    return accept;
+                }
+                if (event.text == Key.Return || event.text == Key.Escape) {
+                    popup.close();
+                    return accept;
+                }
+                reject
             }
+        }
 
-            VerticalLayout {
-                padding: Tokens.spacing-small;
-                spacing: Tokens.spacing-small;
+        VerticalLayout {
+            padding: Tokens.spacing-small;
+            spacing: Tokens.spacing-small;
 
-                HorizontalLayout {
-                    height: root.row-height * root.visible-rows;
-                    spacing: 0px;
+            HorizontalLayout {
+                height: root.row-height * root.visible-rows;
+                spacing: 0px;
 
-                    hours := TimeColumn {
-                        width: root.col-width;
-                        count: root.use-24-hour ? 24 : 12;
-                        offset: root.use-24-hour ? 0 : 1;
-                        value: root.display-hour;
-                        active: root.active-column == 0;
-                        row-height: root.row-height;
-                        picked(h) => {
-                            root.active-column = 0;
-                            if (root.use-24-hour) {
-                                root.set-time(h, root.minute);
-                            } else {
-                                root.set-time(root.to-24h(h, root.is-pm), root.minute);
+                hours := TimeColumn {
+                    width: root.col-width;
+                    count: root.use-24-hour ? 24 : 12;
+                    offset: root.use-24-hour ? 0 : 1;
+                    value: root.display-hour;
+                    active: root.active-column == 0;
+                    row-height: root.row-height;
+                    picked(h) => {
+                        root.active-column = 0;
+                        if (root.use-24-hour) {
+                            root.set-time(h, root.minute);
+                        } else {
+                            root.set-time(root.to-24h(h, root.is-pm), root.minute);
+                        }
+                    }
+                }
+
+                Text {
+                    width: root.colon-width;
+                    text: ":";
+                    color: Tokens.on(Ground.overlay).text-secondary;
+                    font-size: Tokens.font-size-normal;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                minutes := TimeColumn {
+                    width: root.col-width;
+                    count: ceil(60 / root.step);
+                    step: root.step;
+                    value: root.minute;
+                    active: root.active-column == 1;
+                    row-height: root.row-height;
+                    picked(m) => {
+                        root.active-column = 1;
+                        root.set-time(root.hour, m);
+                    }
+                }
+
+                if !root.use-24-hour: Rectangle {
+                    width: Tokens.spacing-small;
+                }
+
+                if !root.use-24-hour: VerticalLayout {
+                    width: root.ampm-width;
+                    alignment: center;
+                    spacing: Tokens.spacing-small / 2;
+
+                    for period[idx] in ["AM", "PM"]: Wash {
+                        height: root.row-height;
+                        ground: Ground.overlay;
+                        selected: (idx == 1) == root.is-pm;
+                        highlighted: p-touch.has-hover;
+                        border-radius: Tokens.corner-radius;
+
+                        Text {
+                            text: period;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-normal;
+                            font-weight: (idx == 1) == root.is-pm ? 600 : 400;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        p-touch := PressArea {
+                            mouse-cursor: pointer;
+                            chosen => {
+                                root.active-column = 2;
+                                if (idx == 0 && root.is-pm) {
+                                    root.set-time(root.hour - 12, root.minute);
+                                } else if (idx == 1 && !root.is-pm) {
+                                    root.set-time(root.hour + 12, root.minute);
+                                }
                             }
                         }
                     }
+                }
+            }
+
+            HorizontalLayout {
+                height: root.footer-height;
+                spacing: Tokens.spacing-small / 2;
+
+                if root.has-now: Wash {
+                    horizontal-stretch: 1;
+                    ground: Ground.overlay;
+                    highlighted: now-touch.has-hover;
+                    border-radius: Tokens.corner-radius;
+                    accessible-role: button;
+                    accessible-label: "Now";
 
                     Text {
-                        width: root.colon-width;
-                        text: ":";
+                        text: "Now";
                         color: Tokens.on(Ground.overlay).text-secondary;
+                        font-size: Tokens.font-size-normal;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    now-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.set-time(root.now-hour, root.now-minute);
+                            hours.reveal();
+                            minutes.reveal();
+                        }
+                    }
+                }
+
+                Wash {
+                    horizontal-stretch: 1;
+                    ground: Ground.overlay;
+                    highlighted: done-touch.has-hover;
+                    border-radius: Tokens.corner-radius;
+                    accessible-role: button;
+                    accessible-label: "Done";
+
+                    Text {
+                        text: "Done";
+                        color: Tokens.accent;
                         font-size: Tokens.font-size-normal;
                         font-weight: 600;
                         horizontal-alignment: center;
                         vertical-alignment: center;
                     }
 
-                    minutes := TimeColumn {
-                        width: root.col-width;
-                        count: ceil(60 / root.step);
-                        step: root.step;
-                        value: root.minute;
-                        active: root.active-column == 1;
-                        row-height: root.row-height;
-                        picked(m) => {
-                            root.active-column = 1;
-                            root.set-time(root.hour, m);
-                        }
-                    }
-
-                    if !root.use-24-hour: Rectangle {
-                        width: Tokens.spacing-small;
-                    }
-
-                    if !root.use-24-hour: VerticalLayout {
-                        width: root.ampm-width;
-                        alignment: center;
-                        spacing: Tokens.spacing-small / 2;
-
-                        for period[idx] in ["AM", "PM"]: Wash {
-                            height: root.row-height;
-                            ground: Ground.overlay;
-                            selected: (idx == 1) == root.is-pm;
-                            highlighted: p-touch.has-hover;
-                            border-radius: Tokens.corner-radius;
-
-                            Text {
-                                text: period;
-                                color: Tokens.text-primary;
-                                font-size: Tokens.font-size-normal;
-                                font-weight: (idx == 1) == root.is-pm ? 600 : 400;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-
-                            p-touch := PressArea {
-                                mouse-cursor: pointer;
-                                chosen => {
-                                    root.active-column = 2;
-                                    if (idx == 0 && root.is-pm) {
-                                        root.set-time(root.hour - 12, root.minute);
-                                    } else if (idx == 1 && !root.is-pm) {
-                                        root.set-time(root.hour + 12, root.minute);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                HorizontalLayout {
-                    height: root.footer-height;
-                    spacing: Tokens.spacing-small / 2;
-
-                    if root.has-now: Wash {
-                        horizontal-stretch: 1;
-                        ground: Ground.overlay;
-                        highlighted: now-touch.has-hover;
-                        border-radius: Tokens.corner-radius;
-                        accessible-role: button;
-                        accessible-label: "Now";
-
-                        Text {
-                            text: "Now";
-                            color: Tokens.on(Ground.overlay).text-secondary;
-                            font-size: Tokens.font-size-normal;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        now-touch := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => {
-                                root.set-time(root.now-hour, root.now-minute);
-                                hours.reveal();
-                                minutes.reveal();
-                            }
-                        }
-                    }
-
-                    Wash {
-                        horizontal-stretch: 1;
-                        ground: Ground.overlay;
-                        highlighted: done-touch.has-hover;
-                        border-radius: Tokens.corner-radius;
-                        accessible-role: button;
-                        accessible-label: "Done";
-
-                        Text {
-                            text: "Done";
-                            color: Tokens.accent;
-                            font-size: Tokens.font-size-normal;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        done-touch := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { popup.close(); }
-                        }
+                    done-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { popup.close(); }
                     }
                 }
             }

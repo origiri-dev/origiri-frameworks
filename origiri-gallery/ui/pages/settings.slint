@@ -1,23 +1,27 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import {
     ActionButton,
-    AdaptiveToggleGroup,
     Section,
     SectionLabel,
     ColorSwatchRow,
     StatusBar,
     ToggleGroup,
-    ToggleItem,
 } from "@origiri/widgets.slint";
+import { LookSettings, ThemeOption } from "@origiri-settings/settings.slint";
+import { LayoutSettings } from "@origiri-settings/layout.slint";
 import { PageHeader } from "../page_header.slint";
 
 export component SettingsPage inherits Rectangle {
     property <string> status: "Pick an option below to see it applied live.";
 
-    in-out property <string> current-scheme: "origiri";
-    in-out property <string> current-variant: "dark";
-    // Of the current scheme; none while the system decides.
-    in property <[ToggleItem]> variants: [];
+    // The theme, as `LookSettings` has it.
+    in-out property <string> theme-mode: "dark";
+    in-out property <bool> theme-system-colors;
+    in-out property <string> theme-light;
+    in-out property <string> theme-dark;
+    in property <[ThemeOption]> light-themes: [];
+    in property <[ThemeOption]> dark-themes: [];
+    in property <bool> system-has-colors;
     // "system", "default" (the theme's own) or "custom" (a swatch).
     in-out property <string> current-accent-mode: "default";
     // The accent in effect as a color (transparent: the theme's own).
@@ -27,8 +31,7 @@ export component SettingsPage inherits Rectangle {
     in-out property <string> current-ui-scale: "1.0";
     in-out property <string> current-anim-speed: "normal";
 
-    callback set-scheme(string);
-    callback set-variant(string);
+    callback set-look();
     callback set-accent(string);
     callback set-accent-system();
     callback set-corner-radius(string);
@@ -79,95 +82,17 @@ export component SettingsPage inherits Rectangle {
             Section {
                     title: "1. カラー設定 (Color & Theme)";
 
-                    SectionLabel {
-                        text: "カラーテーマ (Scheme)";
-                    }
-
-                    AdaptiveToggleGroup {
-                        width: 100%;
-                        items: [
-                            { id: "system", label: "System" },
-                            { id: "light-dark", label: "Light and Dark" },
-                            { id: "origiri", label: "Origiri" },
-                            { id: "fluent", label: "Fluent" },
-                            { id: "cupertino", label: "Cupertino" },
-                            { id: "blender", label: "Blender" },
-                            { id: "tokyonight", label: "TokyoNight" },
-                            { id: "catppuccin", label: "Catppuccin" },
-                            { id: "flexoki", label: "Flexoki" }
-                        ];
-                        selected-id <=> root.current-scheme;
-                        selected(id) => {
-                            root.set-scheme(id);
-                            root.status = "Scheme: " + id;
-                        }
-                    }
-
-                    if root.current-scheme == "origiri": Rectangle {
-                        background: Tokens.surface-raised;
-                        border-radius: Tokens.corner-radius;
-
-                        VerticalLayout {
-                            padding: Tokens.spacing-medium;
-
-                            Text {
-                                text: "Origiriテーマ: おにぎりをモチーフにした配色。ライトは「塩むすび」、ダークは上質な焼き海苔の漆黒に米粒トーンの「海苔むすび」、さらに漆黒海苔の上に白いご飯が乗るバイカラーの「海苔むすび (白米カード)」も選べます。アクセントは紀州南高梅の真紅 (#d43838) です。";
-                                color: Tokens.on(Ground.raised).text-secondary;
-                                font-size: Tokens.font-size-small;
-                                wrap: word-wrap;
-                            }
-                        }
-                    }
-
-                    if root.current-scheme == "fluent": Rectangle {
-                        background: Tokens.surface-raised;
-                        border-radius: Tokens.corner-radius;
-
-                        VerticalLayout {
-                            padding: Tokens.spacing-medium;
-
-                            Text {
-                                text: "Fluentテーマ: Windows 11 Fluent Design / WinUI 3 のニュートラルサーフェストークンに準拠した配色です。";
-                                color: Tokens.on(Ground.raised).text-secondary;
-                                font-size: Tokens.font-size-small;
-                                wrap: word-wrap;
-                            }
-                        }
-                    }
-
-                    if root.current-scheme == "blender": Rectangle {
-                        background: Tokens.surface-raised;
-                        border-radius: Tokens.corner-radius;
-
-                        VerticalLayout {
-                            padding: Tokens.spacing-medium;
-
-                            Text {
-                                text: "Blenderテーマ: DCCツールBlender公式準拠のダークグレー (#303030) とBlenderブルー (#4772b3)。無彩色を基調とした精密な作業用配色です。";
-                                color: Tokens.on(Ground.raised).text-secondary;
-                                font-size: Tokens.font-size-small;
-                                wrap: word-wrap;
-                            }
-                        }
-                    }
-                    if root.variants.length > 0: VerticalLayout {
-                        spacing: Tokens.spacing-medium;
-
-                        SectionLabel {
-                            text: "Variant";
-                        }
-
-                        HorizontalLayout {
-                            alignment: start;
-
-                            ToggleGroup {
-                                items: root.variants;
-                                selected-id <=> root.current-variant;
-                                selected(id) => {
-                                    root.set-variant(id);
-                                    root.status = "Variant: " + id;
-                                }
-                            }
+                    LookSettings {
+                        light-themes: root.light-themes;
+                        dark-themes: root.dark-themes;
+                        system-has-colors: root.system-has-colors;
+                        mode <=> root.theme-mode;
+                        system-colors <=> root.theme-system-colors;
+                        light <=> root.theme-light;
+                        dark <=> root.theme-dark;
+                        changed-by-user => {
+                            root.set-look();
+                            root.status = "Theme: " + root.theme-mode;
                         }
                     }
 
@@ -300,6 +225,13 @@ export component SettingsPage inherits Rectangle {
                             root.status = "Animation: " + id;
                         }
                     }
+                }
+
+                // Section 6: the layout of the Pane System page
+            Section {
+                    title: "6. Pane Layout";
+
+                    LayoutSettings { }
                 }
 
                 // Live Preview Section

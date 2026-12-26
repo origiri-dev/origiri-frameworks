@@ -17,7 +17,6 @@ pub mod drop;
 pub mod edit;
 pub mod floating;
 pub mod layout;
-pub mod outline;
 pub mod pane_tree;
 pub mod registry;
 pub mod toolbar;

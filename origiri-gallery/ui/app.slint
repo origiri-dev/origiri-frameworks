@@ -5,14 +5,14 @@ import {
     PaneDrop,
     PaneEvent,
     PaneEventKind,
-    PaneOutlineRow,
     PaneStatus,
     EditableListEntry,
     OverflowTabBar,
     TabBar,
     TabItem,
     MenuItemEntry,
-    ToggleItem,
+    MenuItemKind,
+    SubmenuEntry,
     VerticalTabBar,
 } from "@origiri/widgets.slint";
 import { OrigiriPage } from "pages/origiri.slint";
@@ -22,6 +22,13 @@ import { FoundationPage } from "pages/foundation.slint";
 import { ViewportPage } from "pages/viewport.slint";
 import { MobilePage } from "pages/mobile.slint";
 import { SettingsPage } from "pages/settings.slint";
+import { ThemeOption } from "@origiri-settings/settings.slint";
+import {
+    LayoutPart,
+    LayoutPartKind,
+    LayoutView,
+    PaneLayout,
+} from "@origiri-settings/layout.slint";
 import { PlatformPage } from "pages/platform.slint";
 import { KeyboardPage } from "pages/keyboard.slint";
 import { KeyboardKey } from "@origiri-keyboard/keyboard_view.slint";
@@ -69,11 +76,16 @@ export {
     PaneDrop,
     PaneEvent,
     PaneEventKind,
-    PaneOutlineRow,
     PaneStatus,
     PaneIcons,
     MenuItemEntry,
-    ToggleItem,
+    MenuItemKind,
+    SubmenuEntry,
+    PaneLayout,
+    LayoutPart,
+    LayoutPartKind,
+    LayoutView,
+    ThemeOption,
     EditableListEntry,
     KeyboardKey,
     RadialItemData,
@@ -133,14 +145,12 @@ export component AppWindow inherits Window {
 
     // PanePage property forwardings
     in-out property <[PaneCell]> pane-cells: [];
-    in-out property <[PaneOutlineRow]> pane-outline: [];
     in-out property <PaneStatus> pane-status: { maximized: -1 };
     in-out property <string> pane-message: "Ready";
 
     callback pane-event(PaneEvent);
     callback pane-reset();
     callback pane-lock(string);
-    callback manager-action(int, int, string);
 
     // ViewportPage property forwardings
     in-out property <image> viewport-image;
@@ -155,9 +165,13 @@ export component AppWindow inherits Window {
     callback viewport-resized(length, length);
 
     // SettingsPage property forwardings
-    in-out property <string> settings-scheme: "origiri";
-    in-out property <string> settings-variant: "dark";
-    in property <[ToggleItem]> settings-variants: [];
+    in-out property <string> settings-theme-mode: "dark";
+    in-out property <bool> settings-theme-system-colors;
+    in-out property <string> settings-theme-light;
+    in-out property <string> settings-theme-dark;
+    in-out property <[ThemeOption]> settings-light-themes: [];
+    in-out property <[ThemeOption]> settings-dark-themes: [];
+    in-out property <bool> settings-system-has-colors;
     // "system", "default" (the theme's own) or "custom" (a swatch).
     in-out property <string> settings-accent-mode: "default";
     in-out property <color> settings-accent-color;
@@ -172,8 +186,7 @@ export component AppWindow inherits Window {
     in-out property <bool> platform-system-scheme-available: false;
     in-out property <string> platform-os-color-scheme: "Unknown";
 
-    callback set-scheme(string);
-    callback set-variant(string);
+    callback set-look();
     callback set-accent(string);
     callback set-accent-system();
     callback set-corner-radius(string);
@@ -535,13 +548,11 @@ export component AppWindow inherits Window {
                 vertical-stretch: 1;
                 min-width: 0px;
                 cells: root.pane-cells;
-                outline: root.pane-outline;
                 panes: root.pane-status;
                 status: root.pane-message;
                 pane-event(e) => { root.pane-event(e); }
                 reset => { root.pane-reset(); }
                 lock(id) => { root.pane-lock(id); }
-                manager-action(n, l, a) => { root.manager-action(n, l, a); }
             }
             if root.current-tab == 3: FoundationPage {
                 horizontal-stretch: 1;
@@ -571,17 +582,20 @@ export component AppWindow inherits Window {
                 horizontal-stretch: 1;
                 vertical-stretch: 1;
                 min-width: 0px;
-                current-scheme <=> root.settings-scheme;
-                current-variant <=> root.settings-variant;
-                variants: root.settings-variants;
+                theme-mode <=> root.settings-theme-mode;
+                theme-system-colors <=> root.settings-theme-system-colors;
+                theme-light <=> root.settings-theme-light;
+                theme-dark <=> root.settings-theme-dark;
+                light-themes: root.settings-light-themes;
+                dark-themes: root.settings-dark-themes;
+                system-has-colors: root.settings-system-has-colors;
                 current-accent-mode <=> root.settings-accent-mode;
                 current-accent-color: root.settings-accent-color;
                 current-corner-radius <=> root.settings-corner-radius;
                 current-border-width <=> root.settings-border-width;
                 current-ui-scale <=> root.settings-ui-scale;
                 current-anim-speed <=> root.settings-anim-speed;
-                set-scheme(s) => { root.set-scheme(s); }
-                set-variant(v) => { root.set-variant(v); }
+                set-look => { root.set-look(); }
                 set-accent(a) => { root.set-accent(a); }
                 set-accent-system() => { root.set-accent-system(); }
                 set-corner-radius(r) => { root.set-corner-radius(r); }

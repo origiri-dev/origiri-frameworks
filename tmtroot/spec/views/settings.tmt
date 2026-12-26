@@ -21,4 +21,18 @@ Searching shows the matching rows of all pages, whatever section is chosen, and 
 
 ==[ The theme ]
 
-`ThemeChoice` is the user's theme in names, to store as it is and to bind to controls. Unknown names mean the default, so a file from another version loads. `LookSettings` is the rows that choose a look: the system's, one variant for good, or one for a light system and one for a dark one. Each variant is a picture in its own colors, family by family, across the whole width of the page (`LookPicker`), and every one in the catalogue can be chosen for either; a sun and a moon mark the two that are. Where the system has no colors of its own the row says that Origiri's are shown.
+`ThemeChoice` is the user's theme in names, to store as it is and to bind to controls. Unknown names mean the default, so a file from another version loads. `LookSettings` is its rows, and only those that have an effect are there:
+
+- Appearance: light, dark, or as the system is.
+- System colors, while it is as the system is: the system's own colors rather than the user's themes. Where the system has none the row says that Origiri's are shown.
+- The light theme and the dark theme, each picked from a list of the themes of that kind (`ThemePicker`). A theme is its name with its colors small beside it. The arrow keys show one after the other while the list is open.
+
+==[ The layout ]
+
+`LayoutSettings` (`layout.slint`) is the rows that arrange the panes of the main window. Its map shows every pane, group, tab and toolbar at once, those in a folded drawer too, and what is dragged on it lands as it would in the window. The app changes with it, at once.
+
+- The views the layout does not have are under the map, to be dragged in.
+- What is chosen can also be moved from a menu that has every place a drag could reach, made tabs or a drawer, and closed.
+- The lock, and the way back to the default layout.
+
+`origiri_workspace::layout_settings!` connects it; what the map does is `origiri_panes::workspace::map`.

@@ -19,7 +19,8 @@ import {
 
 export { Tokens }
 export component SettingsFrameSpecimen inherits Window {
-    in property <string> look: "fixed";
+    in property <string> mode: "dark";
+    in property <bool> system-colors: false;
 
     preferred-width: 760px;
     preferred-height: 520px;
@@ -42,66 +43,40 @@ export component SettingsFrameSpecimen inherits Window {
 
                 LookSettings {
                     system-has-colors: false;
-                    look: root.look;
-                    fixed: "b";
-                    light: "d";
-                    dark: "c";
-                    families: [
+                    mode: root.mode;
+                    system-colors: root.system-colors;
+                    light: "blender/light";
+                    dark: "origiri/dark";
+                    light-themes: [
                         {
-                            name: "Origiri",
-                            looks: [
-                                {
-                                    id: "a",
-                                    name: "Shio-musubi",
-                                    background: #fcfbf9,
-                                    surface: #f3f0e8,
-                                    text: #232220,
-                                    accent: #d43838,
-                                    on-accent: #f4f5f3
-                                },
-                                {
-                                    id: "b",
-                                    name: "Nori-musubi",
-                                    background: #070908,
-                                    surface: #1c221e,
-                                    text: #f4f5f3,
-                                    accent: #d43838,
-                                    on-accent: #f4f5f3
-                                },
-                                {
-                                    id: "e",
-                                    name: "Nori-musubi (rice card)",
-                                    background: #070908,
-                                    surface: #fcfbf9,
-                                    text: #232220,
-                                    accent: #d43838,
-                                    on-accent: #f4f5f3
-                                },
-                            ],
+                            id: "origiri/light",
+                            name: "Origiri Shio-musubi",
+                            background: #fcfbf9,
+                            surface: #f3f0e8,
+                            accent: #d43838
                         },
                         {
-                            name: "Blender",
-                            first: 3,
-                            looks: [
-                                {
-                                    id: "c",
-                                    name: "Dark",
-                                    background: #181818,
-                                    surface: #303030,
-                                    text: #e6e6e6,
-                                    accent: #4772b3,
-                                    on-accent: #f4f5f3
-                                },
-                                {
-                                    id: "d",
-                                    name: "Light",
-                                    background: #e8e8e8,
-                                    surface: #ffffff,
-                                    text: #222222,
-                                    accent: #4772b3,
-                                    on-accent: #f4f5f3
-                                },
-                            ],
+                            id: "blender/light",
+                            name: "Blender Light",
+                            background: #e8e8e8,
+                            surface: #ffffff,
+                            accent: #4772b3
+                        },
+                    ];
+                    dark-themes: [
+                        {
+                            id: "origiri/dark",
+                            name: "Origiri Nori-musubi",
+                            background: #070908,
+                            surface: #1c221e,
+                            accent: #d43838
+                        },
+                        {
+                            id: "blender/dark",
+                            name: "Blender Dark",
+                            background: #181818,
+                            surface: #303030,
+                            accent: #4772b3
                         },
                     ];
                 }
@@ -166,10 +141,11 @@ export component SettingsFrameNarrow inherits SettingsFrameSpecimen {
     preferred-height: 640px;
 }
 
-export component SettingsFrameSystemLook inherits SettingsFrameSpecimen {
-    look: "system";
+export component SettingsFrameSystemColors inherits SettingsFrameSpecimen {
+    mode: "system";
+    system-colors: true;
 }
 
-export component SettingsFrameLightDarkLook inherits SettingsFrameSpecimen {
-    look: "light-dark";
+export component SettingsFrameSystemThemes inherits SettingsFrameSpecimen {
+    mode: "system";
 }

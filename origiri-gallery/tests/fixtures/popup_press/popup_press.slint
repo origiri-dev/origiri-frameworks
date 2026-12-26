@@ -1,0 +1,95 @@
+// Menus and popups to press at places that choose nothing, one per 200px
+// column (see tests/popup_open.rs).
+
+import { Tokens } from "@origiri/tokens.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
+import {
+    ActionIconButton,
+    AdaptiveToggleGroup,
+    ColorPickerPopup,
+    DropdownButton,
+    MenuBar,
+    MenuButton,
+    MenuItemKind,
+} from "@origiri/widgets.slint";
+
+export { Tokens }
+export component PopupPress inherits Window {
+    width: 1300px;
+    height: 800px;
+    background: Tokens.background;
+
+    // Its rows are 28px high (a separator 9px), in a 4px margin.
+    MenuButton {
+        x: 0px;
+        y: 0px;
+        width: 28px;
+        height: 28px;
+        icon: TablerIcons.menu-2;
+        text: "Menu";
+        items: [
+            { label: "More", kind: MenuItemKind.submenu, enabled: true, submenu: [{ label: "Off", enabled: false }, { label: "Run", enabled: true }] },
+            { kind: MenuItemKind.separator },
+            { label: "Off", enabled: false },
+            { label: "Radio", kind: MenuItemKind.radio, enabled: true },
+            { label: "Run", enabled: true },
+        ];
+    }
+
+    // Its rows are 26px high.
+    MenuBar {
+        x: 400px;
+        y: 0px;
+        width: 100px;
+        height: 28px;
+        owner: "bar";
+        menus: [
+            {
+                id: "file",
+                label: "File",
+                items: [
+                    { id: "off", label: "Off", enabled: false },
+                    { id: "line", kind: MenuItemKind.separator },
+                    { id: "check", label: "Check", kind: MenuItemKind.toggle, enabled: true },
+                    { id: "run", label: "Run", enabled: true },
+                ]
+            }
+        ];
+    }
+
+    DropdownButton {
+        x: 600px;
+        y: 0px;
+        width: 150px;
+        text: "Dropdown";
+        options: ["a", "b"];
+    }
+
+    AdaptiveToggleGroup {
+        x: 800px;
+        y: 0px;
+        width: 100px;
+        items: [{ id: "a", label: "A long first label" }, { id: "b", label: "A long second label" }];
+        selected-id: "a";
+    }
+
+    Rectangle {
+        x: 1000px;
+        y: 0px;
+        width: 28px;
+        height: 28px;
+
+        ActionIconButton {
+            icon: TablerIcons.color-picker;
+            text: "Color";
+            open: picker.is-open;
+            on-press: true;
+            clicked => { picker.show(); }
+        }
+
+        picker := ColorPickerPopup {
+            x: 0px;
+            y: parent.height;
+        }
+    }
+}

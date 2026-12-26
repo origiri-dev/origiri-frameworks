@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 import { ToggleGroup, ToggleItem } from "@origiri/widgets/toggle_group.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -110,48 +110,47 @@ export component AdaptiveToggleGroup inherits Rectangle {
         }
     }
 
-    popup := PopupWindow {
+    popup := Popover {
         x: 0px;
         y: root.height + 4px;
         width: min(root.width, max(160px, root.dropdown-width));
 
-        Overlay {
-            VerticalLayout {
-                padding: Tokens.spacing-small;
-                spacing: Tokens.spacing-small / 2;
+        VerticalLayout {
+            padding: Tokens.spacing-small;
+            spacing: Tokens.spacing-small / 2;
 
-                for item[i] in root.items: Wash {
-                    ground: Ground.overlay;
-                    selected: item.id == root.selected-id;
-                    highlighted: itemArea.has-hover;
-                    height: 28px;
+            for item[i] in root.items: Wash {
+                ground: Ground.overlay;
+                selected: item.id == root.selected-id;
+                highlighted: itemArea.has-hover;
+                height: 28px;
 
-                    Icon {
-                        source: TablerIcons.check;
-                        visible: item.id == root.selected-id;
-                        colorize: Tokens.accent;
-                        x: Tokens.spacing-medium;
-                        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                        width: Tokens.mark-size;
-                        height: Tokens.mark-size;
-                    }
+                Icon {
+                    source: TablerIcons.check;
+                    visible: item.id == root.selected-id;
+                    colorize: Tokens.accent;
+                    x: Tokens.spacing-medium;
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    width: Tokens.mark-size;
+                    height: Tokens.mark-size;
+                }
 
-                    Text {
-                        text: item.label;
-                        color: Tokens.text-primary;
-                        font-size: Tokens.font-size-normal;
-                        vertical-alignment: center;
-                        x: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
-                        width: parent.width - Tokens.spacing-medium * 2 - Tokens.mark-size - Tokens.spacing-small;
-                        height: 100%;
-                        overflow: elide;
-                    }
+                Text {
+                    text: item.label;
+                    color: Tokens.text-primary;
+                    font-size: Tokens.font-size-normal;
+                    vertical-alignment: center;
+                    x: Tokens.spacing-medium + Tokens.mark-size + Tokens.spacing-small;
+                    width: parent.width - Tokens.spacing-medium * 2 - Tokens.mark-size - Tokens.spacing-small;
+                    height: 100%;
+                    overflow: elide;
+                }
 
-                    itemArea := TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => {
-                            root.choose(item.id);
-                        }
+                itemArea := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.choose(item.id);
+                        popup.close();
                     }
                 }
             }

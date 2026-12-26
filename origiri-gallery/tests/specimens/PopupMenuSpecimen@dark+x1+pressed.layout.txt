@@ -1,5 +1,6 @@
 VerticalLayout#1 VerticalLayout (0, 0) 260x252 layout=VerticalLayout
-PopupMenu::col0 Overlay (0, 0) 180x157 role=List
+PopupMenu::col0 MenuPanel (0, 0) 180x157 role=List
+TouchArea#1 TouchArea (0, 0) 180x157
 #1  (0, 0) 0x0
 PopupMenu::flick Flickable (0, 0) 180x157
 #2  (0, 0) 180x157
@@ -10,7 +11,7 @@ MenuLead#1 MenuLead (12, 9) 18x18
 Icon#1 Icon (13, 10) 16x16 role=Image
 HorizontalLayout#1 HorizontalLayout (4, 4) 172x28 layout=HorizontalLayout
 Text#1 Text (38, 4) 130x28 role=Text label="Cut"
-PopupMenu::row-touch TouchArea (4, 4) 172x28 pressed
+PopupMenu::row-touch TouchArea (4, 4) 172x28
 PopupMenu::row-rect Rectangle (4, 32) 172x28
 PopupMenu::face MenuRow (4, 32) 172x28 role=ListItem label="Snap"
 MenuLead#2 MenuLead (12, 37) 18x18
@@ -25,7 +26,7 @@ MenuLead#3 MenuLead (12, 65) 18x18
 CheckFace#2 CheckFace (12, 65) 18x18
 HorizontalLayout#3 HorizontalLayout (4, 60) 172x28 layout=HorizontalLayout
 Text#3 Text (38, 60) 130x28 role=Text label="Grid"
-PopupMenu::row-touch TouchArea (4, 60) 172x28
+PopupMenu::row-touch TouchArea (4, 60) 172x28 pressed
 PopupMenu::row-rect Rectangle (4, 88) 172x9
 Separator#1 Separator (4, 92) 172x1
 PopupMenu::row-rect Rectangle (4, 97) 172x28

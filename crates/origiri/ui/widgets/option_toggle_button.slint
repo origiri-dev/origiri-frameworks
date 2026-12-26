@@ -2,7 +2,7 @@ import { PopoverBody } from "@origiri/assembly/popover_body.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { ButtonFace } from "@origiri/paint/button_face.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
@@ -147,21 +147,18 @@ export component OptionToggleButton inherits Rectangle {
         }
     }
 
-    popup := PopupWindow {
+    popup := Popover {
         x: 0px;
         y: root.height + Tokens.spacing-small;
         width: root.popover-width;
-        close-policy: PopupClosePolicy.close-on-click-outside;
 
-        Overlay {
-            PopoverBody {
-                on: root.checked;
-                enabled: root.enabled;
-                VerticalLayout {
-                    padding: Tokens.spacing-medium;
-                    spacing: Tokens.spacing-small;
-                    @children
-                }
+        PopoverBody {
+            on: root.checked;
+            enabled: root.enabled;
+            VerticalLayout {
+                padding: Tokens.spacing-medium;
+                spacing: Tokens.spacing-small;
+                @children
             }
         }
     }

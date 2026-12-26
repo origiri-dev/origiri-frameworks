@@ -138,6 +138,16 @@ impl PaneNode {
         }
     }
 
+    /// What a group has at `index`.
+    pub fn group_child(&self, index: usize) -> Option<&PaneNode> {
+        match self {
+            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+                children.get(index).map(|c| &c.node)
+            }
+            _ => None,
+        }
+    }
+
     /// How many panes there are in it.
     pub fn pane_count(&self) -> usize {
         match self {

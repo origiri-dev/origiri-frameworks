@@ -660,6 +660,7 @@ pub struct ForbiddenElements {
     name: String,
     paths: Vec<PathBuf>,
     types: Vec<String>,
+    inherited: bool,
     hint: String,
 }
 
@@ -674,8 +675,16 @@ impl ForbiddenElements {
             name: name.into(),
             paths: paths.into_iter().map(Into::into).collect(),
             types: types.into_iter().map(Into::into).collect(),
+            inherited: true,
             hint: String::new(),
         }
+    }
+
+    /// Allows the components that inherit a forbidden type: for a type that
+    /// is only to be used through them.
+    pub fn itself_only(mut self) -> Self {
+        self.inherited = false;
+        self
     }
 
     /// Why, appended to the message.
@@ -690,7 +699,7 @@ impl ForbiddenElements {
         if let Some(found) = self.types.iter().find(|t| *t == name) {
             return Some(found);
         }
-        if depth > 16 {
+        if !self.inherited || depth > 16 {
             return None;
         }
         let base = files

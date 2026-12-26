@@ -12,13 +12,15 @@
 //! layout ([`Panes::open_view`]) has such a window as well, which leaves
 //! nothing behind.
 
+pub mod map;
+
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
 use crate::drop::{
     DragSource, DropZone, apply_drop, apply_index_drop, compute_zone, find_tab_strip_target,
-    find_target_leaf, highlight_rect, tab_insertion_line_rect, toolbar_zone,
+    find_target_leaf, landing_rect, tab_insertion_line_rect, toolbar_zone,
 };
 use crate::edit::DividerDragBaseline;
 use crate::layout::{CellKind, LayoutMetrics, LayoutView, PaneRect, Rect, layout_tree};
@@ -216,9 +218,19 @@ impl PaneEvent {
 /// Where a dragged pane would land.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DropMark {
+    /// The part of the layout it would take, or the line between two tabs.
     pub rect: Rect,
-    /// It joins the tabs of the pane under it, rather than going beside it.
-    pub joins: bool,
+    pub kind: DropKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DropKind {
+    /// Beside the pane under it, or beside all of them.
+    Beside,
+    /// It joins the tabs of the pane under it.
+    Joins,
+    /// It goes between two tabs.
+    Inserts,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -234,7 +246,7 @@ enum DropTarget {
     },
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 struct Drag {
     source: DragSource,
     target: Option<(DropTarget, DropMark)>,
@@ -355,10 +367,13 @@ impl WindowPanes {
     fn dropped(
         &self,
         registry: &ViewRegistry,
-        source: DragSource,
+        mut source: DragSource,
         target: DropTarget,
     ) -> Option<PaneTree> {
         let mut tree = PaneTree::new(self.tree.root.clone());
+        if let DragSource::New { node } = &mut source {
+            renumber(node, &mut tree);
+        }
         let applied = match target {
             DropTarget::Tab { group, index } => apply_index_drop(&mut tree, source, group, index),
             DropTarget::Zone {
@@ -380,25 +395,21 @@ impl WindowPanes {
     fn zone(
         &self,
         registry: &ViewRegistry,
-        node: i32,
-        leaf: i32,
-        rect: Rect,
-        x: f32,
-        y: f32,
+        node: &PaneNode,
+        (leaf, rect): (i32, Rect),
+        (w, h): (f32, f32),
+        (x, y): (f32, f32),
     ) -> (DropZone, bool) {
-        let (w, h) = (self.area.w, self.area.h);
         let (zone, is_root) = compute_zone(rect, w, h, x, y);
-        let direction = match self.find(node) {
-            Some(PaneNode::Toolbar { view_type, .. }) => {
-                match registry.get(view_type).map(|v| v.role) {
-                    Some(ViewRole::Toolbar(direction)) => Some(direction),
-                    _ => None,
-                }
-            }
+        let direction = match node {
+            PaneNode::Toolbar { view_type, .. } => match registry.get(view_type).map(|v| v.role) {
+                Some(ViewRole::Toolbar(direction)) => Some(direction),
+                _ => None,
+            },
             _ => None,
         };
         let goes = |column| direction.is_none_or(|d| d.allows(column));
-        if is_root && goes(matches!(zone, DropZone::Left | DropZone::Right)) {
+        if is_root && goes(zone.is_column()) {
             return (zone, true);
         }
         match (
@@ -415,6 +426,82 @@ impl WindowPanes {
         }
     }
 
+    /// What is taken when a node is dragged: it is among the tabs of `group`,
+    /// or by itself.
+    fn source(&self, node: i32, group: Option<i32>) -> Option<DragSource> {
+        Some(match group {
+            Some(group_id) => DragSource::Group {
+                group_id,
+                index: self.tree.root.as_ref()?.tab_index(group_id, node)?,
+            },
+            None => DragSource::Standalone { node_id: node },
+        })
+    }
+
+    /// Where a drop at a point lands, if it changes anything. The layout lies
+    /// in `size` as `lay` lays a tree out.
+    fn aim(
+        &self,
+        registry: &ViewRegistry,
+        source: &DragSource,
+        size: (f32, f32),
+        (x, y): (f32, f32),
+        lay: impl Fn(&PaneNode) -> Vec<PaneRect>,
+    ) -> Option<(DropTarget, DropMark)> {
+        let root = self.tree.root.as_ref()?;
+        let node = match source {
+            DragSource::Group { group_id, index } => root.find(*group_id)?.group_child(*index)?,
+            DragSource::Standalone { node_id } => root.find(*node_id)?,
+            DragSource::New { node } => node,
+        };
+        let rects = lay(root);
+        let strip = find_tab_strip_target(&rects, x, y).filter(|_| !node.is_toolbar());
+        if let Some((group, index)) = strip {
+            let target = DropTarget::Tab { group, index };
+            self.dropped(registry, source.clone(), target)?;
+            let rect = tab_insertion_line_rect(&rects, group, index)?;
+            let kind = DropKind::Inserts;
+            return Some((target, DropMark { rect, kind }));
+        }
+        let (leaf, rect) = find_target_leaf(&rects, x, y)?;
+        let (zone, is_root) = self.zone(registry, node, (leaf, rect), size, (x, y));
+        let target = DropTarget::Zone {
+            leaf,
+            zone,
+            is_root,
+        };
+        let after = self.dropped(registry, source.clone(), target)?;
+        // Beside a pane it takes half of that. What else it takes room from is
+        // only known once it is there.
+        let landed = || {
+            let after = after.root.as_ref()?;
+            let id = match (source, node) {
+                (
+                    DragSource::New { .. },
+                    PaneNode::Pane { view_type, .. } | PaneNode::Toolbar { view_type, .. },
+                ) => find_view(after, view_type, None)?.0,
+                _ => node.id()?,
+            };
+            let rects = lay(after);
+            let mut leaves = rects.iter().filter(|r| r.kind == CellKind::Leaf);
+            leaves.find(|r| r.id == id).map(|r| r.rect)
+        };
+        let along = |r: Rect| if zone.is_column() { r.w } else { r.h };
+        let rect = if is_root || root.toolbar_column(leaf).is_some() {
+            landed()?
+        } else if node.is_toolbar() {
+            landing_rect(zone, rect, along(landed()?))
+        } else {
+            landing_rect(zone, rect, along(rect) / 2.0)
+        };
+        let kind = if zone == DropZone::Center {
+            DropKind::Joins
+        } else {
+            DropKind::Beside
+        };
+        Some((target, DropMark { rect, kind }))
+    }
+
     fn drag_to(
         &mut self,
         metrics: &LayoutMetrics,
@@ -424,26 +511,14 @@ impl WindowPanes {
         x: f32,
         y: f32,
     ) {
-        let source = match group {
-            Some(group_id) => {
-                let Some(index) = self
-                    .tree
-                    .root
-                    .as_ref()
-                    .and_then(|r| r.tab_index(group_id, node))
-                else {
-                    self.drag = None;
-                    return;
-                };
-                DragSource::Group { group_id, index }
-            }
-            None => DragSource::Standalone { node_id: node },
+        let Some(source) = self.source(node, group) else {
+            self.drag = None;
+            return;
         };
-        let rects = self.rects(metrics, true);
         // On the margin around the panes it is at the edge of the nearest one.
         let window = Rect::new(0.0, 0.0, self.area.w, self.area.h);
         let panes = metrics.pane_area(window);
-        let (x, y) = if window.contains(x, y) {
+        let at = if window.contains(x, y) {
             (
                 x.max(panes.x).min(panes.x + panes.w),
                 y.max(panes.y).min(panes.y + panes.h),
@@ -451,37 +526,28 @@ impl WindowPanes {
         } else {
             (x, y)
         };
-        let strip = find_tab_strip_target(&rects, x, y)
-            .filter(|_| !self.find(node).is_some_and(PaneNode::is_toolbar));
-        let target = if let Some((group, index)) = strip {
-            tab_insertion_line_rect(&rects, group, index).map(|rect| {
-                (
-                    DropTarget::Tab { group, index },
-                    DropMark { rect, joins: false },
-                )
-            })
-        } else {
-            find_target_leaf(&rects, x, y).map(|(leaf, rect)| {
-                let (w, h) = (self.area.w, self.area.h);
-                let (zone, is_root) = self.zone(registry, node, leaf, rect, x, y);
-                let mark = DropMark {
-                    rect: highlight_rect(zone, is_root, rect, w, h),
-                    joins: zone == DropZone::Center,
-                };
-                (
-                    DropTarget::Zone {
-                        leaf,
-                        zone,
-                        is_root,
-                    },
-                    mark,
-                )
-            })
+        let view = LayoutView {
+            active_leaf: self.active,
+            maximized_leaf: self.maximized,
+            overlay: self.overlay,
+            editable: true,
         };
-        self.drag = Some(Drag {
-            source,
-            target: target.filter(|(target, _)| self.dropped(registry, source, *target).is_some()),
+        let target = self.aim(registry, &source, (window.w, window.h), at, |root| {
+            layout_tree(root, window, metrics, view)
         });
+        self.drag = Some(Drag { source, target });
+    }
+
+    /// Lands `source` at `target`. False when that changes nothing.
+    fn land(&mut self, registry: &ViewRegistry, source: DragSource, target: DropTarget) -> bool {
+        let empty = self.empty_groups();
+        let Some(tree) = self.dropped(registry, source, target) else {
+            return false;
+        };
+        self.tree = tree;
+        self.overlay = None;
+        self.tidy(&empty);
+        true
     }
 
     /// Takes a pane out of the layout, with where it was. The last one stays.
@@ -670,7 +736,7 @@ impl Panes {
 
     /// Where the pane dragged in a window would land.
     pub fn drop_mark(&self, window: WindowId) -> Option<DropMark> {
-        Some(self.window(window)?.drag?.target?.1)
+        Some(self.window(window)?.drag.as_ref()?.target?.1)
     }
 
     /// What there is to draw in a window.
@@ -879,16 +945,8 @@ impl Panes {
                 false
             }
             PaneEvent::DragEnd => {
-                let drag = w.drag.take();
-                let empty = w.empty_groups();
-                let dropped = drag.and_then(|d| w.dropped(&self.registry, d.source, d.target?.0));
-                let moved = dropped.is_some();
-                if let Some(tree) = dropped {
-                    w.tree = tree;
-                    w.overlay = None;
-                    w.tidy(&empty);
-                }
-                moved
+                let landing = w.drag.take().and_then(|d| Some((d.source, d.target?.0)));
+                landing.is_some_and(|(source, target)| w.land(&self.registry, source, target))
             }
             PaneEvent::DragCancel => {
                 w.drag = None;
@@ -1557,7 +1615,10 @@ mod tests {
             },
         );
         let mark = panes.drop_mark(MAIN).unwrap();
-        assert!(!mark.joins && mark.rect.x == 2.0);
+        assert_eq!(mark.kind, DropKind::Beside);
+        let canvas = cell(&panes, CellKind::GroupFrame, "").rect;
+        assert_eq!((mark.rect.x, mark.rect.h), (canvas.x, canvas.h));
+        assert!((mark.rect.w - canvas.w / 2.0).abs() < 1.0, "{mark:?}");
         assert!(panes.apply(MAIN, PaneEvent::DragEnd));
         assert_eq!(panes.drop_mark(MAIN), None);
         let canvas = cell(&panes, CellKind::Content, "canvas").rect;
@@ -1589,6 +1650,57 @@ mod tests {
             );
             assert!(panes.drop_mark(MAIN).is_some(), "at {x}, {y}");
         }
+    }
+
+    #[test]
+    fn a_drop_marked_as_beside_makes_no_group() {
+        // The canvas, dragged down the column of tabs over layers.
+        let count = |panes: &Panes| {
+            let cells = panes.cells(MAIN);
+            cells
+                .iter()
+                .filter(|c| matches!(c.kind, CellKind::TabLabel | CellKind::RailTab))
+                .count()
+        };
+        for y in 0..=800 {
+            let mut panes = panes();
+            let before = count(&panes);
+            panes.apply(
+                MAIN,
+                PaneEvent::DragMove {
+                    node: 2,
+                    group: None,
+                    x: 850.0,
+                    y: y as f32,
+                },
+            );
+            let Some(mark) = panes.drop_mark(MAIN) else {
+                continue;
+            };
+            assert!(panes.apply(MAIN, PaneEvent::DragEnd));
+            let joined = count(&panes) > before;
+            assert_eq!(joined, mark.kind != DropKind::Beside, "at {y}: {mark:?}");
+        }
+    }
+
+    #[test]
+    fn at_an_edge_of_the_window_the_mark_is_what_it_takes() {
+        let mut panes = panes();
+        panes.apply(
+            MAIN,
+            PaneEvent::DragMove {
+                node: 5,
+                group: None,
+                x: 5.0,
+                y: 400.0,
+            },
+        );
+        let mark = panes.drop_mark(MAIN).unwrap().rect;
+        panes.apply(MAIN, PaneEvent::DragEnd);
+        let cells = panes.cells(MAIN);
+        let mut frames = cells.iter().filter(|c| c.kind == CellKind::GroupFrame);
+        let landed = frames.find(|c| c.id == 5).unwrap().rect;
+        assert!((landed.w - mark.w).abs() < 1.0, "{landed:?} {mark:?}");
     }
 
     #[test]

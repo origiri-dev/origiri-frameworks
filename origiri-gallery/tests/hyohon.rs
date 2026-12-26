@@ -671,11 +671,16 @@ fn explorer_specimens() {
 fn settings_specimens() {
     let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let library_paths = origiri_build::library_paths();
-    let widgets = origiri_hyohon_lint::exported_components(
-        &workspace_root.join("views/settings/ui/settings.slint"),
-        &library_paths,
-    )
-    .unwrap_or_else(|e| panic!("{e}"));
+    let mut widgets = Vec::new();
+    for file in ["settings", "layout"] {
+        widgets.extend(
+            origiri_hyohon_lint::exported_components(
+                &workspace_root.join(format!("views/settings/ui/{file}.slint")),
+                &library_paths,
+            )
+            .unwrap_or_else(|e| panic!("{e}")),
+        );
+    }
 
     Hyohon::new(workspace_root)
         .library_paths(library_paths)

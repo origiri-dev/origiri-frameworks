@@ -1,9 +1,11 @@
 //! The theme the user chose, by names: what a settings file stores and what
 //! the choices on a settings screen are called.
 
-use origiri_theme::palette::presets::SchemeVariant;
-use origiri_theme::palette::{RgbColor, contrasting_text_color};
-use origiri_theme::{Accent, AnimationSpeed, BorderWidth, CornerRadius, Look, ThemeSettings};
+use origiri_theme::palette::RgbColor;
+use origiri_theme::palette::presets::{SchemeVariant, origiri};
+use origiri_theme::{
+    Accent, AnimationSpeed, BorderWidth, ColorScheme, CornerRadius, Look, ThemeSettings,
+};
 use serde::{Deserialize, Serialize};
 
 /// Accents to offer beside the system's and the look's.
@@ -24,12 +26,13 @@ pub const ACCENT_SWATCHES: [RgbColor; 8] = [
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ThemeChoice {
-    /// `system` (what the system shows), `fixed` (the variant `fixed`) or
-    /// `light-dark` (`light` or `dark`, as the system is).
-    pub look: String,
-    /// The id of a [`SchemeVariant`], as are the next two. Those the look does
-    /// not use are kept for when it does.
-    pub fixed: String,
+    /// `light`, `dark`, or `system`: as the system is.
+    pub mode: String,
+    /// While the mode is `system`: the system's own colors, rather than the
+    /// two themes.
+    pub system_colors: bool,
+    /// The light theme and the dark one: the id of a [`SchemeVariant`] of that
+    /// kind each.
     pub light: String,
     pub dark: String,
     /// `system`, `look` or `custom` (then `accent_color` says which).
@@ -51,10 +54,10 @@ impl Default for ThemeChoice {
     /// What the system shows.
     fn default() -> Self {
         Self {
-            look: "system".into(),
-            fixed: "origiri/dark".into(),
-            light: "origiri/light".into(),
-            dark: "origiri/dark".into(),
+            mode: "system".into(),
+            system_colors: true,
+            light: origiri(ColorScheme::Light).id(),
+            dark: origiri(ColorScheme::Dark).id(),
             accent: "system".into(),
             accent_color: ACCENT_SWATCHES[0].to_hex(),
             corner_radius: "look".into(),
@@ -67,21 +70,20 @@ impl Default for ThemeChoice {
 
 impl ThemeChoice {
     pub fn to_settings(&self) -> ThemeSettings {
-        let variant = |id: &str, default: &str| {
+        let theme = |id: &str, kind| {
             SchemeVariant::from_id(id)
-                .or_else(|| SchemeVariant::from_id(default))
-                .expect("the defaults are in the catalogue")
+                .filter(|variant| variant.info().color_scheme == kind)
+                .unwrap_or_else(|| origiri(kind))
                 .into()
         };
-        let default = Self::default();
+        let light = theme(&self.light, ColorScheme::Light);
+        let dark = theme(&self.dark, ColorScheme::Dark);
         ThemeSettings {
-            look: match self.look.as_str() {
-                "fixed" => Look::Fixed(variant(&self.fixed, &default.fixed)),
-                "light-dark" => Look::LightDark {
-                    light: variant(&self.light, &default.light),
-                    dark: variant(&self.dark, &default.dark),
-                },
-                _ => Look::System,
+            look: match self.mode.as_str() {
+                "light" => Look::Fixed(light),
+                "dark" => Look::Fixed(dark),
+                _ if self.system_colors => Look::System,
+                _ => Look::LightDark { light, dark },
             },
             accent: match self.accent.as_str() {
                 "look" => Accent::Look,
@@ -121,64 +123,39 @@ impl ThemeChoice {
     }
 }
 
-/// A variant to choose, with the colors its picture is drawn in.
+/// A theme to choose, with the colors it is known by.
 #[derive(Debug, Clone, PartialEq)]
-pub struct LookPreview {
+pub struct ThemeOption {
     /// As [`ThemeChoice`] stores it.
     pub id: String,
-    pub name: &'static str,
+    /// The scheme's name and the variant's.
+    pub name: String,
     pub background: RgbColor,
     pub surface: RgbColor,
-    pub text: RgbColor,
     pub accent: RgbColor,
-    /// What reads on the accent.
-    pub on_accent: RgbColor,
 }
 
-/// The variants of one scheme.
-#[derive(Debug, Clone, PartialEq)]
-pub struct LookFamily {
-    pub name: &'static str,
-    /// How many there are in the families before it.
-    pub first: usize,
-    pub looks: Vec<LookPreview>,
-}
-
-/// Every variant of every scheme, Origiri's first.
-pub fn look_families() -> Vec<LookFamily> {
-    let mut families: Vec<LookFamily> = Vec::new();
-    for (index, variant) in SchemeVariant::all().enumerate() {
-        let (scheme, info) = (variant.scheme().name, variant.info());
-        if families.last().is_none_or(|family| family.name != scheme) {
-            families.push(LookFamily {
-                name: scheme,
-                first: index,
-                looks: Vec::new(),
-            });
-        }
-        let look = LookPreview {
-            id: variant.id(),
-            name: info.name,
-            background: info.preset.base,
-            surface: info.preset.button,
-            text: info.preset.text,
-            accent: info.default_accent,
-            on_accent: contrasting_text_color(info.default_accent),
-        };
-        families
-            .last_mut()
-            .expect("one was just made")
-            .looks
-            .push(look);
-    }
-    families
+/// Every light theme there is, or every dark one; Origiri's first.
+pub fn theme_options(kind: ColorScheme) -> Vec<ThemeOption> {
+    SchemeVariant::all()
+        .filter(|variant| variant.info().color_scheme == kind)
+        .map(|variant| {
+            let info = variant.info();
+            ThemeOption {
+                id: variant.id(),
+                name: format!("{} {}", variant.scheme().name, info.name),
+                background: info.preset.base,
+                surface: info.preset.button,
+                accent: info.default_accent,
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use origiri_theme::palette::presets::origiri;
-    use origiri_theme::{ColorScheme, Environment, resolve};
+    use origiri_theme::{Environment, resolve};
 
     #[test]
     fn the_default_is_what_the_system_shows() {
@@ -201,9 +178,10 @@ mod tests {
             change(&mut choice);
             choice.to_settings()
         };
-        for look in ["fixed", "light-dark"] {
-            assert_ne!(with(&|c| c.look = look.into()), base, "{look}");
+        for mode in ["light", "dark"] {
+            assert_ne!(with(&|c| c.mode = mode.into()), base, "{mode}");
         }
+        assert_ne!(with(&|c| c.system_colors = false), base);
         for accent in ["look", "custom"] {
             assert_ne!(with(&|c| c.accent = accent.into()), base, "{accent}");
         }
@@ -228,13 +206,12 @@ mod tests {
     #[test]
     fn a_file_with_parts_missing_or_unknown_still_loads() {
         let choice: ThemeChoice =
-            serde_json::from_str(r#"{ "look": "fixed", "fixed": "gone/dark", "newer": 1 }"#)
-                .unwrap();
+            serde_json::from_str(r#"{ "mode": "dark", "dark": "gone/dark", "newer": 1 }"#).unwrap();
         assert_eq!(
             choice.to_settings().look,
             Look::Fixed(origiri(ColorScheme::Dark).into())
         );
-        let choice: ThemeChoice = serde_json::from_str(r#"{ "look": "gone" }"#).unwrap();
+        let choice: ThemeChoice = serde_json::from_str(r#"{ "mode": "gone" }"#).unwrap();
         assert_eq!(choice.to_settings().look, Look::System);
 
         let bad = ThemeChoice {
@@ -246,47 +223,48 @@ mod tests {
     }
 
     #[test]
-    fn every_picture_is_of_a_look_that_can_be_chosen() {
-        let families = look_families();
-        assert!(
-            families
-                .windows(2)
-                .all(|f| f[0].first + f[0].looks.len() == f[1].first)
-        );
-        for look in families.into_iter().flat_map(|family| family.looks) {
-            let choice = ThemeChoice {
-                look: "fixed".into(),
-                fixed: look.id.clone(),
-                accent: "look".into(),
-                ..ThemeChoice::default()
-            };
-            let colors = resolve(&choice.to_settings(), &Environment::default()).colors;
-            let rgb = |c: origiri_theme::Rgba| RgbColor::new(c.r, c.g, c.b);
-            assert_eq!(rgb(colors.background), look.background, "{}", look.id);
-            assert_eq!(rgb(colors.surface), look.surface, "{}", look.id);
-            assert_eq!(rgb(colors.text_primary), look.text, "{}", look.id);
-            assert_eq!(rgb(colors.accent), look.accent, "{}", look.id);
+    fn every_theme_offered_is_one_of_its_kind_with_its_colors() {
+        for kind in [ColorScheme::Light, ColorScheme::Dark] {
+            let options = theme_options(kind);
+            assert_eq!(options[0].id, origiri(kind).id());
+            for option in options {
+                let mut choice = ThemeChoice {
+                    accent: "look".into(),
+                    ..ThemeChoice::default()
+                };
+                if kind.is_dark() {
+                    (choice.mode, choice.dark) = ("dark".into(), option.id.clone());
+                } else {
+                    (choice.mode, choice.light) = ("light".into(), option.id.clone());
+                }
+                let colors = resolve(&choice.to_settings(), &Environment::default()).colors;
+                let rgb = |c: origiri_theme::Rgba| RgbColor::new(c.r, c.g, c.b);
+                assert_eq!(rgb(colors.background), option.background, "{}", option.id);
+                assert_eq!(rgb(colors.surface), option.surface, "{}", option.id);
+                assert_eq!(rgb(colors.accent), option.accent, "{}", option.id);
+            }
         }
     }
 
     #[test]
-    fn the_two_halves_are_chosen_apart() {
+    fn the_light_and_the_dark_theme_are_chosen_apart() {
         let choice = ThemeChoice {
-            look: "light-dark".into(),
+            system_colors: false,
             light: "flexoki/light".into(),
             dark: "catppuccin/frappe".into(),
             ..ThemeChoice::default()
         };
-        let Look::LightDark { light, dark } = choice.to_settings().look else {
-            panic!("{choice:?}");
+        let theme = |id| SchemeVariant::from_id(id).unwrap().into();
+        let (light, dark) = (theme("flexoki/light"), theme("catppuccin/frappe"));
+        assert_eq!(choice.to_settings().look, Look::LightDark { light, dark });
+
+        // A dark theme is no light one.
+        let choice = ThemeChoice {
+            mode: "light".into(),
+            light: "catppuccin/frappe".into(),
+            ..ThemeChoice::default()
         };
-        assert_eq!(
-            light,
-            SchemeVariant::from_id("flexoki/light").unwrap().into()
-        );
-        assert_eq!(
-            dark,
-            SchemeVariant::from_id("catppuccin/frappe").unwrap().into()
-        );
+        let light = origiri(ColorScheme::Light).into();
+        assert_eq!(choice.to_settings().look, Look::Fixed(light));
     }
 }

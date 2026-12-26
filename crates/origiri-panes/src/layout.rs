@@ -131,7 +131,7 @@ impl Rect {
         px >= self.x && px <= self.x + self.w && py >= self.y && py <= self.y + self.h
     }
 
-    fn inset(&self, left: f32, top: f32, right: f32, bottom: f32) -> Rect {
+    pub(crate) fn inset(&self, left: f32, top: f32, right: f32, bottom: f32) -> Rect {
         Rect {
             x: self.x + left,
             y: self.y + top,
@@ -223,7 +223,7 @@ pub struct PaneRect {
 }
 
 impl PaneRect {
-    fn new(id: i32, rect: Rect, z: i32, kind: CellKind) -> Self {
+    pub(crate) fn new(id: i32, rect: Rect, z: i32, kind: CellKind) -> Self {
         Self {
             id,
             child_id: 0,

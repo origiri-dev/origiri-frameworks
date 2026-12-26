@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Wash } from "@origiri/paint/wash.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { PressableFace } from "@origiri/assembly/pressable_face.slint";
 
@@ -61,36 +61,36 @@ export component DropdownButton inherits PressableFace {
         }
     }
 
-    popup := PopupWindow {
+    popup := Popover {
         x: 0px;
         y: root.height + 4px;
         width: root.width;
 
-        Overlay {
+        VerticalLayout {
+            padding: Tokens.spacing-small;
+            spacing: Tokens.spacing-small / 2;
 
-            VerticalLayout {
-                padding: Tokens.spacing-small;
-                spacing: Tokens.spacing-small / 2;
+            for opt[i] in root.options: Wash {
+                ground: Ground.overlay;
+                highlighted: itemArea.has-hover;
+                height: 28px;
 
-                for opt[i] in root.options: Wash {
-                    ground: Ground.overlay;
-                    highlighted: itemArea.has-hover;
-                    height: 28px;
+                Text {
+                    text: opt;
+                    color: Tokens.text-primary;
+                    font-size: Tokens.font-size-normal;
+                    vertical-alignment: center;
+                    x: Tokens.spacing-medium;
+                    width: parent.width - Tokens.spacing-medium * 2;
+                    height: 100%;
+                    overflow: elide;
+                }
 
-                    Text {
-                        text: opt;
-                        color: Tokens.text-primary;
-                        font-size: Tokens.font-size-normal;
-                        vertical-alignment: center;
-                        x: Tokens.spacing-medium;
-                        width: parent.width - Tokens.spacing-medium * 2;
-                        height: 100%;
-                        overflow: elide;
-                    }
-
-                    itemArea := TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => { root.picked(i); }
+                itemArea := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.picked(i);
+                        popup.close();
                     }
                 }
             }

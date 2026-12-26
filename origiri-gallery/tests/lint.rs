@@ -116,6 +116,22 @@ fn slint_sources() {
         .assert_clean();
 }
 
+/// Whatever opens over the window closes the same way, in every view too.
+#[test]
+fn popups_are_popovers() {
+    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let sources = ["origiri-gallery/ui", "crates/origiri/ui", "views"];
+    Lint::new(workspace_root)
+        .sources(sources)
+        .rule(
+            rules::ForbiddenElements::new("popups-are-popovers", sources, ["PopupWindow"])
+                .itself_only()
+                .hint("use `Popover`, or `PopoverWindow` without its surface"),
+        )
+        .run()
+        .assert_clean();
+}
+
 /// The same checks over origiri-mobile's widget library, with its own
 /// tokens (`Metrics`; it has no border-width token).
 #[test]

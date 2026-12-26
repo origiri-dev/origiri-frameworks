@@ -4,7 +4,7 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { FieldFace } from "@origiri/paint/field_face.slint";
-import { Overlay } from "@origiri/paint/overlay.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
 import { Calendar, CalendarMath } from "@origiri/widgets/calendar.slint";
 import { ActionIconButton } from "@origiri/widgets/action_icon_button.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
@@ -389,65 +389,59 @@ export component DatePicker inherits FieldFace {
         }
     }
 
-    popup := PopupWindow {
+    popup := Popover {
         x: (root.width - self.width) / 2;
         y: root.height + 4px;
-        close-policy: PopupClosePolicy.close-on-click-outside;
         width: root.cell-size * 7 + Tokens.spacing-small * 2;
         height: Tokens.control-height + 22px + root.cell-size * 6
             + (root.has-today ? Tokens.control-height : 0px)
             + Tokens.spacing-small * (root.has-today ? 5 : 4);
 
-        Overlay {
-            width: 100%;
-            height: 100%;
-
-            FocusScope {
-                init => { self.focus(); }
-                key-pressed(event) => {
-                    if (event.text == Key.Escape || event.text == Key.Return) {
-                        popup.close();
-                        return accept;
-                    }
-                    if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
-                        root.shift-popup-date(event.text == Key.LeftArrow ? -1 : 1);
-                        return accept;
-                    }
-                    if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
-                        root.shift-popup-date(event.text == Key.UpArrow ? -7 : 7);
-                        return accept;
-                    }
-                    if (event.text == Key.PageUp || event.text == Key.PageDown) {
-                        root.step-popup-month(event.text == Key.PageUp ? -1 : 1);
-                        return accept;
-                    }
-                    reject
-                }
-            }
-
-            cal := Calendar {
-                year: root.year;
-                month: root.month;
-                day: root.day;
-                view-year <=> root.popup-view-year;
-                view-month <=> root.popup-view-month;
-                mode <=> root.popup-mode;
-                cell-size: root.cell-size;
-                today-year: root.today-year;
-                today-month: root.today-month;
-                today-day: root.today-day;
-                week-start: root.week-start;
-                min-year: root.min-year;
-                min-month: root.min-month;
-                min-day: root.min-day;
-                max-year: root.max-year;
-                max-month: root.max-month;
-                max-day: root.max-day;
-                enabled: root.enabled;
-                date-picked(y, m, d) => {
-                    root.set-date(y, m, d);
+        FocusScope {
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape || event.text == Key.Return) {
                     popup.close();
+                    return accept;
                 }
+                if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                    root.shift-popup-date(event.text == Key.LeftArrow ? -1 : 1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow || event.text == Key.DownArrow) {
+                    root.shift-popup-date(event.text == Key.UpArrow ? -7 : 7);
+                    return accept;
+                }
+                if (event.text == Key.PageUp || event.text == Key.PageDown) {
+                    root.step-popup-month(event.text == Key.PageUp ? -1 : 1);
+                    return accept;
+                }
+                reject
+            }
+        }
+
+        cal := Calendar {
+            year: root.year;
+            month: root.month;
+            day: root.day;
+            view-year <=> root.popup-view-year;
+            view-month <=> root.popup-view-month;
+            mode <=> root.popup-mode;
+            cell-size: root.cell-size;
+            today-year: root.today-year;
+            today-month: root.today-month;
+            today-day: root.today-day;
+            week-start: root.week-start;
+            min-year: root.min-year;
+            min-month: root.min-month;
+            min-day: root.min-day;
+            max-year: root.max-year;
+            max-month: root.max-month;
+            max-day: root.max-day;
+            enabled: root.enabled;
+            date-picked(y, m, d) => {
+                root.set-date(y, m, d);
+                popup.close();
             }
         }
     }

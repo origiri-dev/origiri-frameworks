@@ -2,7 +2,7 @@
 //! `UI_DIR`). The pane tree/layout/drag-drop logic lives in `origiri-panes`
 //! (toolkit-independent, no Slint dependency) -- a consuming app depends on
 //! both crates directly and assembles them itself; this crate only
-//! supplies the Slint widgets (`PaneHost`, `PaneManager`, ...), which take
+//! supplies the Slint widgets (`PaneHost`, ...), which take
 //! plain Slint structs and have no Rust-level dependency on
 //! `origiri-panes`.
 

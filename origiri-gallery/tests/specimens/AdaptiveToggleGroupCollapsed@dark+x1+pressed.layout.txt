@@ -27,4 +27,4 @@ Text#4 Text (24, 16) 134x28 role=Text label="Alpha"
 Rectangle#1 Rectangle (162, 16) 14x28
 Icon#2 Icon (163, 24) 12x12 role=Image
 #8  (16, 16) 0x0
-AdaptiveToggleGroup::popup PopupWindow (16, 48) 168x96
+AdaptiveToggleGroup::popup Popover (16, 48) 168x96

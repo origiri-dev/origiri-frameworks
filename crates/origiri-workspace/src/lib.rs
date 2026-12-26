@@ -27,15 +27,27 @@
 //! let panes = Panes::new(registry, default_layout).load(&path);
 //! let workspace = Workspace::new(&app, panes, Some(path), move |window| appearance.attach(window));
 //! ```
+//!
+//! An app whose settings screen has the layout in it (`LayoutSettings` of
+//! `@origiri-settings/layout.slint`) exports that file's `PaneLayout`,
+//! `LayoutPart`, `LayoutPartKind` and `LayoutView`, with `SubmenuEntry` and
+//! `MenuItemKind` of `@origiri/widgets.slint`, and connects them:
+//!
+//! ```ignore
+//! origiri_workspace::layout_settings!(AppWindow);
+//!
+//! workspace.connect_layout_settings();
+//! ```
 
 mod mirror;
 
-use std::cell::{Ref, RefCell};
+use std::cell::{OnceCell, Ref, RefCell};
 use std::path::PathBuf;
 use std::rc::{Rc, Weak as RcWeak};
 use std::time::Duration;
 
 use origiri_panes::registry::{ViewDef, ViewRole};
+use origiri_panes::workspace::map::{Destination, LayoutMap, MapEvent, MapPart, PartKind, Piece};
 use origiri_panes::workspace::{Cell, DropMark, MAIN, PaneEvent, PaneLock, Panes, WindowId};
 use slint::{CloseRequestResponse, ComponentHandle, LogicalSize, Weak};
 
@@ -85,6 +97,249 @@ pub trait PaneWindow: ComponentHandle + Sized + 'static {
     fn follow(&self, main: &Self) -> Mirror<Self>;
 }
 
+/// What the layout rows of a settings screen show.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LayoutShown {
+    /// The height of the panes for a width of 1.
+    pub aspect: f32,
+    pub parts: Vec<MapPart>,
+    /// The views the layout does not have: their ids and titles.
+    pub views: Vec<(String, String)>,
+    /// What is chosen: an index of `parts`, and after those of `views`.
+    pub selected: Option<usize>,
+    pub selected_title: String,
+    pub drop: Option<DropMark>,
+    pub destinations: Vec<Destination>,
+    pub can_convert: bool,
+    pub can_close: bool,
+    pub lock: PaneLock,
+}
+
+impl LayoutShown {
+    fn of(map: &LayoutMap, panes: &Panes) -> Self {
+        let parts = map.parts(panes);
+        let views: Vec<_> = panes
+            .absent_views()
+            .map(|v| (v.id.clone(), v.title.clone()))
+            .collect();
+        let selected = map.selected(panes).and_then(|piece| match piece {
+            Piece::Node(id) => parts.iter().position(|p| p.id == id),
+            Piece::View(view) => {
+                let at = views.iter().position(|(id, _)| *id == view)?;
+                Some(parts.len() + at)
+            }
+        });
+        let selected_title = match selected {
+            Some(i) if i < parts.len() => match parts[i].kind {
+                PartKind::Tabs | PartKind::Drawer => {
+                    let tabs = parts[i + 1..].iter();
+                    let titles = tabs
+                        .take_while(|p| p.kind == PartKind::Tab)
+                        .map(|p| p.title.as_str());
+                    titles.collect::<Vec<_>>().join(", ")
+                }
+                _ => parts[i].title.clone(),
+            },
+            Some(i) => views[i - parts.len()].1.clone(),
+            None => String::new(),
+        };
+        let area = panes.area(MAIN).filter(|a| a.w > 0.0 && a.h > 0.0);
+        Self {
+            aspect: area.map_or(0.6, |a| a.h / a.w),
+            parts,
+            views,
+            selected,
+            selected_title,
+            drop: map.mark(),
+            destinations: map.destinations(panes),
+            can_convert: map.can_convert(panes),
+            can_close: map.can_close(panes),
+            lock: panes.lock(),
+        }
+    }
+}
+
+/// What the user does on the layout rows. An index is one of
+/// [`LayoutShown::selected`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum LayoutEvent {
+    Select(usize),
+    Drag { index: usize, x: f32, y: f32 },
+    Map(MapEvent),
+}
+
+/// A component whose settings screen has the layout in it. Implemented by
+/// [`layout_settings!`].
+pub trait LayoutWindow: PaneWindow {
+    fn show_layout(&self, shown: LayoutShown);
+    fn on_layout_event(&self, event: impl Fn(LayoutEvent) + 'static);
+}
+
+/// Implements [`LayoutWindow`] for an app's component, where the types Slint
+/// generated for it are in scope.
+#[macro_export]
+macro_rules! layout_settings {
+    ($window:ident) => {
+        impl $crate::LayoutWindow for $window {
+            fn show_layout(&self, shown: $crate::LayoutShown) {
+                use $crate::__private::origiri_panes::drop::DropZone;
+                use $crate::__private::origiri_panes::workspace::{
+                    DropKind, PaneLock, map::PartKind,
+                };
+                use $crate::__private::slint::{
+                    ComponentHandle as _, Model as _, ModelRc, VecModel,
+                };
+                let layout = self.global::<PaneLayout>();
+                let parts: ::std::vec::Vec<LayoutPart> = shown
+                    .parts
+                    .into_iter()
+                    .map(|p| LayoutPart {
+                        kind: match p.kind {
+                            PartKind::Pane => LayoutPartKind::Pane,
+                            PartKind::Tabs => LayoutPartKind::Tabs,
+                            PartKind::Drawer => LayoutPartKind::Drawer,
+                            PartKind::Toolbar => LayoutPartKind::Toolbar,
+                            PartKind::Tab => LayoutPartKind::Tab,
+                        },
+                        x: p.rect.x,
+                        y: p.rect.y,
+                        width: p.rect.w,
+                        height: p.rect.h,
+                        id: p.id,
+                        title: p.title.into(),
+                        current: p.current,
+                        column: p.column,
+                    })
+                    .collect();
+                let views: ::std::vec::Vec<LayoutView> = shown
+                    .views
+                    .into_iter()
+                    .map(|(id, title)| LayoutView {
+                        id: id.into(),
+                        title: title.into(),
+                    })
+                    .collect();
+                // Rows are updated where they are: a part being dragged stays
+                // the part under the pointer.
+                let model = layout.get_parts();
+                match model.as_any().downcast_ref::<VecModel<LayoutPart>>() {
+                    Some(model) => $crate::__private::origiri::sync_vec_model!(model, parts),
+                    None => layout.set_parts(ModelRc::new(VecModel::from(parts))),
+                }
+                let model = layout.get_views();
+                match model.as_any().downcast_ref::<VecModel<LayoutView>>() {
+                    Some(model) => $crate::__private::origiri::sync_vec_model!(model, views),
+                    None => layout.set_views(ModelRc::new(VecModel::from(views))),
+                }
+                let zone = |zone: DropZone, in_window: bool| match (zone, in_window) {
+                    (DropZone::Left, true) => "Left Edge",
+                    (DropZone::Right, true) => "Right Edge",
+                    (DropZone::Top, true) => "Top Edge",
+                    (DropZone::Bottom, true) => "Bottom Edge",
+                    (DropZone::Left, false) => "To the Left",
+                    (DropZone::Right, false) => "To the Right",
+                    (DropZone::Top, false) => "Above",
+                    (DropZone::Bottom, false) => "Below",
+                    (DropZone::Center, _) => "Add to Tabs",
+                };
+                let destinations: ::std::vec::Vec<MenuItemEntry> = shown
+                    .destinations
+                    .into_iter()
+                    .map(|to| {
+                        let in_window = to.titles.is_empty();
+                        let entries: ::std::vec::Vec<SubmenuEntry> = to
+                            .zones
+                            .iter()
+                            .map(|(to, goes)| SubmenuEntry {
+                                label: zone(*to, in_window).into(),
+                                enabled: *goes,
+                                ..::core::default::Default::default()
+                            })
+                            .collect();
+                        MenuItemEntry {
+                            kind: MenuItemKind::Submenu,
+                            label: if in_window {
+                                "Window".into()
+                            } else {
+                                to.titles.join(", ").into()
+                            },
+                            enabled: entries.iter().any(|e| e.enabled),
+                            submenu: ModelRc::new(VecModel::from(entries)),
+                            ..::core::default::Default::default()
+                        }
+                    })
+                    .collect();
+                layout.set_destinations(ModelRc::new(VecModel::from(destinations)));
+                layout.set_aspect(shown.aspect);
+                layout.set_selected(shown.selected.map_or(-1, |i| i as i32));
+                layout.set_selected_title(shown.selected_title.into());
+                layout.set_drop(shown.drop.map_or_else(PaneDrop::default, |mark| PaneDrop {
+                    shown: true,
+                    joins: mark.kind == DropKind::Joins,
+                    inserts: mark.kind == DropKind::Inserts,
+                    x: mark.rect.x,
+                    y: mark.rect.y,
+                    width: mark.rect.w,
+                    height: mark.rect.h,
+                }));
+                layout.set_can_convert(shown.can_convert);
+                layout.set_can_close(shown.can_close);
+                layout.set_lock(
+                    match shown.lock {
+                        PaneLock::None => "none",
+                        PaneLock::Layout => "layout",
+                        PaneLock::LayoutAndSize => "size",
+                    }
+                    .into(),
+                );
+            }
+
+            fn on_layout_event(&self, event: impl Fn($crate::LayoutEvent) + 'static) {
+                use $crate::__private::origiri_panes::workspace::{PaneLock, map::MapEvent};
+                use $crate::__private::slint::ComponentHandle as _;
+                use $crate::LayoutEvent as Event;
+                let layout = self.global::<PaneLayout>();
+                let event = ::std::rc::Rc::new(event);
+                let to = event.clone();
+                layout.on_resized(move |width, height| {
+                    to(Event::Map(MapEvent::Resized { width, height }))
+                });
+                let to = event.clone();
+                layout.on_select(move |index| to(Event::Select(index.max(0) as usize)));
+                let to = event.clone();
+                layout.on_drag(move |index, x, y| {
+                    let index = index.max(0) as usize;
+                    to(Event::Drag { index, x, y })
+                });
+                let to = event.clone();
+                layout.on_drag_end(move || to(Event::Map(MapEvent::Drop)));
+                let to = event.clone();
+                layout.on_drag_cancel(move || to(Event::Map(MapEvent::CancelDrag)));
+                let to = event.clone();
+                layout.on_place(move |destination, zone| {
+                    to(Event::Map(MapEvent::Place {
+                        destination: destination.max(0) as usize,
+                        zone: zone.max(0) as usize,
+                    }))
+                });
+                let to = event.clone();
+                layout.on_convert(move || to(Event::Map(MapEvent::Convert)));
+                let to = event.clone();
+                layout.on_close(move || to(Event::Map(MapEvent::Close)));
+                let to = event.clone();
+                layout.on_set_lock(move |lock| {
+                    to(Event::Map(MapEvent::Lock(match lock.as_str() {
+                        "layout" => PaneLock::Layout,
+                        "size" => PaneLock::LayoutAndSize,
+                        _ => PaneLock::None,
+                    })))
+                });
+                layout.on_reset(move || event(Event::Map(MapEvent::Reset)));
+            }
+        }
+    };
+}
+
 /// Implements [`PaneWindow`] for an app's component, where the types Slint
 /// generated for it are in scope.
 #[macro_export]
@@ -102,7 +357,7 @@ macro_rules! pane_window {
                 cells: ::std::vec::Vec<$crate::__private::origiri_panes::workspace::Cell>,
                 status: $crate::Status,
             ) {
-                use $crate::__private::origiri_panes::layout::CellKind;
+                use $crate::__private::origiri_panes::{layout::CellKind, workspace::DropKind};
                 use $crate::__private::slint::{Model as _, ModelRc, VecModel};
                 let kind = |kind| match kind {
                     CellKind::Content => "content",
@@ -170,7 +425,8 @@ macro_rules! pane_window {
                 }
                 let drop = status.drop.map_or_else(PaneDrop::default, |mark| PaneDrop {
                     shown: true,
-                    joins: mark.joins,
+                    joins: mark.kind == DropKind::Joins,
+                    inserts: mark.kind == DropKind::Inserts,
                     x: mark.rect.x,
                     y: mark.rect.y,
                     width: mark.rect.w,
@@ -316,6 +572,9 @@ struct Inner<C: PaneWindow> {
     created: Box<dyn Fn(&C)>,
     /// Told after every change.
     shown: RefCell<Rc<dyn Fn(&Panes)>>,
+    /// The layout on the settings screen, and what shows it there.
+    map: RefCell<LayoutMap>,
+    show_map: OnceCell<fn(&C, LayoutShown)>,
 }
 
 struct Detached<C: PaneWindow> {
@@ -341,6 +600,8 @@ impl<C: PaneWindow> Workspace<C> {
             windows: RefCell::default(),
             created: Box::new(created),
             shown: RefCell::new(Rc::new(|_| ())),
+            map: RefCell::default(),
+            show_map: OnceCell::new(),
         });
         inner.connect(main, MAIN);
         inner.show();
@@ -412,7 +673,62 @@ impl<C: PaneWindow> Workspace<C> {
     }
 }
 
+impl<C: LayoutWindow> Workspace<C> {
+    /// Lets the user arrange the panes on the app's settings screen
+    /// ([`layout_settings!`]).
+    pub fn connect_layout_settings(&self) {
+        let Some(main) = self.inner.main.upgrade() else {
+            return;
+        };
+        let _ = self.inner.show_map.set(C::show_layout);
+        let inner = Rc::downgrade(&self.inner);
+        main.on_layout_event(move |event| {
+            if let Some(inner) = inner.upgrade() {
+                inner.apply_to_map(event);
+            }
+        });
+    }
+}
+
 impl<C: PaneWindow> Inner<C> {
+    fn apply_to_map(self: &Rc<Self>, event: LayoutEvent) {
+        let changed = {
+            let (mut map, mut panes) = (self.map.borrow_mut(), self.panes.borrow_mut());
+            let piece = |index: usize| {
+                let parts = map.parts(&panes);
+                let view = || panes.absent_views().nth(index - parts.len());
+                match parts.get(index) {
+                    Some(part) => Some(Piece::Node(part.id)),
+                    None => view().map(|v| Piece::View(v.id.clone())),
+                }
+            };
+            let event = match event {
+                LayoutEvent::Select(index) => piece(index).map(MapEvent::Select),
+                LayoutEvent::Drag { index, x, y } => {
+                    piece(index).map(|piece| MapEvent::Drag { piece, x, y })
+                }
+                LayoutEvent::Map(event) => Some(event),
+            };
+            event.is_some_and(|event| map.apply(&mut panes, event))
+        };
+        if changed {
+            self.save();
+            self.show();
+        } else {
+            self.show_layout();
+        }
+    }
+
+    /// Shows the layout on the settings screen, once that was opened.
+    fn show_layout(&self) {
+        if let (Some(show), Some(main)) = (self.show_map.get(), self.main.upgrade())
+            && self.map.borrow().is_shown()
+        {
+            let shown = LayoutShown::of(&self.map.borrow(), &self.panes.borrow());
+            show(&main, shown);
+        }
+    }
+
     fn connect(self: &Rc<Self>, window: &C, id: WindowId) {
         let inner = Rc::downgrade(self);
         PaneWindow::on_pane_event(window, move |event| {
@@ -446,6 +762,7 @@ impl<C: PaneWindow> Inner<C> {
         for detached in &*self.windows.borrow() {
             self.show_in(&detached.window, detached.id);
         }
+        self.show_layout();
         let shown = self.shown.borrow().clone();
         shown(&self.panes.borrow());
 

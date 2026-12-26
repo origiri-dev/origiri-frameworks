@@ -1,0 +1,10 @@
+// The window of everything that opens over the others and is put away by a
+// press outside of it, or by Escape. A press inside never closes it by itself:
+// what runs or picks something there calls `close()`.
+//
+// All popups are one, for Slint's own `PopupWindow` closes on any press unless
+// told otherwise. With the usual surface it is a `Popover`; one that has to be
+// answered is a `ModalDialog`.
+export component PopoverWindow inherits PopupWindow { // lint-allow: this is the one the others are made of
+    close-policy: PopupClosePolicy.close-on-click-outside;
+}
