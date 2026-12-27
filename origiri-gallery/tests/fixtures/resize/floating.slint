@@ -1,0 +1,25 @@
+// A floating window, and where it is, for `tests/resize.rs`.
+
+import { Tokens } from "@origiri/tokens.slint";
+import { FloatingWindow } from "@origiri/widgets.slint";
+
+export { Tokens }
+export component FloatingWindowResized inherits Window {
+    preferred-width: 700px;
+    preferred-height: 500px;
+    background: Tokens.background;
+
+    resized := FloatingWindow {
+        window-x: 200px;
+        window-y: 150px;
+        window-width: 300px;
+        window-height: 200px;
+    }
+
+    Rectangle {
+        width: 0px;
+        height: 0px;
+        accessible-role: text;
+        accessible-label: "log:" + resized.window-x / 1px + " " + resized.window-y / 1px + " " + resized.window-width / 1px + " " + resized.window-height / 1px;
+    }
+}

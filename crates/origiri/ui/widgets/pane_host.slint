@@ -4,6 +4,7 @@ import { Raised } from "@origiri/paint/raised.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 import { ActionIconButton } from "action_icon_button.slint";
 import { Separator } from "@origiri/paint/separator.slint";
+import { ResizeEdges } from "resize_edges.slint";
 import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import {
     PaneBarGround,
@@ -541,11 +542,6 @@ export component PaneFloat inherits Rectangle {
     callback event(PaneEvent);
     callback menu-closed();
 
-    // What it is drawn on stays inside of its edges, by which it is resized: those
-    // reach a little out of it.
-    property <length> edge: 4px;
-    property <bool> resizable: !root.floating.folded && !root.status.size-locked;
-
     Raised {
         x: root.floating.x;
         y: root.floating.y;
@@ -560,64 +556,28 @@ export component PaneFloat inherits Rectangle {
         }
     }
 
-    // The four edges, and over them the corners.
-    for side in [
-        { x: 0, y: -1 },
-        { x: 0, y: 1 },
-        { x: -1, y: 0 },
-        { x: 1, y: 0 },
-        { x: -1, y: -1 },
-        { x: 1, y: -1 },
-        { x: -1, y: 1 },
-        { x: 1, y: 1 },
-    ]: grip := TouchArea {
-        property <length> corner: root.edge * 3;
-        property <length> pointer-x: self.absolute-position.x + self.mouse-x;
-        property <length> pointer-y: self.absolute-position.y + self.mouse-y;
-        property <length> press-x;
-        property <length> press-y;
-        property <PaneFloating> was;
-
-        function resize(done: bool) {
-            let dx = self.pointer-x - self.press-x;
-            let dy = self.pointer-y - self.press-y;
-            let width = side.x == 0 ? self.was.width : max(root.least-width, self.was.width + dx * side.x);
-            let height = side.y == 0 ? self.was.height : max(root.least-height, self.was.height + dy * side.y);
+    ResizeEdges {
+        x: root.floating.x;
+        y: root.floating.y;
+        width: root.floating.width;
+        height: root.floating.height;
+        target-x: root.floating.x;
+        target-y: root.floating.y;
+        target-min-width: root.least-width;
+        target-min-height: root.least-height;
+        outside: 4px;
+        enabled: !root.floating.folded && !root.status.size-locked;
+        fixed-height: root.floating.fitted;
+        resized(x, y, width, height, done) => {
             root.event({
                 kind: PaneEventKind.place-float,
                 id: root.floating.slot,
-                x: side.x < 0 ? self.was.x + self.was.width - width : self.was.x,
-                y: side.y < 0 ? self.was.y + self.was.height - height : self.was.y,
+                x: x,
+                y: y,
                 width: width,
                 height: height,
                 done: done
             });
-        }
-
-        enabled: root.resizable && (side.y == 0 || !root.floating.fitted);
-        x: side.x > 0 ? root.floating.x + root.floating.width - (side.y == 0 ? 2px : self.corner - root.edge) : side.x < 0 ? root.floating.x - root.edge : root.floating.x;
-        y: side.y > 0 ? root.floating.y + root.floating.height - (side.x == 0 ? 2px : self.corner - root.edge) : side.y < 0 ? root.floating.y - root.edge : root.floating.y;
-        width: side.x == 0 ? root.floating.width : side.y == 0 ? root.edge + 2px : self.corner;
-        height: side.y == 0 ? root.floating.height : side.x == 0 ? root.edge + 2px : self.corner;
-        mouse-cursor: !self.enabled ? MouseCursor.default
-            : side.x == 0 ? MouseCursor.ns-resize
-            : side.y == 0 ? MouseCursor.ew-resize
-            : side.x == side.y ? MouseCursor.nwse-resize
-            : MouseCursor.nesw-resize;
-
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                self.press-x = self.pointer-x;
-                self.press-y = self.pointer-y;
-                self.was = root.floating;
-            } else if (event.kind == PointerEventKind.up) {
-                self.resize(true);
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                self.resize(false);
-            }
         }
     }
 

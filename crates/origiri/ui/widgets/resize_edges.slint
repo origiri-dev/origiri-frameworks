@@ -1,246 +1,84 @@
-// ResizeEdges: 8-direction perimeter drag handles for resizing floating windows,
-// subwindows, or borderless window frames.
+// The edges and corners something that floats is resized by: a window in the
+// window, a pane over the others. It lies over what it resizes, as large as
+// that, and shows nothing but the pointer's shape. The side that is dragged
+// follows the pointer; the opposite one stays, also at the least size.
+//
+// It changes nothing itself: `resized` says where what it resizes is to be, in
+// the coordinates of `target-x` and `target-y`.
 export component ResizeEdges inherits Rectangle {
-    in-out property <length> target-x;
-    in-out property <length> target-y;
-    in-out property <length> target-width;
-    in-out property <length> target-height;
+    in property <length> target-x;
+    in property <length> target-y;
+    in property <length> target-width: self.width;
+    in property <length> target-height: self.height;
     in property <length> target-min-width: 100px;
     in property <length> target-min-height: 80px;
     in property <length> handle-thickness: 6px;
+    // How much of that lies outside of it. A parent that clips shows none of it.
+    in property <length> outside: 0px;
     in property <bool> enabled: true;
+    // It is as high as what it shows: only its width is changed.
+    in property <bool> fixed-height: false;
 
-    callback resize-started();
-    callback resize-moved(length, length, length, length);
-    callback resize-ended();
+    // Its place and size, and whether the drag is over.
+    callback resized(length, length, length, length, bool);
 
-    property <length> geo-start-x;
-    property <length> geo-start-y;
-    property <length> geo-start-w;
-    property <length> geo-start-h;
-    property <length> drag-start-x;
-    property <length> drag-start-y;
+    // The four edges, and over them the corners.
+    for side in [
+        { x: 0, y: -1 },
+        { x: 0, y: 1 },
+        { x: -1, y: 0 },
+        { x: 1, y: 0 },
+        { x: -1, y: -1 },
+        { x: 1, y: -1 },
+        { x: -1, y: 1 },
+        { x: 1, y: 1 },
+    ]: grip := TouchArea {
+        // Along an edge it is as long as that, else this thick.
+        property <length> across: side.x == 0 || side.y == 0 ? root.handle-thickness : root.handle-thickness * 2;
+        // In the window: the grip itself goes along with the drag.
+        property <length> pointer-x: self.absolute-position.x + self.mouse-x;
+        property <length> pointer-y: self.absolute-position.y + self.mouse-y;
+        property <length> press-x;
+        property <length> press-y;
+        property <{ x: length, y: length, width: length, height: length }> was;
 
-    // Top edge
-    top-edge := TouchArea {
-        enabled: root.enabled;
-        x: root.handle-thickness;
-        y: 0px;
-        width: parent.width - root.handle-thickness * 2;
-        height: root.handle-thickness;
-        mouse-cursor: MouseCursor.n-resize;
+        function resize(done: bool) {
+            let dx = self.pointer-x - self.press-x;
+            let dy = self.pointer-y - self.press-y;
+            let width = side.x == 0 ? self.was.width : max(root.target-min-width, self.was.width + dx * side.x);
+            let height = side.y == 0 ? self.was.height : max(root.target-min-height, self.was.height + dy * side.y);
+            root.resized(
+                side.x < 0 ? self.was.x + self.was.width - width : self.was.x,
+                side.y < 0 ? self.was.y + self.was.height - height : self.was.y,
+                width,
+                height,
+                done
+            );
+        }
+
+        enabled: root.enabled && (side.y == 0 || !root.fixed-height);
+        x: side.x == 0 ? 0px : side.x < 0 ? -root.outside : root.width + root.outside - self.across;
+        y: side.y == 0 ? 0px : side.y < 0 ? -root.outside : root.height + root.outside - self.across;
+        width: side.x == 0 ? root.width : self.across;
+        height: side.y == 0 ? root.height : self.across;
+        mouse-cursor: !self.enabled ? MouseCursor.default
+            : side.x == 0 ? MouseCursor.ns-resize
+            : side.y == 0 ? MouseCursor.ew-resize
+            : side.x == side.y ? MouseCursor.nwse-resize
+            : MouseCursor.nesw-resize;
+
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down) {
-                root.geo-start-y = root.target-y;
-                root.geo-start-h = root.target-height;
-                root.drag-start-y = self.mouse-y;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
+                self.press-x = self.pointer-x;
+                self.press-y = self.pointer-y;
+                self.was = { x: root.target-x, y: root.target-y, width: root.target-width, height: root.target-height };
+            } else if (event.kind == PointerEventKind.up) {
+                self.resize(true);
             }
         }
         moved => {
             if (self.pressed) {
-                root.target-y = root.geo-start-y + min(root.geo-start-h - root.target-min-height, self.mouse-y - root.drag-start-y);
-                root.target-height = max(root.target-min-height, root.geo-start-h - (self.mouse-y - root.drag-start-y));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
-            }
-        }
-    }
-
-    // Bottom edge
-    bottom-edge := TouchArea {
-        enabled: root.enabled;
-        x: root.handle-thickness;
-        y: parent.height - root.handle-thickness;
-        width: parent.width - root.handle-thickness * 2;
-        height: root.handle-thickness;
-        mouse-cursor: MouseCursor.s-resize;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.geo-start-h = root.target-height;
-                root.drag-start-y = self.mouse-y;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                root.target-height = max(root.target-min-height, root.geo-start-h + (self.mouse-y - root.drag-start-y));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
-            }
-        }
-    }
-
-    // Left edge
-    left-edge := TouchArea {
-        enabled: root.enabled;
-        x: 0px;
-        y: root.handle-thickness;
-        width: root.handle-thickness;
-        height: parent.height - root.handle-thickness * 2;
-        mouse-cursor: MouseCursor.w-resize;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.geo-start-x = root.target-x;
-                root.geo-start-w = root.target-width;
-                root.drag-start-x = self.mouse-x;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                root.target-x = root.geo-start-x + min(root.geo-start-w - root.target-min-width, self.mouse-x - root.drag-start-x);
-                root.target-width = max(root.target-min-width, root.geo-start-w - (self.mouse-x - root.drag-start-x));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
-            }
-        }
-    }
-
-    // Right edge
-    right-edge := TouchArea {
-        enabled: root.enabled;
-        x: parent.width - root.handle-thickness;
-        y: root.handle-thickness;
-        width: root.handle-thickness;
-        height: parent.height - root.handle-thickness * 2;
-        mouse-cursor: MouseCursor.e-resize;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.geo-start-w = root.target-width;
-                root.drag-start-x = self.mouse-x;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                root.target-width = max(root.target-min-width, root.geo-start-w + (self.mouse-x - root.drag-start-x));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
-            }
-        }
-    }
-
-    // Top-left corner
-    top-left-corner := TouchArea {
-        enabled: root.enabled;
-        x: 0px;
-        y: 0px;
-        width: root.handle-thickness * 2;
-        height: root.handle-thickness * 2;
-        mouse-cursor: MouseCursor.nw-resize;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.geo-start-x = root.target-x;
-                root.geo-start-y = root.target-y;
-                root.geo-start-w = root.target-width;
-                root.geo-start-h = root.target-height;
-                root.drag-start-x = self.mouse-x;
-                root.drag-start-y = self.mouse-y;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                root.target-x = root.geo-start-x + min(root.geo-start-w - root.target-min-width, self.mouse-x - root.drag-start-x);
-                root.target-y = root.geo-start-y + min(root.geo-start-h - root.target-min-height, self.mouse-y - root.drag-start-y);
-                root.target-width = max(root.target-min-width, root.geo-start-w - (self.mouse-x - root.drag-start-x));
-                root.target-height = max(root.target-min-height, root.geo-start-h - (self.mouse-y - root.drag-start-y));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
-            }
-        }
-    }
-
-    // Top-right corner
-    top-right-corner := TouchArea {
-        enabled: root.enabled;
-        x: parent.width - root.handle-thickness * 2;
-        y: 0px;
-        width: root.handle-thickness * 2;
-        height: root.handle-thickness * 2;
-        mouse-cursor: MouseCursor.ne-resize;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.geo-start-y = root.target-y;
-                root.geo-start-w = root.target-width;
-                root.geo-start-h = root.target-height;
-                root.drag-start-x = self.mouse-x;
-                root.drag-start-y = self.mouse-y;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                root.target-y = root.geo-start-y + min(root.geo-start-h - root.target-min-height, self.mouse-y - root.drag-start-y);
-                root.target-width = max(root.target-min-width, root.geo-start-w + (self.mouse-x - root.drag-start-x));
-                root.target-height = max(root.target-min-height, root.geo-start-h - (self.mouse-y - root.drag-start-y));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
-            }
-        }
-    }
-
-    // Bottom-left corner
-    bottom-left-corner := TouchArea {
-        enabled: root.enabled;
-        x: 0px;
-        y: parent.height - root.handle-thickness * 2;
-        width: root.handle-thickness * 2;
-        height: root.handle-thickness * 2;
-        mouse-cursor: MouseCursor.sw-resize;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.geo-start-x = root.target-x;
-                root.geo-start-w = root.target-width;
-                root.geo-start-h = root.target-height;
-                root.drag-start-x = self.mouse-x;
-                root.drag-start-y = self.mouse-y;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                root.target-x = root.geo-start-x + min(root.geo-start-w - root.target-min-width, self.mouse-x - root.drag-start-x);
-                root.target-width = max(root.target-min-width, root.geo-start-w - (self.mouse-x - root.drag-start-x));
-                root.target-height = max(root.target-min-height, root.geo-start-h + (self.mouse-y - root.drag-start-y));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
-            }
-        }
-    }
-
-    // Bottom-right corner
-    bottom-right-corner := TouchArea {
-        enabled: root.enabled;
-        x: parent.width - root.handle-thickness * 2;
-        y: parent.height - root.handle-thickness * 2;
-        width: root.handle-thickness * 2;
-        height: root.handle-thickness * 2;
-        mouse-cursor: MouseCursor.se-resize;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) {
-                root.geo-start-w = root.target-width;
-                root.geo-start-h = root.target-height;
-                root.drag-start-x = self.mouse-x;
-                root.drag-start-y = self.mouse-y;
-                root.resize-started();
-            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
-                root.resize-ended();
-            }
-        }
-        moved => {
-            if (self.pressed) {
-                root.target-width = max(root.target-min-width, root.geo-start-w + (self.mouse-x - root.drag-start-x));
-                root.target-height = max(root.target-min-height, root.geo-start-h + (self.mouse-y - root.drag-start-y));
-                root.resize-moved(root.target-x, root.target-y, root.target-width, root.target-height);
+                self.resize(false);
             }
         }
     }

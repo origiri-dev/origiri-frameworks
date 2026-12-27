@@ -26,10 +26,12 @@ export component ResizeEdgesSpecimen inherits Window {
             }
 
             ResizeEdges {
+                x: target.x;
+                y: target.y;
+                width: target.width;
+                height: target.height;
                 target-x: target.x;
                 target-y: target.y;
-                target-width: target.width;
-                target-height: target.height;
                 enabled: root.enabled;
             }
         }

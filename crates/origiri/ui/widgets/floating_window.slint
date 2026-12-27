@@ -221,9 +221,13 @@ export component FloatingWindow inherits Raised {
         handle-thickness: root.resize-border;
         target-min-width: root.min-w;
         target-min-height: root.min-h;
-        target-x <=> root.window-x;
-        target-y <=> root.window-y;
-        target-width <=> root.window-width;
-        target-height <=> root.window-height;
+        target-x: root.window-x;
+        target-y: root.window-y;
+        resized(x, y, width, height, _) => {
+            root.window-x = x;
+            root.window-y = y;
+            root.window-width = width;
+            root.window-height = height;
+        }
     }
 }

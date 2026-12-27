@@ -134,8 +134,6 @@ const POINTER_ONLY: &[&str] = &[
     "PaneHost::toolbar-bar",
     // The edge of a pane shown over the others.
     "PaneOverlay::edge",
-    // Those of a pane that floats, by which it is resized.
-    "PaneFloat::grip",
     "TableView::grip",
     // A reorderable item's grip; the keyboard reorders with Alt+Up/Down.
     "ReorderHandle",
@@ -152,7 +150,6 @@ const THIN_BY_DESIGN: &[&str] = &[
     "ResizeEdges",
     // The edge of a pane shown over the others, and the gap between two.
     "PaneOverlay::edge",
-    "PaneFloat::grip",
     "PaneHost::divider",
     // Column-resize handle on a header cell's right border.
     "TableView::grip",

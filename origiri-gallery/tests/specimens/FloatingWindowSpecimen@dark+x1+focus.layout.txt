@@ -43,11 +43,11 @@ FloatingWindow::body Rectangle (36, 72) 280x164
 #10  (36, 72) 280x164
 Text#2 Text (130, 145.5) 92x17 role=Text label="Window content"
 ResizeEdges#1 ResizeEdges (36, 36) 280x200
-ResizeEdges::top-edge TouchArea (42, 36) 268x6
-ResizeEdges::bottom-edge TouchArea (42, 230) 268x6
-ResizeEdges::left-edge TouchArea (36, 42) 6x188
-ResizeEdges::right-edge TouchArea (310, 42) 6x188
-ResizeEdges::top-left-corner TouchArea (36, 36) 12x12
-ResizeEdges::top-right-corner TouchArea (304, 36) 12x12
-ResizeEdges::bottom-left-corner TouchArea (36, 224) 12x12
-ResizeEdges::bottom-right-corner TouchArea (304, 224) 12x12
+ResizeEdges::grip TouchArea (36, 36) 280x6
+ResizeEdges::grip TouchArea (36, 230) 280x6
+ResizeEdges::grip TouchArea (36, 36) 6x200
+ResizeEdges::grip TouchArea (310, 36) 6x200
+ResizeEdges::grip TouchArea (36, 36) 12x12
+ResizeEdges::grip TouchArea (304, 36) 12x12
+ResizeEdges::grip TouchArea (36, 224) 12x12
+ResizeEdges::grip TouchArea (304, 224) 12x12
