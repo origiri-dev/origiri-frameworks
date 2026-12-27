@@ -1,0 +1,145 @@
+VerticalLayout#1 VerticalLayout (0, 0) 432x232 layout=VerticalLayout
+Rectangle#1 Rectangle (16, 16) 400x200
+PaneGrounds#1 PaneGrounds (16, 16) 400x200
+Rectangle#2 Rectangle (16, 16) 32x200
+Rectangle#3 Rectangle (16, 48) 32x98
+Rectangle#4 Rectangle (16, 16) 32x32
+Rectangle#5 Rectangle (48, 16) 104x200
+Rectangle#6 Rectangle (48, 16) 104x200
+Rectangle#7 Rectangle (156, 16) 130x32
+Rectangle#8 Rectangle (156, 16) 98x32
+Rectangle#9 Rectangle (254, 16) 32x32
+Rectangle#10 Rectangle (156, 48) 130x168
+Rectangle#11 Rectangle (156, 48) 130x168
+Rectangle#12 Rectangle (290, 16) 80x32
+Rectangle#13 Rectangle (290, 16) 48x32
+Rectangle#14 Rectangle (338, 16) 32x32
+Rectangle#15 Rectangle (290, 48) 80x168
+Rectangle#16 Rectangle (290, 48) 80x168
+Rectangle#17 Rectangle (374, 16) 42x32
+Rectangle#18 Rectangle (374, 16) 42x32
+Rectangle#19 Rectangle (374, 48) 42x168
+Rectangle#20 Rectangle (374, 48) 42x168
+PaneHost#1 PaneHost (16, 16) 400x200
+PaneHost::menu PaneMenu (16, 16) 0x0
+#1  (16, 16) 0x0
+Rectangle#21 Rectangle (16, 16) 32x200
+PaneHost::bar PaneBarGround (16, 16) 32x200
+Rectangle#22 Rectangle (45, 49) 2x96
+#2  (16, 48) 0x0
+Rectangle#23 Rectangle (16, 48) 32x98
+PaneTab#1 PaneTab (17, 49) 30x96 role=Tab label="Layers"
+#3  (17, 49) 30x96
+#4  (17, 49) 0x0
+Icon#1 Icon (24, 57) 16x16 role=Image
+#5  (2, 84) 60x30
+Rectangle#24 Rectangle (2, 84) 60x30
+PaneTab::label TabLabel (2, 84) 60x30 layout=HorizontalLayout
+Text#1 Text (13, 84) 46x30 role=Text label="Layers"
+PaneTab::keys KeyFocusScope (17, 49) 30x96 focused
+#6  (17, 49) 0x0
+FocusRing#1 FocusRing (17, 49) 30x96
+Rectangle#25 Rectangle (17, 49) 30x96
+Icon#2 Icon (26, 129) 12x12 role=Image
+PaneTab::touch PaneDragArea (17, 49) 30x96
+#7  (16, 16) 0x0
+Rectangle#26 Rectangle (16, 16) 32x32
+PaneBarMenu#1 PaneBarMenu (20, 20) 24x24 role=Button label="Tab group menu"
+Icon#3 Icon (25, 25) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (20, 20) 24x24
+#8  (20, 20) 0x0
+PaneBarMenu::touch PaneDragArea (20, 20) 24x24
+#9  (20, 20) 24x24
+#10  (48, 16) 0x0
+Rectangle#27 Rectangle (48, 16) 104x200
+Rectangle#28 Rectangle (48, 16) 104x200
+#11  (156, 16) 0x0
+Rectangle#29 Rectangle (156, 16) 130x32
+PaneHost::bar PaneBarGround (156, 16) 130x32
+Rectangle#30 Rectangle (157, 45) 96x2
+#12  (156, 16) 0x0
+Rectangle#31 Rectangle (156, 16) 98x32
+PaneTab#2 PaneTab (157, 17) 96x30 role=Tab label="Layers"
+#13  (157, 17) 96x30
+#14  (157, 17) 0x0
+#15  (157, 17) 80x30
+Rectangle#32 Rectangle (157, 17) 80x30
+PaneTab::label TabLabel (157, 17) 80x30 layout=HorizontalLayout
+Rectangle#33 Rectangle (168, 17) 16x30
+Icon#4 Icon (168, 24) 16x16 role=Image
+Text#2 Text (188, 17) 46x30 role=Text label="Layers"
+PaneTab::keys KeyFocusScope (157, 17) 96x30
+#16  (157, 17) 0x0
+Icon#5 Icon (237, 26) 12x12 role=Image
+PaneTab::touch PaneDragArea (157, 17) 96x30
+#17  (254, 16) 0x0
+Rectangle#34 Rectangle (254, 16) 32x32
+PaneBarMenu#2 PaneBarMenu (258, 20) 24x24 role=Button label="Tab group menu"
+Icon#6 Icon (263, 25) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (258, 20) 24x24
+#18  (258, 20) 0x0
+PaneBarMenu::touch PaneDragArea (258, 20) 24x24
+#19  (258, 20) 24x24
+#20  (156, 48) 0x0
+Rectangle#35 Rectangle (156, 48) 130x168
+Rectangle#36 Rectangle (156, 48) 130x168
+#21  (290, 16) 0x0
+Rectangle#37 Rectangle (290, 16) 80x32
+PaneHost::bar PaneBarGround (290, 16) 80x32
+Rectangle#38 Rectangle (291, 45) 46x2
+#22  (290, 16) 0x0
+Rectangle#39 Rectangle (290, 16) 48x32
+PaneTab#3 PaneTab (291, 17) 46x30 role=Tab label="Layers"
+#23  (291, 17) 46x30
+#24  (291, 17) 0x0
+#25  (291, 17) 30x30
+Rectangle#40 Rectangle (291, 17) 30x30
+PaneTab::label TabLabel (291, 17) 30x30 layout=HorizontalLayout
+Rectangle#41 Rectangle (302, 17) 16x30
+Icon#7 Icon (302, 24) 16x16 role=Image
+PaneTab::keys KeyFocusScope (291, 17) 46x30
+#26  (291, 17) 0x0
+Icon#8 Icon (321, 26) 12x12 role=Image
+PaneTab::touch PaneDragArea (291, 17) 46x30
+#27  (291, 17) 46x30
+#28  (338, 16) 0x0
+Rectangle#42 Rectangle (338, 16) 32x32
+PaneBarMenu#3 PaneBarMenu (342, 20) 24x24 role=Button label="Tab group menu"
+Icon#9 Icon (347, 25) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (342, 20) 24x24
+#29  (342, 20) 0x0
+PaneBarMenu::touch PaneDragArea (342, 20) 24x24
+#30  (342, 20) 24x24
+#31  (290, 48) 0x0
+Rectangle#43 Rectangle (290, 48) 80x168
+Rectangle#44 Rectangle (290, 48) 80x168
+#32  (374, 16) 0x0
+Rectangle#45 Rectangle (374, 16) 42x32
+PaneHost::bar PaneBarGround (374, 16) 42x32
+#33  (374, 16) 0x0
+Rectangle#46 Rectangle (374, 16) 42x32
+PaneBarMenu#4 PaneBarMenu (383, 20) 24x24 role=Button label="Color menu"
+Icon#10 Icon (388, 25) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (383, 20) 24x24
+#34  (383, 20) 0x0
+PaneBarMenu::touch PaneDragArea (383, 20) 24x24
+#35  (383, 20) 24x24
+#36  (374, 48) 0x0
+Rectangle#47 Rectangle (374, 48) 42x168
+Rectangle#48 Rectangle (374, 48) 42x168
+PaneOverlay#1 PaneOverlay (16, 16) 400x200
+#37  (16, 16) 0x0
+#38  (16, 48) 0x0
+#39  (16, 16) 0x0
+#40  (48, 16) 0x0
+#41  (156, 16) 0x0
+#42  (156, 16) 0x0
+#43  (254, 16) 0x0
+#44  (156, 48) 0x0
+#45  (290, 16) 0x0
+#46  (290, 16) 0x0
+#47  (338, 16) 0x0
+#48  (290, 48) 0x0
+#49  (374, 16) 0x0
+#50  (374, 16) 0x0
+#51  (374, 48) 0x0

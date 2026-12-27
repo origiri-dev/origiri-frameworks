@@ -133,7 +133,7 @@ fn what_is_closed_is_dragged_back_in_and_moved_from_the_menu() {
     let layout = app.global::<PaneLayout>();
     click(&app, on_map(&part(&app, "Tools").unwrap(), 0.5, 0.5));
     assert_eq!(layout.get_selected_title(), "Tools");
-    assert!(layout.get_can_close() && !layout.get_can_convert());
+    assert!(layout.get_can_close());
     layout.invoke_close();
     picture(&app, "layout-closed");
     assert!(part(&app, "Tools").is_none());

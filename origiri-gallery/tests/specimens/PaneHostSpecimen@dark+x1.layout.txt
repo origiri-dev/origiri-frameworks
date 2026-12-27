@@ -1,54 +1,61 @@
-VerticalLayout#1 VerticalLayout (0, 0) 432x192 layout=VerticalLayout
-Rectangle#1 Rectangle (16, 16) 400x160
-PaneGrounds#1 PaneGrounds (16, 16) 400x160
-Rectangle#2 Rectangle (16, 16) 400x160
-Rectangle#3 Rectangle (16, 16) 400x160
-Rectangle#4 Rectangle (16, 16) 400x32
-Rectangle#5 Rectangle (16, 48) 400x128
-PaneHost#1 PaneHost (16, 16) 400x160
+VerticalLayout#1 VerticalLayout (0, 0) 432x232 layout=VerticalLayout
+Rectangle#1 Rectangle (16, 16) 400x200
+PaneGrounds#1 PaneGrounds (16, 16) 400x200
+Rectangle#2 Rectangle (16, 16) 400x32
+Rectangle#3 Rectangle (16, 16) 82x32
+Rectangle#4 Rectangle (352, 16) 32x32
+Rectangle#5 Rectangle (384, 16) 32x32
+Rectangle#6 Rectangle (16, 48) 400x128
+Rectangle#7 Rectangle (16, 48) 400x128
+Rectangle#8 Rectangle (18, 50) 396x124
+PaneHost#1 PaneHost (16, 16) 400x200
 PaneHost::menu PaneMenu (16, 16) 0x0
 #1  (16, 16) 0x0
-Rectangle#6 Rectangle (16, 16) 400x160
-Rectangle#7 Rectangle (16, 16) 400x160
-#2  (16, 48) 0x0
-Rectangle#8 Rectangle (16, 48) 400x128
-#3  (16, 16) 0x0
 Rectangle#9 Rectangle (16, 16) 400x32
-PaneHeader#1 PaneHeader (16, 16) 400x32
-Separator#1 Separator (16, 47) 400x1
-PaneHeader::header-click TouchArea (16, 16) 400x32
-Bar#1 Bar (16, 20) 400x24
-BarStart#1 BarStart (16, 20) 400x24
-HorizontalLayout#1 HorizontalLayout (16, 20) 400x24 layout=HorizontalLayout
-PaneHeader::grip PaneDragArea (20, 20) 24x24
-Grip#1 Grip (29, 27) 6x10
-Rectangle#10 Rectangle (29, 27) 2x2
-Rectangle#11 Rectangle (33, 27) 2x2
-Rectangle#12 Rectangle (29, 31) 2x2
-Rectangle#13 Rectangle (33, 31) 2x2
-Rectangle#14 Rectangle (29, 35) 2x2
-Rectangle#15 Rectangle (33, 35) 2x2
-VerticalLayout#2 VerticalLayout (48, 20) 110x24 layout=VerticalLayout
-MenuBar#1 MenuBar (48, 20) 110x24 role=TabList
-MenuBar::strip Rectangle (48, 20) 110x24
-#4  (48, 20) 110x24
-#5  (48, 20) 0x0
-MenuBar::row HorizontalLayout (48, 20) 110x24 layout=HorizontalLayout
-#6  (48, 20) 0x0
-MenuBar::btn Wash (48, 20) 67x24 role=Button label="Board"
-MenuButtonFace#1 MenuButtonFace (48, 20) 67x24
-Rectangle#16 Rectangle (54, 20) 13x24
-Icon#1 Icon (54, 26) 13x13 role=Image
-Text#1 Text (71, 20) 38x24 role=Text label="Board"
-MenuBar::touch PressArea (48, 20) 67x24
-#7  (117, 20) 0x0
-MenuBar::btn Wash (117, 20) 41x24 role=Button label="View"
-MenuButtonFace#2 MenuButtonFace (117, 20) 41x24
-Text#2 Text (123, 20) 29x24 role=Text label="View"
-MenuBar::touch PressArea (117, 20) 41x24
-MenuBar::fs KeyFocusScope (48, 20) 110x24
-#8  (48, 20) 0x0
-BarEnd#1 BarEnd (16, 20) 400x24
-HorizontalLayout#2 HorizontalLayout (16, 20) 400x24 layout=HorizontalLayout
-Rectangle#17 Rectangle (16, 46) 400x2
-focus order: MenuBar::fs
+PaneHost::bar PaneBarGround (16, 16) 400x32
+Rectangle#10 Rectangle (17, 45) 80x2
+#2  (16, 16) 0x0
+Rectangle#11 Rectangle (16, 16) 82x32
+PaneTab#1 PaneTab (17, 17) 80x30 role=Tab label="Board"
+#3  (17, 17) 80x30
+#4  (17, 17) 0x0
+#5  (17, 17) 80x30
+Rectangle#12 Rectangle (17, 17) 80x30
+PaneTab::label TabLabel (17, 17) 80x30 layout=HorizontalLayout
+Rectangle#13 Rectangle (25.5, 17) 16x30
+Icon#1 Icon (25.5, 24) 16x16 role=Image
+Text#1 Text (45.5, 17) 43x30 role=Text label="Board"
+PaneTab::keys KeyFocusScope (17, 17) 80x30
+#6  (17, 17) 0x0
+PaneTab::touch PaneDragArea (17, 17) 80x30
+#7  (352, 16) 0x0
+Rectangle#14 Rectangle (352, 16) 32x32
+BarButton#1 BarButton (352, 16) 32x32
+ActionIconButton#1 ActionIconButton (356, 20) 24x24 role=Button label="Add a tab"
+ActionIconButton::frame PressableWash (356, 20) 24x24
+PressableWash::press Pressable (356, 20) 24x24
+Pressable::touch TouchArea (356, 20) 24x24
+ActionIconButton::glyph Icon (361, 25) 14x14 role=Image
+#8  (356, 20) 24x24
+#9  (356, 20) 0x0
+#10  (384, 16) 0x0
+Rectangle#15 Rectangle (384, 16) 32x32
+PaneBarMenu#1 PaneBarMenu (388, 20) 24x24 role=Button label="Board menu"
+Icon#2 Icon (393, 25) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (388, 20) 24x24
+#11  (388, 20) 0x0
+PaneBarMenu::touch PaneDragArea (388, 20) 24x24
+#12  (388, 20) 24x24
+#13  (16, 48) 0x0
+Rectangle#16 Rectangle (16, 48) 400x128
+Rectangle#17 Rectangle (16, 48) 400x128
+#14  (18, 50) 0x0
+Rectangle#18 Rectangle (18, 50) 396x124
+PaneOverlay#1 PaneOverlay (16, 16) 400x200
+#15  (16, 16) 0x0
+#16  (16, 16) 0x0
+#17  (352, 16) 0x0
+#18  (384, 16) 0x0
+#19  (16, 48) 0x0
+#20  (18, 50) 0x0
+focus order: PaneTab::keys -> PressableWash::press -> PaneBarMenu::keys

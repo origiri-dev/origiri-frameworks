@@ -5,9 +5,10 @@ import {
     PaneGrounds,
     PaneHost,
     PaneCell,
+    PaneFloat,
+    PaneMarks,
     PaneEvent,
     PaneOverlay,
-    MenuEntry,
     PaneStatus,
     StatusBar,
     ToggleGroup,
@@ -52,7 +53,6 @@ component Toolbar inherits HorizontalLayout {
 export component PaneArea inherits Rectangle {
     in property <[PaneCell]> cells: [];
     in property <PaneStatus> status;
-    out property <bool> menu-open: pane-host.menu-open;
     callback event(PaneEvent);
 
     background: Tokens.background;
@@ -69,7 +69,7 @@ export component PaneArea inherits Rectangle {
         y: cell.y;
         width: cell.width;
         height: cell.height;
-        z: cell.overlay ? 30 : 20;
+        z: cell.layer;
 
         if cell.kind == "content" && cell.view-type == "tools": Toolbar {
             column: cell.extra > 0;
@@ -108,37 +108,12 @@ export component PaneArea inherits Rectangle {
         }
     }
 
-    property <[MenuEntry]> views: [
-        {
-            id: "board",
-            label: "Kanban Board",
-            icon: PaneIcons.view("board"),
-            has-icon: true,
-            enabled: true
-        },
-        {
-            id: "calendar",
-            label: "Schedule",
-            icon: PaneIcons.view("calendar"),
-            has-icon: true,
-            enabled: true
-        },
-        {
-            id: "notes",
-            label: "Notes",
-            icon: PaneIcons.view("notes"),
-            has-icon: true,
-            enabled: true
-        },
-    ];
-
     pane-host := PaneHost {
         z: self.layer;
         width: 100%;
         height: 100%;
         cells: root.cells;
         status: root.status;
-        picker-items: root.views;
         event(e) => { root.event(e); }
     }
 
@@ -148,12 +123,28 @@ export component PaneArea inherits Rectangle {
         height: 100%;
         cells: root.cells;
         status: root.status;
-        picker-items: root.views;
         event(e) => { root.event(e); }
+    }
+
+    for floating in root.status.floating: PaneFloat {
+        z: floating.layer;
+        width: 100%;
+        height: 100%;
+        floating: floating;
+        cells: root.cells;
+        status: root.status;
+        event(e) => { root.event(e); }
+    }
+
+    PaneMarks {
+        z: self.layer;
+        width: 100%;
+        height: 100%;
+        status: root.status;
     }
 }
 
-// Live showcase of Origiri Pane Layout System (PaneHost, split panes, tabs, drawer).
+// Live showcase of Origiri Pane Layout System (PaneHost, split panes, tabs, folding).
 export component PanePage inherits Rectangle {
     in-out property <[PaneCell]> cells: [];
     in property <PaneStatus> panes;
@@ -187,7 +178,7 @@ export component PanePage inherits Rectangle {
                 }
 
                 Text {
-                    text: "Real-time tile splitting, tab docking, divider resizing & drawer rails.";
+                    text: "Real-time tile splitting, tab docking, divider resizing & folding.";
                     overflow: elide;
                     color: Tokens.on(Ground.raised).text-secondary;
                     font-size: Tokens.font-size-small;
@@ -226,7 +217,6 @@ export component PanePage inherits Rectangle {
 
         // Pane Host Work Area
         pane-area := Rectangle {
-            z: panes.menu-open ? 100 : 0;
             vertical-stretch: 1;
 
             panes := PaneArea {

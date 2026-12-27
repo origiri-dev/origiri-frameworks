@@ -789,8 +789,8 @@ export component OrigiriPage inherits Rectangle {
                                     }
 
                                     menu := PopupMenu {
-                                        x: 0px;
-                                        y: open-menu-btn.height;
+                                        at-y: open-menu-btn.height;
+                                        anchor-height: open-menu-btn.height;
                                         items: [
                                             {
                                                 label: "Rename",

@@ -1,0 +1,144 @@
+VerticalLayout#1 VerticalLayout (0, 0) 432x232 layout=VerticalLayout
+Rectangle#1 Rectangle (16, 16) 400x200
+PaneGrounds#1 PaneGrounds (16, 16) 400x200
+Rectangle#2 Rectangle (16, 16) 32x200
+Rectangle#3 Rectangle (16, 48) 32x62
+Rectangle#4 Rectangle (16, 110) 32x54
+Rectangle#5 Rectangle (16, 152) 32x32
+Rectangle#6 Rectangle (16, 184) 32x32
+Rectangle#7 Rectangle (16, 16) 32x32
+Rectangle#8 Rectangle (48, 16) 164x200
+Rectangle#9 Rectangle (48, 16) 164x200
+Rectangle#10 Rectangle (212, 16) 4x200
+Rectangle#11 Rectangle (216, 16) 200x32
+Rectangle#12 Rectangle (320, 16) 32x32
+Rectangle#13 Rectangle (352, 16) 32x32
+Rectangle#14 Rectangle (384, 16) 32x32
+Rectangle#15 Rectangle (216, 48) 200x168
+Rectangle#16 Rectangle (216, 48) 200x168
+Rectangle#17 Rectangle (216, 48) 200x168
+PaneHost#1 PaneHost (16, 16) 400x200
+PaneHost::menu PaneMenu (16, 16) 0x0
+#1  (16, 16) 0x0
+Rectangle#18 Rectangle (16, 16) 32x200
+PaneHost::bar PaneBarGround (16, 16) 32x200
+Rectangle#19 Rectangle (45, 49) 2x60
+#2  (16, 48) 0x0
+Rectangle#20 Rectangle (16, 48) 32x62
+PaneTab#1 PaneTab (17, 49) 30x60 role=Tab label="Layers"
+#3  (17, 49) 30x60
+#4  (17, 49) 0x0
+#5  (2, 64) 60x30
+Rectangle#21 Rectangle (2, 64) 60x30
+PaneTab::label TabLabel (2, 64) 60x30 layout=HorizontalLayout
+Text#1 Text (10, 64) 44x30 role=Text label="Layers"
+PaneTab::keys KeyFocusScope (17, 49) 30x60 focused
+#6  (17, 49) 0x0
+FocusRing#1 FocusRing (17, 49) 30x60
+Rectangle#22 Rectangle (17, 49) 30x60
+PaneTab::touch PaneDragArea (17, 49) 30x60
+#7  (16, 110) 0x0
+Rectangle#23 Rectangle (16, 110) 32x54
+PaneTab#2 PaneTab (17, 111) 30x52 role=Tab label="Color"
+#8  (17, 111) 30x52
+#9  (17, 111) 0x0
+#10  (6, 122) 52x30
+Rectangle#24 Rectangle (6, 122) 52x30
+PaneTab::label TabLabel (6, 122) 52x30 layout=HorizontalLayout
+Text#2 Text (14, 122) 36x30 role=Text label="Color"
+PaneTab::keys KeyFocusScope (17, 111) 30x52
+#11  (17, 111) 0x0
+PaneTab::touch PaneDragArea (17, 111) 30x52
+#12  (16, 152) 0x0
+Rectangle#25 Rectangle (16, 152) 32x32
+BarButton#1 BarButton (16, 152) 32x32
+ActionIconButton#1 ActionIconButton (20, 156) 24x24 role=Button label="Add a tab"
+ActionIconButton::frame PressableWash (20, 156) 24x24
+PressableWash::press Pressable (20, 156) 24x24
+Pressable::touch TouchArea (20, 156) 24x24
+ActionIconButton::glyph Icon (25, 161) 14x14 role=Image
+#13  (20, 156) 24x24
+#14  (20, 156) 0x0
+#15  (16, 184) 0x0
+Rectangle#26 Rectangle (16, 184) 32x32
+BarButton#2 BarButton (16, 184) 32x32
+ActionIconButton#2 ActionIconButton (20, 188) 24x24 role=Button label="Fold"
+ActionIconButton::frame PressableWash (20, 188) 24x24
+PressableWash::press Pressable (20, 188) 24x24
+Pressable::touch TouchArea (20, 188) 24x24
+ActionIconButton::glyph Icon (25, 193) 14x14 role=Image
+#16  (20, 188) 24x24
+#17  (20, 188) 0x0
+#18  (16, 16) 0x0
+Rectangle#27 Rectangle (16, 16) 32x32
+PaneBarMenu#1 PaneBarMenu (20, 20) 24x24 role=Button label="Tab group menu"
+Icon#1 Icon (25, 25) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (20, 20) 24x24
+#19  (20, 20) 0x0
+PaneBarMenu::touch PaneDragArea (20, 20) 24x24
+#20  (20, 20) 24x24
+#21  (48, 16) 0x0
+Rectangle#28 Rectangle (48, 16) 164x200
+Rectangle#29 Rectangle (48, 16) 164x200
+#22  (212, 16) 0x0
+Rectangle#30 Rectangle (212, 16) 4x200
+PaneHost::divider TouchArea (212, 16) 4x200
+#23  (212, 16) 0x0
+#24  (213, 111) 0x0
+Rectangle#31 Rectangle (213, 111) 2x2
+#25  (213, 115) 0x0
+Rectangle#32 Rectangle (213, 115) 2x2
+#26  (213, 119) 0x0
+Rectangle#33 Rectangle (213, 119) 2x2
+#27  (216, 16) 0x0
+Rectangle#34 Rectangle (216, 16) 200x32
+PaneHost::bar PaneBarGround (216, 16) 200x32
+#28  (320, 16) 0x0
+Rectangle#35 Rectangle (320, 16) 32x32
+BarButton#3 BarButton (320, 16) 32x32
+ActionIconButton#3 ActionIconButton (324, 20) 24x24 role=Button label="Add a tab"
+ActionIconButton::frame PressableWash (324, 20) 24x24
+PressableWash::press Pressable (324, 20) 24x24
+Pressable::touch TouchArea (324, 20) 24x24
+ActionIconButton::glyph Icon (329, 25) 14x14 role=Image
+#29  (324, 20) 24x24
+#30  (324, 20) 0x0
+#31  (352, 16) 0x0
+Rectangle#36 Rectangle (352, 16) 32x32
+BarButton#4 BarButton (352, 16) 32x32
+ActionIconButton#4 ActionIconButton (356, 20) 24x24 role=Button label="Fold"
+ActionIconButton::frame PressableWash (356, 20) 24x24
+PressableWash::press Pressable (356, 20) 24x24
+Pressable::touch TouchArea (356, 20) 24x24
+ActionIconButton::glyph Icon (361, 25) 14x14 role=Image
+#32  (356, 20) 24x24
+#33  (356, 20) 0x0
+#34  (384, 16) 0x0
+Rectangle#37 Rectangle (384, 16) 32x32
+PaneBarMenu#2 PaneBarMenu (388, 20) 24x24 role=Button label="Tab group menu"
+Icon#2 Icon (393, 25) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (388, 20) 24x24
+#35  (388, 20) 0x0
+PaneBarMenu::touch PaneDragArea (388, 20) 24x24
+#36  (388, 20) 24x24
+#37  (216, 48) 0x0
+Rectangle#38 Rectangle (216, 48) 200x168
+Rectangle#39 Rectangle (216, 48) 200x168
+#38  (216, 48) 0x0
+Rectangle#40 Rectangle (216, 48) 200x168
+Text#3 Text (216, 48) 200x168 role=Text label="Nothing is open here"
+PaneOverlay#1 PaneOverlay (16, 16) 400x200
+#39  (16, 16) 0x0
+#40  (16, 48) 0x0
+#41  (16, 110) 0x0
+#42  (16, 152) 0x0
+#43  (16, 184) 0x0
+#44  (16, 16) 0x0
+#45  (48, 16) 0x0
+#46  (212, 16) 0x0
+#47  (216, 16) 0x0
+#48  (320, 16) 0x0
+#49  (352, 16) 0x0
+#50  (384, 16) 0x0
+#51  (216, 48) 0x0
+#52  (216, 48) 0x0

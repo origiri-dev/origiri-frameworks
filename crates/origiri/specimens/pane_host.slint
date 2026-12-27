@@ -3,65 +3,32 @@
 import { Tokens } from "@origiri/tokens.slint";
 import {
     PaneCell,
+    PaneFloat,
+    PaneFloating,
+    PaneMarks,
     PaneGrounds,
     PaneHost,
-    PaneOptions,
     PaneOverlay,
     PaneStatus,
+    ViewBar,
 } from "@origiri/widgets/pane_host.slint";
-import { ToggleGroup } from "@origiri/widgets.slint";
+import { BarEnd, MenuItemKind, ToggleGroup } from "@origiri/widgets.slint";
 import { TablerIcons } from "@origiri-icons/icons.slint";
 
 export { Tokens }
-export component PaneHostSpecimen inherits Window {
-    in property <[PaneCell]> cells: [
-        {
-            id: 1,
-            child-id: -1,
-            kind: "group-frame",
-            x: 0px,
-            y: 0px,
-            width: 400px,
-            height: 160px,
-            title: "Board",
-            view-type: "board",
-            active: true
-        },
-        {
-            id: 1,
-            child-id: -1,
-            kind: "header",
-            x: 0px,
-            y: 0px,
-            width: 400px,
-            height: 32px,
-            title: "Board",
-            view-type: "board",
-            active: true
-        },
-        {
-            id: 1,
-            child-id: -1,
-            kind: "content",
-            x: 0px,
-            y: 32px,
-            width: 400px,
-            height: 128px,
-            title: "Board",
-            view-type: "board",
-            active: true
-        }
-    ];
+component Panes inherits Window {
+    in property <[PaneCell]> cells: [];
+    in property <PaneStatus> status: { maximized: -1 };
 
-    preferred-width: 432px;
     background: Tokens.background;
+    preferred-width: 432px;
 
     VerticalLayout {
         padding: Tokens.spacing-large;
         alignment: start;
 
         Rectangle {
-            height: 160px;
+            height: 200px;
 
             PaneGrounds {
                 cells: root.cells;
@@ -69,101 +36,125 @@ export component PaneHostSpecimen inherits Window {
 
             PaneHost {
                 cells: root.cells;
+                status: root.status;
+            }
+
+            PaneOverlay {
+                cells: root.cells;
+                status: root.status;
             }
         }
     }
 }
 
-// A drawer beside a group of tabs, each with its grip and its menu; the drawer
-// is folded, and one of its panes shown over the tabs.
-export component PaneOverlaySpecimen inherits Window {
+// The bar of a pane is above its frame.
+export component PaneHostSpecimen inherits Panes {
+    cells: [
+        { id: 1, child-id: -1, extra: 0, kind: "bar", title: "Board", tabs: 0, active: true, mark-at: 0px, mark-length: 82px, x: 0px, y: 0px, width: 400px, height: 32px },
+        { id: 1, child-id: -1, extra: 0, kind: "pane-name", title: "Board", active: true, x: 0px, y: 0px, width: 82px, height: 32px },
+        { id: 1, child-id: -1, extra: 0, kind: "tab-add", title: "Board", x: 336px, y: 0px, width: 32px, height: 32px },
+        { id: 1, child-id: -1, extra: 0, kind: "bar-menu", title: "Board", x: 368px, y: 0px, width: 32px, height: 32px },
+        { id: 1, child-id: -1, kind: "group-frame", active: true, x: 0px, y: 32px, width: 400px, height: 128px },
+        { id: 1, kind: "content", title: "Board", view-type: "board", active: true, x: 2px, y: 34px, width: 396px, height: 124px },
+    ];
+}
+
+// A folded group with only its icons, beside one that is open; one of its panes
+// is shown over that.
+export component PaneOverlaySpecimen inherits Panes {
     in property <bool> overlaid: true;
-    property <PaneStatus> status: { maximized: -1, overlay: root.overlaid };
+    status: { maximized: -1, overlay: root.overlaid };
+    cells: [
+        { id: 1, child-id: -1, extra: 1, group: true, folded: true, labels: 2, kind: "bar", title: "Layers", tabs: 2, active: false, mark-at: 32px, mark-length: 32px, x: 0px, y: 0px, width: 32px, height: 200px },
+        { id: 1, child-id: 10, extra: 1, group: true, folded: true, labels: 2, index: 0, icon: TablerIcons.stack-2, has-icon: true, kind: "tab-label", title: "Layers", active: true, x: 0px, y: 32px, width: 32px, height: 32px },
+        { id: 1, child-id: 11, extra: 1, group: true, folded: true, labels: 2, index: 1, icon: TablerIcons.palette, has-icon: true, kind: "tab-label", title: "Color", active: false, x: 0px, y: 64px, width: 32px, height: 32px },
+        { id: 1, child-id: -1, extra: 1, group: true, folded: true, labels: 2, kind: "tab-add", title: "Layers", x: 0px, y: 136px, width: 32px, height: 32px },
+        { id: 1, child-id: -1, extra: 1, group: true, folded: true, labels: 2, kind: "bar-fold", title: "Layers", x: 0px, y: 168px, width: 32px, height: 32px },
+        { id: 1, child-id: -1, extra: 1, group: true, folded: true, labels: 2, kind: "bar-menu", title: "Layers", x: 0px, y: 0px, width: 32px, height: 32px },
+        { id: 9, kind: "divider", active: true, x: 32px, y: 0px, width: 4px, height: 200px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "bar", title: "Board", tabs: 2, active: false, mark-at: 0px, mark-length: 82px, x: 36px, y: 0px, width: 364px, height: 32px },
+        { id: 4, child-id: 40, extra: 0, group: true, index: 0, kind: "tab-label", title: "Board", active: true, x: 36px, y: 0px, width: 82px, height: 32px },
+        { id: 4, child-id: 41, extra: 0, group: true, index: 1, kind: "tab-label", title: "Calendar", active: false, x: 118px, y: 0px, width: 104px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "tab-add", title: "Board", x: 304px, y: 0px, width: 32px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "bar-fold", title: "Board", x: 336px, y: 0px, width: 32px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "bar-menu", title: "Board", x: 368px, y: 0px, width: 32px, height: 32px },
+        { id: 4, kind: "group-frame", x: 36px, y: 32px, width: 364px, height: 168px },
+        { id: 1, kind: "overlay-dismiss", overlay: true, x: 32px, y: 0px, width: 368px, height: 200px },
+        { id: 1, kind: "overlay-frame", overlay: true, extra: 1, x: 42px, y: 10px, width: 200px, height: 180px },
+    ];
+}
+
+// Bars at the left and above, and tabs without any.
+export component PaneBarsSpecimen inherits Panes {
+    cells: [
+        { id: 1, child-id: -1, extra: 1, group: true, kind: "bar", title: "Layers", tabs: 2, active: true, mark-at: 32px, mark-length: 62px, x: 0px, y: 0px, width: 32px, height: 200px },
+        { id: 1, child-id: 10, extra: 1, group: true, labels: 1, index: 0, kind: "tab-label", title: "Layers", active: true, x: 0px, y: 32px, width: 32px, height: 62px },
+        { id: 1, child-id: 11, extra: 1, group: true, labels: 1, index: 1, kind: "tab-label", title: "Color", active: false, x: 0px, y: 94px, width: 32px, height: 54px },
+        { id: 1, child-id: -1, extra: 1, group: true, kind: "tab-add", title: "Layers", x: 0px, y: 136px, width: 32px, height: 32px },
+        { id: 1, child-id: -1, extra: 1, group: true, kind: "bar-fold", title: "Layers", x: 0px, y: 168px, width: 32px, height: 32px },
+        { id: 1, child-id: -1, extra: 1, group: true, kind: "bar-menu", title: "Layers", x: 0px, y: 0px, width: 32px, height: 32px },
+        { id: 1, kind: "group-frame", active: true, x: 32px, y: 0px, width: 164px, height: 200px },
+        { id: 9, kind: "divider", active: true, x: 196px, y: 0px, width: 4px, height: 200px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "bar", title: "", tabs: 0, active: false, x: 200px, y: 0px, width: 200px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "tab-add", title: "", x: 304px, y: 0px, width: 32px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "bar-fold", title: "", x: 336px, y: 0px, width: 32px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, group: true, kind: "bar-menu", title: "", x: 368px, y: 0px, width: 32px, height: 32px },
+        { id: 4, kind: "group-frame", x: 200px, y: 32px, width: 200px, height: 168px },
+        { id: 4, kind: "empty", x: 200px, y: 32px, width: 200px, height: 168px },
+    ];
+}
+
+// Bars without room for the tabs: one of them opens their list, with its name or
+// its icon, above and at the left; and the menu has them where it is alone.
+export component PaneNarrowBarsSpecimen inherits Panes {
+    cells: [
+        { id: 1, child-id: -1, extra: 1, group: true, kind: "bar", title: "Layers", tabs: 2, active: true, mark-at: 32px, mark-length: 98px, x: 0px, y: 0px, width: 32px, height: 200px },
+        { id: 1, child-id: 10, extra: 1, group: true, index: 0, icon: TablerIcons.stack-2, has-icon: true, kind: "tab-menu", title: "Layers", active: true, tab-items: [{ kind: MenuItemKind.radio, label: "Layers", enabled: true, checked: true }, { kind: MenuItemKind.radio, label: "Color", enabled: true }], x: 0px, y: 32px, width: 32px, height: 98px },
+        { id: 1, child-id: -1, extra: 1, group: true, kind: "bar-menu", title: "Layers", x: 0px, y: 0px, width: 32px, height: 32px },
+        { id: 1, kind: "group-frame", active: true, x: 32px, y: 0px, width: 104px, height: 200px },
+        { id: 2, child-id: -1, extra: 0, group: true, kind: "bar", title: "Layers", tabs: 2, mark-at: 0px, mark-length: 98px, x: 140px, y: 0px, width: 130px, height: 32px },
+        { id: 2, child-id: 20, extra: 0, group: true, index: 0, icon: TablerIcons.stack-2, has-icon: true, kind: "tab-menu", title: "Layers", active: true, tab-items: [{ kind: MenuItemKind.radio, label: "Layers", enabled: true, checked: true }, { kind: MenuItemKind.radio, label: "Color", enabled: true }], x: 140px, y: 0px, width: 98px, height: 32px },
+        { id: 2, child-id: -1, extra: 0, group: true, kind: "bar-menu", title: "Layers", x: 238px, y: 0px, width: 32px, height: 32px },
+        { id: 2, kind: "group-frame", x: 140px, y: 32px, width: 130px, height: 168px },
+        { id: 3, child-id: -1, extra: 0, group: true, kind: "bar", title: "Layers", tabs: 2, mark-at: 0px, mark-length: 48px, x: 274px, y: 0px, width: 80px, height: 32px },
+        { id: 3, child-id: 30, extra: 0, group: true, labels: 2, index: 0, icon: TablerIcons.stack-2, has-icon: true, kind: "tab-menu", title: "Layers", active: true, tab-items: [{ kind: MenuItemKind.radio, label: "Layers", enabled: true, checked: true }, { kind: MenuItemKind.radio, label: "Color", enabled: true }], x: 274px, y: 0px, width: 48px, height: 32px },
+        { id: 3, child-id: -1, extra: 0, group: true, kind: "bar-menu", title: "Layers", x: 322px, y: 0px, width: 32px, height: 32px },
+        { id: 3, kind: "group-frame", x: 274px, y: 32px, width: 80px, height: 168px },
+        { id: 4, child-id: -1, extra: 0, kind: "bar", title: "Color", x: 358px, y: 0px, width: 42px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, index: 1, icon: TablerIcons.palette, has-icon: true, kind: "bar-menu", title: "Color", x: 358px, y: 0px, width: 42px, height: 32px },
+        { id: 4, kind: "group-frame", x: 358px, y: 32px, width: 42px, height: 168px },
+    ];
+}
+
+// A pane that floats, a folded one, and one that is about to float while it is
+// dragged.
+export component PaneFloatSpecimen inherits Window {
+    property <PaneStatus> status: {
+        maximized: -1,
+        dragged: true,
+        drag-title: "Color",
+        drag-x: 290px,
+        drag-y: 110px,
+        drop: { shown: true, floats: true, x: 250px, y: 90px, width: 140px, height: 90px },
+        floating: [
+            { slot: 1, x: 20px, y: 20px, width: 200px, height: 150px, layer: 50 },
+            { slot: 2, x: 250px, y: 20px, width: 68px, height: 36px, layer: 60, folded: true },
+        ],
+    };
     property <[PaneCell]> cells: [
-        { id: 1, kind: "drawer-rail", extra: 1, x: 0px, y: 0px, width: 36px, height: 200px },
-        { id: 1, kind: "group-grip", index: 1, x: 0px, y: 0px, width: 36px, height: 24px },
-        { id: 1, kind: "rail-toggle", extra: 1, x: 0px, y: 24px, width: 36px, height: 32px },
-        { id: 1, kind: "group-menu", index: 1, active: true, x: 0px, y: 56px, width: 36px, height: 32px },
-        {
-            id: 1,
-            child-id: 2,
-            kind: "rail-tab",
-            extra: 1,
-            title: "Layers",
-            active: true,
-            icon: TablerIcons.stack-2,
-            has-icon: true,
-            x: 0px,
-            y: 88px,
-            width: 36px,
-            height: 32px
-        },
-        {
-            id: 1,
-            child-id: 3,
-            kind: "rail-tab",
-            extra: 1,
-            title: "Color",
-            icon: TablerIcons.palette,
-            has-icon: true,
-            x: 0px,
-            y: 120px,
-            width: 36px,
-            height: 32px
-        },
-        { id: 4, kind: "group-frame", x: 40px, y: 32px, width: 360px, height: 168px },
-        { id: 4, kind: "group-grip", x: 40px, y: 0px, width: 24px, height: 32px },
-        { id: 4, kind: "tab-add", x: 336px, y: 0px, width: 32px, height: 32px },
-        { id: 4, kind: "group-menu", active: true, x: 368px, y: 0px, width: 32px, height: 32px },
-        {
-            id: 4,
-            child-id: 5,
-            kind: "tab-label",
-            title: "Board",
-            active: true,
-            x: 64px,
-            y: 0px,
-            width: 134px,
-            height: 32px
-        },
-        {
-            id: 4,
-            child-id: 6,
-            kind: "tab-label",
-            title: "Calendar",
-            x: 198px,
-            y: 0px,
-            width: 138px,
-            height: 32px
-        },
-        { id: 1, kind: "overlay-dismiss", overlay: true, x: 36px, y: 0px, width: 364px, height: 200px },
-        {
-            id: 1,
-            kind: "overlay-frame",
-            overlay: true,
-            extra: 1,
-            x: 46px,
-            y: 40px,
-            width: 200px,
-            height: 150px
-        },
-        {
-            id: 2,
-            child-id: 1,
-            kind: "header",
-            title: "Layers",
-            view-type: "layers",
-            overlay: true,
-            active: true,
-            x: 48px,
-            y: 42px,
-            width: 196px,
-            height: 32px
-        },
+        { id: 1, kind: "group-frame", x: 0px, y: 0px, width: 400px, height: 200px },
+        { id: 11, float: 1, child-id: -1, extra: 0, kind: "bar", title: "Layers", mark-at: 0px, mark-length: 86px, x: 22px, y: 22px, width: 196px, height: 32px },
+        { id: 11, float: 1, child-id: -1, extra: 0, icon: TablerIcons.stack-2, has-icon: true, kind: "pane-name", title: "Layers", active: true, x: 22px, y: 22px, width: 86px, height: 32px },
+        { id: 11, float: 1, child-id: -1, extra: 0, active: true, kind: "bar-fold", title: "Layers", x: 154px, y: 22px, width: 32px, height: 32px },
+        { id: 11, float: 1, child-id: -1, extra: 0, kind: "bar-menu", title: "Layers", x: 186px, y: 22px, width: 32px, height: 32px },
+        { id: 11, float: 1, kind: "group-frame", active: true, x: 22px, y: 54px, width: 196px, height: 114px },
+        { id: 21, float: 2, child-id: -1, extra: 0, folded: true, labels: 2, kind: "bar", title: "Navigator", mark-at: 0px, mark-length: 32px, x: 252px, y: 22px, width: 64px, height: 32px },
+        { id: 21, float: 2, child-id: -1, extra: 0, folded: true, labels: 2, icon: TablerIcons.map, has-icon: true, kind: "pane-name", title: "Navigator", active: true, x: 252px, y: 22px, width: 32px, height: 32px },
+        { id: 21, float: 2, child-id: -1, extra: 0, folded: true, labels: 2, kind: "bar-menu", title: "Navigator", x: 284px, y: 22px, width: 32px, height: 32px },
     ];
 
-    preferred-width: 432px;
     background: Tokens.background;
+    preferred-width: 432px;
 
     VerticalLayout {
         padding: Tokens.spacing-large;
@@ -181,137 +172,51 @@ export component PaneOverlaySpecimen inherits Window {
                 status: root.status;
             }
 
-            PaneOverlay {
+            for floating in root.status.floating: PaneFloat {
+                z: floating.layer;
+                width: 100%;
+                height: 100%;
+                floating: floating;
                 cells: root.cells;
+                status: root.status;
+            }
+
+            PaneMarks {
+                z: self.layer;
+                width: 100%;
+                height: 100%;
                 status: root.status;
             }
         }
     }
 }
 
-// The same without it.
-export component PaneGroupsSpecimen inherits PaneOverlaySpecimen {
-    overlaid: false;
-}
-
-// A row of a toolbar over a column of one, with two panes beside it: one with
-// its header hidden, one with options in it.
+// A row of a toolbar over a column of one, with two panes beside it: one
+// without its bar, one with options of its view's own.
 export component PaneToolbarsSpecimen inherits Window {
+    property <PaneStatus> status: { maximized: -1 };
     property <[PaneCell]> cells: [
-        {
-            id: 1,
-            kind: "toolbar",
-            title: "Options",
-            view-type: "options",
-            x: 0px,
-            y: 0px,
-            width: 400px,
-            height: 36px
-        },
-        {
-            id: 1,
-            kind: "toolbar-grip",
-            title: "Options",
-            view-type: "options",
-            x: 0px,
-            y: 0px,
-            width: 24px,
-            height: 36px
-        },
-        {
-            id: 1,
-            kind: "toolbar-menu",
-            title: "Options",
-            view-type: "options",
-            x: 24px,
-            y: 0px,
-            width: 24px,
-            height: 36px
-        },
+        { id: 1, kind: "toolbar-bar", size: 1, extra: 0, title: "Options", view-type: "options", x: 0px, y: 0px, width: 32px, height: 36px },
+        { id: 1, kind: "toolbar-menu", size: 1, extra: 0, title: "Options", view-type: "options", x: 0px, y: 0px, width: 32px, height: 36px },
+        { id: 1, kind: "toolbar", size: 1, extra: 0, title: "Options", view-type: "options", x: 32px, y: 0px, width: 368px, height: 36px },
+        { id: 1, kind: "toolbar-settings", size: 1, extra: 0, title: "Options", view-type: "options", x: 32px, y: 0px, width: 36px, height: 36px },
         { id: 9, kind: "divider", x: 0px, y: 36px, width: 400px, height: 4px },
-        {
-            id: 2,
-            kind: "toolbar",
-            extra: 1,
-            title: "Tools",
-            view-type: "tools",
-            x: 0px,
-            y: 40px,
-            width: 36px,
-            height: 160px
-        },
-        {
-            id: 2,
-            kind: "toolbar-grip",
-            extra: 1,
-            title: "Tools",
-            view-type: "tools",
-            x: 0px,
-            y: 40px,
-            width: 36px,
-            height: 24px
-        },
-        {
-            id: 2,
-            kind: "toolbar-menu",
-            extra: 1,
-            title: "Tools",
-            view-type: "tools",
-            x: 0px,
-            y: 64px,
-            width: 36px,
-            height: 24px
-        },
-        { id: 8, kind: "divider", x: 36px, y: 40px, width: 4px, height: 160px },
-        {
-            id: 3,
-            child-id: -1,
-            kind: "group-frame",
-            title: "Canvas",
-            view-type: "canvas",
-            x: 40px,
-            y: 40px,
-            width: 178px,
-            height: 160px
-        },
-        {
-            id: 3,
-            child-id: -1,
-            kind: "header-mark",
-            title: "Canvas",
-            view-type: "canvas",
-            locked: true,
-            x: 192px,
-            y: 42px,
-            width: 24px,
-            height: 24px
-        },
-        {
-            id: 4,
-            child-id: -1,
-            kind: "group-frame",
-            title: "Color",
-            view-type: "color",
-            x: 222px,
-            y: 40px,
-            width: 178px,
-            height: 160px
-        },
-        {
-            id: 4,
-            child-id: -1,
-            kind: "header",
-            title: "Color",
-            view-type: "color",
-            x: 224px,
-            y: 42px,
-            width: 174px,
-            height: 32px
-        },
+        { id: 2, kind: "toolbar-bar", size: 1, extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 28px, height: 32px },
+        { id: 2, kind: "toolbar-menu", size: 1, extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 40px, width: 28px, height: 32px },
+        { id: 2, kind: "toolbar", size: 1, extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 72px, width: 28px, height: 128px },
+        { id: 2, kind: "toolbar-settings", size: 1, extra: 1, title: "Tools", view-type: "tools", x: 0px, y: 72px, width: 28px, height: 28px },
+        { id: 8, kind: "divider", x: 28px, y: 40px, width: 4px, height: 160px },
+        { id: 3, kind: "group-frame", title: "Canvas", view-type: "canvas", x: 32px, y: 40px, width: 182px, height: 160px },
+        { id: 4, child-id: -1, extra: 0, kind: "bar", title: "Color", tabs: 0, active: false, mark-at: 0px, mark-length: 78px, x: 218px, y: 40px, width: 182px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, kind: "pane-name", title: "Color", active: true, x: 218px, y: 40px, width: 78px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, kind: "tab-add", title: "Color", x: 304px, y: 40px, width: 32px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, kind: "bar-fold", title: "Color", x: 336px, y: 40px, width: 32px, height: 32px },
+        { id: 4, child-id: -1, extra: 0, kind: "bar-menu", title: "Color", x: 368px, y: 40px, width: 32px, height: 32px },
+        { id: 4, kind: "group-frame", title: "Color", view-type: "color", x: 218px, y: 72px, width: 182px, height: 128px },
     ];
 
-    preferred-width: 432px;
     background: Tokens.background;
+    preferred-width: 432px;
 
     VerticalLayout {
         padding: Tokens.spacing-large;
@@ -326,27 +231,28 @@ export component PaneToolbarsSpecimen inherits Window {
 
             PaneHost {
                 cells: root.cells;
-                options-width(view) => { view == "color" ? 2 * Tokens.target-min + Tokens.spacing-small : 0px }
+                status: root.status;
             }
 
             PaneOverlay {
                 cells: root.cells;
+                status: root.status;
             }
 
-            PaneOptions {
-                cell: root.cells[11];
-                x: self.cell.x;
-                y: self.cell.y;
-                width: self.cell.width;
-                height: self.cell.height;
+            ViewBar {
+                x: 220px;
+                y: 74px;
+                width: 178px;
 
-                ToggleGroup {
-                    icon-only: true;
-                    selected-id: "wheel";
-                    items: [
-                        { id: "wheel", label: "Wheel", icon: TablerIcons.circle, has-icon: true },
-                        { id: "square", label: "Square", icon: TablerIcons.square, has-icon: true },
-                    ];
+                BarEnd {
+                    ToggleGroup {
+                        icon-only: true;
+                        selected-id: "wheel";
+                        items: [
+                            { id: "wheel", label: "Wheel", icon: TablerIcons.circle, has-icon: true },
+                            { id: "square", label: "Square", icon: TablerIcons.square, has-icon: true },
+                        ];
+                    }
                 }
             }
         }

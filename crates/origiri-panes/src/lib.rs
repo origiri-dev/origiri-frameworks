@@ -1,6 +1,6 @@
 //! Pane-docking tree state, layout math, and drag/drop-to-split logic --
-//! split/tabs/drawer add/close/move/resize, edge-zone drag-to-split,
-//! tab-strip reorder, maximize/un-maximize, drawer collapse/expand.
+//! split/tabs add/close/move/resize, edge-zone drag-to-split,
+//! tab-strip reorder, maximize/un-maximize, folding panes to their bar.
 //! Ported from `origiri`'s own QML pane system (`origiri/qml/pane/
 //! {core,groups}`); each function's doc comment cites its specific QML
 //! counterpart.
@@ -13,6 +13,7 @@
 //! core framework infrastructure, not something scoped to a specific
 //! backend crate.
 
+pub mod bar;
 pub mod drop;
 pub mod edit;
 pub mod floating;

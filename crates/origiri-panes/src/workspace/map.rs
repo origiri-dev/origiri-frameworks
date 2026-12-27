@@ -1,6 +1,6 @@
 //! The layout of the main window as a small map, for a settings screen: every
 //! pane, group, tab and toolbar at once, however small the window or folded
-//! the drawer, and the same drops on it as in the window itself.
+//! the pane, and the same drops on it as in the window itself.
 //!
 //! [`LayoutMap`] is what such a screen keeps: how large its map is, what is
 //! chosen on it and what is dragged. The layout stays in [`Panes`].
@@ -33,9 +33,8 @@ pub enum Piece {
 pub enum PartKind {
     Pane,
     Tabs,
-    Drawer,
     Toolbar,
-    /// One of the panes in the tabs or drawer before it.
+    /// One of the panes in the tabs before it.
     Tab,
 }
 
@@ -87,8 +86,6 @@ pub enum MapEvent {
         destination: usize,
         zone: usize,
     },
-    /// Makes the chosen tabs a drawer, or back.
-    Convert,
     /// Closes what is chosen.
     Close,
     Lock(PaneLock),
@@ -117,7 +114,6 @@ impl LayoutMap {
             let (kind, id) = match r.kind {
                 CellKind::Leaf => match root.find(r.id)? {
                     PaneNode::Tabs { .. } => (PartKind::Tabs, r.id),
-                    PaneNode::Drawer { .. } => (PartKind::Drawer, r.id),
                     PaneNode::Toolbar { .. } => (PartKind::Toolbar, r.id),
                     _ => (PartKind::Pane, r.id),
                 },
@@ -152,12 +148,6 @@ impl LayoutMap {
     /// Whether the chosen piece can be closed.
     pub fn can_close(&self, panes: &Panes) -> bool {
         self.edit(panes, |map, panes| map.close(panes))
-    }
-
-    /// Whether what is chosen is tabs that can be a drawer, or a drawer that
-    /// can be tabs.
-    pub fn can_convert(&self, panes: &Panes) -> bool {
-        self.edit(panes, |map, panes| map.convert(panes))
     }
 
     /// Whether a change of the layout would do anything, tried on a copy.
@@ -256,7 +246,6 @@ impl LayoutMap {
                     _ => false,
                 }
             }
-            MapEvent::Convert => self.convert(panes),
             MapEvent::Close => self.close(panes),
             MapEvent::Lock(lock) => {
                 let changed = panes.lock != lock;
@@ -307,13 +296,6 @@ impl LayoutMap {
             node => Some(node),
         };
         true
-    }
-
-    fn convert(&self, panes: &mut Panes) -> bool {
-        match self.selected(panes) {
-            Some(Piece::Node(group)) => panes.apply(MAIN, PaneEvent::ConvertGroup { group }),
-            _ => false,
-        }
     }
 
     fn close(&self, panes: &mut Panes) -> bool {
@@ -377,13 +359,11 @@ fn target(root: &PaneNode, leaf: Option<i32>, zone: DropZone) -> Option<DropTarg
     })
 }
 
-/// The tabs or drawer a pane is in.
+/// The tabs a pane is in.
 fn group_of(node: &PaneNode, id: i32) -> Option<i32> {
     match node {
         PaneNode::Split { children, .. } => children.iter().find_map(|c| group_of(&c.node, id)),
-        PaneNode::Tabs { id: group, .. } | PaneNode::Drawer { id: group, .. } => {
-            node.tab_index(*group, id).map(|_| *group)
-        }
+        PaneNode::Tabs { id: group, .. } => node.tab_index(*group, id).map(|_| *group),
         PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
     }
 }
@@ -391,9 +371,7 @@ fn group_of(node: &PaneNode, id: i32) -> Option<i32> {
 fn titles(node: &PaneNode) -> Vec<String> {
     match node {
         PaneNode::Pane { title, .. } | PaneNode::Toolbar { title, .. } => vec![title.clone()],
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
-            children.iter().flat_map(|c| titles(&c.node)).collect()
-        }
+        PaneNode::Tabs { children, .. } => children.iter().flat_map(|c| titles(&c.node)).collect(),
         PaneNode::Split { children, .. } => children.iter().flat_map(|c| titles(&c.node)).collect(),
     }
 }
@@ -440,11 +418,6 @@ fn place(node: &PaneNode, rect: Rect, column: bool, out: &mut Vec<PaneRect>) {
             id,
             children,
             current_index,
-        }
-        | PaneNode::Drawer {
-            id,
-            children,
-            current_index,
             ..
         } => {
             out.push(PaneRect::new(*id, rect, 0, CellKind::Leaf));
@@ -485,17 +458,16 @@ fn place_tabs(
         GROUP_MARGIN.min(rect.h / 4.0),
     );
     let inner = rect.inset(mx, my, mx, my);
-    if children.is_empty() {
-        out.push(PaneRect::new(group, inner, 0, CellKind::TabAdd));
-        return;
-    }
-    let height = BAR.min(inner.h / children.len() as f32);
+    let mut bar = PaneRect::new(group, inner, 0, CellKind::Bar);
+    // One below the other.
+    (bar.group, bar.extra) = (true, 1.0);
+    out.push(bar);
+    let height = BAR.min(inner.h / children.len().max(1) as f32);
     for (index, child) in children.iter().enumerate() {
         let row = Rect::new(inner.x, inner.y + height * index as f32, inner.w, height);
         let mut tab = PaneRect::new(group, row, 2, CellKind::TabLabel);
         tab.child_id = child.node.id().unwrap_or(-1);
         tab.index = index as i32;
-        // One below the other.
         tab.extra = 1.0;
         tab.active = index == current;
         tab.title = titles(&child.node).join(", ");
@@ -506,12 +478,13 @@ fn place_tabs(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::bar::PaneBar;
     use crate::pane_tree::SplitChild;
     use crate::registry::ViewRegistry;
     use crate::toolbar::ToolbarDirection;
     use crate::workspace::DropKind;
 
-    /// The canvas (2) beside a folded drawer (10: colors 3, brushes 4) over
+    /// The canvas (2) beside folded tabs (10: colors 3, brushes 4) over
     /// layers (5); history and the tools are nowhere.
     fn panes() -> Panes {
         let registry = ViewRegistry::new(vec![
@@ -534,16 +507,17 @@ mod tests {
         let child = |id, title: &str, view: &str| GroupChild {
             node: PaneNode::pane(id, title, view),
         };
-        let drawer = PaneNode::Drawer {
+        let tabs = PaneNode::Tabs {
             id: 10,
             children: vec![child(3, "Colors", "colors"), child(4, "Brushes", "brushes")],
             current_index: 0,
-            expanded: false,
-            horizontal: false,
-            overlay_size: None,
+            bar: PaneBar {
+                folded: true,
+                ..PaneBar::default()
+            },
         };
         let layers = PaneNode::pane(5, "Layers", "layers");
-        let column = split(1, "vertical", (0.5, drawer), (0.5, layers));
+        let column = split(1, "vertical", (0.5, tabs), (0.5, layers));
         let canvas = PaneNode::pane(2, "Canvas", "canvas");
         Panes::new(
             registry,
@@ -564,16 +538,13 @@ mod tests {
     }
 
     #[test]
-    fn it_shows_everything_even_in_a_folded_drawer() {
+    fn it_shows_everything_even_in_a_folded_group() {
         let mut panes = panes();
         let map = map(&mut panes);
         let parts = map.parts(&panes);
         let ids: Vec<_> = parts.iter().map(|p| (p.kind, p.id)).collect();
-        use PartKind::{Drawer, Pane, Tab};
-        assert_eq!(
-            ids,
-            [(Pane, 2), (Drawer, 10), (Tab, 3), (Tab, 4), (Pane, 5)]
-        );
+        use PartKind::{Pane, Tab, Tabs};
+        assert_eq!(ids, [(Pane, 2), (Tabs, 10), (Tab, 3), (Tab, 4), (Pane, 5)]);
         assert_eq!(parts[0].rect, Rect::new(0.0, 0.0, 300.0, 300.0));
         assert_eq!(parts[4].rect, Rect::new(300.0, 150.0, 200.0, 150.0));
         assert!(parts[2].current && !parts[3].current);
@@ -595,7 +566,7 @@ mod tests {
         assert_eq!(map.mark(), None);
         assert_eq!(part(&map, &panes, 4).kind, PartKind::Pane);
 
-        // Into the drawer, after its only tab.
+        // Into the group, after its only tab.
         let colors = part(&map, &panes, 3).rect;
         let history = Piece::View("history".into());
         map.apply(
@@ -661,16 +632,13 @@ mod tests {
         let mut map = map(&mut panes);
         let mut can = |id| {
             map.apply(&mut panes, MapEvent::Select(Piece::Node(id)));
-            (map.can_convert(&panes), map.can_close(&panes))
+            map.can_close(&panes)
         };
-        assert_eq!(can(2), (false, false), "the canvas is pinned");
-        assert_eq!(can(3), (false, true));
-        assert_eq!(can(10), (true, true));
-        assert!(map.apply(&mut panes, MapEvent::Convert));
-        assert_eq!(part(&map, &panes, 10).kind, PartKind::Tabs);
+        assert!(!can(2), "the canvas is pinned");
+        assert!(can(3) && can(10) && can(5));
         assert!(map.apply(&mut panes, MapEvent::Close));
         assert_eq!(map.selected(&panes), None);
-        assert!(panes.absent_views().any(|v| v.id == "colors"));
+        assert!(panes.absent_views().any(|v| v.id == "layers"));
     }
 
     #[test]

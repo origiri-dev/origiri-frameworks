@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::bar::PaneBar;
 use crate::toolbar::ToolbarSize;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -30,31 +31,14 @@ pub enum PaneNode {
         orientation: String,
         children: Vec<SplitChild>,
     },
+    /// A place for panes, of which it shows one. It stays without any.
     Tabs {
         id: i32,
         children: Vec<GroupChild>,
         #[serde(default, rename = "currentIndex")]
         current_index: usize,
-    },
-    Drawer {
-        id: i32,
-        children: Vec<GroupChild>,
-        #[serde(default, rename = "currentIndex")]
-        current_index: usize,
-        #[serde(default)]
-        expanded: bool,
-        /// Its rail is a row on top rather than a column at the left, where no
-        /// split it is in decides that.
-        #[serde(default)]
-        horizontal: bool,
-        /// How far the pane shown over the others while it is folded reaches
-        /// out from the rail, once the user changed that.
-        #[serde(
-            default,
-            rename = "overlaySize",
-            skip_serializing_if = "Option::is_none"
-        )]
-        overlay_size: Option<f32>,
+        #[serde(default, skip_serializing_if = "PaneBar::is_default")]
+        bar: PaneBar,
     },
     Pane {
         id: i32,
@@ -63,13 +47,9 @@ pub enum PaneNode {
         view_type: String,
         #[serde(default = "default_props")]
         props: Value,
-        /// The user hid its header; a mark in its corner is left.
-        #[serde(
-            default,
-            rename = "headerHidden",
-            skip_serializing_if = "std::ops::Not::not"
-        )]
-        header_hidden: bool,
+        /// Not in tabs: there it is the group that has one.
+        #[serde(default, skip_serializing_if = "PaneBar::is_default")]
+        bar: PaneBar,
     },
     /// A bar of a fixed thickness, across the split it is in
     /// ([`crate::toolbar`]).
@@ -78,16 +58,17 @@ pub enum PaneNode {
         title: String,
         #[serde(rename = "viewType")]
         view_type: String,
-        #[serde(default)]
         size: ToolbarSize,
         /// How many columns or rows its controls are in.
-        #[serde(default = "one")]
         lines: u8,
+        /// Its bar is left out.
+        #[serde(
+            default,
+            rename = "barHidden",
+            skip_serializing_if = "std::ops::Not::not"
+        )]
+        bar_hidden: bool,
     },
-}
-
-fn one() -> u8 {
-    1
 }
 
 fn default_props() -> Value {
@@ -101,7 +82,7 @@ impl PaneNode {
             title: title.into(),
             view_type: view_type.into(),
             props: default_props(),
-            header_hidden: false,
+            bar: PaneBar::default(),
         }
     }
 
@@ -112,6 +93,7 @@ impl PaneNode {
             view_type: view_type.into(),
             size: ToolbarSize::default(),
             lines: 1,
+            bar_hidden: false,
         }
     }
 
@@ -119,21 +101,42 @@ impl PaneNode {
         match self {
             PaneNode::Split { id, .. } => *id,
             PaneNode::Tabs { id, .. } => Some(*id),
-            PaneNode::Drawer { id, .. } => Some(*id),
             PaneNode::Pane { id, .. } | PaneNode::Toolbar { id, .. } => Some(*id),
         }
     }
 
     pub fn is_group(&self) -> bool {
-        matches!(self, PaneNode::Tabs { .. } | PaneNode::Drawer { .. })
+        matches!(self, PaneNode::Tabs { .. })
     }
 
-    /// How many children a tabs or drawer group has.
+    /// The bar of a pane or group.
+    pub fn bar(&self) -> Option<&PaneBar> {
+        match self {
+            PaneNode::Tabs { bar, .. } | PaneNode::Pane { bar, .. } => Some(bar),
+            PaneNode::Split { .. } | PaneNode::Toolbar { .. } => None,
+        }
+    }
+
+    pub fn bar_mut(&mut self) -> Option<&mut PaneBar> {
+        match self {
+            PaneNode::Tabs { bar, .. } | PaneNode::Pane { bar, .. } => Some(bar),
+            PaneNode::Split { .. } | PaneNode::Toolbar { .. } => None,
+        }
+    }
+
+    /// How many panes and groups are beside each other in it.
+    pub fn leaf_count(&self) -> usize {
+        match self {
+            PaneNode::Split { children, .. } => children.iter().map(|c| c.node.leaf_count()).sum(),
+            PaneNode::Tabs { .. } | PaneNode::Pane { .. } => 1,
+            PaneNode::Toolbar { .. } => 0,
+        }
+    }
+
+    /// How many panes a tabs group has.
     pub fn group_len(&self) -> Option<usize> {
         match self {
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
-                Some(children.len())
-            }
+            PaneNode::Tabs { children, .. } => Some(children.len()),
             _ => None,
         }
     }
@@ -141,9 +144,7 @@ impl PaneNode {
     /// What a group has at `index`.
     pub fn group_child(&self, index: usize) -> Option<&PaneNode> {
         match self {
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
-                children.get(index).map(|c| &c.node)
-            }
+            PaneNode::Tabs { children, .. } => children.get(index).map(|c| &c.node),
             _ => None,
         }
     }
@@ -152,9 +153,7 @@ impl PaneNode {
     pub fn pane_count(&self) -> usize {
         match self {
             PaneNode::Split { children, .. } => children.iter().map(|c| c.node.pane_count()).sum(),
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
-                children.iter().map(|c| c.node.pane_count()).sum()
-            }
+            PaneNode::Tabs { children, .. } => children.iter().map(|c| c.node.pane_count()).sum(),
             PaneNode::Pane { .. } => 1,
             PaneNode::Toolbar { .. } => 0,
         }
@@ -167,7 +166,7 @@ impl PaneNode {
             PaneNode::Split { children, .. } => {
                 children.iter().map(|c| c.node.max_id()).max().unwrap_or(0)
             }
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+            PaneNode::Tabs { children, .. } => {
                 children.iter().map(|c| c.node.max_id()).max().unwrap_or(0)
             }
             PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => 0,
@@ -184,20 +183,18 @@ impl PaneNode {
             PaneNode::Split { children, .. } => {
                 children.iter().find_map(|c| c.node.find(target_id))
             }
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
-                children.iter().find_map(|c| c.node.find(target_id))
-            }
+            PaneNode::Tabs { children, .. } => children.iter().find_map(|c| c.node.find(target_id)),
             PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
         }
     }
 
-    /// Position of `tab_id` within the tabs/drawer group `group_id`,
+    /// Position of `tab_id` within the tabs group `group_id`,
     /// searching the whole subtree. Slint's pane host reports a dragged tab
     /// as `(group_id, child_id)`, while `drop::apply_index_drop` and
     /// `DragSource` need an index.
     pub fn tab_index(&self, group_id: i32, tab_id: i32) -> Option<usize> {
         match self.find(group_id)? {
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+            PaneNode::Tabs { children, .. } => {
                 children.iter().position(|c| c.node.id() == Some(tab_id))
             }
             _ => None,
@@ -217,7 +214,7 @@ impl PaneNode {
                     }
                 }
             }
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+            PaneNode::Tabs { children, .. } => {
                 for child in children {
                     if let Some(found) = child.node.find_node_mut(target_id) {
                         return Some(found);
@@ -264,7 +261,7 @@ impl PaneTree {
                         walk(&mut child.node, next_id);
                     }
                 }
-                PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+                PaneNode::Tabs { children, .. } => {
                     for child in children {
                         walk(&mut child.node, next_id);
                     }
@@ -321,11 +318,6 @@ impl PaneTree {
                         children,
                         current_index,
                         ..
-                    }
-                    | PaneNode::Drawer {
-                        children,
-                        current_index,
-                        ..
                     } => {
                         children.push(GroupChild { node: new_pane });
                         *current_index = children.len() - 1;
@@ -344,11 +336,6 @@ impl PaneTree {
             if let Some(group) = root.find_node_mut(group_id) {
                 match group {
                     PaneNode::Tabs {
-                        children,
-                        current_index,
-                        ..
-                    }
-                    | PaneNode::Drawer {
                         children,
                         current_index,
                         ..
@@ -374,11 +361,6 @@ impl PaneTree {
                         children,
                         current_index,
                         ..
-                    }
-                    | PaneNode::Drawer {
-                        children,
-                        current_index,
-                        ..
                     } => {
                         if let Some(idx) = children.iter().position(|c| c.node.id() == Some(tab_id))
                         {
@@ -398,7 +380,7 @@ impl PaneTree {
         false
     }
 
-    /// Split a node (Pane, Tabs, Drawer, Split) by target_id, replacing it with a Split node
+    /// Split a node (Pane, Tabs, Split) by target_id, replacing it with a Split node
     /// containing the target node and a newly created Pane node.
     ///
     /// If the target's immediate parent is already a Split with the same
@@ -591,11 +573,6 @@ impl PaneTree {
                     children,
                     current_index,
                     ..
-                }
-                | PaneNode::Drawer {
-                    children,
-                    current_index,
-                    ..
                 } => {
                     if from_index >= children.len() {
                         return false;
@@ -622,11 +599,6 @@ impl PaneTree {
                             children,
                             current_index,
                             ..
-                        }
-                        | PaneNode::Drawer {
-                            children,
-                            current_index,
-                            ..
                         } => {
                             let idx = from_index.min(children.len());
                             children.insert(idx, extracted_child);
@@ -644,11 +616,6 @@ impl PaneTree {
                 children,
                 current_index,
                 ..
-            }
-            | PaneNode::Drawer {
-                children,
-                current_index,
-                ..
             } => {
                 let insert_idx = to_index.min(children.len());
                 children.insert(insert_idx, extracted_child);
@@ -659,14 +626,9 @@ impl PaneTree {
         }
     }
 
-    /// Removes the standalone pane/split/tabs/drawer node identified by
-    /// `target_id` from wherever it sits as a direct child of a "split" or
-    /// "drawer" in the tree. See `remove_standalone_node` for the
-    /// recursive walk/collapse/renormalize behavior. Returns false (a
-    /// no-op) if `target_id` is the tree's own root -- same as
-    /// PaneView.qml, removing the whole tree's root is the caller's own
-    /// responsibility (e.g. closeTab()'s `root.tree = null` branch), not
-    /// something this shared primitive decides on its own.
+    /// Removes a pane, group or toolbar from the split it is in
+    /// ([`remove_standalone_node`]). False for the root: that is for the caller
+    /// to decide.
     pub fn remove_standalone(&mut self, target_id: i32) -> bool {
         match &mut self.root {
             Some(root) => remove_standalone_node(root, target_id),
@@ -707,80 +669,29 @@ fn collapse_into(container: &mut PaneNode, remaining: PaneNode) {
     }
 }
 
-/// Removes the standalone child node identified by `target_id` from
-/// whichever "split" or "drawer" directly holds it, anywhere under `node`.
-/// A "split" that drops to one remaining child collapses into it (see
-/// `collapse_into`) and otherwise renormalizes its size fractions; a
-/// "drawer" never collapses (mirrors `PaneNode::is_group`) and just keeps
-/// its `current_index` in range. Mirrors PaneView.qml's
-/// `_removeStandalonePane()`. Returns true if `target_id` was found and
-/// removed.
+/// Removes the pane, group or toolbar `target_id` from the split it is in,
+/// anywhere under `node`. A split with one child left becomes that
+/// (`collapse_into`); the others share the room that is free. Returns whether
+/// it was there.
 pub fn remove_standalone_node(node: &mut PaneNode, target_id: i32) -> bool {
-    let removable_idx: Option<usize> = match node {
-        PaneNode::Split { children, .. } => {
-            children.iter().position(|c| c.node.id() == Some(target_id))
-        }
-        PaneNode::Drawer { children, .. } => {
-            children.iter().position(|c| c.node.id() == Some(target_id))
-        }
-        _ => None,
+    let PaneNode::Split { children, .. } = node else {
+        return false;
     };
-
-    if let Some(idx) = removable_idx {
-        match node {
-            PaneNode::Split { children, .. } => {
-                children.remove(idx);
-                // A toolbar does not take the place of the split it lies
-                // across: `toolbar::settle` finds it another.
-                if children.len() == 1 && !children[0].node.is_toolbar() {
-                    let remaining = children.remove(0).node;
-                    collapse_into(node, remaining);
-                } else {
-                    renormalize_sizes(children);
-                }
-            }
-            PaneNode::Drawer {
-                children,
-                current_index,
-                ..
-            } => {
-                children.remove(idx);
-                if *current_index >= children.len() {
-                    *current_index = children.len().saturating_sub(1);
-                }
-            }
-            _ => unreachable!(),
-        }
-        return true;
+    let Some(at) = children.iter().position(|c| c.node.id() == Some(target_id)) else {
+        return children
+            .iter_mut()
+            .any(|c| remove_standalone_node(&mut c.node, target_id));
+    };
+    children.remove(at);
+    // A toolbar does not take the place of the split it lies across:
+    // `toolbar::settle` finds it another.
+    if children.len() == 1 && !children[0].node.is_toolbar() {
+        let remaining = children.remove(0).node;
+        collapse_into(node, remaining);
+    } else {
+        renormalize_sizes(children);
     }
-
-    match node {
-        PaneNode::Split { children, .. } => {
-            for child in children.iter_mut() {
-                if remove_standalone_node(&mut child.node, target_id) {
-                    return true;
-                }
-            }
-            false
-        }
-        PaneNode::Tabs { children, .. } => {
-            for child in children.iter_mut() {
-                if remove_standalone_node(&mut child.node, target_id) {
-                    return true;
-                }
-            }
-            false
-        }
-        PaneNode::Drawer { children, .. } => {
-            for child in children.iter_mut() {
-                if remove_standalone_node(&mut child.node, target_id) {
-                    return true;
-                }
-            }
-            false
-        }
-        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => false,
-    }
+    true
 }
 
 fn split_node_rec(
@@ -834,7 +745,7 @@ fn split_node_rec(
                 }
             }
         }
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+        PaneNode::Tabs { children, .. } => {
             for child in children {
                 if split_node_rec(&mut child.node, target_id, orientation, new_pane.clone()) {
                     return true;
@@ -854,6 +765,7 @@ mod tests {
     #[test]
     fn test_tree_serialization() {
         let tree = PaneTree::new(Some(PaneNode::Tabs {
+            bar: PaneBar::default(),
             id: 1,
             current_index: 0,
             children: vec![GroupChild {
@@ -872,6 +784,7 @@ mod tests {
     #[test]
     fn test_add_and_close_tab() {
         let mut tree = PaneTree::new(Some(PaneNode::Tabs {
+            bar: PaneBar::default(),
             id: 1,
             current_index: 0,
             children: vec![GroupChild {
@@ -1018,6 +931,7 @@ mod tests {
                 SplitChild {
                     size: 0.5,
                     node: PaneNode::Tabs {
+                        bar: PaneBar::default(),
                         id: 10,
                         current_index: 0,
                         children: vec![
@@ -1033,6 +947,7 @@ mod tests {
                 SplitChild {
                     size: 0.5,
                     node: PaneNode::Tabs {
+                        bar: PaneBar::default(),
                         id: 20,
                         current_index: 0,
                         children: vec![GroupChild {
@@ -1128,42 +1043,6 @@ mod tests {
     }
 
     #[test]
-    fn test_remove_standalone_from_drawer_never_collapses() {
-        let mut tree = PaneTree::new(Some(PaneNode::Drawer {
-            id: 10,
-            current_index: 1,
-            expanded: true,
-            children: vec![
-                GroupChild {
-                    node: PaneNode::pane(1, "A", "board"),
-                },
-                GroupChild {
-                    node: PaneNode::pane(2, "B", "board"),
-                },
-            ],
-            horizontal: false,
-            overlay_size: None,
-        }));
-
-        // Removing the currently-active (index 1) child clamps
-        // current_index back into range instead of collapsing the drawer.
-        assert!(tree.remove_standalone(2));
-
-        if let Some(PaneNode::Drawer {
-            children,
-            current_index,
-            ..
-        }) = &tree.root
-        {
-            assert_eq!(children.len(), 1);
-            assert_eq!(children[0].node.id(), Some(1));
-            assert_eq!(*current_index, 0);
-        } else {
-            panic!("Expected Drawer root to remain a Drawer");
-        }
-    }
-
-    #[test]
     fn test_remove_standalone_recurses_and_reports_missing() {
         let mut tree = PaneTree::new(Some(PaneNode::Split {
             id: None,
@@ -1216,7 +1095,10 @@ mod tests {
             panic!("expected a split with an id, got {:?}", tree.root);
         };
         let first = *first;
-        assert!(tree.divider_baseline(first, 0).is_some());
+        assert!(
+            tree.divider_baseline(first, 0, &Default::default())
+                .is_some()
+        );
 
         assert!(tree.split_root("vertical", false, "text", "c").is_some());
         let Some(PaneNode::Split {
@@ -1246,6 +1128,7 @@ mod tests {
                 SplitChild {
                     size: 0.5,
                     node: PaneNode::Tabs {
+                        bar: PaneBar::default(),
                         id: 2,
                         children: vec![],
                         current_index: 0,

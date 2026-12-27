@@ -29,10 +29,10 @@ Searching shows the matching rows of all pages, whatever section is chosen, and 
 
 ==[ The layout ]
 
-`LayoutSettings` (`layout.slint`) is the rows that arrange the panes of the main window. Its map shows every pane, group, tab and toolbar at once, those in a folded drawer too, and what is dragged on it lands as it would in the window. The app changes with it, at once.
+`LayoutSettings` (`layout.slint`) is the rows that arrange the panes of the main window. Its map shows every pane, group, tab and toolbar at once, those in a folded group too, and what is dragged on it lands as it would in the window. The app changes with it, at once.
 
 - The views the layout does not have are under the map, to be dragged in.
-- What is chosen can also be moved from a menu that has every place a drag could reach, made tabs or a drawer, and closed.
+- What is chosen can also be moved from a menu that has every place a drag could reach, and closed.
 - The lock, and the way back to the default layout.
 
 `origiri_workspace::layout_settings!` connects it; what the map does is `origiri_panes::workspace::map`.

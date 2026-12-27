@@ -15,7 +15,7 @@ import {
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import { SettingBlock, SettingRow } from "settings.slint";
 
-export enum LayoutPartKind { pane, tabs, drawer, toolbar, tab }
+export enum LayoutPartKind { pane, tabs, toolbar, tab }
 
 // A part of the layout on the map (`origiri_panes::workspace::map::MapPart`).
 export struct LayoutPart {
@@ -51,7 +51,6 @@ export global PaneLayout {
     in-out property <PaneDrop> drop;
     // Where the chosen one can go: a submenu for each place.
     in-out property <[MenuItemEntry]> destinations: [];
-    in-out property <bool> can-convert;
     in-out property <bool> can-close;
     // "none", "layout" or "size".
     in-out property <string> lock: "none";
@@ -65,8 +64,7 @@ export global PaneLayout {
     callback drag-cancel();
     // An entry of a submenu of `destinations` was chosen.
     callback place(int, int);
-    // Tabs to a drawer, or back.
-    callback convert();
+    // A pane to tabs with it, or tabs with one pane to that.
     callback close();
     callback set-lock(string);
     callback reset();
@@ -116,6 +114,10 @@ component Piece inherits Rectangle {
 // Keyboard: the map and the views are one Tab stop, the arrows choose; "Move"
 // then puts the chosen one anywhere a drag could.
 export component LayoutSettings inherits VerticalLayout {
+    // Absolute x and y (window coordinates) its menu must not extend past, as of a
+    // `MenuBar`.
+    in property <length> container-right: 100000px;
+    in property <length> container-bottom: 100000px;
     alignment: start;
 
     // The drag in progress.
@@ -125,7 +127,7 @@ export component LayoutSettings inherits VerticalLayout {
     property <length> drag-y;
 
     SettingBlock {
-        keywords: "layout panes workspace arrange tabs drawer toolbar dock position";
+        keywords: "layout panes workspace arrange tabs fold toolbar dock position";
 
         editor := NavigableFrame {
             property <length> map-width: min(root.width, 600px);
@@ -170,14 +172,14 @@ export component LayoutSettings inherits VerticalLayout {
 
                     for part[i] in PaneLayout.parts: piece := Piece {
                         property <bool> is-tab: part.kind == LayoutPartKind.tab;
-                        property <bool> is-group: part.kind == LayoutPartKind.tabs || part.kind == LayoutPartKind.drawer;
+                        property <bool> is-group: part.kind == LayoutPartKind.tabs;
                         // A column is too narrow for its name.
                         property <bool> as-icon: part.kind == LayoutPartKind.toolbar && part.column;
                         // A line of the ground stays between the parts.
                         property <length> gap: self.is-tab ? 1px : 2px;
 
                         index: i;
-                        title: self.is-group ? (part.kind == LayoutPartKind.tabs ? "Tab group" : "Drawer") : part.title;
+                        title: self.is-group ? "Tab group" : part.title;
                         origin: map.absolute-position;
                         x: round((part.x + self.gap) / 1px) * 1px;
                         y: round((part.y + self.gap) / 1px) * 1px;
@@ -310,7 +312,7 @@ export component LayoutSettings inherits VerticalLayout {
 
         label: "Selected";
         description: self.any ? PaneLayout.selected-title : "Choose a pane above.";
-        keywords: "layout panes move close tabs drawer";
+        keywords: "layout panes move close tabs";
 
         move-button := Rectangle {
             width: move.preferred-width;
@@ -325,17 +327,17 @@ export component LayoutSettings inherits VerticalLayout {
             }
 
             places := PopupMenu {
-                x: 0px;
-                y: parent.height;
+                at-y: move-button.height;
+                anchor-height: move-button.height;
+                room: {
+                    left: -move-button.absolute-position.x,
+                    top: -move-button.absolute-position.y,
+                    right: root.container-right - move-button.absolute-position.x,
+                    bottom: root.container-bottom - move-button.absolute-position.y,
+                };
                 items: PaneLayout.destinations;
                 submenu-triggered(i, j) => { PaneLayout.place(i, j); }
             }
-        }
-
-        ActionButton {
-            text: parent.kind == LayoutPartKind.drawer ? "Make Tabs" : "Make Drawer";
-            enabled: PaneLayout.can-convert;
-            clicked => { PaneLayout.convert(); }
         }
 
         ActionButton {

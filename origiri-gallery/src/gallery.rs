@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use origiri_panes::bar::PaneBar;
 use origiri_panes::pane_tree::{GroupChild, PaneNode, SplitChild};
 use origiri_panes::registry::{ViewDef, ViewRegistry};
 use origiri_panes::toolbar::ToolbarDirection;
@@ -61,15 +62,16 @@ fn create_demo_tree() -> PaneNode {
             },
             SplitChild {
                 size: 0.25,
-                node: PaneNode::Drawer {
+                node: PaneNode::Tabs {
                     id: 1,
                     current_index: 0,
-                    expanded: true,
                     children: vec![GroupChild {
                         node: PaneNode::pane(2, "Explorer", "notes"),
                     }],
-                    horizontal: false,
-                    overlay_size: None,
+                    bar: PaneBar {
+                        left: true,
+                        ..PaneBar::default()
+                    },
                 },
             },
             SplitChild {
@@ -85,6 +87,7 @@ fn create_demo_tree() -> PaneNode {
                             node: PaneNode::pane(5, "Schedule", "calendar"),
                         },
                     ],
+                    bar: PaneBar::default(),
                 },
             },
             SplitChild {

@@ -2,6 +2,7 @@
 // place among the tabs of a group (`find_tab_strip_target`), or a zone of the
 // pane or group under it (`compute_zone`), which joins it or splits it.
 
+use crate::bar::PaneBar;
 use crate::layout::{CellKind, PaneRect, Rect};
 use crate::pane_tree::{GroupChild, PaneNode, PaneTree, SplitChild};
 use crate::toolbar::{ToolbarDirection, fair_share, pair};
@@ -96,9 +97,7 @@ pub fn landing_rect(zone: DropZone, leaf: Rect, thickness: f32) -> Rect {
     }
 }
 
-/// Finds the innermost `Leaf` cell containing `(x, y)` -- a Drawer's
-/// expanded body can nest another leaf inside its own leaf rect, so the
-/// smallest-area match wins rather than the first one found.
+/// The pane or group at a point.
 pub fn find_target_leaf(rects: &[PaneRect], x: f32, y: f32) -> Option<(i32, Rect)> {
     rects
         .iter()
@@ -113,62 +112,65 @@ pub fn find_target_leaf(rects: &[PaneRect], x: f32, y: f32) -> Option<(i32, Rect
         .map(|r| (r.id, r.rect))
 }
 
-/// The place in a group's tab strip or drawer rail under a point. Dropping
-/// there means "insert at this index" (a reorder, or an insert at a position),
-/// not "wrap this leaf in a new split": it is to be asked before
-/// `compute_zone`, whose top band covers the strip.
+/// The place among a group's tabs under a point of its bar. Dropping there
+/// means "insert at this index", not "wrap this leaf in a new split": it is to
+/// be asked before `compute_zone`, whose top band covers the bar.
 pub fn find_tab_strip_target(rects: &[PaneRect], x: f32, y: f32) -> Option<(i32, usize)> {
-    let over = |r: &&PaneRect| r.rect.contains(x, y);
-    let is_tab = |r: &PaneRect| matches!(r.kind, CellKind::TabLabel | CellKind::RailTab);
-    if let Some(tab) = rects.iter().filter(|r| is_tab(r)).find(over) {
-        let first_half = if tab.extra > 0.0 {
+    let bar = rects
+        .iter()
+        .find(|r| r.kind == CellKind::Bar && r.group && r.rect.contains(x, y))?;
+    let mut tabs = tabs_of(rects, bar.id);
+    let before = |tab: &&PaneRect| {
+        if bar.extra > 0.0 {
             y < tab.rect.y + tab.rect.h / 2.0
         } else {
             x < tab.rect.x + tab.rect.w / 2.0
-        };
-        let index = if first_half { tab.index } else { tab.index + 1 };
-        return Some((tab.id, index.max(0) as usize));
-    }
-    // Before the tabs, or past them.
-    let part = rects
-        .iter()
-        .find(|r| r.kind == CellKind::GroupGrip && r.rect.contains(x, y));
-    if let Some(grip) = part {
-        return Some((grip.id, 0));
-    }
-    let rest = |r: &&PaneRect| {
-        matches!(
-            r.kind,
-            CellKind::TabAdd | CellKind::GroupMenu | CellKind::DrawerRail
-        )
+        }
     };
-    let strip = rects.iter().filter(rest).find(over)?;
-    let count = rects
-        .iter()
-        .filter(|r| is_tab(r) && r.id == strip.id)
-        .count();
-    Some((strip.id, count))
+    // Where the tabs are in a menu it goes behind the current one.
+    let behind = rects.iter().filter(|r| r.id == bar.id).find_map(|r| {
+        let index = match r.kind {
+            CellKind::TabMenu => r.index + 1,
+            CellKind::BarMenu => r.index,
+            _ => return None,
+        };
+        usize::try_from(index).ok().filter(|index| *index > 0)
+    });
+    let count = behind.unwrap_or_else(|| tabs.clone().count());
+    let index = tabs.find(before).map_or(count, |tab| tab.index as usize);
+    Some((bar.id, index))
 }
 
-/// The line at which a drop at `index` of a group's tab strip or rail goes in.
-pub fn tab_insertion_line_rect(rects: &[PaneRect], group_id: i32, index: usize) -> Option<Rect> {
-    let tabs: Vec<&PaneRect> = rects
+/// The pane whose bar is under a point, if it is not a group's: what is dropped
+/// there joins it.
+pub fn find_pane_bar(rects: &[PaneRect], x: f32, y: f32) -> Option<(i32, Rect)> {
+    let bar = rects
         .iter()
-        .filter(|r| matches!(r.kind, CellKind::TabLabel | CellKind::RailTab) && r.id == group_id)
-        .collect();
-    let Some(last) = tabs.last() else {
-        // No tab yet: all of the strip.
-        let kinds = [CellKind::DrawerRail, CellKind::TabAdd];
-        return rects
-            .iter()
-            .find(|r| kinds.contains(&r.kind) && r.id == group_id)
-            .map(|r| r.rect);
+        .find(|r| r.kind == CellKind::Bar && !r.group && r.rect.contains(x, y))?;
+    let leaf = |r: &&PaneRect| r.kind == CellKind::Leaf && r.id == bar.id;
+    rects.iter().find(leaf).map(|r| (r.id, r.rect))
+}
+
+fn tabs_of(rects: &[PaneRect], group: i32) -> impl Iterator<Item = &PaneRect> + Clone {
+    rects
+        .iter()
+        .filter(move |r| r.kind == CellKind::TabLabel && r.id == group)
+}
+
+/// The line at which a drop at `index` of a group's tabs goes in.
+pub fn tab_insertion_line_rect(rects: &[PaneRect], group_id: i32, index: usize) -> Option<Rect> {
+    let bar = rects
+        .iter()
+        .find(|r| r.kind == CellKind::Bar && r.id == group_id)?;
+    let Some(last) = tabs_of(rects, group_id).last() else {
+        // No tab yet: all of the bar.
+        return Some(bar.rect);
     };
-    let (tab, after) = match tabs.get(index) {
-        Some(tab) => (*tab, 0.0),
-        None => (*last, 1.0),
+    let (tab, after) = match tabs_of(rects, group_id).nth(index) {
+        Some(tab) => (tab, 0.0),
+        None => (last, 1.0),
     };
-    Some(if tab.extra > 0.0 {
+    Some(if bar.extra > 0.0 {
         Rect::new(
             tab.rect.x,
             tab.rect.y + tab.rect.h * after - 1.5,
@@ -185,12 +187,16 @@ pub fn tab_insertion_line_rect(rects: &[PaneRect], group_id: i32, index: usize) 
     })
 }
 
-/// What a dropped node brings to a group: a group brings its children, for
-/// there are no groups in groups.
 fn as_children(node: PaneNode) -> Vec<GroupChild> {
     match node {
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children,
-        node => vec![GroupChild { node }],
+        PaneNode::Tabs { children, .. } => children,
+        mut node => {
+            // Among tabs it is the group that has a bar.
+            if let Some(bar) = node.bar_mut() {
+                *bar = PaneBar::default();
+            }
+            vec![GroupChild { node }]
+        }
     }
 }
 
@@ -282,7 +288,7 @@ fn find_node(node: &PaneNode, target_id: i32) -> Option<&PaneNode> {
         PaneNode::Split { children, .. } => {
             children.iter().find_map(|c| find_node(&c.node, target_id))
         }
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+        PaneNode::Tabs { children, .. } => {
             children.iter().find_map(|c| find_node(&c.node, target_id))
         }
         PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
@@ -291,7 +297,7 @@ fn find_node(node: &PaneNode, target_id: i32) -> Option<&PaneNode> {
 
 fn group_child_count(node: &PaneNode) -> usize {
     match node {
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children.len(),
+        PaneNode::Tabs { children, .. } => children.len(),
         _ => usize::MAX,
     }
 }
@@ -299,11 +305,6 @@ fn group_child_count(node: &PaneNode) -> usize {
 fn extract_child(node: &mut PaneNode, index: usize) -> Option<PaneNode> {
     match node {
         PaneNode::Tabs {
-            children,
-            current_index,
-            ..
-        }
-        | PaneNode::Drawer {
             children,
             current_index,
             ..
@@ -328,11 +329,6 @@ fn reinsert_child(node: &mut PaneNode, index: usize, child: PaneNode) {
         children,
         current_index,
         ..
-    }
-    | PaneNode::Drawer {
-        children,
-        current_index,
-        ..
     } = node
     {
         let idx = index.min(children.len());
@@ -350,7 +346,7 @@ fn renormalize(children: &mut [SplitChild]) {
     }
 }
 
-// PaneDropOverlay.qml's "center" effect: append to an existing tabs/drawer
+// PaneDropOverlay.qml's "center" effect: append to an existing tabs
 // group, or -- dropping onto a bare pane -- wrap it in a brand new Tabs
 // group with the dragged pane appended as the new/last (selected) tab.
 fn apply_center(
@@ -367,21 +363,18 @@ fn apply_center(
             children,
             current_index,
             ..
-        }
-        | PaneNode::Drawer {
-            children,
-            current_index,
-            ..
         } => {
             children.extend(as_children(dragged));
             *current_index = children.len().saturating_sub(1);
             Ok(())
         }
         PaneNode::Pane { .. } => {
-            let old = std::mem::replace(target, placeholder());
+            let mut old = std::mem::replace(target, placeholder());
+            let bar = old.bar_mut().map(std::mem::take).unwrap_or_default();
             let mut children = vec![GroupChild { node: old }];
             children.extend(as_children(dragged));
             *target = PaneNode::Tabs {
+                bar,
                 id: new_group_id,
                 current_index: children.len() - 1,
                 children,
@@ -457,7 +450,7 @@ fn insert_at_split(
                 .iter_mut()
                 .any(|c| insert_at_split(&mut c.node, target_id, orientation, before, slot))
         }
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children
+        PaneNode::Tabs { children, .. } => children
             .iter_mut()
             .any(|c| insert_at_split(&mut c.node, target_id, orientation, before, slot)),
         PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => false,
@@ -466,7 +459,7 @@ fn insert_at_split(
 
 // Root-window-edge zones: mirrors `PaneTree::split_root` but taking an
 // already-extracted node. Any existing root (Split of any orientation,
-// Tabs, Drawer, or bare Pane) gets wrapped wholesale alongside the dragged
+// Tabs, or bare Pane) gets wrapped wholesale alongside the dragged
 // node 50/50, unless the root is already a same-orientation Split, in
 // which case the dragged node just becomes a new sibling at that end.
 fn apply_split_root(
@@ -539,13 +532,9 @@ fn apply_split(
     }
 }
 
-/// Where a dragged node is being extracted from -- a tab/rail child inside
-/// a Tabs/Drawer group (the pre-existing drag gesture), or a node sitting
-/// directly as a Split child, dragged as a whole unit via its own grip
-/// (`PaneHeader`'s grip for a bare pane, a `DrawerRail`'s grip for an
-/// entire Drawer node -- either way, `node_id` names whatever node id is
-/// being moved, not necessarily a `Pane`). `New` is in no layout yet; its id
-/// has to be one the tree does not have.
+/// Where a dragged node is taken from: a tab of a group, or a pane, group or
+/// toolbar beside others. `New` is in no layout yet; its id has to be one the
+/// tree does not have.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DragSource {
     Group { group_id: i32, index: usize },
@@ -557,7 +546,7 @@ pub enum DragSource {
 // renormalize shape, but returns the removed node instead of just
 // reporting success -- needed here since the whole point is to reinsert it
 // elsewhere, whereas `remove_standalone` only ever discards it (a real
-// pane close). Never matches `node` itself, only searches its Split/Drawer
+// pane close). Never matches `node` itself, only searches its Split
 // children -- same "never removes the tree's own root" guarantee
 // `remove_standalone`'s own doc comment describes.
 //
@@ -567,59 +556,26 @@ pub enum DragSource {
 // else in the same call is about to look the survivor up by its original
 // id, so renaming it is harmless; for a *drag*, `apply_drop`'s caller
 // resolves its drop target (which may be exactly this survivor, e.g.
-// dragging a Drawer out of a 2-child Split onto its own sibling) by that
+// dragging a group out of a 2-child Split onto its own sibling) by that
 // original id in the very same call, after this extraction runs -- a
 // rename here would make that lookup fail. Plain-replacing keeps the
 // survivor's own id intact.
 fn extract_standalone(node: &mut PaneNode, target_id: i32) -> Option<PaneNode> {
-    let removable_idx: Option<usize> = match node {
-        PaneNode::Split { children, .. } => {
-            children.iter().position(|c| c.node.id() == Some(target_id))
-        }
-        PaneNode::Drawer { children, .. } => {
-            children.iter().position(|c| c.node.id() == Some(target_id))
-        }
-        _ => None,
+    let PaneNode::Split { children, .. } = node else {
+        return None;
     };
-
-    if let Some(idx) = removable_idx {
-        return match node {
-            PaneNode::Split { children, .. } => {
-                let removed = children.remove(idx).node;
-                if children.len() == 1 && !children[0].node.is_toolbar() {
-                    *node = children.remove(0).node;
-                } else {
-                    renormalize(children);
-                }
-                Some(removed)
-            }
-            PaneNode::Drawer {
-                children,
-                current_index,
-                ..
-            } => {
-                let removed = children.remove(idx).node;
-                if *current_index >= children.len() {
-                    *current_index = children.len().saturating_sub(1);
-                }
-                Some(removed)
-            }
-            _ => unreachable!(),
-        };
+    let Some(at) = children.iter().position(|c| c.node.id() == Some(target_id)) else {
+        return children
+            .iter_mut()
+            .find_map(|c| extract_standalone(&mut c.node, target_id));
+    };
+    let removed = children.remove(at).node;
+    if children.len() == 1 && !children[0].node.is_toolbar() {
+        *node = children.remove(0).node;
+    } else {
+        renormalize(children);
     }
-
-    match node {
-        PaneNode::Split { children, .. } => children
-            .iter_mut()
-            .find_map(|c| extract_standalone(&mut c.node, target_id)),
-        PaneNode::Tabs { children, .. } => children
-            .iter_mut()
-            .find_map(|c| extract_standalone(&mut c.node, target_id)),
-        PaneNode::Drawer { children, .. } => children
-            .iter_mut()
-            .find_map(|c| extract_standalone(&mut c.node, target_id)),
-        PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
-    }
+    Some(removed)
 }
 
 /// Moves the node identified by `source` to `target_leaf_id`, applying
@@ -750,6 +706,7 @@ mod tests {
                 SplitChild {
                     size: 0.5,
                     node: PaneNode::Tabs {
+                        bar: PaneBar::default(),
                         id: 10,
                         current_index: 0,
                         children: vec![
@@ -808,6 +765,7 @@ mod tests {
     #[test]
     fn apply_drop_left_wraps_target_in_new_split() {
         let mut tree = PaneTree::new(Some(PaneNode::Tabs {
+            bar: PaneBar::default(),
             id: 10,
             current_index: 0,
             children: vec![
@@ -864,7 +822,7 @@ mod tests {
                 out.push(*id);
                 children.iter().for_each(|c| split_ids(&c.node, out));
             }
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+            PaneNode::Tabs { children, .. } => {
                 children.iter().for_each(|c| split_ids(&c.node, out));
             }
             PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => {}
@@ -874,6 +832,7 @@ mod tests {
     #[test]
     fn a_split_created_by_a_drop_gets_an_id_so_its_divider_can_be_resized() {
         let mut tree = PaneTree::new(Some(PaneNode::Tabs {
+            bar: PaneBar::default(),
             id: 10,
             current_index: 0,
             children: vec![
@@ -904,7 +863,8 @@ mod tests {
         };
         let split_id = *split_id;
         assert!(
-            tree.divider_baseline(split_id, 0).is_some(),
+            tree.divider_baseline(split_id, 0, &Default::default())
+                .is_some(),
             "the divider must be resizable"
         );
     }
@@ -924,6 +884,7 @@ mod tests {
                 SplitChild {
                     size: 0.5,
                     node: PaneNode::Tabs {
+                        bar: PaneBar::default(),
                         id: 10,
                         current_index: 0,
                         children: vec![
@@ -956,7 +917,7 @@ mod tests {
         assert_ne!(ids[0], ids[1], "split ids must be distinct: {ids:?}");
         for id in ids.into_iter().flatten() {
             assert!(
-                tree.divider_baseline(id, 0).is_some(),
+                tree.divider_baseline(id, 0, &Default::default()).is_some(),
                 "split {id} must be resizable"
             );
         }
@@ -970,6 +931,7 @@ mod tests {
             children: vec![SplitChild {
                 size: 1.0,
                 node: PaneNode::Tabs {
+                    bar: PaneBar::default(),
                     id: 10,
                     current_index: 0,
                     children: vec![
@@ -1012,6 +974,7 @@ mod tests {
     #[test]
     fn apply_drop_self_drop_on_sole_child_is_noop() {
         let mut tree = PaneTree::new(Some(PaneNode::Tabs {
+            bar: PaneBar::default(),
             id: 10,
             current_index: 0,
             children: vec![GroupChild {
@@ -1037,26 +1000,25 @@ mod tests {
     }
 
     #[test]
-    fn apply_drop_standalone_drags_a_whole_drawer_not_just_a_pane() {
+    fn apply_drop_standalone_drags_a_whole_group_not_just_a_pane() {
         // `DragSource::Standalone`/`extract_standalone` work on any node
-        // type sitting directly as a Split child, not only bare Panes --
-        // this exercises dragging an entire (collapsed) Drawer via its
-        // own rail grip.
+        // type sitting directly as a Split child, not only bare Panes.
         let mut tree = PaneTree::new(Some(PaneNode::Split {
             id: Some(0),
             orientation: "horizontal".into(),
             children: vec![
                 SplitChild {
                     size: 0.3,
-                    node: PaneNode::Drawer {
+                    node: PaneNode::Tabs {
                         id: 10,
                         current_index: 0,
-                        expanded: false,
                         children: vec![GroupChild {
                             node: pane(1, "table"),
                         }],
-                        horizontal: false,
-                        overlay_size: None,
+                        bar: PaneBar {
+                            folded: true,
+                            ..PaneBar::default()
+                        },
                     },
                 },
                 SplitChild {
@@ -1075,7 +1037,7 @@ mod tests {
         ));
 
         if let Some(PaneNode::Tabs { children, .. }) = &tree.root {
-            // All the drawer had joins the tabs: no group is in a group.
+            // All the group had joins the tabs: no group is in a group.
             let ids: Vec<_> = children.iter().map(|c| c.node.id()).collect();
             assert_eq!(ids, [Some(2), Some(1)]);
         } else {
@@ -1083,45 +1045,19 @@ mod tests {
         }
     }
 
-    // Three tabs in group 10, each 60px wide starting at x=0, y=0..30, plus
-    // a 30px-wide TabAdd cell right after them -- a minimal stand-in for
-    // what `layout_tabs` actually produces.
-    fn test_rect(id: i32, rect: Rect, index: i32, kind: CellKind) -> PaneRect {
-        PaneRect {
-            id,
-            child_id: 0,
-            index,
-            extra: 0.0,
-            rect,
-            z: 2,
-            kind,
-            view_type: String::new(),
-            title: String::new(),
-            active: false,
-            overlay: false,
-            size: Default::default(),
-            lines: 1,
-        }
-    }
-
+    /// The bar of group 10: three tabs of 60px, and 30px beside them.
     fn tab_strip_rects(group_id: i32, count: i32) -> Vec<PaneRect> {
-        let mut rects: Vec<PaneRect> = (0..count)
-            .map(|i| {
-                test_rect(
-                    group_id,
-                    Rect::new(i as f32 * 60.0, 0.0, 60.0, 30.0),
-                    i,
-                    CellKind::TabLabel,
-                )
-            })
-            .collect();
-        rects.push(test_rect(
-            group_id,
-            Rect::new(count as f32 * 60.0, 0.0, 30.0, 30.0),
-            0,
-            CellKind::TabAdd,
-        ));
-        rects
+        let length = count as f32 * 60.0;
+        let whole = Rect::new(0.0, 0.0, length + 30.0, 30.0);
+        let mut bar = PaneRect::new(group_id, whole, 1, CellKind::Bar);
+        bar.group = true;
+        let tabs = (0..count).map(|i| {
+            let rect = Rect::new(i as f32 * 60.0, 0.0, 60.0, 30.0);
+            let mut tab = PaneRect::new(group_id, rect, 2, CellKind::TabLabel);
+            tab.index = i;
+            tab
+        });
+        std::iter::once(bar).chain(tabs).collect()
     }
 
     #[test]
@@ -1131,7 +1067,7 @@ mod tests {
         assert_eq!(find_tab_strip_target(&rects, 70.0, 15.0), Some((10, 1)));
         // Right half of tab index 1 (x in [90,120)) -> insert after it (index 2).
         assert_eq!(find_tab_strip_target(&rects, 110.0, 15.0), Some((10, 2)));
-        // On the TabAdd cell -> append at the end.
+        // Past them -> append at the end.
         assert_eq!(find_tab_strip_target(&rects, 190.0, 15.0), Some((10, 3)));
         // Below the strip entirely -> no tab-strip target.
         assert_eq!(find_tab_strip_target(&rects, 70.0, 100.0), None);
@@ -1148,6 +1084,7 @@ mod tests {
     #[test]
     fn apply_index_drop_reorders_within_same_group_adjusting_for_shift() {
         let mut tree = PaneTree::new(Some(PaneNode::Tabs {
+            bar: PaneBar::default(),
             id: 10,
             current_index: 0,
             children: vec![
@@ -1193,6 +1130,7 @@ mod tests {
                 SplitChild {
                     size: 0.5,
                     node: PaneNode::Tabs {
+                        bar: PaneBar::default(),
                         id: 10,
                         current_index: 0,
                         children: vec![GroupChild {
@@ -1203,6 +1141,7 @@ mod tests {
                 SplitChild {
                     size: 0.5,
                     node: PaneNode::Tabs {
+                        bar: PaneBar::default(),
                         id: 20,
                         current_index: 0,
                         children: vec![

@@ -230,11 +230,13 @@ export component Controls inherits Window {
         icon: TablerIcons.tools;
         text: "Toolbar";
         clicked => {
-            toolbar-menu.open({ kind: PaneMenuKind.toolbar, size: 1, lines: 1, max-lines: 2 }, 40px, 300px);
+            toolbar-menu.open({ kind: PaneMenuKind.toolbar-settings, cell: { size: 1, lines: 1, max-lines: 2 } }, 40px, 300px, 0px);
         }
     }
 
     toolbar-menu := PaneMenu {
+        right: root.width;
+        bottom: root.height;
         event(e) => { root.log += " size-" + e.size + "-lines-" + e.lines; }
     }
 

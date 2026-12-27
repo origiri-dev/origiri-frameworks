@@ -10,8 +10,9 @@
 //! callback pane-event(PaneEvent);
 //! ```
 //!
-//! passes them to its `PaneHost` and `PaneOverlay`, and exports `PaneCell`, `PaneStatus`,
-//! `PaneDrop`, `PaneEvent`, `PaneEventKind` and `MenuItemEntry`. While `pane-status.detached` is
+//! passes them to its `PaneHost` and `PaneOverlay`, and exports `PaneCell`, `PaneBarState`,
+//! `PaneStatus`, `PaneDrop`, `PaneEvent`, `PaneEventKind`, `MenuItemEntry`,
+//! `SubmenuEntry` and `MenuItemKind`. While `pane-status.detached` is
 //! set it shows nothing but its panes: a window a pane is moved to is another
 //! instance of the same component, kept equal to the main one by a [`Mirror`].
 //!
@@ -20,7 +21,7 @@
 //! origiri_build::compile_mirrored("ui/app.slint", "AppWindow", &[], config);
 //!
 //! // next to `slint::include_modules!()`
-//! // (how a view's icon is found: a folded drawer shows its panes as icons)
+//! // (how a view's icon is found: a bar can show its panes as icons)
 //! origiri_workspace::pane_window!(AppWindow, |window, view| window.global::<MenuIcons>().invoke_view(view.into()));
 //!
 //! // at startup
@@ -30,8 +31,8 @@
 //!
 //! An app whose settings screen has the layout in it (`LayoutSettings` of
 //! `@origiri-settings/layout.slint`) exports that file's `PaneLayout`,
-//! `LayoutPart`, `LayoutPartKind` and `LayoutView`, with `SubmenuEntry` and
-//! `MenuItemKind` of `@origiri/widgets.slint`, and connects them:
+//! `LayoutPart`, `LayoutPartKind` and `LayoutView`, and connects
+//! them:
 //!
 //! ```ignore
 //! origiri_workspace::layout_settings!(AppWindow);
@@ -48,7 +49,10 @@ use std::time::Duration;
 
 use origiri_panes::registry::{ViewDef, ViewRole};
 use origiri_panes::workspace::map::{Destination, LayoutMap, MapEvent, MapPart, PartKind, Piece};
-use origiri_panes::workspace::{Cell, DropMark, MAIN, PaneEvent, PaneLock, Panes, WindowId};
+use origiri_panes::workspace::{
+    Cell, DividerSide, DropMark, Floating, MAIN, PaneEvent, PaneLock, Panes, PointedDivider,
+    WindowId,
+};
 use slint::{CloseRequestResponse, ComponentHandle, LogicalSize, Weak};
 
 pub use mirror::Mirror;
@@ -70,11 +74,19 @@ pub struct Status {
     pub transient: bool,
     pub title: String,
     pub drop: Option<DropMark>,
-    /// A drawer's pane is over the others.
+    /// What is dragged is called, and where the pointer is.
+    pub dragged: Option<(String, (f32, f32))>,
+    /// What floats over the others.
+    pub floating: Vec<Floating>,
+    /// A folded pane's content is over the others.
     pub overlay: bool,
     pub lock: PaneLock,
     /// The toolbars no window has, to put in at a divider.
     pub toolbars: Vec<ViewDef>,
+    /// The views a pane can show.
+    pub views: Vec<ViewDef>,
+    /// The divider the user points at.
+    pub divider: Option<PointedDivider>,
 }
 
 impl Status {
@@ -83,9 +95,21 @@ impl Status {
     pub fn toolbar_entries(&self, column: bool) -> impl Iterator<Item = (String, bool)> {
         self.toolbars.iter().map(move |v| {
             let fits = matches!(v.role, ViewRole::Toolbar(direction) if direction.allows(column));
-            (format!("Insert {}", v.title), fits)
+            (v.title.clone(), fits)
         })
     }
+}
+
+/// What a divider's menu calls the bar of what is beside it: by its side first,
+/// for what both show may be the same.
+pub fn side_label(column: bool, side: &DividerSide) -> String {
+    let at = match (column, side.first) {
+        (true, true) => "Left",
+        (true, false) => "Right",
+        (false, true) => "Upper",
+        (false, false) => "Lower",
+    };
+    format!("Show {at} Bar ({})", side.title)
 }
 
 /// A component that shows panes. Implemented by [`pane_window!`].
@@ -110,7 +134,6 @@ pub struct LayoutShown {
     pub selected_title: String,
     pub drop: Option<DropMark>,
     pub destinations: Vec<Destination>,
-    pub can_convert: bool,
     pub can_close: bool,
     pub lock: PaneLock,
 }
@@ -131,7 +154,7 @@ impl LayoutShown {
         });
         let selected_title = match selected {
             Some(i) if i < parts.len() => match parts[i].kind {
-                PartKind::Tabs | PartKind::Drawer => {
+                PartKind::Tabs => {
                     let tabs = parts[i + 1..].iter();
                     let titles = tabs
                         .take_while(|p| p.kind == PartKind::Tab)
@@ -152,7 +175,6 @@ impl LayoutShown {
             selected_title,
             drop: map.mark(),
             destinations: map.destinations(panes),
-            can_convert: map.can_convert(panes),
             can_close: map.can_close(panes),
             lock: panes.lock(),
         }
@@ -197,7 +219,6 @@ macro_rules! layout_settings {
                         kind: match p.kind {
                             PartKind::Pane => LayoutPartKind::Pane,
                             PartKind::Tabs => LayoutPartKind::Tabs,
-                            PartKind::Drawer => LayoutPartKind::Drawer,
                             PartKind::Toolbar => LayoutPartKind::Toolbar,
                             PartKind::Tab => LayoutPartKind::Tab,
                         },
@@ -277,12 +298,12 @@ macro_rules! layout_settings {
                     shown: true,
                     joins: mark.kind == DropKind::Joins,
                     inserts: mark.kind == DropKind::Inserts,
+                    floats: false,
                     x: mark.rect.x,
                     y: mark.rect.y,
                     width: mark.rect.w,
                     height: mark.rect.h,
                 }));
-                layout.set_can_convert(shown.can_convert);
                 layout.set_can_close(shown.can_close);
                 layout.set_lock(
                     match shown.lock {
@@ -323,8 +344,6 @@ macro_rules! layout_settings {
                     }))
                 });
                 let to = event.clone();
-                layout.on_convert(move || to(Event::Map(MapEvent::Convert)));
-                let to = event.clone();
                 layout.on_close(move || to(Event::Map(MapEvent::Close)));
                 let to = event.clone();
                 layout.on_set_lock(move |lock| {
@@ -357,26 +376,30 @@ macro_rules! pane_window {
                 cells: ::std::vec::Vec<$crate::__private::origiri_panes::workspace::Cell>,
                 status: $crate::Status,
             ) {
-                use $crate::__private::origiri_panes::{layout::CellKind, workspace::DropKind};
+                use $crate::__private::origiri_panes::{
+                    bar::BarLabels,
+                    layout::CellKind,
+                    workspace::{DropKind, PaneLock},
+                };
                 use $crate::__private::slint::{Model as _, ModelRc, VecModel};
                 let kind = |kind| match kind {
                     CellKind::Content => "content",
                     CellKind::TabLabel => "tab-label",
+                    CellKind::TabMenu => "tab-menu",
                     CellKind::TabAdd => "tab-add",
-                    CellKind::DrawerRail => "drawer-rail",
+                    CellKind::Bar => "bar",
+                    CellKind::PaneName => "pane-name",
+                    CellKind::BarFold => "bar-fold",
+                    CellKind::BarRestore => "bar-restore",
+                    CellKind::BarMenu => "bar-menu",
                     CellKind::Divider => "divider",
                     CellKind::GroupFrame => "group-frame",
                     CellKind::Leaf => "leaf",
-                    CellKind::Header => "header",
-                    CellKind::GroupGrip => "group-grip",
-                    CellKind::GroupMenu => "group-menu",
                     CellKind::Toolbar => "toolbar",
-                    CellKind::ToolbarGrip => "toolbar-grip",
+                    CellKind::ToolbarBar => "toolbar-bar",
                     CellKind::ToolbarMenu => "toolbar-menu",
-                    CellKind::HeaderMark => "header-mark",
+                    CellKind::ToolbarSettings => "toolbar-settings",
                     CellKind::Empty => "empty",
-                    CellKind::RailToggle => "rail-toggle",
-                    CellKind::RailTab => "rail-tab",
                     CellKind::OverlayFrame => "overlay-frame",
                     CellKind::OverlayDismiss => "overlay-dismiss",
                 };
@@ -384,19 +407,122 @@ macro_rules! pane_window {
                     let ($from, $view) = (self, view);
                     $icon
                 };
+                let labels = |labels| match labels {
+                    BarLabels::All => 0,
+                    BarLabels::Labels => 1,
+                    BarLabels::Icons => 2,
+                    BarLabels::Current => 3,
+                };
+                let view_choices: ::std::vec::Vec<SubmenuEntry> = status
+                    .views
+                    .iter()
+                    .map(|v| {
+                        let icon = icon(&v.id);
+                        SubmenuEntry {
+                            label: v.title.as_str().into(),
+                            enabled: true,
+                            has_icon: icon.size().width > 0,
+                            icon,
+                            ..::core::default::Default::default()
+                        }
+                    })
+                    .collect();
+                let view_choices = ModelRc::new(VecModel::from(view_choices));
+                // The bars beside the divider the user points at, and what can be
+                // put in there.
+                let free = status.lock == PaneLock::None;
+                let submenu = |label: &str, submenu| MenuItemEntry {
+                    kind: MenuItemKind::Submenu,
+                    label: label.into(),
+                    enabled: free,
+                    submenu,
+                    ..::core::default::Default::default()
+                };
+                let mut divider_items = ::std::vec::Vec::new();
+                let mut sides = ::std::vec::Vec::new();
+                if let Some(divider) = &status.divider {
+                    for side in &divider.sides {
+                        divider_items.push(MenuItemEntry {
+                            kind: MenuItemKind::Toggle,
+                            label: $crate::side_label(divider.column, side).into(),
+                            checked: side.has_bar,
+                            enabled: true,
+                            ..::core::default::Default::default()
+                        });
+                        sides.push(PaneSide {
+                            id: side.leaf,
+                            x: side.rect.x,
+                            y: side.rect.y,
+                            width: side.rect.w,
+                            height: side.rect.h,
+                        });
+                    }
+                    if !sides.is_empty() {
+                        divider_items.push(MenuItemEntry {
+                            kind: MenuItemKind::Separator,
+                            ..::core::default::Default::default()
+                        });
+                    }
+                    divider_items.push(submenu("Add View", view_choices.clone()));
+                    let toolbars: ::std::vec::Vec<SubmenuEntry> = status
+                        .toolbar_entries(divider.column)
+                        .map(|(title, fits)| SubmenuEntry {
+                            label: title.into(),
+                            enabled: fits,
+                            ..::core::default::Default::default()
+                        })
+                        .collect();
+                    if !toolbars.is_empty() {
+                        let toolbars = ModelRc::new(VecModel::from(toolbars));
+                        divider_items.push(submenu("Add Toolbar", toolbars));
+                    }
+                }
                 let rows: ::std::vec::Vec<PaneCell> = cells
                     .into_iter()
                     .map(|c| {
-                        // Only a rail shows its panes as icons.
-                        let icon = (c.kind == CellKind::RailTab)
-                            .then(|| icon(&c.view_type))
-                            .unwrap_or_default();
+                        // The tabs its menu has, for a menu and for a submenu.
+                        let tabs = || {
+                            c.names.iter().enumerate().map(|(i, (view, title))| {
+                                let icon = icon(view);
+                                let current = match c.kind {
+                                    CellKind::BarMenu => c.index - 1,
+                                    _ => c.index,
+                                };
+                                SubmenuEntry {
+                                    kind: MenuItemKind::Radio,
+                                    label: title.as_str().into(),
+                                    enabled: true,
+                                    checked: i as i32 == current,
+                                    has_icon: icon.size().width > 0,
+                                    icon,
+                                }
+                            })
+                        };
+                        let tab_choices: ::std::vec::Vec<SubmenuEntry> = tabs().collect();
+                        let tab_items: ::std::vec::Vec<MenuItemEntry> = tabs()
+                            .map(|tab| MenuItemEntry {
+                                kind: tab.kind,
+                                label: tab.label,
+                                enabled: tab.enabled,
+                                checked: tab.checked,
+                                has_icon: tab.has_icon,
+                                icon: tab.icon,
+                                ..::core::default::Default::default()
+                            })
+                            .collect();
+                        let shows_icon = matches!(
+                            c.kind,
+                            CellKind::TabLabel | CellKind::PaneName | CellKind::TabMenu
+                        ) || !c.names.is_empty();
+                        let icon = shows_icon.then(|| icon(&c.view_type)).unwrap_or_default();
                         PaneCell {
                             x: c.rect.x,
                             y: c.rect.y,
                             width: c.rect.w,
                             height: c.rect.h,
                             z: c.z,
+                            float: c.float,
+                            layer: c.layer,
                             kind: kind(c.kind).into(),
                             id: c.id,
                             child_id: c.child_id,
@@ -406,13 +532,25 @@ macro_rules! pane_window {
                             title: c.title.into(),
                             active: c.active,
                             locked: c.locked,
-                            menus: ModelRc::default(),
+                            group: c.group,
+                            tabs: c.tabs as i32,
+                            folded: c.folded,
+                            bar: PaneBarState {
+                                left: c.bar.left,
+                                stays_open: c.bar.stays_open,
+                                labels: labels(c.bar.labels),
+                            },
+                            labels: labels(c.labels),
                             overlay: c.overlay,
                             size: c.size as i32,
                             lines: i32::from(c.lines),
                             max_lines: i32::from(c.max_lines),
                             has_icon: icon.size().width > 0,
                             icon,
+                            mark_at: c.mark.map_or(0.0, |mark| mark.0),
+                            mark_length: c.mark.map_or(0.0, |mark| mark.1),
+                            tab_items: ModelRc::new(VecModel::from(tab_items)),
+                            tab_choices: ModelRc::new(VecModel::from(tab_choices)),
                         }
                     })
                     .collect();
@@ -427,39 +565,75 @@ macro_rules! pane_window {
                     shown: true,
                     joins: mark.kind == DropKind::Joins,
                     inserts: mark.kind == DropKind::Inserts,
+                    floats: mark.kind == DropKind::Floats,
                     x: mark.rect.x,
                     y: mark.rect.y,
                     width: mark.rect.w,
                     height: mark.rect.h,
                 });
-                let toolbars = |column: bool| {
-                    let entries: ::std::vec::Vec<MenuItemEntry> = status
-                        .toolbar_entries(column)
-                        .map(|(title, fits)| MenuItemEntry {
-                            label: title.into(),
-                            enabled: fits,
+                let view_ids: ::std::vec::Vec<$crate::__private::slint::SharedString> =
+                    status.views.iter().map(|v| v.id.as_str().into()).collect();
+                let view_items: ::std::vec::Vec<MenuItemEntry> = status
+                    .views
+                    .iter()
+                    .map(|v| {
+                        let icon = icon(&v.id);
+                        MenuItemEntry {
+                            label: v.title.as_str().into(),
+                            enabled: true,
+                            has_icon: icon.size().width > 0,
+                            icon,
                             ..::core::default::Default::default()
-                        })
-                        .collect();
-                    ModelRc::new(VecModel::from(entries))
-                };
+                        }
+                    })
+                    .collect();
                 let toolbar_ids: ::std::vec::Vec<$crate::__private::slint::SharedString> = status
                     .toolbars
                     .iter()
                     .map(|v| v.id.as_str().into())
                     .collect();
+                let floating: ::std::vec::Vec<PaneFloating> = status
+                    .floating
+                    .iter()
+                    .map(|f| PaneFloating {
+                        slot: f.slot,
+                        x: f.rect.x,
+                        y: f.rect.y,
+                        width: f.rect.w,
+                        height: f.rect.h,
+                        layer: f.layer,
+                        folded: f.folded,
+                        fitted: f.fitted,
+                    })
+                    .collect();
+                // As the cells: what is resized stays under the pointer.
+                let shown = self.get_pane_status().floating;
+                let floating = match shown.as_any().downcast_ref::<VecModel<PaneFloating>>() {
+                    Some(model) => {
+                        $crate::__private::origiri::sync_vec_model!(model, floating);
+                        shown.clone()
+                    }
+                    None => ModelRc::new(VecModel::from(floating)),
+                };
+                let (drag_title, (drag_x, drag_y)) = status.dragged.clone().unwrap_or_default();
                 self.set_pane_status(PaneStatus {
+                    floating,
+                    dragged: status.dragged.is_some(),
+                    drag_title: drag_title.into(),
+                    drag_x,
+                    drag_y,
                     toolbars: ModelRc::new(VecModel::from(toolbar_ids)),
-                    toolbar_rows: toolbars(false),
-                    toolbar_columns: toolbars(true),
+                    views: ModelRc::new(VecModel::from(view_ids)),
+                    view_items: ModelRc::new(VecModel::from(view_items)),
+                    view_choices,
+                    sides: ModelRc::new(VecModel::from(sides)),
+                    divider_items: ModelRc::new(VecModel::from(divider_items)),
                     maximized: status.maximized.unwrap_or(-1),
                     detached: status.detached,
                     transient: status.transient,
                     overlay: status.overlay,
-                    layout_locked: status.lock
-                        != $crate::__private::origiri_panes::workspace::PaneLock::None,
-                    size_locked: status.lock
-                        == $crate::__private::origiri_panes::workspace::PaneLock::LayoutAndSize,
+                    layout_locked: status.lock != PaneLock::None,
+                    size_locked: status.lock == PaneLock::LayoutAndSize,
                     title: status.title.into(),
                     drop,
                 });
@@ -469,9 +643,10 @@ macro_rules! pane_window {
                 &self,
                 event: impl Fn($crate::__private::origiri_panes::workspace::PaneEvent) + 'static,
             ) {
+                use $crate::__private::origiri_panes::bar::BarLabels;
                 use $crate::__private::origiri_panes::toolbar::{ToolbarMetrics, ToolbarSize};
                 use $crate::__private::origiri_panes::{
-                    layout::Rect, workspace::PaneEvent as Event,
+                    drop::DropZone, layout::Rect, workspace::PaneEvent as Event,
                 };
                 self.on_pane_event(move |e| {
                     let id = e.id;
@@ -488,10 +663,28 @@ macro_rules! pane_window {
                         },
                         PaneEventKind::SelectTab => Event::SelectTab { group: id, index },
                         PaneEventKind::ClosePane => Event::ClosePane { pane: id, group },
-                        PaneEventKind::ToggleDrawer => Event::ToggleDrawer { drawer: id },
-                        PaneEventKind::ConvertGroup => Event::ConvertGroup { group: id },
+                        PaneEventKind::ToggleFold => Event::ToggleFold { leaf: id },
+                        PaneEventKind::ToggleBar => Event::ToggleBar { leaf: id },
+                        PaneEventKind::ToggleBarSide => Event::ToggleBarSide { leaf: id },
+                        PaneEventKind::ToggleFoldable => Event::ToggleFoldable { leaf: id },
+                        PaneEventKind::SetBarLabels => Event::SetBarLabels {
+                            leaf: id,
+                            labels: match e.labels {
+                                1 => BarLabels::Labels,
+                                2 => BarLabels::Icons,
+                                3 => BarLabels::Current,
+                                _ => BarLabels::All,
+                            },
+                        },
+                        PaneEventKind::Measured => Event::Measured {
+                            titles: ::std::vec![(view, e.width)],
+                        },
+                        PaneEventKind::ContentSize => Event::ContentSize {
+                            pane: id,
+                            width: e.width,
+                            height: e.height,
+                        },
                         PaneEventKind::ToggleMaximize => Event::ToggleMaximize { leaf: id },
-                        PaneEventKind::ToggleHeader => Event::ToggleHeader { pane: id },
                         PaneEventKind::SetToolbarSize => Event::SetToolbarSize {
                             toolbar: id,
                             size: match e.size {
@@ -506,8 +699,34 @@ macro_rules! pane_window {
                         },
                         PaneEventKind::Activate => Event::Activate { leaf: id },
                         PaneEventKind::MoveToWindow => Event::MoveToWindow { pane: id, group },
+                        PaneEventKind::ToggleFloat => Event::ToggleFloat { pane: id, group },
+                        PaneEventKind::PlaceFloat => Event::PlaceFloat {
+                            slot: id,
+                            rect: Rect::new(e.x, e.y, e.width, e.height),
+                            done: e.done,
+                        },
                         PaneEventKind::SwitchView => Event::SwitchView { pane: id, view },
-                        PaneEventKind::AddTab => Event::AddTab { group: id, view },
+                        PaneEventKind::AddTab => Event::AddTab { leaf: id, view },
+                        PaneEventKind::Split => Event::Split {
+                            leaf: id,
+                            zone: match e.index {
+                                0 => DropZone::Left,
+                                1 => DropZone::Right,
+                                2 => DropZone::Top,
+                                _ => DropZone::Bottom,
+                            },
+                        },
+                        PaneEventKind::InsertView => Event::InsertView {
+                            split: id,
+                            index,
+                            view,
+                        },
+                        PaneEventKind::PointDivider => Event::PointDivider {
+                            split: id,
+                            index,
+                            x: e.x,
+                            y: e.y,
+                        },
                         PaneEventKind::InsertToolbar => Event::InsertToolbar {
                             split: id,
                             index,
@@ -525,15 +744,16 @@ macro_rules! pane_window {
                             group,
                             x: e.x,
                             y: e.y,
+                            ground: e.ground,
+                            float: e.shift,
                         },
                         PaneEventKind::DragEnd => Event::DragEnd,
                         PaneEventKind::DragCancel => Event::DragCancel,
-                        PaneEventKind::TurnRail => Event::TurnRail { drawer: id },
                         PaneEventKind::CloseTabs => Event::CloseTabs { group: id },
                         PaneEventKind::CloseGroup => Event::CloseGroup { group: id },
                         PaneEventKind::CloseOverlay => Event::CloseOverlay,
                         PaneEventKind::ResizeOverlay => Event::ResizeOverlay {
-                            drawer: id,
+                            leaf: id,
                             size: e.delta,
                             done: e.done,
                         },
@@ -566,7 +786,7 @@ struct Inner<C: PaneWindow> {
     main: Weak<C>,
     panes: RefCell<Panes>,
     /// Where the layout is saved.
-    path: Option<PathBuf>,
+    path: RefCell<Option<PathBuf>>,
     windows: RefCell<Vec<Detached<C>>>,
     /// Sets up a new window.
     created: Box<dyn Fn(&C)>,
@@ -596,7 +816,7 @@ impl<C: PaneWindow> Workspace<C> {
         let inner = Rc::new(Inner {
             main: main.as_weak(),
             panes: RefCell::new(panes),
-            path,
+            path: RefCell::new(path),
             windows: RefCell::default(),
             created: Box::new(created),
             shown: RefCell::new(Rc::new(|_| ())),
@@ -645,12 +865,26 @@ impl<C: PaneWindow> Workspace<C> {
         self.inner.apply(MAIN, event);
     }
 
-    /// Saves the layout. False when there is no place to.
-    pub fn save(&self) -> std::io::Result<bool> {
-        match &self.inner.path {
-            Some(path) => self.inner.panes.borrow().save(path).map(|()| true),
-            None => Ok(false),
-        }
+    /// The user pressed the button at a point of the main window
+    /// ([`Panes::press`]). With the `winit` feature this notices it by itself.
+    pub fn press(&self, x: f32, y: f32) {
+        self.inner.press(MAIN, x, y);
+    }
+
+    /// Shows the layout saved at `path` in place of this one ([`Panes::open`]), and
+    /// saves it there from now on. This one is saved already where it was.
+    pub fn open(&self, path: PathBuf) {
+        self.inner.panes.borrow_mut().open(&path);
+        *self.inner.path.borrow_mut() = Some(path);
+        self.inner.show();
+    }
+
+    /// Saves the layout at `path` as well, and from now on there. What was saved
+    /// until now stays where it is.
+    pub fn save_as(&self, path: PathBuf) -> std::io::Result<()> {
+        self.inner.panes.borrow().save(&path)?;
+        *self.inner.path.borrow_mut() = Some(path);
+        Ok(())
     }
 
     /// The windows panes were moved to.
@@ -731,9 +965,24 @@ impl<C: PaneWindow> Inner<C> {
 
     fn connect(self: &Rc<Self>, window: &C, id: WindowId) {
         let inner = Rc::downgrade(self);
+        #[cfg(feature = "winit")]
+        self.notice_presses(window, id);
         PaneWindow::on_pane_event(window, move |event| {
-            if let Some(inner) = inner.upgrade() {
-                inner.apply(id, event);
+            let inner = inner.clone();
+            let apply = move |event| {
+                if let Some(inner) = RcWeak::upgrade(&inner) {
+                    inner.apply(id, event);
+                }
+            };
+            // What the cells say of themselves they say while Slint makes them:
+            // there may not be fewer of them before it is done.
+            if matches!(
+                event,
+                PaneEvent::Measured { .. } | PaneEvent::ContentSize { .. }
+            ) {
+                slint::Timer::single_shot(Duration::ZERO, move || apply(event));
+            } else {
+                apply(event);
             }
         });
     }
@@ -746,8 +995,52 @@ impl<C: PaneWindow> Inner<C> {
         self.show();
     }
 
+    /// Where the user presses the button: the pane there is the one they are in.
+    /// What a pane shows takes its presses for itself, so this looks at them before
+    /// Slint does. It is the window's only
+    /// [`on_winit_window_event`](slint::winit_030::WinitWindowAccessor::on_winit_window_event).
+    #[cfg(feature = "winit")]
+    fn notice_presses(self: &Rc<Self>, window: &C, id: WindowId) {
+        use slint::private_unstable_api::re_exports::WindowInner;
+        use slint::winit_030::winit::event::{ElementState, TouchPhase, WindowEvent};
+        use slint::winit_030::{EventResult, WinitWindowAccessor};
+        let inner = Rc::downgrade(self);
+        let mut pointer = (0.0, 0.0);
+        window.window().on_winit_window_event(move |window, event| {
+            let pressed = match event {
+                WindowEvent::CursorMoved { position, .. } => {
+                    pointer = (position.x, position.y);
+                    None
+                }
+                WindowEvent::MouseInput {
+                    state: ElementState::Pressed,
+                    ..
+                } => Some(pointer),
+                WindowEvent::Touch(touch) if touch.phase == TouchPhase::Started => {
+                    Some((touch.location.x, touch.location.y))
+                }
+                _ => None,
+            };
+            // A menu or the like is over the panes: the press is its own, or closes it.
+            let is_covered = !WindowInner::from_pub(window).active_popups().is_empty();
+            let pressed = pressed.filter(|_| !is_covered);
+            if let (Some((x, y)), Some(inner)) = (pressed, inner.upgrade()) {
+                let scale = f64::from(window.scale_factor());
+                inner.press(id, (x / scale) as f32, (y / scale) as f32);
+            }
+            EventResult::Propagate
+        });
+    }
+
+    fn press(self: &Rc<Self>, window: WindowId, x: f32, y: f32) {
+        let changed = self.panes.borrow_mut().press(window, x, y);
+        if changed {
+            self.show();
+        }
+    }
+
     fn save(&self) {
-        if let Some(path) = &self.path
+        if let Some(path) = &*self.path.borrow()
             && let Err(err) = self.panes.borrow().save(path)
         {
             eprintln!("cannot save the pane layout: {err}");
@@ -799,9 +1092,20 @@ impl<C: PaneWindow> Inner<C> {
                 transient: panes.is_transient(id),
                 title: title.unwrap_or_default(),
                 drop: panes.drop_mark(id),
+                dragged: panes.dragged(id).map(|(title, at)| (title.to_string(), at)),
+                floating: if id == MAIN {
+                    panes.floating()
+                } else {
+                    Vec::new()
+                },
                 overlay: cells.iter().any(|c| c.overlay),
                 lock: panes.lock(),
                 toolbars: panes.absent_toolbars().cloned().collect(),
+                views: (panes.registry().views().iter())
+                    .filter(|v| v.is_switchable())
+                    .cloned()
+                    .collect(),
+                divider: panes.pointed_divider(id),
             };
             (cells, status)
         };

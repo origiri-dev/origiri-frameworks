@@ -9,6 +9,10 @@
 //!   goes without the panes changing their proportions;
 //! - when the panes beside it in its split are gone, it goes to the ones next
 //!   to that split rather than turning round.
+//!
+//! Like a pane it has a bar on the window's ground, with its menu, which it is
+//! dragged by: above a column, at the left of a row. It can be left out. In its
+//! frame are its settings and its controls.
 
 use serde::{Deserialize, Serialize};
 
@@ -94,7 +98,7 @@ impl PaneNode {
         }
         match self {
             Self::Split { children, .. } => children.iter().all(|c| c.node.is_all(id)),
-            Self::Tabs { .. } | Self::Drawer { .. } | Self::Pane { .. } => false,
+            Self::Tabs { .. } | Self::Pane { .. } => false,
             Self::Toolbar { .. } => true,
         }
     }
@@ -110,9 +114,7 @@ impl PaneNode {
                 Self::Toolbar { view_type, .. } => fits(view_type, is_column(orientation)),
                 node => node.toolbars_fit(fits),
             }),
-            Self::Tabs { children, .. } | Self::Drawer { children, .. } => {
-                children.iter().all(|c| c.node.toolbars_fit(fits))
-            }
+            Self::Tabs { children, .. } => children.iter().all(|c| c.node.toolbars_fit(fits)),
             Self::Pane { .. } => true,
             Self::Toolbar { .. } => false,
         }
@@ -134,9 +136,7 @@ impl PaneNode {
                 }
                 children.iter().find_map(|c| c.node.toolbar_column(id))
             }
-            Self::Tabs { children, .. } | Self::Drawer { children, .. } => {
-                children.iter().find_map(|c| c.node.toolbar_column(id))
-            }
+            Self::Tabs { children, .. } => children.iter().find_map(|c| c.node.toolbar_column(id)),
             Self::Pane { .. } | Self::Toolbar { .. } => None,
         }
     }
@@ -191,9 +191,7 @@ impl PaneNode {
                     children,
                 })
             }
-            Self::Tabs { children, .. } | Self::Drawer { children, .. } => {
-                children.iter().find_map(|c| c.node.maximized(id))
-            }
+            Self::Tabs { children, .. } => children.iter().find_map(|c| c.node.maximized(id)),
             Self::Pane { .. } | Self::Toolbar { .. } => None,
         }
     }
@@ -238,7 +236,7 @@ pub fn pair(first: PaneNode, second: PaneNode, first_share: f64) -> Vec<SplitChi
 pub fn settle(node: &mut PaneNode) {
     match node {
         PaneNode::Split { .. } => {}
-        PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => {
+        PaneNode::Tabs { children, .. } => {
             children.iter_mut().for_each(|c| settle(&mut c.node));
             return;
         }

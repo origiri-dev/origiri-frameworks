@@ -231,7 +231,10 @@ export component SettingsPage inherits Rectangle {
             Section {
                     title: "6. Pane Layout";
 
-                    LayoutSettings { }
+                    LayoutSettings {
+                        container-right: root.absolute-position.x + root.width;
+                        container-bottom: root.absolute-position.y + root.height;
+                    }
                 }
 
                 // Live Preview Section

@@ -1,17 +1,14 @@
 import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { Raised } from "@origiri/paint/raised.slint";
-import { Wash } from "@origiri/paint/wash.slint";
-import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
-import { MenuBar, MenuEntry } from "menu_bar.slint";
-import { MenuState } from "menu_state.slint";
+import { TablerIcons } from "@origiri-icons/icons.slint";
 import { ActionIconButton } from "action_icon_button.slint";
-import { Grip } from "@origiri/paint/grip.slint";
-import { ToolTip } from "tool_tip.slint";
-import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
-import { FocusRing } from "@origiri/paint/focus_ring.slint";
-import { SubmenuEntry } from "popup_menu.slint";
+import { Separator } from "@origiri/paint/separator.slint";
+import { VerticalSeparator } from "@origiri/paint/vertical_separator.slint";
 import {
+    PaneBarGround,
+    PaneBarMenu,
+    PaneBarState,
     PaneCell,
     PaneDragArea,
     PaneDragLabel,
@@ -19,32 +16,39 @@ import {
     PaneDropMark,
     PaneEvent,
     PaneEventKind,
-    PaneHeader,
+    PaneFloating,
     PaneMenu,
     PaneMenuKind,
-    PaneOptions,
+    PaneSide,
     PaneStatus,
+    PaneTab,
     ToolbarSizes,
+    ViewBar,
 } from "pane_parts.slint";
 
 export {
+    PaneBarState,
     PaneCell,
     PaneDrop,
     PaneEvent,
     PaneEventKind,
-    PaneOptions,
+    PaneFloating,
+    PaneSide,
     PaneStatus,
     ToolbarSizes,
+    ViewBar,
 }
 
 // The ground of every framed pane, painted once per pane: a `group-frame` cell (the body inside the
-// pane's frame, holding its header and its content), or a `toolbar`. `PaneHost` draws its chrome above the app's own
+// pane's frame, holding its content), or a `toolbar`. `PaneHost` draws its chrome above the app's own
 // content cells, so the ground cannot come from it; the app puts this under its content cells, and
-// neither the header nor the content paints a ground of its own -- a second translucent layer would
+// the content paints no ground of its own -- a second translucent layer would
 // show over a system backdrop. A pane is an in-window layer (`Tokens.layer`); over a background
 // picture it is the surface faded by `background-pane-opacity` instead.
 export component PaneGrounds inherits Rectangle {
     in property <[PaneCell]> cells: [];
+    // Of which layout: `PaneCell.float`.
+    in property <int> float: 0;
     in property <bool> over-picture: false;
     in property <float> background-pane-opacity: 1.0;
 
@@ -54,51 +58,62 @@ export component PaneGrounds inherits Rectangle {
         width: cell.width;
         height: cell.height;
 
-        if cell.kind == "group-frame": Rectangle {
+        if cell.float == root.float && cell.kind == "group-frame": Rectangle {
             border-radius: Tokens.corner-radius;
             background: root.over-picture ? Tokens.surface.with-alpha(root.background-pane-opacity) : Tokens.layer;
         }
 
-        if cell.kind == "toolbar": Rectangle {
+        if cell.float == root.float && cell.kind == "toolbar": Rectangle {
             border-radius: Tokens.corner-radius;
             background: root.over-picture ? Tokens.surface.with-alpha(root.background-pane-opacity) : Tokens.layer;
         }
     }
 }
 
-// The panes' chrome: their frames and headers, tab strips, dividers and drawer
-// rails. It keeps no state of the panes: it draws `cells` and `status`, and
+// A button on a bar, as all of them are.
+component BarButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> text;
+    callback clicked();
+
+    ActionIconButton {
+        x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+        y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+        size: Tokens.target-min;
+        icon: root.icon;
+        icon-size: 14px;
+        text: root.text;
+        on-press: true;
+        clicked => { root.clicked(); }
+    }
+}
+
+// The panes' chrome: their bars and frames, those of the toolbars, and the
+// dividers. It keeps no state of the panes: it draws `cells` and `status`, and
 // reports everything the user does as one `event`. An app connects these with
 // `origiri-workspace`.
 //
+// All that is done to a pane is on its bar, which is on the window's ground: a
+// pane's surface is its view's alone (`ViewBar`).
+//
 // The app stacks, from below: `PaneGrounds`; this at `z: self.layer`; its own
-// content cells, at `z: cell.overlay ? 30 : 20`; and a `PaneOverlay` at
-// `z: self.layer`. So a drawer's pane covers the others, chrome and content;
-// and this comes to the front while one of its menus hangs over the content or
-// something is dragged.
+// content cells, at `z: cell.layer`; a `PaneOverlay` at `z: self.layer`; a
+// `PaneFloat` for each of `status.floating` at `z: floating.layer`; and a
+// `PaneMarks` at `z: self.layer`. So a folded pane's content covers the others, and
+// what floats covers all of them, chrome and content.
 export component PaneHost inherits Rectangle {
     in property <[PaneCell]> cells: [];
     in property <PaneStatus> status: { maximized: -1 };
-    // The views a pane can show: behind a pane's view-type button and the "+"
-    // of a tab strip.
-    in property <[MenuEntry]> picker-items: [];
     // Whether a pane can move to a window of its own.
     in property <bool> has-windows: true;
-    out property <bool> menu-open: MenuState.index >= 0 && !root.status.overlay;
-    out property <int> layer: root.menu-open || root.dragging || root.status.drop.shown ? 40 : 10;
+    // Which layout it draws: `PaneCell.float`. Those that float are a `PaneFloat`'s.
+    in property <int> float: 0;
+    out property <int> layer: 10;
 
     callback event(PaneEvent);
-    // An entry of a pane's own menus (`PaneCell.menus`) was chosen.
-    callback header-menu-action(string, string, int); // (view_type, action, pane_id)
-    // A menu of a pane's header or of a strip was closed: where the app gives
-    // the keyboard back to its own content.
+    // One of its menus was closed: where the app gives the keyboard back to its
+    // own content.
     callback menu-closed();
-    // A view's own options: how wide its `PaneOptions` are, and the same as
-    // entries of the pane's menu, where they are with the header hidden. The
-    // one at an index was chosen there.
-    pure callback options-width(string) -> length;
-    pure callback options(string) -> [SubmenuEntry];
-    callback option-chosen(string, int);
 
     // Where the panes are in the window, how large, and how thick a toolbar is
     // (one value, so one handler watches it).
@@ -123,42 +138,46 @@ export component PaneHost inherits Rectangle {
         });
     }
 
-    init => { root.report-place(); }
-    changed place => { root.report-place(); }
+    init => {
+        if (root.float == 0) {
+            root.report-place();
+        }
+    }
+    changed place => {
+        if (root.float == 0) {
+            root.report-place();
+        }
+    }
 
-    // The drag in progress: what it is called and where the pointer is.
-    property <bool> dragging: false;
-    property <string> drag-label;
-    property <length> drag-x;
-    property <length> drag-y;
-
-    function drag(node: int, group: int, label: string, x: length, y: length) {
-        root.dragging = true;
-        root.drag-label = label;
-        root.drag-x = x;
-        root.drag-y = y;
-        root.event({ kind: PaneEventKind.drag-move, id: node, group: group, x: x, y: y });
+    function drag(node: int, group: int, ground: bool, x: length, y: length, shift: bool) {
+        root.event({ kind: PaneEventKind.drag-move, id: node, group: group, ground: ground, x: x, y: y, shift: shift });
     }
 
     function end-drag(kind: PaneEventKind) {
-        root.dragging = false;
         root.event({ kind: kind });
     }
 
-    function open-toolbar-menu(cell: PaneCell, x: length, y: length) {
-        menu.open(
-            {
-            kind: PaneMenuKind.toolbar,
-            id: cell.id,
-            group: -1,
-            size: cell.size,
-            lines: cell.lines,
-            max-lines: cell.max-lines,
-            column: cell.extra > 0
-        },
-            x,
-            y,
-        );
+    property <bool> menu-open: menu.is-open;
+    changed menu-open => {
+        if (!self.menu-open) {
+            root.menu-closed();
+        }
+    }
+
+    // The tabs slide to where they are when another of a group is chosen: not when
+    // the panes get another size, which they follow at once.
+    property <bool> sliding: false;
+    property <duration> slide: root.sliding ? Tokens.anim-short * 1ms : 0ms;
+
+    // It starts with the next frame.
+    Timer {
+        interval: 100ms;
+        running: root.sliding;
+        triggered => { root.sliding = false; }
+    }
+
+    function open-below(kind: PaneMenuKind, cell: PaneCell) {
+        menu.open({ kind: kind, cell: cell }, cell.x, cell.y + cell.height, cell.height);
     }
 
     property <length> divider-press-x: 0px;
@@ -167,23 +186,22 @@ export component PaneHost inherits Rectangle {
     menu := PaneMenu {
         status: root.status;
         has-windows: root.has-windows;
+        right: root.width;
+        bottom: root.height;
         event(e) => { root.event(e); }
-        options(view) => { root.options(view) }
-        option-chosen(view, i) => { root.option-chosen(view, i); }
     }
 
     for cell in root.cells: Rectangle {
-        visible: !cell.overlay;
-        // Headers and tab strips carry popovers that hang below them; raise
-        // them above the other cells so the popovers are not painted over.
-        // Raise the cell whose MenuBar is currently open above all other
-        // headers so its click-away layer catches clicks on sibling panes.
-        z: (MenuState.index >= 0 && (MenuState.owner == "pane-" + cell.id || MenuState.owner == "tabs-" + cell.id)) ? 1100
-            : ((cell.kind == "header" || cell.kind == "tab-add") ? 1000 : 0);
+        visible: !cell.overlay && cell.float == root.float;
         x: cell.x;
         y: cell.y;
         width: cell.width;
         height: cell.height;
+
+        animate x, y, width, height {
+            duration: root.slide;
+            easing: ease-out;
+        }
 
         // The divider fills the gap between two sibling panes. At rest it is
         // three dots (a "you can drag here" hint that does not draw a line
@@ -194,19 +212,24 @@ export component PaneHost inherits Rectangle {
             property <bool> movable: cell.active && !root.status.size-locked;
             property <bool> active: self.movable && (self.has-hover || self.pressed);
 
-            // The right button puts a toolbar in.
-            property <bool> open: !root.status.layout-locked && root.status.toolbars.length > 0;
-
-            enabled: self.movable || self.open;
-
+            // The right button has a menu, also where it does not move: the
+            // bars that were left out come back there.
             z: 500;
             width: 100%;
             height: 100%;
             mouse-cursor: !self.movable ? MouseCursor.default : self.vertical ? MouseCursor.col-resize : MouseCursor.row-resize;
 
             pointer-event(event) => {
-                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right && self.open) {
-                    menu.open({ kind: PaneMenuKind.divider, id: cell.id, index: cell.index, column: self.vertical }, cell.x + self.mouse-x, cell.y + self.mouse-y);
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right) {
+                    // What is beside it there is in `status` after this.
+                    root.event({
+                        kind: PaneEventKind.point-divider,
+                        id: cell.id,
+                        index: cell.index,
+                        x: cell.x + self.mouse-x,
+                        y: cell.y + self.mouse-y,
+                    });
+                    menu.open({ kind: PaneMenuKind.divider, cell: cell }, cell.x + self.mouse-x, cell.y + self.mouse-y, 0px);
                 }
                 if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left && self.movable) {
                     root.divider-press-x = cell.x + self.mouse-x;
@@ -265,278 +288,191 @@ export component PaneHost inherits Rectangle {
             }
         }
 
-        if cell.kind == "group-frame": Rectangle {
+        if cell.kind == "group-frame" || cell.kind == "toolbar": Rectangle {
             border-width: Tokens.border-width;
             border-radius: Tokens.corner-radius;
-            border-color: Tokens.on(Ground.background).border;
+            border-color: cell.active ? Tokens.accent.mix(Tokens.on(Ground.background).border, 0.6) : Tokens.on(Ground.background).border;
         }
 
         if cell.kind == "empty": Text {
             width: 100%;
             height: 100%;
-            text: "No tabs";
+            text: "Nothing is open here";
             color: Tokens.on(Ground.surface).text-secondary;
             font-size: Tokens.font-size-small;
             horizontal-alignment: center;
             vertical-alignment: center;
         }
 
-        if cell.kind == "header" && !cell.overlay: PaneHeader {
-            cell: cell;
-            status: root.status;
-            picker-items: root.picker-items;
-            has-windows: root.has-windows;
-            options-width: root.options-width(cell.view-type);
+        // All of a pane or group is dragged by what is free on its bar.
+        if cell.kind == "bar": bar := PaneBarGround {
+            fixed: cell.locked || root.status.layout-locked;
             origin: root.absolute-position;
-            container-right: root.absolute-position.x + root.width;
-            container-bottom: root.absolute-position.y + root.height;
-            event(e) => { root.event(e); }
-            header-menu-action(view, action, pane) => { root.header-menu-action(view, action, pane); }
-            menu-closed => { root.menu-closed(); }
-            dragged(node, group, label, x, y) => { root.drag(node, group, label, x, y); }
-            drag-ended(kind) => { root.end-drag(kind); }
-            context-menu(target, x, y) => { menu.open(target, x, y); }
+            pressed-down => { root.event({ kind: PaneEventKind.activate, id: cell.id }); }
+            context-menu(x, y) => { menu.open({ kind: PaneMenuKind.leaf, cell: cell }, x, y, 0px); }
+            dragged(x, y, shift) => {
+                if (!self.fixed) {
+                    root.drag(cell.id, -1, true, x, y, shift);
+                }
+            }
+            dropped => { root.end-drag(PaneEventKind.drag-end); }
+            cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
         }
 
-        // A tab. It is closed from its menu, so the strip stays quiet.
-        if cell.kind == "tab-label": Rectangle {
-            // Rounded all round, and set 1px in from its neighbours and from the frame below so the curves do not
-            // run into them; a long title is elided instead of running over the next tab.
+        // The line of the current tab, beside what it shows, as under the tabs of
+        // a `TabBar`.
+        if cell.kind == "bar" && cell.mark-length > 0px: Rectangle {
+            property <bool> column: cell.extra > 0;
+            x: self.column ? parent.width - 3px : cell.mark-at + 1px;
+            y: self.column ? cell.mark-at + 1px : parent.height - 3px;
+            width: self.column ? 2px : cell.mark-length - 2px;
+            height: self.column ? cell.mark-length - 2px : 2px;
+            background: Tokens.accent;
+
+            animate x, y, width, height {
+                duration: root.slide;
+                easing: ease-out;
+            }
+        }
+
+        if cell.kind == "tab-label" || cell.kind == "pane-name" || cell.kind == "tab-menu": PaneTab {
+            // Set in from its neighbours and from the frame, so that the curves
+            // do not run into them.
             x: 1px;
             y: 1px;
             width: parent.width - 2px;
             height: parent.height - 2px;
-            border-radius: Tokens.corner-radius;
-            clip: true;
-            background: cell.active ? Tokens.on(Ground.surface).hover : Tokens.surface;
-            accessible-role: tab;
-            accessible-label: cell.title;
-            accessible-item-selected: cell.active;
-            accessible-action-default => { root.event({ kind: PaneEventKind.select-tab, id: cell.id, index: cell.index }); }
-
-            label-touch := PaneDragArea {
-                origin: root.absolute-position;
-                pressed-down => { root.event({ kind: PaneEventKind.select-tab, id: cell.id, index: cell.index }); }
-                context-menu(x, y) => { menu.open({ kind: PaneMenuKind.tab, id: cell.child-id, group: cell.id, locked: cell.locked }, x, y); }
-                dragged(x, y) => {
-                    if (!root.status.layout-locked) {
-                        root.drag(cell.child-id, cell.id, cell.title, x, y);
-                    }
-                }
-                dropped => { root.end-drag(PaneEventKind.drag-end); }
-                cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
-            }
-
-            Text {
-                x: 6px;
-                width: parent.width - 12px;
-                height: 100%;
-                text: cell.title;
-                color: Tokens.text-primary;
-                overflow: elide;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-        }
-
-        if cell.kind == "tab-add": MenuBar {
-            y: 1px;
-            height: parent.height - 2px;
-            owner: "tabs-" + cell.id;
-            ground: Ground.background;
-            container-right: root.absolute-position.x + root.width;
-            container-bottom: root.absolute-position.y + root.height;
-            menus: [
-                {
-                    id: "add-tab",
-                    label: "",
-                    icon: TablerIcons.plus,
-                    has-icon: true,
-                    chevron: false,
-                    bold: false,
-                    items: root.picker-items
-                }
-            ];
-            closed => { root.menu-closed(); }
-            triggered(menu-id, item-id) => { root.event({ kind: PaneEventKind.add-tab, id: cell.id, view: item-id }); }
-        }
-
-        // All of a group is dragged by its grip.
-        if cell.kind == "group-grip": group-grip := PaneDragArea {
-            mouse-cursor: self.dragging ? MouseCursor.grabbing : MouseCursor.grab;
+            cell: cell;
+            fixed: cell.locked || root.status.layout-locked;
             origin: root.absolute-position;
-            dragged(x, y) => { root.drag(cell.id, -1, cell.index == 1 ? "Drawer" : "Tabs", x, y); }
+            chosen => {
+                if (cell.kind == "tab-label" || (cell.kind == "pane-name" && cell.folded)) {
+                    root.sliding = !cell.folded;
+                    root.event({ kind: PaneEventKind.select-tab, id: cell.id, index: cell.index });
+                } else {
+                    root.event({ kind: PaneEventKind.activate, id: cell.id });
+                }
+            }
+            opened => { root.open-below(PaneMenuKind.tabs, cell); }
+            context-menu(x, y) => {
+                menu.open({ kind: cell.kind == "pane-name" ? PaneMenuKind.leaf : PaneMenuKind.tab, cell: cell }, x, y, 0px);
+            }
+            dragged(x, y, shift) => {
+                root.drag(cell.child-id >= 0 ? cell.child-id : cell.id, cell.child-id >= 0 ? cell.id : -1, false, x, y, shift);
+            }
+            drag-ended(kind) => { root.end-drag(kind); }
+            measured(length) => { root.event({ kind: PaneEventKind.measured, view: cell.title, width: length }); }
+        }
+
+        if cell.kind == "tab-add": BarButton {
+            icon: TablerIcons.plus;
+            text: "Add a tab";
+            clicked => { root.open-below(PaneMenuKind.add, cell); }
+        }
+
+        // It points to where what it folds goes.
+        if cell.kind == "bar-fold": BarButton {
+            icon: cell.index == 1 ? (cell.folded ? TablerIcons.chevron-right : TablerIcons.chevron-left)
+                : (cell.folded ? TablerIcons.chevron-down : TablerIcons.chevron-up);
+            text: cell.folded ? "Unfold" : "Fold";
+            clicked => { root.event({ kind: PaneEventKind.toggle-fold, id: cell.id }); }
+        }
+
+        if cell.kind == "bar-restore": BarButton {
+            icon: TablerIcons.minimize;
+            text: "Restore Layout";
+            clicked => { root.event({ kind: PaneEventKind.toggle-maximize, id: cell.id }); }
+        }
+
+        if cell.kind == "bar-menu": PaneBarMenu {
+            x: round((parent.width - self.width) / 2 / 1px) * 1px;
+            y: round((parent.height - self.height) / 2 / 1px) * 1px;
+            title: cell.group ? "Tab group" : cell.title;
+            fixed: cell.locked || root.status.layout-locked;
+            origin: root.absolute-position;
+            chosen => { root.event({ kind: PaneEventKind.activate, id: cell.id }); }
+            opened => { root.open-below(PaneMenuKind.leaf, cell); }
+            context-menu(x, y) => { menu.open({ kind: PaneMenuKind.leaf, cell: cell }, x, y, 0px); }
+            dragged(x, y, shift) => { root.drag(cell.id, -1, true, x, y, shift); }
+            drag-ended(kind) => { root.end-drag(kind); }
+        }
+
+        // A toolbar has the same on its bar.
+        if cell.kind == "toolbar-bar": toolbar-bar := PaneBarGround {
+            fixed: root.status.layout-locked;
+            origin: root.absolute-position;
+            context-menu(x, y) => { menu.open({ kind: PaneMenuKind.toolbar, cell: cell }, x, y, 0px); }
+            dragged(x, y, shift) => {
+                if (!self.fixed) {
+                    root.drag(cell.id, -1, true, x, y, shift);
+                }
+            }
             dropped => { root.end-drag(PaneEventKind.drag-end); }
             cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
-
-            Grip {
-                // At the head of a column.
-                lying: cell.width > cell.height;
-                color: Tokens.on(Ground.background).text-secondary;
-                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-            }
         }
 
-        if cell.kind == "toolbar-grip": toolbar-grip := PaneDragArea {
-            mouse-cursor: self.dragging ? MouseCursor.grabbing : MouseCursor.grab;
+        if cell.kind == "toolbar-menu": PaneBarMenu {
+            x: round((parent.width - self.width) / 2 / 1px) * 1px;
+            y: round((parent.height - self.height) / 2 / 1px) * 1px;
+            title: cell.title;
+            fixed: root.status.layout-locked;
             origin: root.absolute-position;
-            context-menu(x, y) => { root.open-toolbar-menu(cell, x, y); }
-            dragged(x, y) => { root.drag(cell.id, -1, cell.title, x, y); }
-            dropped => { root.end-drag(PaneEventKind.drag-end); }
-            cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
-
-            Grip {
-                // At the head of a column.
-                lying: cell.width > cell.height;
-                color: Tokens.on(Ground.surface).text-secondary;
-                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-            }
+            opened => { root.open-below(PaneMenuKind.toolbar, cell); }
+            context-menu(x, y) => { menu.open({ kind: PaneMenuKind.toolbar, cell: cell }, x, y, 0px); }
+            dragged(x, y, shift) => { root.drag(cell.id, -1, true, x, y, shift); }
+            drag-ended(kind) => { root.end-drag(kind); }
         }
 
-        if cell.kind == "toolbar-menu": ActionIconButton {
+        // As large as the tools after it, with the same room around it, and a line
+        // between them.
+        if cell.kind == "toolbar-settings": ActionIconButton {
             x: round(((parent.width - self.width) / 2) / 1px) * 1px;
             y: round(((parent.height - self.height) / 2) / 1px) * 1px;
             ground: Ground.surface;
-            size: Tokens.target-min;
-            icon: TablerIcons.menu-2;
-            icon-size: 14px;
-            text: cell.title + " menu";
+            size: ToolbarSizes.face(cell.size);
+            icon: TablerIcons.adjustments-horizontal;
+            icon-size: ToolbarSizes.icon(cell.size);
+            text: cell.title + " settings";
             on-press: true;
-            clicked => { root.open-toolbar-menu(cell, cell.x, cell.y + cell.height); }
+            clicked => { root.open-below(PaneMenuKind.toolbar-settings, cell); }
         }
 
-        if cell.kind == "group-menu": ActionIconButton {
-            x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-            icon: TablerIcons.menu-2;
-            icon-size: 14px;
-            text: cell.index == 1 ? "Drawer menu" : "Tab group menu";
-            on-press: true;
-            clicked => {
-                menu.open(
-                    {
-                    kind: cell.index == 1 ? PaneMenuKind.drawer : PaneMenuKind.tabs,
-                    id: cell.id,
-                    group: -1,
-                    filled: cell.active,
-                    turns: cell.extra > 0
-                },
-                    cell.x,
-                    cell.y + cell.height,
-                );
-            }
+        if cell.kind == "toolbar-settings" && cell.extra > 0: Separator {
+            y: parent.height - self.height;
         }
 
-        if cell.kind == "rail-toggle": ActionIconButton {
-            x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-            y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-            icon: cell.extra > 0 ? (cell.active ? TablerIcons.chevron-left : TablerIcons.chevron-right)
-                : (cell.active ? TablerIcons.chevron-up : TablerIcons.chevron-down);
-            icon-size: 14px;
-            text: cell.active ? "Fold drawer" : "Unfold drawer";
-            on-press: true;
-            clicked => { root.event({ kind: PaneEventKind.toggle-drawer, id: cell.id }); }
-        }
-
-        if cell.kind == "rail-tab": Wash {
-            x: 2px;
-            y: 2px;
-            width: parent.width - 4px;
-            height: parent.height - 4px;
-            ground: Ground.background;
-            selected: cell.active;
-            highlighted: rail-touch.has-hover;
-            accessible-role: tab;
-            accessible-label: cell.title;
-            accessible-item-selected: cell.active;
-            accessible-action-default => { root.event({ kind: PaneEventKind.select-tab, id: cell.id, index: cell.index }); }
-
-            rail-touch := PaneDragArea {
-                origin: root.absolute-position;
-                pressed-down => { root.event({ kind: PaneEventKind.select-tab, id: cell.id, index: cell.index }); }
-                context-menu(x, y) => { menu.open({ kind: PaneMenuKind.tab, id: cell.child-id, group: cell.id, locked: cell.locked }, x, y); }
-                dragged(x, y) => {
-                    if (!root.status.layout-locked) {
-                        root.drag(cell.child-id, cell.id, cell.title, x, y);
-                    }
-                }
-                dropped => { root.end-drag(PaneEventKind.drag-end); }
-                cancelled => { root.end-drag(PaneEventKind.drag-cancel); }
-            }
-
-            Icon {
-                source: cell.has-icon ? cell.icon : TablerIcons.layout-grid;
-                colorize: cell.active ? Tokens.text-primary : Tokens.on(Ground.background).text-secondary;
-                width: 16px;
-                height: 16px;
-                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
-                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-            }
-
-            Tooltip {
-                ToolTip {
-                    text: cell.title;
-                }
-            }
+        if cell.kind == "toolbar-settings" && cell.extra == 0: VerticalSeparator {
+            x: parent.width - self.width;
+            height: 100%;
         }
     }
 
-    if root.status.drop.shown: PaneDropMark {
-        z: 1998;
-        drop: root.status.drop;
-    }
-
-    if root.dragging: PaneDragLabel {
-        x: root.drag-x - 20px;
-        y: root.drag-y - 10px;
-        z: 1999;
-        text: root.drag-label;
+    // Which pane an entry of a divider's menu is about.
+    if menu.pointed-side >= 0: Rectangle {
+        property <PaneSide> side: root.status.sides[menu.pointed-side];
+        z: 1997;
+        x: self.side.x;
+        y: self.side.y;
+        width: self.side.width;
+        height: self.side.height;
+        border-radius: Tokens.corner-radius;
+        border-width: 2px; // lint-allow: as `PaneDropMark`
+        border-color: Tokens.accent;
     }
 }
 
-// The pane of a folded drawer over the others, beside the drawer's rail: its
-// frame and header. Its content is the app's, above this (see `PaneHost`). A
-// press anywhere but on it or the rail puts it away; its far edge resizes it.
-//
-// It also draws the marks of hidden headers, over the panes' content: a press
-// shows the header again, the right button opens the pane's menu.
+// The content of a folded pane over the others, beside its bar: its frame. A
+// press anywhere but on it or the bar puts it away; its far edge resizes it.
+// See `PaneHost` for where an app puts it.
 export component PaneOverlay inherits Rectangle {
     in property <[PaneCell]> cells: [];
     in property <PaneStatus> status: { maximized: -1 };
-    in property <[MenuEntry]> picker-items: [];
-    in property <bool> has-windows: true;
-    out property <int> layer: root.dragging || (root.status.overlay && MenuState.index >= 0) ? 50 : 25;
+    out property <int> layer: 25;
 
     callback event(PaneEvent);
-    callback header-menu-action(string, string, int); // (view_type, action, pane_id)
-    // A menu of a pane's header or of a strip was closed: where the app gives
-    // the keyboard back to its own content.
-    callback menu-closed();
-    // A view's own options: how wide its `PaneOptions` are, and the same as
-    // entries of the pane's menu, where they are with the header hidden. The
-    // one at an index was chosen there.
-    pure callback options-width(string) -> length;
-    pure callback options(string) -> [SubmenuEntry];
-    callback option-chosen(string, int);
-
-    property <bool> dragging: false;
-    property <string> drag-label;
-    property <length> drag-x;
-    property <length> drag-y;
-
-    menu := PaneMenu {
-        status: root.status;
-        has-windows: root.has-windows;
-        event(e) => { root.event(e); }
-        options(view) => { root.options(view) }
-        option-chosen(view, i) => { root.option-chosen(view, i); }
-    }
 
     for cell in root.cells: Rectangle {
-        visible: cell.overlay || cell.kind == "header-mark";
-        z: cell.kind == "header" ? 1000 : 0;
+        visible: cell.overlay;
         x: cell.x;
         y: cell.y;
         width: cell.width;
@@ -546,78 +482,10 @@ export component PaneOverlay inherits Rectangle {
             chosen => { root.event({ kind: PaneEventKind.close-overlay }); }
         }
 
-        if cell.kind == "header-mark": mark := TouchArea {
-            mouse-cursor: pointer;
-            accessible-role: button;
-            accessible-label: "Show header of " + cell.title;
-            accessible-action-default => { root.event({ kind: PaneEventKind.toggle-header, id: cell.id }); }
-            pointer-event(event) => {
-                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right) {
-                    let leaf = cell.child-id >= 0 ? cell.child-id : cell.id;
-                    menu.open(
-                        {
-                        kind: PaneMenuKind.pane,
-                        id: cell.id,
-                        group: cell.child-id,
-                        locked: cell.locked,
-                        maximized: root.status.maximized == leaf,
-                        header-hidden: true,
-                        view: cell.view-type
-                    },
-                        cell.x + self.mouse-x,
-                        cell.y + self.mouse-y,
-                    );
-                }
-            }
-            clicked => { root.event({ kind: PaneEventKind.toggle-header, id: cell.id }); }
-
-            mark-keys := KeyFocusScope {
-                key-pressed(event) => {
-                    if (event.text == Key.Return || event.text == Key.Space) {
-                        root.event({ kind: PaneEventKind.toggle-header, id: cell.id });
-                        return accept;
-                    }
-                    reject
-                }
-            }
-
-            FocusRing {
-                shown: mark-keys.focus-visible;
-                inset: true;
-                border-radius: Tokens.corner-radius;
-            }
-
-            // Seen on any content, and no more than that until it is pointed at.
-            Rectangle {
-                x: parent.width - self.width - 3px;
-                y: 3px;
-                width: 16px;
-                height: 16px;
-                border-radius: Tokens.corner-radius;
-                background: Tokens.surface-raised;
-                opacity: mark.has-hover ? 1.0 : 0.6;
-
-                Icon {
-                    x: 2px;
-                    y: 2px;
-                    width: 12px;
-                    height: 12px;
-                    source: TablerIcons.chevron-down;
-                    colorize: Tokens.text-primary;
-                }
-            }
-
-            Tooltip {
-                ToolTip {
-                    text: "Show header";
-                }
-            }
-        }
-
         if cell.kind == "overlay-frame": Raised {
             background: Tokens.surface;
 
-            // The edge away from the rail. A little of it is outside, for the
+            // The edge away from the bar. A little of it is outside, for the
             // content covers what is inside.
             edge := TouchArea {
                 property <bool> column: cell.extra > 0;
@@ -657,38 +525,134 @@ export component PaneOverlay inherits Rectangle {
                 }
             }
         }
+    }
+}
 
-        if cell.kind == "header" && cell.overlay: PaneHeader {
-            cell: cell;
-            status: root.status;
-            picker-items: root.picker-items;
-            has-windows: root.has-windows;
-            options-width: root.options-width(cell.view-type);
-            origin: root.absolute-position;
-            container-right: root.absolute-position.x + root.width;
-            container-bottom: root.absolute-position.y + root.height;
-            event(e) => { root.event(e); }
-            header-menu-action(view, action, pane) => { root.header-menu-action(view, action, pane); }
-            menu-closed => { root.menu-closed(); }
-            dragged(node, group, label, x, y) => {
-                root.dragging = true;
-                root.drag-label = label;
-                root.drag-x = x;
-                root.drag-y = y;
-                root.event({ kind: PaneEventKind.drag-move, id: node, group: group, x: x, y: y });
-            }
-            drag-ended(kind) => {
-                root.dragging = false;
-                root.event({ kind: kind });
-            }
-            context-menu(target, x, y) => { menu.open(target, x, y); }
+// What floats over the panes: its frame, its bars and dividers. An app has one for
+// each of `status.floating`, as large as its `PaneHost`.
+export component PaneFloat inherits Rectangle {
+    in property <PaneFloating> floating;
+    in property <[PaneCell]> cells: [];
+    in property <PaneStatus> status: { maximized: -1 };
+    in property <bool> has-windows: true;
+    // The least it can be made.
+    in property <length> least-width: 120px;
+    in property <length> least-height: 80px;
+    callback event(PaneEvent);
+    callback menu-closed();
+
+    // What it is drawn on stays inside of its edges, by which it is resized: those
+    // reach a little out of it.
+    property <length> edge: 4px;
+    property <bool> resizable: !root.floating.folded && !root.status.size-locked;
+
+    Raised {
+        x: root.floating.x;
+        y: root.floating.y;
+        width: root.floating.width;
+        height: root.floating.height;
+        background: Tokens.background;
+
+        // Nothing goes through to what is below.
+        TouchArea {
+            mouse-cursor: MouseCursor.default;
+            scroll-event(_event) => { return accept; }
         }
     }
 
-    if root.dragging: PaneDragLabel {
-        x: root.drag-x - 20px;
-        y: root.drag-y - 10px;
-        z: 1999;
-        text: root.drag-label;
+    // The four edges, and over them the corners.
+    for side in [
+        { x: 0, y: -1 },
+        { x: 0, y: 1 },
+        { x: -1, y: 0 },
+        { x: 1, y: 0 },
+        { x: -1, y: -1 },
+        { x: 1, y: -1 },
+        { x: -1, y: 1 },
+        { x: 1, y: 1 },
+    ]: grip := TouchArea {
+        property <length> corner: root.edge * 3;
+        property <length> pointer-x: self.absolute-position.x + self.mouse-x;
+        property <length> pointer-y: self.absolute-position.y + self.mouse-y;
+        property <length> press-x;
+        property <length> press-y;
+        property <PaneFloating> was;
+
+        function resize(done: bool) {
+            let dx = self.pointer-x - self.press-x;
+            let dy = self.pointer-y - self.press-y;
+            let width = side.x == 0 ? self.was.width : max(root.least-width, self.was.width + dx * side.x);
+            let height = side.y == 0 ? self.was.height : max(root.least-height, self.was.height + dy * side.y);
+            root.event({
+                kind: PaneEventKind.place-float,
+                id: root.floating.slot,
+                x: side.x < 0 ? self.was.x + self.was.width - width : self.was.x,
+                y: side.y < 0 ? self.was.y + self.was.height - height : self.was.y,
+                width: width,
+                height: height,
+                done: done
+            });
+        }
+
+        enabled: root.resizable && (side.y == 0 || !root.floating.fitted);
+        x: side.x > 0 ? root.floating.x + root.floating.width - (side.y == 0 ? 2px : self.corner - root.edge) : side.x < 0 ? root.floating.x - root.edge : root.floating.x;
+        y: side.y > 0 ? root.floating.y + root.floating.height - (side.x == 0 ? 2px : self.corner - root.edge) : side.y < 0 ? root.floating.y - root.edge : root.floating.y;
+        width: side.x == 0 ? root.floating.width : side.y == 0 ? root.edge + 2px : self.corner;
+        height: side.y == 0 ? root.floating.height : side.x == 0 ? root.edge + 2px : self.corner;
+        mouse-cursor: !self.enabled ? MouseCursor.default
+            : side.x == 0 ? MouseCursor.ns-resize
+            : side.y == 0 ? MouseCursor.ew-resize
+            : side.x == side.y ? MouseCursor.nwse-resize
+            : MouseCursor.nesw-resize;
+
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                self.press-x = self.pointer-x;
+                self.press-y = self.pointer-y;
+                self.was = root.floating;
+            } else if (event.kind == PointerEventKind.up) {
+                self.resize(true);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                self.resize(false);
+            }
+        }
+    }
+
+    PaneGrounds {
+        width: 100%;
+        height: 100%;
+        cells: root.cells;
+        float: root.floating.slot;
+    }
+
+    PaneHost {
+        width: 100%;
+        height: 100%;
+        cells: root.cells;
+        status: root.status;
+        has-windows: root.has-windows;
+        float: root.floating.slot;
+        event(e) => { root.event(e); }
+        menu-closed => { root.menu-closed(); }
+    }
+}
+
+// What shows over all panes while one is dragged: what it is, under the pointer,
+// and where it would go.
+export component PaneMarks inherits Rectangle {
+    in property <PaneStatus> status: { maximized: -1 };
+    out property <int> layer: 1000;
+
+    if root.status.drop.shown: PaneDropMark {
+        drop: root.status.drop;
+    }
+
+    if root.status.dragged: PaneDragLabel {
+        x: root.status.drag-x - 20px;
+        y: root.status.drag-y - 10px;
+        text: root.status.drag-title;
     }
 }

@@ -158,6 +158,20 @@ pub fn run(out_dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     })
 }
 
+/// Renders one frame `ms` after the last one: what an animation shows on its way.
+pub fn render_frame_after(component: &impl ComponentHandle, ms: u64) -> Vec<Rgb8Pixel> {
+    let window = software_window(component);
+    let size = window.size();
+    let mut buffer = vec![Rgb8Pixel::new(0, 0, 0); (size.width * size.height) as usize];
+    THREAD_CLOCK_MS.with(|c| c.set(c.get().saturating_add(ms)));
+    slint::platform::update_timers_and_animations();
+    window.request_redraw();
+    window.draw_if_needed(|renderer| {
+        renderer.render(&mut buffer, size.width as usize);
+    });
+    buffer
+}
+
 /// Resizes `component`'s window to `width` x `height`, runs multiple settle
 /// passes so layout bindings and animations converge, and returns the
 /// rendered RGB buffer.

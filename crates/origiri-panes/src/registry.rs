@@ -32,6 +32,8 @@ pub struct ViewDef {
     pub role: ViewRole,
     /// For a toolbar: in how many columns or rows the user may put its controls.
     pub max_lines: u8,
+    /// See [`Self::as_large_as_content`].
+    pub content_size: bool,
 }
 
 impl ViewDef {
@@ -42,6 +44,7 @@ impl ViewDef {
             title: title.into(),
             role: ViewRole::Switchable,
             max_lines: 1,
+            content_size: false,
         }
     }
 
@@ -68,6 +71,17 @@ impl ViewDef {
     pub fn with_lines(self, lines: u8) -> Self {
         Self {
             max_lines: lines,
+            ..self
+        }
+    }
+
+    /// A view that knows how high it is at its width, and how wide it is as a
+    /// column ([`PaneEvent::ContentSize`](crate::workspace::PaneEvent::ContentSize)):
+    /// above or below others its pane is as high as that, beside others as wide,
+    /// and takes no share.
+    pub fn as_large_as_content(self) -> Self {
+        Self {
+            content_size: true,
             ..self
         }
     }
@@ -177,7 +191,7 @@ impl ViewRegistry {
                 ..
             } => (children.iter())
                 .try_for_each(|c| self.validate(&c.node, Some(is_column(orientation)))),
-            PaneNode::Tabs { children, .. } | PaneNode::Drawer { children, .. } => children
+            PaneNode::Tabs { children, .. } => children
                 .iter()
                 .try_for_each(|c| self.validate(&c.node, None)),
         }
@@ -210,7 +224,7 @@ impl ViewRegistry {
 /// Workspace-level policy distinguishing fixed split layouts from switchable ones.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PanePolicy {
-    /// Fixed split/drawer/tab layout with no view-type switching.
+    /// Fixed split/tab layout with no view-type switching.
     Fixed,
     /// Switchable workspace backed by a non-empty `ViewRegistry`.
     Switchable(ViewRegistry),

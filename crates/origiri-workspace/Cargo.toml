@@ -4,7 +4,8 @@ version.workspace = true
 edition.workspace = true
 
 [features]
-# Brings a window to the front when what it shows is asked for again.
+# Brings a window to the front when what it shows is asked for again, and notices
+# which pane the user presses the button in.
 winit = ["slint/unstable-winit-030"]
 
 [dependencies]

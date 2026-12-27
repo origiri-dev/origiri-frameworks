@@ -128,18 +128,14 @@ const POINTER_ONLY: &[&str] = &[
     // Drag-select rectangle over a content area.
     "RubberBandArea",
     // Splitter / column-resize grips.
-    "PaneHeader::grip",
-    "PaneHost::group-grip",
+    // The room on a pane's bar; its menu is a button.
+    "PaneHost::bar",
     "PaneHost::divider",
-    "PaneHost::toolbar-grip",
+    "PaneHost::toolbar-bar",
     // The edge of a pane shown over the others.
     "PaneOverlay::edge",
-    // Clicking a pane header activates the pane; the keyboard activates
-    // panes from the pane list.
-    "PaneHeader::header-click",
-    // So it does with a tab, or a pane on a drawer's rail.
-    "PaneHost::label-touch",
-    "PaneHost::rail-touch",
+    // Those of a pane that floats, by which it is resized.
+    "PaneFloat::grip",
     "TableView::grip",
     // A reorderable item's grip; the keyboard reorders with Alt+Up/Down.
     "ReorderHandle",
@@ -156,6 +152,7 @@ const THIN_BY_DESIGN: &[&str] = &[
     "ResizeEdges",
     // The edge of a pane shown over the others, and the gap between two.
     "PaneOverlay::edge",
+    "PaneFloat::grip",
     "PaneHost::divider",
     // Column-resize handle on a header cell's right border.
     "TableView::grip",

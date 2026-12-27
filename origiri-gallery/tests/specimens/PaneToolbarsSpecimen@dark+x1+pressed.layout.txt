@@ -1,166 +1,190 @@
 VerticalLayout#1 VerticalLayout (0, 0) 432x232 layout=VerticalLayout
 Rectangle#1 Rectangle (16, 16) 400x200
 PaneGrounds#1 PaneGrounds (16, 16) 400x200
-Rectangle#2 Rectangle (16, 16) 400x36
-Rectangle#3 Rectangle (16, 16) 400x36
-Rectangle#4 Rectangle (16, 16) 24x36
-Rectangle#5 Rectangle (40, 16) 24x36
-Rectangle#6 Rectangle (16, 52) 400x4
-Rectangle#7 Rectangle (16, 56) 36x160
-Rectangle#8 Rectangle (16, 56) 36x160
-Rectangle#9 Rectangle (16, 56) 36x24
-Rectangle#10 Rectangle (16, 80) 36x24
-Rectangle#11 Rectangle (52, 56) 4x160
-Rectangle#12 Rectangle (56, 56) 178x160
-Rectangle#13 Rectangle (56, 56) 178x160
-Rectangle#14 Rectangle (208, 58) 24x24
-Rectangle#15 Rectangle (238, 56) 178x160
-Rectangle#16 Rectangle (238, 56) 178x160
-Rectangle#17 Rectangle (240, 58) 174x32
+Rectangle#2 Rectangle (16, 16) 32x36
+Rectangle#3 Rectangle (16, 16) 32x36
+Rectangle#4 Rectangle (48, 16) 368x36
+Rectangle#5 Rectangle (48, 16) 368x36
+Rectangle#6 Rectangle (48, 16) 36x36
+Rectangle#7 Rectangle (16, 52) 400x4
+Rectangle#8 Rectangle (16, 56) 28x32
+Rectangle#9 Rectangle (16, 56) 28x32
+Rectangle#10 Rectangle (16, 88) 28x128
+Rectangle#11 Rectangle (16, 88) 28x128
+Rectangle#12 Rectangle (16, 88) 28x28
+Rectangle#13 Rectangle (44, 56) 4x160
+Rectangle#14 Rectangle (48, 56) 182x160
+Rectangle#15 Rectangle (48, 56) 182x160
+Rectangle#16 Rectangle (234, 56) 182x32
+Rectangle#17 Rectangle (234, 56) 78x32
+Rectangle#18 Rectangle (320, 56) 32x32
+Rectangle#19 Rectangle (352, 56) 32x32
+Rectangle#20 Rectangle (384, 56) 32x32
+Rectangle#21 Rectangle (234, 88) 182x128
+Rectangle#22 Rectangle (234, 88) 182x128
 PaneHost#1 PaneHost (16, 16) 400x200
 PaneHost::menu PaneMenu (16, 16) 0x0
 #1  (16, 16) 0x0
-Rectangle#18 Rectangle (16, 16) 400x36
+Rectangle#23 Rectangle (16, 16) 32x36
+PaneHost::toolbar-bar PaneBarGround (16, 16) 32x36
 #2  (16, 16) 0x0
-Rectangle#19 Rectangle (16, 16) 24x36
-PaneHost::toolbar-grip PaneDragArea (16, 16) 24x36 pressed
-Grip#1 Grip (25, 29) 6x10
-Rectangle#20 Rectangle (25, 29) 2x2
-Rectangle#21 Rectangle (29, 29) 2x2
-Rectangle#22 Rectangle (25, 33) 2x2
-Rectangle#23 Rectangle (29, 33) 2x2
-Rectangle#24 Rectangle (25, 37) 2x2
-Rectangle#25 Rectangle (29, 37) 2x2
-#3  (40, 16) 0x0
-Rectangle#26 Rectangle (40, 16) 24x36
-ActionIconButton#1 ActionIconButton (40, 22) 24x24 role=Button label="Options menu"
-ActionIconButton::frame PressableWash (40, 22) 24x24
-PressableWash::press Pressable (40, 22) 24x24
-Pressable::touch TouchArea (40, 22) 24x24
-ActionIconButton::glyph Icon (45, 27) 14x14 role=Image
-#4  (40, 22) 24x24
-#5  (40, 22) 0x0
-#6  (16, 52) 0x0
-Rectangle#27 Rectangle (16, 52) 400x4
+Rectangle#24 Rectangle (16, 16) 32x36
+PaneBarMenu#1 PaneBarMenu (20, 22) 24x24 role=Button label="Options menu"
+Icon#1 Icon (25, 27) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (20, 22) 24x24
+#3  (20, 22) 0x0
+PaneBarMenu::touch PaneDragArea (20, 22) 24x24 pressed
+ToolTipImpl::root Rectangle (32, 42) 190x26
+VerticalLayout#2 VerticalLayout (32, 42) 190x26 layout=VerticalLayout
+StyledText#1 StyledText (41, 48) 172x14
+ToolTip#1 ToolTip (32, 42) 190x26
+ToolTip::frame Overlay (32, 42) 190x26
+VerticalLayout#3 VerticalLayout (32, 42) 190x26 layout=VerticalLayout
+ToolTip::label Text (40, 46) 174x18 role=Text label="Options menu, drag to move"
+#4  (20, 22) 24x24
+#5  (48, 16) 0x0
+Rectangle#25 Rectangle (48, 16) 368x36
+Rectangle#26 Rectangle (48, 16) 368x36
+#6  (48, 16) 0x0
+Rectangle#27 Rectangle (48, 16) 36x36
+ActionIconButton#1 ActionIconButton (54, 22) 24x24 role=Button label="Options settings"
+ActionIconButton::frame PressableWash (54, 22) 24x24
+PressableWash::press Pressable (54, 22) 24x24
+Pressable::touch TouchArea (54, 22) 24x24
+ActionIconButton::glyph Icon (58, 26) 16x16 role=Image
+#7  (54, 22) 24x24
+#8  (54, 22) 0x0
+VerticalSeparator#1 VerticalSeparator (83, 16) 1x36
+#9  (16, 52) 0x0
+Rectangle#28 Rectangle (16, 52) 400x4
 PaneHost::divider TouchArea (16, 52) 400x4
-#7  (16, 52) 0x0
-#8  (211, 53) 0x0
-#9  (215, 53) 0x0
-#10  (219, 53) 0x0
-#11  (16, 56) 0x0
-Rectangle#28 Rectangle (16, 56) 36x160
-#12  (16, 56) 0x0
-Rectangle#29 Rectangle (16, 56) 36x24
-PaneHost::toolbar-grip PaneDragArea (16, 56) 36x24
-Grip#2 Grip (29, 65) 10x6
-Rectangle#30 Rectangle (29, 65) 2x2
-Rectangle#31 Rectangle (33, 65) 2x2
-Rectangle#32 Rectangle (37, 65) 2x2
-Rectangle#33 Rectangle (29, 69) 2x2
-Rectangle#34 Rectangle (33, 69) 2x2
-Rectangle#35 Rectangle (37, 69) 2x2
-#13  (16, 80) 0x0
-Rectangle#36 Rectangle (16, 80) 36x24
-ActionIconButton#2 ActionIconButton (22, 80) 24x24 role=Button label="Tools menu"
-ActionIconButton::frame PressableWash (22, 80) 24x24
-PressableWash::press Pressable (22, 80) 24x24
-Pressable::touch TouchArea (22, 80) 24x24
-ActionIconButton::glyph Icon (27, 85) 14x14 role=Image
-#14  (22, 80) 24x24
-#15  (22, 80) 0x0
-#16  (52, 56) 0x0
-Rectangle#37 Rectangle (52, 56) 4x160
-PaneHost::divider TouchArea (52, 56) 4x160
-#17  (52, 56) 0x0
-#18  (53, 131) 0x0
-#19  (53, 135) 0x0
-#20  (53, 139) 0x0
-#21  (56, 56) 0x0
-Rectangle#38 Rectangle (56, 56) 178x160
-Rectangle#39 Rectangle (56, 56) 178x160
-#22  (208, 58) 0x0
-Rectangle#40 Rectangle (208, 58) 24x24
-#23  (238, 56) 0x0
-Rectangle#41 Rectangle (238, 56) 178x160
-Rectangle#42 Rectangle (238, 56) 178x160
-#24  (240, 58) 0x0
-Rectangle#43 Rectangle (240, 58) 174x32
-PaneHeader#1 PaneHeader (240, 58) 174x32
-Separator#1 Separator (240, 89) 174x1
-PaneHeader::header-click TouchArea (240, 58) 174x32
-Bar#1 Bar (240, 62) 174x24
-BarStart#1 BarStart (240, 62) 174x24
-HorizontalLayout#1 HorizontalLayout (240, 62) 174x24 layout=HorizontalLayout
-PaneHeader::grip PaneDragArea (244, 62) 24x24
-Grip#3 Grip (253, 69) 6x10
-Rectangle#44 Rectangle (253, 69) 2x2
-Rectangle#45 Rectangle (257, 69) 2x2
-Rectangle#46 Rectangle (253, 73) 2x2
-Rectangle#47 Rectangle (257, 73) 2x2
-Rectangle#48 Rectangle (253, 77) 2x2
-Rectangle#49 Rectangle (257, 77) 2x2
-VerticalLayout#2 VerticalLayout (272, 62) 82x24 layout=VerticalLayout
-MenuBar#1 MenuBar (272, 62) 82x24 role=TabList
-MenuBar::strip Rectangle (272, 62) 82x24
-#25  (272, 62) 82x24
-#26  (272, 62) 0x0
-MenuBar::row HorizontalLayout (272, 62) 99x24 layout=HorizontalLayout
-#27  (272, 62) 0x0
-MenuBar::btn Wash (272, 62) 56x24 role=Button label="Color"
-MenuButtonFace#1 MenuButtonFace (272, 62) 56x24
-Rectangle#50 Rectangle (278, 62) 13x24
-Icon#1 Icon (278, 68) 13x13 role=Image
-Text#1 Text (295, 62) 27x24 role=Text label="Color"
-MenuBar::touch PressArea (272, 62) 56x24
-#28  (330, 62) 0x0
-MenuBar::more Wash (330, 62) 24x24 role=Button label="More menus"
-Icon#2 Icon (336, 68) 13x13 role=Image
-MenuBar::more-touch PressArea (330, 62) 24x24
-MenuBar::fs KeyFocusScope (272, 62) 82x24
-#29  (272, 62) 0x0
-BarEnd#1 BarEnd (240, 62) 174x24
-HorizontalLayout#2 HorizontalLayout (240, 62) 174x24 layout=HorizontalLayout
+#10  (16, 52) 0x0
+#11  (211, 53) 0x0
+#12  (215, 53) 0x0
+#13  (219, 53) 0x0
+#14  (16, 56) 0x0
+Rectangle#29 Rectangle (16, 56) 28x32
+PaneHost::toolbar-bar PaneBarGround (16, 56) 28x32
+#15  (16, 56) 0x0
+Rectangle#30 Rectangle (16, 56) 28x32
+PaneBarMenu#2 PaneBarMenu (18, 60) 24x24 role=Button label="Tools menu"
+Icon#2 Icon (23, 65) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (18, 60) 24x24
+#16  (18, 60) 0x0
+PaneBarMenu::touch PaneDragArea (18, 60) 24x24
+#17  (18, 60) 24x24
+#18  (16, 88) 0x0
+Rectangle#31 Rectangle (16, 88) 28x128
+Rectangle#32 Rectangle (16, 88) 28x128
+#19  (16, 88) 0x0
+Rectangle#33 Rectangle (16, 88) 28x28
+ActionIconButton#2 ActionIconButton (18, 90) 24x24 role=Button label="Tools settings"
+ActionIconButton::frame PressableWash (18, 90) 24x24
+PressableWash::press Pressable (18, 90) 24x24
+Pressable::touch TouchArea (18, 90) 24x24
+ActionIconButton::glyph Icon (22, 94) 16x16 role=Image
+#20  (18, 90) 24x24
+#21  (18, 90) 0x0
+Separator#1 Separator (16, 115) 28x1
+#22  (44, 56) 0x0
+Rectangle#34 Rectangle (44, 56) 4x160
+PaneHost::divider TouchArea (44, 56) 4x160
+#23  (44, 56) 0x0
+#24  (45, 131) 0x0
+#25  (45, 135) 0x0
+#26  (45, 139) 0x0
+#27  (48, 56) 0x0
+Rectangle#35 Rectangle (48, 56) 182x160
+Rectangle#36 Rectangle (48, 56) 182x160
+#28  (234, 56) 0x0
+Rectangle#37 Rectangle (234, 56) 182x32
+PaneHost::bar PaneBarGround (234, 56) 182x32
+Rectangle#38 Rectangle (235, 85) 76x2
+#29  (234, 56) 0x0
+Rectangle#39 Rectangle (234, 56) 78x32
+PaneTab#1 PaneTab (235, 57) 76x30 role=Tab label="Color"
+#30  (235, 57) 76x30
+#31  (235, 57) 0x0
+#32  (235, 57) 76x30
+Rectangle#40 Rectangle (235, 57) 76x30
+PaneTab::label TabLabel (235, 57) 76x30 layout=HorizontalLayout
+Rectangle#41 Rectangle (244, 57) 16x30
+Icon#3 Icon (244, 64) 16x16 role=Image
+Text#1 Text (264, 57) 38x30 role=Text label="Color"
+PaneTab::keys KeyFocusScope (235, 57) 76x30
+#33  (235, 57) 0x0
+PaneTab::touch PaneDragArea (235, 57) 76x30
+#34  (320, 56) 0x0
+Rectangle#42 Rectangle (320, 56) 32x32
+BarButton#1 BarButton (320, 56) 32x32
+ActionIconButton#3 ActionIconButton (324, 60) 24x24 role=Button label="Add a tab"
+ActionIconButton::frame PressableWash (324, 60) 24x24
+PressableWash::press Pressable (324, 60) 24x24
+Pressable::touch TouchArea (324, 60) 24x24
+ActionIconButton::glyph Icon (329, 65) 14x14 role=Image
+#35  (324, 60) 24x24
+#36  (324, 60) 0x0
+#37  (352, 56) 0x0
+Rectangle#43 Rectangle (352, 56) 32x32
+BarButton#2 BarButton (352, 56) 32x32
+ActionIconButton#4 ActionIconButton (356, 60) 24x24 role=Button label="Fold"
+ActionIconButton::frame PressableWash (356, 60) 24x24
+PressableWash::press Pressable (356, 60) 24x24
+Pressable::touch TouchArea (356, 60) 24x24
+ActionIconButton::glyph Icon (361, 65) 14x14 role=Image
+#38  (356, 60) 24x24
+#39  (356, 60) 0x0
+#40  (384, 56) 0x0
+Rectangle#44 Rectangle (384, 56) 32x32
+PaneBarMenu#3 PaneBarMenu (388, 60) 24x24 role=Button label="Color menu"
+Icon#4 Icon (393, 65) 14x14 role=Image
+PaneBarMenu::keys KeyFocusScope (388, 60) 24x24
+#41  (388, 60) 0x0
+PaneBarMenu::touch PaneDragArea (388, 60) 24x24
+#42  (388, 60) 24x24
+#43  (234, 88) 0x0
+Rectangle#45 Rectangle (234, 88) 182x128
+Rectangle#46 Rectangle (234, 88) 182x128
 PaneOverlay#1 PaneOverlay (16, 16) 400x200
-PaneOverlay::menu PaneMenu (16, 16) 0x0
-#30  (16, 16) 0x0
-#31  (16, 16) 0x0
-#32  (40, 16) 0x0
-#33  (16, 52) 0x0
-#34  (16, 56) 0x0
-#35  (16, 56) 0x0
-#36  (16, 80) 0x0
-#37  (52, 56) 0x0
-#38  (56, 56) 0x0
-#39  (208, 58) 0x0
-Rectangle#51 Rectangle (208, 58) 24x24
-PaneOverlay::mark TouchArea (208, 58) 24x24 role=Button label="Show header of Canvas"
-PaneOverlay::mark-keys KeyFocusScope (208, 58) 24x24
-#40  (208, 58) 0x0
-#41  (213, 61) 16x16 opacity=0.6
-Rectangle#52 Rectangle (213, 61) 16x16 opacity=0.6
-Icon#3 Icon (215, 63) 12x12 role=Image opacity=0.6
-#42  (208, 58) 24x24
-#43  (238, 56) 0x0
-#44  (240, 58) 0x0
-PaneOptions#1 PaneOptions (240, 58) 174x32
-HorizontalLayout#3 HorizontalLayout (240, 58) 174x32 layout=HorizontalLayout
-VerticalLayout#3 VerticalLayout (358, 58) 52x32 layout=VerticalLayout
-ToggleGroup#1 ToggleGroup (358, 60) 52x28 role=RadioGroup
-NavigableFrame::nav Navigable (358, 60) 52x28
-ToggleGroup::raised Raised (360, 62) 24x24
-ToggleGroup::segments GridLayout (358, 60) 52x28 layout=GridLayout
-ToggleGroup::item-btn Wash (360, 62) 24x24 role=RadioButton label="Wheel"
-#45  (360, 62) 24x24
-HorizontalLayout#4 HorizontalLayout (360, 62) 24x24 layout=HorizontalLayout
-Rectangle#53 Rectangle (364, 62) 16x24
-Icon#4 Icon (364, 66) 16x16 role=Image
-ToggleGroup::item-touch PressArea (360, 62) 24x24
-#46  (360, 62) 24x24
-ToggleGroup::item-btn Wash (384, 62) 24x24 role=RadioButton label="Square"
-#47  (384, 62) 24x24
-HorizontalLayout#5 HorizontalLayout (384, 62) 24x24 layout=HorizontalLayout
-Rectangle#54 Rectangle (388, 62) 16x24
-Icon#5 Icon (388, 66) 16x16 role=Image
-ToggleGroup::item-touch PressArea (384, 62) 24x24
-#48  (384, 62) 24x24
-#49  (358, 60) 0x0
+#44  (16, 16) 0x0
+#45  (16, 16) 0x0
+#46  (48, 16) 0x0
+#47  (48, 16) 0x0
+#48  (16, 52) 0x0
+#49  (16, 56) 0x0
+#50  (16, 56) 0x0
+#51  (16, 88) 0x0
+#52  (16, 88) 0x0
+#53  (44, 56) 0x0
+#54  (48, 56) 0x0
+#55  (234, 56) 0x0
+#56  (234, 56) 0x0
+#57  (320, 56) 0x0
+#58  (352, 56) 0x0
+#59  (384, 56) 0x0
+#60  (234, 88) 0x0
+ViewBar#1 ViewBar (236, 90) 178x37
+Bar#1 Bar (236, 94) 178x28
+BarEnd#1 BarEnd (236, 94) 178x28
+HorizontalLayout#1 HorizontalLayout (236, 94) 178x28 layout=HorizontalLayout
+ToggleGroup#1 ToggleGroup (358, 94) 52x28 role=RadioGroup
+NavigableFrame::nav Navigable (358, 94) 52x28
+ToggleGroup::raised Raised (360, 96) 24x24
+ToggleGroup::segments GridLayout (358, 94) 52x28 layout=GridLayout
+ToggleGroup::item-btn Wash (360, 96) 24x24 role=RadioButton label="Wheel"
+#61  (360, 96) 24x24
+HorizontalLayout#2 HorizontalLayout (360, 96) 24x24 layout=HorizontalLayout
+Rectangle#47 Rectangle (364, 96) 16x24
+Icon#5 Icon (364, 100) 16x16 role=Image
+ToggleGroup::item-touch PressArea (360, 96) 24x24
+#62  (360, 96) 24x24
+ToggleGroup::item-btn Wash (384, 96) 24x24 role=RadioButton label="Square"
+#63  (384, 96) 24x24
+HorizontalLayout#3 HorizontalLayout (384, 96) 24x24 layout=HorizontalLayout
+Rectangle#48 Rectangle (388, 96) 16x24
+Icon#6 Icon (388, 100) 16x16 role=Image
+ToggleGroup::item-touch PressArea (384, 96) 24x24
+#64  (384, 96) 24x24
+#65  (358, 94) 0x0
+ViewBar::line Separator (236, 126) 178x1
+Tooltip#1 Tooltip (32, 42) 190x26
