@@ -5,13 +5,23 @@
 
 use std::f32::consts::PI;
 
-use glam::{Affine2, Vec2};
+use glam::{Affine2, Mat2, Vec2};
 
 use crate::{Cursor, Edge};
 
 const MIDDLE: Vec2 = Vec2::splat(0.5);
 /// What a drag turns by when it goes in steps.
 const TURN_STEP: f32 = PI / 12.0;
+
+/// Which way the box's axes go: also those of a flat box, which has a side of
+/// no length.
+fn directions(frame: Affine2) -> Mat2 {
+    let (x, y) = (frame.matrix2.x_axis, frame.matrix2.y_axis);
+    let across = x.try_normalize();
+    let down = y.try_normalize();
+    let across = across.unwrap_or(down.map_or(Vec2::X, |down| -down.perp()));
+    Mat2::from_cols(across, down.unwrap_or(across.perp()))
+}
 
 /// What of the box is taken.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -142,17 +152,18 @@ pub struct Change {
 impl Change {
     /// What it does to everything in the box, which was at `start`.
     pub fn transform(&self, start: Affine2) -> Affine2 {
-        self.frame(start) * start.inverse()
+        let middle = start.transform_point2(MIDDLE);
+        let axes = directions(start);
+        let sized = axes * Mat2::from_diagonal(self.scale) * axes.inverse();
+        Affine2::from_translation(middle + self.moved)
+            * Affine2::from_angle(self.turn)
+            * Affine2::from_mat2(sized)
+            * Affine2::from_translation(-middle)
     }
 
     /// The box now.
     pub fn frame(&self, start: Affine2) -> Affine2 {
-        let middle = start.transform_point2(MIDDLE);
-        let sized = start.matrix2 * glam::Mat2::from_diagonal(self.scale);
-        Affine2::from_translation(middle + self.moved)
-            * Affine2::from_angle(self.turn)
-            * Affine2::from_mat2(sized)
-            * Affine2::from_translation(-MIDDLE)
+        self.transform(start) * start
     }
 }
 
@@ -216,15 +227,15 @@ impl Drag {
         };
         let axes = self.start.matrix2;
         let size = Vec2::new(axes.x_axis.length(), axes.y_axis.length());
-        if size.min_element() <= 0.0 {
-            return (Vec2::ONE, anchor);
-        }
         // From the anchor to the handle, before and now, along the box's axes.
         let from = (edge.share() - anchor) * size;
-        let by = at - self.from;
-        let by = Vec2::new(by.dot(axes.x_axis / size.x), by.dot(axes.y_axis / size.y));
-        let to = from + by;
-        let least = Vec2::splat(self.least) / size;
+        if from == Vec2::ZERO {
+            return (Vec2::ONE, anchor);
+        }
+        let to = from + directions(self.start).transpose() * (at - self.from);
+        // An axis without a length stays without one, and holds back nothing.
+        let least = |size: f32| if size > 0.0 { self.least / size } else { 0.0 };
+        let least = Vec2::new(least(size.x), least(size.y));
         let scale = if modifiers.even {
             // The nearest point on the diagonal, so that it does not jump
             // from one axis to the other.
@@ -421,6 +432,35 @@ mod tests {
             EVEN,
         );
         assert!((made.matrix2.y_axis.length() - 150.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_flat_box_is_sized_along_its_length() {
+        // A line: 200 long, without a height.
+        let start = Affine2::from_angle(0.4) * upright(20.0, 30.0, 200.0, 0.0);
+        let along = Vec2::from_angle(0.4);
+        for (edge, modifiers) in [
+            (Edge::Right, PLAIN),
+            (Edge::BottomRight, PLAIN),
+            (Edge::Right, EVEN),
+        ] {
+            let from = start.transform_point2(edge.share());
+            let drag = Drag {
+                handle: Handle::Size(edge),
+                start,
+                from,
+                least: 1.0,
+            };
+            let change = drag.to(from + along * 50.0, modifiers);
+            let end = change
+                .transform(start)
+                .transform_point2(start.transform_point2(Vec2::X));
+            assert!(
+                near(end, start.transform_point2(Vec2::X) + along * 50.0),
+                "{edge:?} {end}"
+            );
+            assert!(near(change.frame(start).translation, start.translation));
+        }
     }
 
     #[test]
