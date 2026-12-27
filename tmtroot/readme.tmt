@@ -22,6 +22,7 @@ Origiri Frameworks provides a composable, high-performance UI foundation designe
 - (crates/origiri) Reusable Slint UI widgets, layouts, panels, menus, and dialogs.
 - (crates/origiri-build) Build script helper for configuring Slint compilation and `@origiri` resource paths.
 - (crates/origiri-mobile) Touch-first Slint widgets, icons, and tokens for mobile apps -- `.slint` source only, no consumer in this repo yet.
+- (crates/origiri-handles) What is taken by its edges, corners and handles: hit tests and what a drag does, for a box on a canvas that may be turned and for the rectangle of a window.
 - (crates/origiri-panes) Headless workspace layout engine supporting nested splits, tabs, panes that fold to their bar, floating windows, and drag-and-drop docking geometry.
 - (crates/origiri-workspace) Connects an app's Slint windows to `origiri-panes`: draws the panes with `PaneHost`, applies what the user does, saves the layout, and opens windows for panes moved out of the main one, which share its state.
 - (crates/origiri-theme) Design tokens, color palettes, and theme mode resolvers.

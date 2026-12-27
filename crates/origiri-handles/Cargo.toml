@@ -1,0 +1,7 @@
+[package]
+name              = "origiri-handles"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+glam = { workspace = true }

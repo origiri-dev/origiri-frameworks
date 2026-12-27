@@ -563,6 +563,39 @@ pub struct MarchingAntsTokens {
     pub speed_px: f32,
 }
 
+/// The handles of a box around something on a canvas (`origiri-handles`), by
+/// which it is moved, sized and turned. As the ants they lie on a picture, and
+/// only canvases draw them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HandleTokens {
+    /// What fills a handle.
+    pub fill: Rgba,
+    /// Around a handle, and the box itself.
+    pub line: Rgba,
+    /// Outside of the line, so that it shows on a ground like it.
+    pub edge: Rgba,
+    /// Of the box, which is not to outshine what is in it.
+    pub line_width_px: f32,
+    pub edge_width_px: f32,
+    /// Around a handle: on white paper there is nothing else to see of it.
+    pub handle_line_width_px: f32,
+    /// The side of a square handle, and across the round one that turns.
+    pub size_px: f32,
+    /// How near to its middle a handle is taken, by what points at it.
+    pub reach: HandleReach,
+    /// How far above the box the one is that turns it.
+    pub turn_distance_px: f32,
+}
+
+/// A pen on a display is off by its thickness and hides what is under it, and a
+/// finger more so.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HandleReach {
+    pub mouse_px: f32,
+    pub pen_px: f32,
+    pub touch_px: f32,
+}
+
 fn marching_ants(animations_enabled: bool) -> MarchingAntsTokens {
     MarchingAntsTokens {
         light: Rgba::opaque(WHITE),
@@ -677,6 +710,25 @@ pub struct ResolvedTheme {
 }
 
 impl ResolvedTheme {
+    /// The handles in the colors as they are, also after an app adjusted them.
+    pub fn handles(&self) -> HandleTokens {
+        HandleTokens {
+            fill: Rgba::opaque(WHITE),
+            line: self.colors.accent,
+            edge: self.colors.rubber_band_edge,
+            line_width_px: 1.0,
+            edge_width_px: 1.0,
+            handle_line_width_px: 2.0,
+            size_px: 11.0,
+            reach: HandleReach {
+                mouse_px: 12.0,
+                pen_px: 16.0,
+                touch_px: 22.0,
+            },
+            turn_distance_px: 26.0,
+        }
+    }
+
     /// The colors to push: [`colors`](Self::colors) over the backdrop
     /// ([`ColorTokens::over_backdrop`]) when a window material is shown,
     /// else as they are. An app that adjusts colors adjusts `colors` first.

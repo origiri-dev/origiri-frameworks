@@ -6,6 +6,7 @@ members = [
   "crates/origiri-appearance",
   "crates/origiri-build",
   "crates/origiri-config",
+  "crates/origiri-handles",
   "crates/origiri-hyohon",
   "crates/origiri-hyohon-lint",
   "crates/origiri-icons",
@@ -46,6 +47,7 @@ origiri-build          = { path = "crates/origiri-build" }
 origiri-calendar       = { path = "views/calendar" }
 origiri-config         = { path = "crates/origiri-config" }
 origiri-explorer       = { path = "views/explorer" }
+origiri-handles        = { path = "crates/origiri-handles" }
 origiri-hyohon         = { path = "crates/origiri-hyohon" }
 origiri-hyohon-lint    = { path = "crates/origiri-hyohon-lint" }
 origiri-icons          = { path = "crates/origiri-icons" }
@@ -93,6 +95,7 @@ block2                = "0.6"
 clap                  = { version = "4.6", features = ["derive"] }
 dark-light            = { version = "3", default-features = false }
 directories           = "6.0"
+glam                  = "0.33"
 mcu-dynamiccolor      = "0.2"
 mcu-hct               = "0.2"
 naga                  = { version = "30", features = ["spv-out", "wgsl-in"] }

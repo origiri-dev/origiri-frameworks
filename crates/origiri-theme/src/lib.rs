@@ -29,6 +29,6 @@ pub use settings::{
     ThemeSettings,
 };
 pub use tokens::{
-    AnimationTokens, ColorTokens, GroundTokens, MarchingAntsTokens, ResolvedTheme, Rgba,
-    ShapeTokens, SpacingTokens, resolve,
+    AnimationTokens, ColorTokens, GroundTokens, HandleReach, HandleTokens, MarchingAntsTokens,
+    ResolvedTheme, Rgba, ShapeTokens, SpacingTokens, resolve,
 };
