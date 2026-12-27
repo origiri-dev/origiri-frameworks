@@ -1,0 +1,33 @@
+// Specimens for RubberBand (run by origiri-hyohon): over the window's ground,
+// text and the accent.
+
+import { Tokens } from "@origiri/tokens.slint";
+import { RubberBand } from "@origiri/paint/rubber_band.slint";
+
+export { Tokens }
+export component RubberBandSpecimen inherits Window {
+    preferred-width: 280px;
+    preferred-height: 160px;
+    background: Tokens.background;
+
+    Rectangle {
+        x: 140px;
+        width: 140px;
+        background: Tokens.accent;
+    }
+
+    Text {
+        x: Tokens.spacing-large;
+        y: 60px;
+        text: "Selected";
+        color: Tokens.text-primary;
+        font-size: Tokens.font-size-normal;
+    }
+
+    RubberBand {
+        x: 40px;
+        y: 30px;
+        width: 200px;
+        height: 100px;
+    }
+}

@@ -52,7 +52,8 @@ export struct GroundColors {
 
 export global Tokens {
     // -- Colors (Origiri Norimusubi & Umeboshi Palette; the dark preset resolved) --
-    // Every color is opaque, except with a system backdrop (below). The
+    // Every color is opaque, except the `rubber-band-*` ones and with a
+    // system backdrop (below). The
     // grounds come first, then the colors that do not depend on a ground,
     // then one `GroundColors` set per ground, read through `on(ground)`.
     //
@@ -82,6 +83,10 @@ export global Tokens {
     in-out property <color> text-primary: #f4f5f3;
     // The ring around the control that has the keyboard focus.
     in-out property <color> focus-ring: #f4f5f3;
+    // Inside a band dragged around things (`RubberBand`), and outside its
+    // line: translucent, as it lies over things of any color.
+    in-out property <color> rubber-band-fill: #d438381f;
+    in-out property <color> rubber-band-edge: #f4f5f380;
     in-out property <color> destructive: #da4453;
     in-out property <color> accent-hover: #d95050;
     in-out property <color> accent-pressed: #aa2d2d;
@@ -221,6 +226,9 @@ export global Tokens {
     in-out property <length> focus-ring-width: 2px;
     // Between a control and its focus ring.
     in-out property <length> focus-ring-gap: 0px;
+    // The line of a band dragged around things, and the edge outside it.
+    in-out property <length> rubber-band-width: 1px;
+    in-out property <length> rubber-band-edge-width: 1px;
 
     // -- Interaction --
     // Minimum pointer target (WCAG 2.5.8). Fixed, not scaled by ui_scale:

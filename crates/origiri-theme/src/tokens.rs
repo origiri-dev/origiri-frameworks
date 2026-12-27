@@ -136,6 +136,12 @@ pub struct ColorTokens {
     /// The ring around the control that has the keyboard focus: the text's
     /// color or the accent, as the look's shape says.
     pub focus_ring: Rgba,
+    /// Inside a band dragged around things to select them: a little of the
+    /// accent over whatever is there. The band's line is the `accent`.
+    pub rubber_band_fill: Rgba,
+    /// Outside that line, so that it shows on a ground like the accent: some of
+    /// `text_on_accent`, less than would draw the eye from the line.
+    pub rubber_band_edge: Rgba,
     pub destructive: Rgba,
     /// A solid `accent` fill under the pointer / pressed.
     pub accent_hover: Rgba,
@@ -214,6 +220,22 @@ const WARNING: RgbColor = RgbColor::new(0xf5, 0x9e, 0x0b);
 
 const WHITE: RgbColor = RgbColor::new(0xff, 0xff, 0xff);
 const BLACK: RgbColor = RgbColor::new(0x00, 0x00, 0x00);
+
+/// A band lies over things of any color, so there is no ground to blend its
+/// colors against: they are translucent on every one.
+pub(crate) fn rubber_band_fill(accent: RgbColor) -> Rgba {
+    Rgba {
+        a: 0x1f,
+        ..Rgba::opaque(accent)
+    }
+}
+
+pub(crate) fn rubber_band_edge(text_on_accent: RgbColor) -> Rgba {
+    Rgba {
+        a: 0x80,
+        ..Rgba::opaque(text_on_accent)
+    }
+}
 
 /// The fills of controls on one ground.
 struct ControlFills {
@@ -487,6 +509,8 @@ fn resolve_colors(preset: palette::PalettePreset, accent: RgbColor) -> ColorToke
         text_on_destructive: Rgba::opaque(palette::contrasting_text_color(DESTRUCTIVE)),
         text_primary: Rgba::opaque(preset.text),
         focus_ring: Rgba::opaque(preset.text),
+        rubber_band_fill: rubber_band_fill(accent),
+        rubber_band_edge: rubber_band_edge(text_on_accent),
         destructive: Rgba::opaque(DESTRUCTIVE),
         accent_hover: Rgba::opaque(opaque_blend(WHITE, accent, 0.12)),
         accent_pressed: Rgba::opaque(opaque_blend(BLACK, accent, 0.2)),
@@ -518,6 +542,35 @@ pub struct ShapeTokens {
     pub slider_knob_size_px: f32,
     pub focus_ring_width_px: f32,
     pub focus_ring_gap_px: f32,
+    /// The line of a band dragged around things, and the edge outside it. Not
+    /// the border width: without borders the band still has to be seen.
+    pub rubber_band_width_px: f32,
+    pub rubber_band_edge_width_px: f32,
+}
+
+/// The outline of a selected range of pixels, dashes of two colors that move
+/// along it: for what lies on a picture, whose colors are the user's, so it is
+/// the same in every look. Only canvases draw it, so `ui/tokens.slint` does not
+/// have it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MarchingAntsTokens {
+    pub light: Rgba,
+    pub dark: Rgba,
+    pub width_px: f32,
+    /// The length of one dash; a light and a dark one take turns.
+    pub dash_px: f32,
+    /// How far the dashes move in a second: 0 with animations off.
+    pub speed_px: f32,
+}
+
+fn marching_ants(animations_enabled: bool) -> MarchingAntsTokens {
+    MarchingAntsTokens {
+        light: Rgba::opaque(WHITE),
+        dark: Rgba::opaque(BLACK),
+        width_px: 1.0,
+        dash_px: 4.0,
+        speed_px: if animations_enabled { 18.0 } else { 0.0 },
+    }
 }
 
 fn corner_radius_px(preset: CornerRadius) -> f32 {
@@ -555,6 +608,8 @@ fn shape_tokens(shape: &LookShape, settings: &ThemeSettings) -> ShapeTokens {
         slider_knob_size_px: controls.slider_knob_size.into(),
         focus_ring_width_px: focus.width.into(),
         focus_ring_gap_px: focus.gap.into(),
+        rubber_band_width_px: 1.0,
+        rubber_band_edge_width_px: 1.0,
     }
 }
 
@@ -616,6 +671,7 @@ pub struct ResolvedTheme {
     /// The material shown behind the app's windows, or `None`.
     pub window_material: Option<WindowMaterial>,
     pub shape: ShapeTokens,
+    pub marching_ants: MarchingAntsTokens,
     pub spacing: SpacingTokens,
     pub animation: AnimationTokens,
 }
@@ -746,6 +802,7 @@ pub fn resolve(settings: &ThemeSettings, env: &Environment) -> ResolvedTheme {
         color_scheme: look.color_scheme,
         window_material,
         shape: shape_tokens(&look.shape, settings),
+        marching_ants: marching_ants(settings.animations_enabled),
         spacing: SpacingTokens {
             small_px: BASE_SPACING_SMALL_PX * settings.ui_scale,
             medium_px: BASE_SPACING_MEDIUM_PX * settings.ui_scale,
@@ -914,6 +971,8 @@ mod tests {
             ("text-on-destructive".into(), c.text_on_destructive),
             ("text-primary".into(), c.text_primary),
             ("focus-ring".into(), c.focus_ring),
+            ("rubber-band-fill".into(), c.rubber_band_fill),
+            ("rubber-band-edge".into(), c.rubber_band_edge),
             ("destructive".into(), c.destructive),
             ("accent-hover".into(), c.accent_hover),
             ("accent-pressed".into(), c.accent_pressed),
@@ -1258,6 +1317,10 @@ mod tests {
         for settings in every_look() {
             let c = resolve(&settings, &Environment::default()).colors;
             for (path, color) in slint_properties(&c) {
+                // It lies over things of any color.
+                if path.starts_with("rubber-band") {
+                    continue;
+                }
                 assert_eq!(color.a, 255, "{path} in {settings:?}");
             }
         }
@@ -1520,7 +1583,10 @@ mod tests {
         };
         let mut wrong = Vec::new();
         for (path, c) in slint_properties(&tokens_slint_theme()) {
-            let want = format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
+            let mut want = format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
+            if c.a != 0xff {
+                want += &format!("{:02x}", c.a);
+            }
             if declared(&path).as_deref() != Some(want.as_str()) {
                 wrong.push(format!("    {path}: {want}"));
             }
@@ -1549,10 +1615,40 @@ mod tests {
             ("slider-knob-size", s.slider_knob_size_px),
             ("focus-ring-width", s.focus_ring_width_px),
             ("focus-ring-gap", s.focus_ring_gap_px),
+            ("rubber-band-width", s.rubber_band_width_px),
+            ("rubber-band-edge-width", s.rubber_band_edge_width_px),
         ] {
             let line = format!("in-out property <length> {name}: {px}px;");
             assert!(slint.lines().any(|l| l.trim() == line), "missing: {line}");
         }
+    }
+
+    #[test]
+    fn a_band_is_seen_on_every_ground_and_its_edge_on_its_line() {
+        let rgb = |t: Rgba| RgbColor::new(t.r, t.g, t.b);
+        for settings in every_look() {
+            let theme = resolve(&settings, &Environment::default());
+            let c = theme.colors;
+            let [r, g, b] = over(c.rubber_band_edge, c.accent);
+            let edge = contrast_ratio(RgbColor::new(r, g, b), rgb(c.accent));
+            assert!(edge >= 1.5, "{edge} in {settings:?}");
+            assert_eq!(rgb(c.rubber_band_fill), rgb(c.accent));
+            assert!(c.rubber_band_fill.a < 0x40);
+        }
+    }
+
+    #[test]
+    fn the_ants_stand_still_without_animations() {
+        let ants = |animations_enabled| {
+            let settings = ThemeSettings {
+                animations_enabled,
+                ..origiri_dark()
+            };
+            resolve(&settings, &Environment::default()).marching_ants
+        };
+        assert!(ants(true).speed_px > 0.0);
+        assert_eq!(ants(false).speed_px, 0.0);
+        assert_eq!(ants(false).width_px, ants(true).width_px);
     }
 
     /// Same check for `origiri-mobile`'s `ThemeColors` global -- its roles

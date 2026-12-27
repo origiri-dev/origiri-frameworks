@@ -1,4 +1,4 @@
-import { Tokens, Ground } from "@origiri/tokens.slint";
+import { RubberBand } from "@origiri/paint/rubber_band.slint";
 
 // Rubber-band (marquee) selection gesture and box -- ported from cettila's
 // features/catalogs/core/qml/RubberBandArea.qml.
@@ -14,16 +14,14 @@ import { Tokens, Ground } from "@origiri/tokens.slint";
 // A `TouchArea` cannot pass a press on to siblings beneath it (QML's
 // `mouse.accepted = false`), so place this BEHIND the items it selects among:
 // it then receives the presses that land on empty space. A press that starts on
-// an item belongs to that item. The box is drawn solid: `Rectangle` has no dashed
-// border.
+// an item belongs to that item. The box is a
+// `RubberBand`.
 export component RubberBandArea inherits Rectangle {
     in property <length> content-x: 0px;
     in property <length> content-y: 0px;
     in property <bool> enabled: true;
     in property <bool> require-shift: true;
     in property <length> drag-threshold: 4px;
-    in property <brush> fill-color: Tokens.on(Ground.background).selected;
-    in property <brush> stroke-color: Tokens.accent;
     out property <bool> dragging: false;
 
     callback marquee-started();
@@ -84,13 +82,10 @@ export component RubberBandArea inherits Rectangle {
         }
     }
 
-    if root.dragging: Rectangle {
+    if root.dragging: RubberBand {
         x: min(root.anchor-x, root.current-x) - root.content-x;
         y: min(root.anchor-y, root.current-y) - root.content-y;
         width: abs(root.current-x - root.anchor-x);
         height: abs(root.current-y - root.anchor-y);
-        background: root.fill-color;
-        border-width: Tokens.border-width * 2;
-        border-color: root.stroke-color;
     }
 }

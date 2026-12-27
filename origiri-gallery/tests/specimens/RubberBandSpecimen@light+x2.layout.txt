@@ -1,0 +1,4 @@
+Rectangle#1 Rectangle (140, 0) 140x160
+Text#1 Text (16, 60) 61x21 role=Text label="Selected"
+RubberBand#1 RubberBand (40, 30) 200x100
+Rectangle#2 Rectangle (39, 29) 202x102

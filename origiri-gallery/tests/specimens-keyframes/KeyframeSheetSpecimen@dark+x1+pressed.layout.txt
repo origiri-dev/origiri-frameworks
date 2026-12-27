@@ -103,7 +103,8 @@ KeyMark#8 KeyMark (170, 106) 13x13
 Rectangle#45 Rectangle (171, 107) 11x11
 KeyMark#9 KeyMark (506, 130) 13x13
 Path#7 Path (506, 130) 13x13
-Rectangle#46 Rectangle (430, 68) 120x50
+RubberBand#1 RubberBand (430, 68) 120x50
+Rectangle#46 Rectangle (429, 67) 122x52
 KeyframeView::lanes-touch TouchArea (160, 28) 480x168
 KeyframeView::range TimeRangeBar (160, 196) 480x24
 TimeRangeBar::thumb Rectangle (208, 204) 288x8

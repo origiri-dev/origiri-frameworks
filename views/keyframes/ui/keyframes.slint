@@ -4,6 +4,7 @@
 // drag does is the model's.
 
 import { Tokens, Ground } from "@origiri/tokens.slint";
+import { RubberBand } from "@origiri/paint/rubber_band.slint";
 import {
     Playhead,
     TimeGrid,
@@ -320,14 +321,11 @@ export component KeyframeView inherits Rectangle {
             background: Tokens.background;
         }
 
-        if root.data.has-marquee: Rectangle {
+        if root.data.has-marquee: RubberBand {
             x: root.data.marquee-x;
             y: root.data.marquee-y;
             width: root.data.marquee-width;
             height: root.data.marquee-height;
-            background: Tokens.on(Ground.background).selected.with-alpha(0.5);
-            border-width: Tokens.border-width;
-            border-color: Tokens.accent;
         }
 
         if root.data.rows.length == 0: Text {

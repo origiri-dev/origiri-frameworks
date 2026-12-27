@@ -241,6 +241,8 @@ pub fn resolve_material_colors(
         text_on_destructive: on_error,
         text_primary: on_surface,
         focus_ring: on_surface,
+        rubber_band_fill: crate::tokens::rubber_band_fill(primary_rgb),
+        rubber_band_edge: crate::tokens::rubber_band_edge(rgba_to_rgb(on_primary)),
         destructive: error,
         accent_hover: primary,
         accent_pressed: primary,

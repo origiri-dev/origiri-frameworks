@@ -1,0 +1,20 @@
+import { Tokens } from "@origiri/tokens.slint";
+
+// The band dragged around things to select them (rows, tiles, keys): gone
+// once it is let go. A solid line, so that it is not taken for the outline of
+// a selected range of pixels, whose dashes stay. The edge outside the line
+// keeps it visible over things in the accent's color.
+export component RubberBand inherits Rectangle {
+    background: Tokens.rubber-band-fill;
+    border-width: Tokens.rubber-band-width;
+    border-color: Tokens.accent;
+
+    Rectangle {
+        x: -Tokens.rubber-band-edge-width;
+        y: -Tokens.rubber-band-edge-width;
+        width: root.width + Tokens.rubber-band-edge-width * 2;
+        height: root.height + Tokens.rubber-band-edge-width * 2;
+        border-width: Tokens.rubber-band-edge-width;
+        border-color: Tokens.rubber-band-edge;
+    }
+}

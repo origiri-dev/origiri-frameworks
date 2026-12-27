@@ -59,6 +59,8 @@ macro_rules! color_token_table {
                 set_text_on_destructive => text_on_destructive;
                 set_text_primary => text_primary;
                 set_focus_ring => focus_ring;
+                set_rubber_band_fill => rubber_band_fill;
+                set_rubber_band_edge => rubber_band_edge;
                 set_destructive => destructive;
                 set_accent_hover => accent_hover;
                 set_accent_pressed => accent_pressed;
@@ -154,6 +156,8 @@ macro_rules! scalar_token_table {
             set_slider_knob_size slider_knob_size => shape.slider_knob_size_px;
             set_focus_ring_width focus_ring_width => shape.focus_ring_width_px;
             set_focus_ring_gap focus_ring_gap => shape.focus_ring_gap_px;
+            set_rubber_band_width rubber_band_width => shape.rubber_band_width_px;
+            set_rubber_band_edge_width rubber_band_edge_width => shape.rubber_band_edge_width_px;
             set_spacing_small spacing_small => spacing.small_px;
             set_spacing_medium spacing_medium => spacing.medium_px;
             set_spacing_large spacing_large => spacing.large_px;
