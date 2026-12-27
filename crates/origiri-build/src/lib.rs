@@ -314,7 +314,7 @@ pub fn compile_mirrored(
 /// its public globals.
 fn mirror_source(generated: &str, component: &str, own: &[String]) -> String {
     let mut out = format!(
-        "fn mirror(main: &{component}, other: &{component}) -> ::origiri_workspace::Mirror<{component}> {{\n    use ::slint::ComponentHandle as _;\n    let mut mirror = ::origiri_workspace::Mirror::new(main, other);\n"
+        "#[allow(unused_imports, unused_mut)]\nfn mirror(main: &{component}, other: &{component}) -> ::origiri_workspace::Mirror<{component}> {{\n    use ::slint::ComponentHandle as _;\n    let mut mirror = ::origiri_workspace::Mirror::new(main, other);\n"
     );
     // The component or global the lines belong to, as reached from a window.
     let mut at: Option<String> = None;

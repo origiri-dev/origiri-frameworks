@@ -18,6 +18,7 @@ pub mod map;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::bar::{BarLabels, PaneBar};
 use crate::drop::{
@@ -42,6 +43,16 @@ pub type WindowId = i32;
 
 /// The main window.
 pub const MAIN: WindowId = 0;
+
+/// Metadata of a live pane instance in any window (or floating panel).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PaneRef<'a> {
+    pub window: WindowId,
+    pub id: i32,
+    pub view_type: &'a str,
+    pub title: &'a str,
+    pub props: &'a Value,
+}
 
 /// The size of a window made for a pane.
 const NEW_WINDOW: (f32, f32) = (480.0, 640.0);
@@ -1569,6 +1580,198 @@ impl Panes {
         self.next_window += 1;
         self.windows.push(WindowPanes::new(id, node, size, None));
         id
+    }
+
+    /// The id of the node pressed last in `window` (a pane, or a tab group).
+    pub fn active(&self, window: WindowId) -> Option<i32> {
+        self.windows
+            .iter()
+            .find(|w| w.id == window)
+            .and_then(|w| w.active)
+    }
+
+    /// The id of the active [`PaneNode::Pane`] in `window`: if `active` is a
+    /// tab group, returns its currently selected tab's pane id.
+    pub fn active_pane(&self, window: WindowId) -> Option<i32> {
+        let w = self.windows.iter().find(|w| w.id == window)?;
+        let active_id = w.active?;
+        match w.find(active_id)? {
+            PaneNode::Pane { id, .. } => Some(*id),
+            PaneNode::Tabs {
+                children,
+                current_index,
+                ..
+            } => children
+                .get(*current_index)
+                .and_then(|c| match &c.node {
+                    PaneNode::Pane { id, .. } => Some(*id),
+                    _ => None,
+                }),
+            _ => None,
+        }
+    }
+
+    /// Finds a [`PaneNode::Pane`] across all windows and floating panes.
+    pub fn pane(&self, id: i32) -> Option<PaneRef<'_>> {
+        for w in &self.windows {
+            if let Some(PaneNode::Pane {
+                id,
+                title,
+                view_type,
+                props,
+                ..
+            }) = w.find(id)
+            {
+                return Some(PaneRef {
+                    window: w.id,
+                    id: *id,
+                    view_type,
+                    title,
+                    props,
+                });
+            }
+        }
+        None
+    }
+
+    /// Collects the ids of every [`PaneNode::Pane`] across all windows and floats.
+    pub fn pane_ids(&self) -> Vec<i32> {
+        fn collect(node: &PaneNode, out: &mut Vec<i32>) {
+            match node {
+                PaneNode::Pane { id, .. } => out.push(*id),
+                PaneNode::Split { children, .. } => {
+                    for child in children {
+                        collect(&child.node, out);
+                    }
+                }
+                PaneNode::Tabs { children, .. } => {
+                    for child in children {
+                        collect(&child.node, out);
+                    }
+                }
+                PaneNode::Toolbar { .. } => {}
+            }
+        }
+        let mut ids = Vec::new();
+        for w in &self.windows {
+            if let Some(root) = &w.tree.root {
+                collect(root, &mut ids);
+            }
+        }
+        ids
+    }
+
+    /// Updates the title of an existing pane instance.
+    pub fn set_pane_title(&mut self, id: i32, new_title: impl Into<String>) -> bool {
+        let new_title = new_title.into();
+        for w in &mut self.windows {
+            if let Some(PaneNode::Pane { title, .. }) =
+                w.tree.root.as_mut().and_then(|r| r.find_node_mut(id))
+            {
+                *title = new_title;
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Updates the props of an existing pane instance.
+    pub fn set_pane_props(&mut self, id: i32, new_props: Value) -> bool {
+        for w in &mut self.windows {
+            if let Some(PaneNode::Pane { props, .. }) =
+                w.tree.root.as_mut().and_then(|r| r.find_node_mut(id))
+            {
+                *props = new_props;
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Splits `target` (a pane, group, or split in any window) and places a new
+    /// instance of `view` beside it. Returns the new pane's id.
+    pub fn split_with_view(
+        &mut self,
+        target: i32,
+        orientation: &str,
+        view: &str,
+        title: impl Into<String>,
+        props: Value,
+    ) -> Option<i32> {
+        let def = self.registry.get(view).filter(|v| v.is_switchable())?;
+        let view_id = def.id.clone();
+        let title = title.into();
+        let w = self
+            .windows
+            .iter_mut()
+            .find(|w| w.find(target).is_some())?;
+        let new_id = w
+            .tree
+            .split_pane_with_props(target, orientation, &view_id, &title, props)?;
+        w.active = Some(new_id);
+        w.tidy();
+        Some(new_id)
+    }
+
+    /// Adds a new instance of `view` as a tab in `target`: if `target` is a
+    /// standalone pane, wraps it in a tab group first. Returns the new pane's id.
+    pub fn add_tab_with_view(
+        &mut self,
+        target: i32,
+        view: &str,
+        title: impl Into<String>,
+        props: Value,
+    ) -> Option<i32> {
+        let def = self.registry.get(view).filter(|v| v.is_switchable())?;
+        let view_id = def.id.clone();
+        let title = title.into();
+        let w = self
+            .windows
+            .iter_mut()
+            .find(|w| w.find(target).is_some())?;
+        let group_id = match w.find(target)? {
+            PaneNode::Tabs { .. } => target,
+            PaneNode::Pane { .. } => w.tree.make_tabs(target)?,
+            _ => return None,
+        };
+        let new_id = w
+            .tree
+            .add_tab_with_props(group_id, &view_id, &title, props)?;
+        w.active = Some(group_id);
+        w.tidy();
+        Some(new_id)
+    }
+
+    /// Closes a pane by id across any window or tab group.
+    pub fn close_pane(&mut self, id: i32) -> bool {
+        fn find_parent_group(node: &PaneNode, target: i32) -> Option<i32> {
+            match node {
+                PaneNode::Tabs { id, children, .. } => {
+                    if children.iter().any(|c| c.node.id() == Some(target)) {
+                        return Some(*id);
+                    }
+                    for c in children {
+                        if let Some(found) = find_parent_group(&c.node, target) {
+                            return Some(found);
+                        }
+                    }
+                    None
+                }
+                PaneNode::Split { children, .. } => children
+                    .iter()
+                    .find_map(|c| find_parent_group(&c.node, target)),
+                PaneNode::Pane { .. } | PaneNode::Toolbar { .. } => None,
+            }
+        }
+        let Some(at) = self.windows.iter().position(|w| w.find(id).is_some()) else {
+            return false;
+        };
+        let group = self.windows[at]
+            .tree
+            .root
+            .as_ref()
+            .and_then(|root| find_parent_group(root, id));
+        self.close(at, id, group)
     }
 
     /// The panes as last saved at `path`; as the app starts with them when there
@@ -3608,5 +3811,49 @@ mod tests {
         panes.apply(MAIN, PaneEvent::ToggleMaximize { leaf: 3 });
         assert_eq!(column(&panes), 0.0);
         assert!(shown(&panes).w > 500.0);
+    }
+
+    #[test]
+    fn multiple_instances_split_tab_update_and_close() {
+        let reg = ViewRegistry::new(vec![ViewDef::new("a", "A")]).unwrap();
+        let mut panes = Panes::new(reg, PaneNode::pane(1, "Tab 1", "a"));
+        assert_eq!(panes.pane_ids(), vec![1]);
+
+        // Split pane 1 with another instance of view "a" carrying props.
+        let p2 = panes
+            .split_with_view(
+                1,
+                "horizontal",
+                "a",
+                "Tab 2",
+                serde_json::json!({ "tabId": 42 }),
+            )
+            .expect("split_with_view");
+        assert_ne!(p2, 1);
+        assert_eq!(panes.active_pane(MAIN), Some(p2));
+        assert_eq!(panes.pane_ids(), vec![1, p2]);
+        let info = panes.pane(p2).expect("pane info");
+        assert_eq!(info.view_type, "a");
+        assert_eq!(info.title, "Tab 2");
+        assert_eq!(info.props, &serde_json::json!({ "tabId": 42 }));
+
+        // Update title and props of an individual instance.
+        assert!(panes.set_pane_title(p2, "Renamed Tab 2"));
+        assert!(panes.set_pane_props(p2, serde_json::json!({ "tabId": 99 })));
+        let updated = panes.pane(p2).expect("updated pane");
+        assert_eq!(updated.title, "Renamed Tab 2");
+        assert_eq!(updated.props, &serde_json::json!({ "tabId": 99 }));
+
+        // Wrap standalone pane 1 into tabs and add a third instance of "a".
+        let p3 = panes
+            .add_tab_with_view(1, "a", "Tab 3", serde_json::json!({ "tabId": 100 }))
+            .expect("add_tab_with_view");
+        assert_eq!(panes.active_pane(MAIN), Some(p3));
+        assert_eq!(panes.pane_ids().len(), 3);
+
+        // Close p2 and p3 cleanly.
+        assert!(panes.close_pane(p2));
+        assert!(panes.close_pane(p3));
+        assert_eq!(panes.pane_ids(), vec![1]);
     }
 }

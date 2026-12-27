@@ -86,6 +86,13 @@ impl PaneNode {
         }
     }
 
+    pub fn with_props(mut self, new_props: Value) -> Self {
+        if let Self::Pane { props, .. } = &mut self {
+            *props = new_props;
+        }
+        self
+    }
+
     pub fn toolbar(id: i32, title: impl Into<String>, view_type: impl Into<String>) -> Self {
         Self::Toolbar {
             id,
@@ -308,8 +315,19 @@ impl PaneTree {
 
     /// Add a new tab to an existing group
     pub fn add_tab(&mut self, group_id: i32, view_type: &str, title: &str) -> Option<i32> {
+        self.add_tab_with_props(group_id, view_type, title, default_props())
+    }
+
+    /// Add a new tab with initial props to an existing group.
+    pub fn add_tab_with_props(
+        &mut self,
+        group_id: i32,
+        view_type: &str,
+        title: &str,
+        props: Value,
+    ) -> Option<i32> {
         let new_id = self.gen_id();
-        let new_pane = PaneNode::pane(new_id, title.to_string(), view_type.to_string());
+        let new_pane = PaneNode::pane(new_id, title.to_string(), view_type.to_string()).with_props(props);
 
         if let Some(root) = &mut self.root {
             if let Some(group) = root.find_node_mut(group_id) {
@@ -395,7 +413,25 @@ impl PaneTree {
         new_view_type: &str,
         new_title: &str,
     ) -> Option<i32> {
-        let result = self.split_pane_inner(target_id, orientation, new_view_type, new_title);
+        self.split_pane_with_props(
+            target_id,
+            orientation,
+            new_view_type,
+            new_title,
+            default_props(),
+        )
+    }
+
+    /// Split a node by `target_id` with a new pane carrying `props`.
+    pub fn split_pane_with_props(
+        &mut self,
+        target_id: i32,
+        orientation: &str,
+        new_view_type: &str,
+        new_title: &str,
+        props: Value,
+    ) -> Option<i32> {
+        let result = self.split_pane_inner(target_id, orientation, new_view_type, new_title, props);
         self.assign_missing_ids();
         result
     }
@@ -406,9 +442,11 @@ impl PaneTree {
         orientation: &str,
         new_view_type: &str,
         new_title: &str,
+        props: Value,
     ) -> Option<i32> {
         let new_id = self.gen_id();
-        let new_pane = PaneNode::pane(new_id, new_title.to_string(), new_view_type.to_string());
+        let new_pane =
+            PaneNode::pane(new_id, new_title.to_string(), new_view_type.to_string()).with_props(props);
 
         if let Some(root) = &mut self.root {
             if split_node_rec(root, target_id, orientation, new_pane) {
