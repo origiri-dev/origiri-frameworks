@@ -59,7 +59,6 @@ component HeaderStep inherits Wash {
     in property <bool> step-enabled: true;
     callback stepped();
 
-    ground: Ground.overlay;
     highlighted: root.step-enabled && touch.has-hover;
     border-radius: Tokens.corner-radius;
     accessible-role: button;
@@ -71,8 +70,8 @@ component HeaderStep inherits Wash {
         y: round(((parent.height - self.height) / 2) / 1px) * 1px;
         source: root.icon;
         colorize: root.step-enabled
-            ? Tokens.on(Ground.overlay).text-secondary
-            : Tokens.on(Ground.overlay).text-disabled;
+            ? Tokens.on(root.ground).text-secondary
+            : Tokens.on(root.ground).text-disabled;
         width: Tokens.mark-size;
         height: Tokens.mark-size;
     }
@@ -93,7 +92,6 @@ component CalendarDayCell inherits Wash {
     in property <bool> cell-enabled: true;
     callback picked();
 
-    ground: Ground.overlay;
     selected: root.chosen;
     highlighted: root.cell-enabled && touch.has-hover;
     border-radius: Tokens.corner-radius;
@@ -106,13 +104,13 @@ component CalendarDayCell inherits Wash {
     Text {
         text: root.day;
         color: !root.cell-enabled
-            ? Tokens.on(Ground.overlay).text-disabled
+            ? Tokens.on(root.ground).text-disabled
             : root.chosen
             ? Tokens.text-primary
             : !root.in-month
-            ? Tokens.on(Ground.overlay).text-disabled
+            ? Tokens.on(root.ground).text-disabled
             : root.weekend
-            ? Tokens.on(Ground.overlay).text-secondary
+            ? Tokens.on(root.ground).text-secondary
             : Tokens.text-primary;
         font-size: Tokens.font-size-normal;
         font-weight: root.is-today || root.chosen ? 600 : 400;
@@ -128,6 +126,8 @@ component CalendarDayCell inherits Wash {
 }
 
 export component Calendar inherits VerticalLayout {
+    // What it sits on.
+    in property <Ground> ground: Ground.overlay;
     in-out property <int> year: 2026;
     in-out property <int> month: 1;
     in-out property <int> day: 1;
@@ -212,6 +212,7 @@ export component Calendar inherits VerticalLayout {
         spacing: Tokens.spacing-small / 2;
 
         HeaderStep {
+            ground: root.ground;
             width: root.cell-size;
             icon: TablerIcons.chevron-left;
             step-enabled: root.enabled;
@@ -231,7 +232,7 @@ export component Calendar inherits VerticalLayout {
 
         Wash {
             horizontal-stretch: 1;
-            ground: Ground.overlay;
+            ground: root.ground;
             highlighted: root.enabled && mode-touch.has-hover;
             border-radius: Tokens.corner-radius;
 
@@ -253,7 +254,7 @@ export component Calendar inherits VerticalLayout {
                 ][root.view-month - 1] + " " + root.view-year) : root.mode == 1 ? (
                     "" + root.view-year) : (
                     root.year-page-start + " – " + (root.year-page-start + 9));
-                color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.overlay).text-disabled;
+                color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
                 font-size: Tokens.font-size-normal;
                 font-weight: 600;
                 horizontal-alignment: center;
@@ -277,6 +278,7 @@ export component Calendar inherits VerticalLayout {
         }
 
         HeaderStep {
+            ground: root.ground;
             width: root.cell-size;
             icon: TablerIcons.chevron-right;
             step-enabled: root.enabled;
@@ -306,7 +308,7 @@ export component Calendar inherits VerticalLayout {
                 property <int> wd: Math.mod(root.normalized-start + col, 7);
                 width: root.cell-size;
                 text: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"][self.wd];
-                color: Tokens.on(Ground.overlay).text-secondary;
+                color: Tokens.on(root.ground).text-secondary;
                 font-size: Tokens.font-size-small;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -318,6 +320,7 @@ export component Calendar inherits VerticalLayout {
             height: root.cell-size * 6;
 
             for i in 42: CalendarDayCell {
+                ground: root.ground;
                 property <int> offset: i - root.first-weekday + 1;
                 property <bool> is-prev: self.offset < 1;
                 property <bool> is-next: self.offset > root.view-days;
@@ -368,7 +371,7 @@ export component Calendar inherits VerticalLayout {
             y: floor(m / 3) * parent.row-h + 2px;
             width: parent.col-w - 4px;
             height: parent.row-h - 4px;
-            ground: Ground.overlay;
+            ground: root.ground;
             selected: root.view-year == root.year && (m + 1) == root.month;
             highlighted: root.enabled && m-touch.has-hover;
             border-radius: Tokens.corner-radius;
@@ -388,7 +391,7 @@ export component Calendar inherits VerticalLayout {
                     "Nov",
                     "Dec",
                 ][m];
-                color: root.enabled ? Tokens.text-primary : Tokens.on(Ground.overlay).text-disabled;
+                color: root.enabled ? Tokens.text-primary : Tokens.on(root.ground).text-disabled;
                 font-size: Tokens.font-size-normal;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -421,7 +424,7 @@ export component Calendar inherits VerticalLayout {
             y: floor(i / 3) * parent.row-h + 2px;
             width: parent.col-w - 4px;
             height: parent.row-h - 4px;
-            ground: Ground.overlay;
+            ground: root.ground;
             selected: self.y-val == root.year;
             highlighted: root.enabled && y-touch.has-hover;
             border-radius: Tokens.corner-radius;
@@ -429,10 +432,10 @@ export component Calendar inherits VerticalLayout {
             Text {
                 text: y-val;
                 color: !root.enabled
-                    ? Tokens.on(Ground.overlay).text-disabled
+                    ? Tokens.on(root.ground).text-disabled
                     : in-decade
                     ? Tokens.text-primary
-                    : Tokens.on(Ground.overlay).text-secondary;
+                    : Tokens.on(root.ground).text-secondary;
                 font-size: Tokens.font-size-normal;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -452,7 +455,7 @@ export component Calendar inherits VerticalLayout {
     // Footer: Today button when host provides today's date.
     if root.has-today: Wash {
         height: root.footer-height;
-        ground: Ground.overlay;
+        ground: root.ground;
         highlighted: root.enabled && root.today-allowed && today-touch.has-hover;
         border-radius: Tokens.corner-radius;
         accessible-role: button;
@@ -463,7 +466,7 @@ export component Calendar inherits VerticalLayout {
             text: "Today";
             color: root.enabled && root.today-allowed
                 ? Tokens.accent
-                : Tokens.on(Ground.overlay).text-disabled;
+                : Tokens.on(root.ground).text-disabled;
             font-size: Tokens.font-size-normal;
             font-weight: 600;
             horizontal-alignment: center;

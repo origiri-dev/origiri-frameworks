@@ -311,7 +311,7 @@ export component PopupMenu inherits PopoverWindow {
 
                             Text {
                                 text: row.label;
-                                color: MenuLook.ink(face.filled, row.enabled);
+                                color: MenuLook.ink(Ground.overlay, face.filled, row.enabled);
                                 font-size: Tokens.font-size-normal;
                                 vertical-alignment: center;
                                 horizontal-stretch: 1;
@@ -503,7 +503,7 @@ export component PopupMenu inherits PopoverWindow {
 
                             Text {
                                 text: sub.label;
-                                color: MenuLook.ink(sub-face.filled, sub.enabled);
+                                color: MenuLook.ink(Ground.overlay, sub-face.filled, sub.enabled);
                                 font-size: Tokens.font-size-normal;
                                 vertical-alignment: center;
                                 horizontal-stretch: 1;
