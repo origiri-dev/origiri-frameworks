@@ -55,6 +55,16 @@ use origiri_panes::workspace::{
 };
 use slint::{CloseRequestResponse, ComponentHandle, LogicalSize, Weak};
 
+/// Files dropped on a workspace window from another application.
+#[cfg(feature = "file-drops")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct DroppedFiles {
+    pub window: WindowId,
+    pub files: Vec<PathBuf>,
+    /// Where in the window, in logical pixels; `None` where the system does not tell.
+    pub at: Option<(f32, f32)>,
+}
+
 pub use mirror::Mirror;
 
 #[doc(hidden)]
@@ -792,6 +802,9 @@ struct Inner<C: PaneWindow> {
     created: Box<dyn Fn(&C)>,
     /// Told after every change.
     shown: RefCell<Rc<dyn Fn(&Panes)>>,
+    /// Told of files dropped on a window.
+    #[cfg(feature = "file-drops")]
+    dropped: RefCell<Rc<dyn Fn(DroppedFiles)>>,
     /// The layout on the settings screen, and what shows it there.
     map: RefCell<LayoutMap>,
     show_map: OnceCell<fn(&C, LayoutShown)>,
@@ -820,6 +833,8 @@ impl<C: PaneWindow> Workspace<C> {
             windows: RefCell::default(),
             created: Box::new(created),
             shown: RefCell::new(Rc::new(|_| ())),
+            #[cfg(feature = "file-drops")]
+            dropped: RefCell::new(Rc::new(|_| ())),
             map: RefCell::default(),
             show_map: OnceCell::new(),
         });
@@ -832,6 +847,13 @@ impl<C: PaneWindow> Workspace<C> {
     pub fn on_shown(&self, shown: impl Fn(&Panes) + 'static) {
         shown(&self.inner.panes.borrow());
         *self.inner.shown.borrow_mut() = Rc::new(shown);
+    }
+
+    /// Calls `dropped` with files that are dropped on one of the windows from another
+    /// application.
+    #[cfg(feature = "file-drops")]
+    pub fn on_files_dropped(&self, dropped: impl Fn(DroppedFiles) + 'static) {
+        *self.inner.dropped.borrow_mut() = Rc::new(dropped);
     }
 
     pub fn panes(&self) -> Ref<'_, Panes> {
@@ -966,7 +988,7 @@ impl<C: PaneWindow> Inner<C> {
     fn connect(self: &Rc<Self>, window: &C, id: WindowId) {
         let inner = Rc::downgrade(self);
         #[cfg(feature = "winit")]
-        self.notice_presses(window, id);
+        self.notice_events(window, id);
         PaneWindow::on_pane_event(window, move |event| {
             let inner = inner.clone();
             let apply = move |event| {
@@ -995,18 +1017,40 @@ impl<C: PaneWindow> Inner<C> {
         self.show();
     }
 
+    #[cfg(feature = "file-drops")]
+    fn files_dropped(&self, dropped: DroppedFiles) {
+        let tell = self.dropped.borrow().clone();
+        tell(dropped);
+    }
+
     /// Where the user presses the button: the pane there is the one they are in.
     /// What a pane shows takes its presses for itself, so this looks at them before
-    /// Slint does. It is the window's only
+    /// Slint does. And files that are dropped, which Slint does not tell of. It is
+    /// the window's only
     /// [`on_winit_window_event`](slint::winit_030::WinitWindowAccessor::on_winit_window_event).
     #[cfg(feature = "winit")]
-    fn notice_presses(self: &Rc<Self>, window: &C, id: WindowId) {
+    fn notice_events(self: &Rc<Self>, window: &C, id: WindowId) {
         use slint::private_unstable_api::re_exports::WindowInner;
         use slint::winit_030::winit::event::{ElementState, TouchPhase, WindowEvent};
         use slint::winit_030::{EventResult, WinitWindowAccessor};
         let inner = Rc::downgrade(self);
         let mut pointer = (0.0, 0.0);
+        #[cfg(feature = "file-drops")]
+        let mut drop_watcher = {
+            let inner = inner.clone();
+            origiri_dnd::WindowDropWatcher::on_files_dropped(move |files, at| {
+                if let Some(inner) = inner.upgrade() {
+                    inner.files_dropped(DroppedFiles {
+                        window: id,
+                        files,
+                        at,
+                    });
+                }
+            })
+        };
         window.window().on_winit_window_event(move |window, event| {
+            #[cfg(feature = "file-drops")]
+            drop_watcher.handle_winit_event(window, event);
             let pressed = match event {
                 WindowEvent::CursorMoved { position, .. } => {
                     pointer = (position.x, position.y);

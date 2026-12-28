@@ -1,0 +1,22 @@
+[package]
+name              = "origiri-dnd"
+version.workspace = true
+edition.workspace = true
+
+[features]
+# Receives drops on Slint/winit windows (via winit on Windows/macOS/X11 and
+# the patched `smithay-clipboard` on Wayland).
+winit = [
+  "dep:smithay-clipboard",
+  "slint/raw-window-handle-06",
+  "slint/unstable-winit-030",
+]
+
+[dependencies]
+slint = { version = "1.19", default-features = false, features = [
+  "compat-1-2",
+  "std",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+smithay-clipboard = { path = "../../patches/smithay-clipboard", optional = true }

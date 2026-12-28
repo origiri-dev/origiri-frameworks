@@ -6,6 +6,7 @@ members = [
   "crates/origiri-appearance",
   "crates/origiri-build",
   "crates/origiri-config",
+  "crates/origiri-dnd",
   "crates/origiri-handles",
   "crates/origiri-hyohon",
   "crates/origiri-hyohon-lint",
@@ -33,6 +34,9 @@ members = [
   "origiri-gallery",
 ]
 
+# Changed copies of crates others make. An app patches crates.io with them.
+exclude = ["patches"]
+
 default-members = ["origiri-gallery"]
 
 [workspace.package]
@@ -46,6 +50,7 @@ origiri-appearance     = { path = "crates/origiri-appearance" }
 origiri-build          = { path = "crates/origiri-build" }
 origiri-calendar       = { path = "views/calendar" }
 origiri-config         = { path = "crates/origiri-config" }
+origiri-dnd            = { path = "crates/origiri-dnd" }
 origiri-explorer       = { path = "views/explorer" }
 origiri-handles        = { path = "crates/origiri-handles" }
 origiri-hyohon         = { path = "crates/origiri-hyohon" }

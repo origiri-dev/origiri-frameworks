@@ -7,9 +7,15 @@ edition.workspace = true
 # Brings a window to the front when what it shows is asked for again, and notices
 # which pane the user presses the button in.
 winit = ["slint/unstable-winit-030"]
+# Tells of files dropped on the windows. For Wayland the app has to make Slint use the same
+# clipboard as this crate, in its root `Cargo.toml`:
+#   [patch.crates-io]
+#   smithay-clipboard = { git = "https://github.com/origiri-dev/origiri-frameworks.git" }
+file-drops = ["winit", "dep:origiri-dnd", "origiri-dnd/winit"]
 
 [dependencies]
 origiri       = { workspace = true }
+origiri-dnd   = { workspace = true, optional = true }
 origiri-panes = { workspace = true }
 # --- Crates.io ---
 slint = { version = "1.19", default-features = false, features = [
