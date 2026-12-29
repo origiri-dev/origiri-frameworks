@@ -61,7 +61,8 @@ fn main() {
             .collect();
         slugs.sort();
 
-        let fn_name = format!("{set}_icon_svg_gz");
+        let ident = set.replace('-', "_");
+        let fn_name = format!("{ident}_icon_svg_gz");
         generated.push_str(&format!(
             "fn {fn_name}(slug: &str) -> Option<&'static [u8]> {{\n    match slug {{\n"
         ));
@@ -83,7 +84,7 @@ fn main() {
         }
         generated.push_str("        _ => None,\n    }\n}\n\n");
 
-        let names_fn = format!("{set}_icon_names");
+        let names_fn = format!("{ident}_icon_names");
         generated.push_str(&format!(
             "fn {names_fn}() -> &'static [&'static str] {{\n    &[\n"
         ));

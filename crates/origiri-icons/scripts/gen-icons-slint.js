@@ -20,7 +20,11 @@ if (!set) {
 const crateDir = path.resolve(__dirname, "..");
 const iconsDir = path.join(crateDir, "ui", "icons", set);
 const outFile = path.join(crateDir, "ui", "icons", `${set}.slint`);
-const globalName = set.charAt(0).toUpperCase() + set.slice(1) + "Icons";
+const globalName =
+  set
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("") + "Icons";
 
 if (!fs.existsSync(iconsDir)) {
   console.error(`no such icon set directory: ${iconsDir}`);
