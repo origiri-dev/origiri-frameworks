@@ -31,6 +31,9 @@ pub const DEFAULT_GRID_UNIT: f32 = 20.0;
 pub struct LayoutMetrics {
     pub grid_unit: f32,
     pub toolbars: ToolbarMetrics,
+    /// When true, split siblings meet seamlessly with no gap; dividers remain
+    /// interactive via an expanded pointer hit area in the host UI.
+    pub seamless: bool,
 }
 
 impl LayoutMetrics {
@@ -41,7 +44,14 @@ impl LayoutMetrics {
                 medium: (grid_unit * 1.8).round(),
                 step: (grid_unit / 5.0).round(),
             },
+            seamless: false,
         }
+    }
+
+    /// Enables or disables seamless (zero-gap) split boundaries.
+    pub fn with_seamless(mut self, seamless: bool) -> Self {
+        self.seamless = seamless;
+        self
     }
 
     pub fn small_spacing(&self) -> f32 {
@@ -67,7 +77,11 @@ impl LayoutMetrics {
     /// `DEFAULT_GRID_UNIT`, so the floor is the normal case, not an edge
     /// case: the divider only grows past it when the UI is scaled up.
     pub fn split_gap(&self) -> f32 {
-        (self.grid_unit * 0.2).round().max(4.0)
+        if self.seamless {
+            0.0
+        } else {
+            (self.grid_unit * 0.2).round().max(4.0)
+        }
     }
 
     /// Where in `viewport` the panes lie: half a [`split_gap`](Self::split_gap)

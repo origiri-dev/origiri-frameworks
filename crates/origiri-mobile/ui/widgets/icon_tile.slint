@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import { Icon } from "@origiri-icons/icons.slint";
 import {
     FocusRing,
@@ -18,12 +18,13 @@ import {
 // with) entirely up to the caller -- what that marker *means* isn't
 // this generic library's concern.
 export component IconTile inherits Rectangle {
+    in property <Ground> ground: Ground.background;
     in property <image> icon;
     in property <string> label-text;
     in property <color> tint: Colors.foreground;
     in property <bool> enabled: true;
     in property <bool> highlighted: false;
-    in property <length> tile-height: 76px * Metrics.ui-scale;
+    in property <length> tile-height: Metrics.icon-tile-height;
     in property <bool> long-press-enabled: false;
     callback clicked();
     callback long-pressed();
@@ -53,10 +54,10 @@ export component IconTile inherits Rectangle {
     border-radius: Metrics.radius-md;
     opacity: root.enabled ? 1.0 : 0.5;
     background: touch.pressed && root.enabled
-        ? Colors.foreground.with-alpha(0.12)
-        : (root.highlighted ? Colors.primary-container : Colors.surface-elevated);
+        ? Colors.on(Ground.raised).hover
+        : (root.highlighted ? Colors.on(root.ground).selected : Colors.surface-elevated);
     animate background {
-        duration: 150ms;
+        duration: Metrics.anim-normal * 1ms;
         easing: ease-out;
     }
 

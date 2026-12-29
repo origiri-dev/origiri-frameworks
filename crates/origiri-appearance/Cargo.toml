@@ -7,6 +7,8 @@ readme            = "README.md"
 [features]
 # Detect and follow the user's appearance preferences from the OS.
 system = ["origiri-theme/system"]
+# Enumerate and filter installed system fonts for FontPicker.
+fonts = ["dep:fontdb"]
 # Transparent winit windows and the window materials drawn behind them. The
 # app picks the Slint renderer, as Slint's winit backend requires.
 winit = [
@@ -20,6 +22,7 @@ origiri         = { workspace = true }
 origiri-theme   = { workspace = true }
 origiri-windows = { workspace = true, optional = true }
 # --- Crates.io ---
+fontdb = { version = "0.24", optional = true }
 slint = { version = "1.19", default-features = false, features = [
   "compat-1-2",
   "std",

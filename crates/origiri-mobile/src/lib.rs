@@ -52,8 +52,57 @@ macro_rules! mobile_color_token_table {
             set_surface_container_highest => surface_container_highest;
             set_outline => outline;
             set_outline_variant => outline_variant;
+            set_focus_ring => focus_ring;
+            set_accent_hover => accent_hover;
+            set_accent_pressed => accent_pressed;
+            set_destructive_hover => destructive_hover;
+            set_destructive_pressed => destructive_pressed;
+            set_text_on_accent => text_on_accent;
+            set_text_on_destructive => text_on_destructive;
         }
     };
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __mobile_fill_ground_colors {
+    ($set:ident, $source:expr, $color:expr, [$($field:ident),* $(,)?]) => {
+        $( $set.$field = $color($source.$field); )*
+    };
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __mobile_push_one_ground {
+    ($tokens:expr, $get:ident, $set:ident, $source:expr, $color:expr) => {{
+        let mut set = $tokens.$get();
+        $crate::__mobile_fill_ground_colors!(
+            set,
+            $source,
+            $color,
+            [
+                border, border_hover, divider, hover, selected,
+                text_secondary, text_disabled, accent_soft, accent_strong,
+                destructive_soft, destructive_border, success_soft, success_border,
+                value, value_hover, value_on, value_on_hover,
+                value_on_text, action, action_hover, entry,
+            ]
+        );
+        $tokens.$set(set);
+    }};
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __mobile_push_grounds {
+    ($tokens:expr, $colors:expr, $color:expr) => {{
+        let tokens = $tokens;
+        let c = &$colors;
+        $crate::__mobile_push_one_ground!(tokens, get_on_background, set_on_background, c.on_background, $color);
+        $crate::__mobile_push_one_ground!(tokens, get_on_surface, set_on_surface, c.on_surface, $color);
+        $crate::__mobile_push_one_ground!(tokens, get_on_raised, set_on_raised, c.on_raised, $color);
+        $crate::__mobile_push_one_ground!(tokens, get_on_overlay, set_on_overlay, c.on_overlay, $color);
+    }};
 }
 
 /// Pushes every color of an `origiri_theme::ColorTokens` onto an app's
@@ -77,6 +126,7 @@ macro_rules! mobile_color_token_table {
 macro_rules! push_mobile_color_tokens {
     ($theme_colors:expr, $theme_flag:expr, $colors:expr, $color:expr) => {{
         $crate::mobile_color_token_table!(__push_mobile_color_tokens { ($theme_colors) ($colors) ($color) });
+        $crate::__mobile_push_grounds!($theme_colors, $colors, $color);
         $theme_flag.set_use_custom(true);
     }};
 }

@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import {
     FocusRing,
     PressTarget,
@@ -10,9 +10,10 @@ import {
 // The pill is small; its touch target is a full `Metrics.touch` around it.
 // A narrower slot shrinks it and elides the label.
 export component PillButton inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
     in property <string> text;
-    in property <color> fill: Colors.foreground.with-alpha(0.08);
-    in property <color> pressed-fill: Colors.foreground.with-alpha(0.18);
+    in property <color> fill: Colors.on(root.ground).action;
+    in property <color> pressed-fill: Colors.on(root.ground).action-hover;
     in property <color> text-color: Colors.foreground;
     in property <bool> bold: false;
     callback clicked();
@@ -25,12 +26,12 @@ export component PillButton inherits Rectangle {
     preferred-height: Metrics.touch;
     min-width: Metrics.touch;
     // The pill as before: its label plus 8px on each side.
-    property <length> pill-width: label.preferred-width + 16px * Metrics.ui-scale;
+    property <length> pill-width: label.preferred-width + Metrics.spacing-lg;
     preferred-width: max(Metrics.touch, root.pill-width);
     max-width: self.preferred-width;
 
     pill := Rectangle {
-        height: 28px * Metrics.ui-scale;
+        height: Metrics.pill-button-height;
         width: min(parent.width, root.pill-width);
         x: round((parent.width - self.width) / 2 / 1px) * 1px;
         y: round((parent.height - self.height) / 2 / 1px) * 1px;

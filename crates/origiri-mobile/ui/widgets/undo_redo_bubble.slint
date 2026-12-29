@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import {
     FocusRing,
@@ -8,12 +8,13 @@ import {
 // Capsule-grouped undo/redo bubble. The capsule is two bubbles wide; each
 // half's touch target is a full `Metrics.touch` square around it.
 export component UndoRedoBubble inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
     in property <bool> can-undo: false;
     in property <bool> can-redo: false;
     callback undo();
     callback redo();
 
-    property <length> capsule-width: Metrics.bubble-button-size * 2 + 2px * Metrics.ui-scale;
+    property <length> capsule-width: Metrics.bubble-button-size * 2 + Metrics.spacing-2xs;
 
     width: max(root.capsule-width, Metrics.touch * 2);
     min-height: Metrics.touch;
@@ -25,7 +26,7 @@ export component UndoRedoBubble inherits Rectangle {
         x: round((parent.width - self.width) / 2 / 1px) * 1px;
         y: round((parent.height - self.height) / 2 / 1px) * 1px;
         border-radius: self.height / 2;
-        background: Colors.foreground.with-alpha(0.08);
+        background: Colors.on(root.ground).action;
 
         HorizontalLayout {
             padding: 0px;
@@ -35,11 +36,11 @@ export component UndoRedoBubble inherits Rectangle {
                 horizontal-stretch: 1;
                 border-top-left-radius: self.height / 2;
                 border-bottom-left-radius: self.height / 2;
-                background: undo-touch.pressed && root.can-undo ? Colors.foreground.with-alpha(0.14) : transparent;
+                background: undo-touch.pressed && root.can-undo ? Colors.on(root.ground).action-hover : transparent;
 
                 Icon {
                     source: TablerIcons.arrow-back-up;
-                    colorize: root.can-undo ? Colors.foreground : Colors.muted.with-alpha(0.3);
+                    colorize: root.can-undo ? Colors.foreground : Colors.on(root.ground).text-disabled;
                     width: Metrics.icon-md;
                     height: Metrics.icon-md;
                     x: round((parent.width - self.width) / 2 / 1px) * 1px;
@@ -58,18 +59,18 @@ export component UndoRedoBubble inherits Rectangle {
                 width: 1px;
                 height: Metrics.icon-md;
                 y: round((parent.height - self.height) / 2 / 1px) * 1px;
-                background: Colors.separator;
+                background: Colors.on(root.ground).divider;
             }
 
             redo-box := Rectangle {
                 horizontal-stretch: 1;
                 border-top-right-radius: self.height / 2;
                 border-bottom-right-radius: self.height / 2;
-                background: redo-touch.pressed && root.can-redo ? Colors.foreground.with-alpha(0.14) : transparent;
+                background: redo-touch.pressed && root.can-redo ? Colors.on(root.ground).action-hover : transparent;
 
                 Icon {
                     source: TablerIcons.arrow-forward-up;
-                    colorize: root.can-redo ? Colors.foreground : Colors.muted.with-alpha(0.3);
+                    colorize: root.can-redo ? Colors.foreground : Colors.on(root.ground).text-disabled;
                     width: Metrics.icon-md;
                     height: Metrics.icon-md;
                     x: round((parent.width - self.width) / 2 / 1px) * 1px;

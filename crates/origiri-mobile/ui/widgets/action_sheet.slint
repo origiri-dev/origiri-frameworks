@@ -1,4 +1,4 @@
-import { Colors, Metrics } from "@origiri-mobile/tokens.slint";
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
 import { ModalShell, DragHandle } from "@origiri-mobile/impl/modal_shell.slint";
 
 // Action sheet / context menu for long-press actions.
@@ -17,12 +17,12 @@ export component ActionSheet inherits Rectangle {
         open: root.open;
         narrow: root.narrow;
         inset-bottom: root.inset-bottom;
-        card-max-width: 380px;
-        content-padding-left: 10px;
-        content-padding-right: 10px;
-        content-padding-top: 14px;
-        content-padding-bottom: 12px;
-        content-spacing: 2px;
+        card-max-width: Metrics.sheet-max-width;
+        content-padding-left: Metrics.spacing-md;
+        content-padding-right: Metrics.spacing-md;
+        content-padding-top: Metrics.spacing-md;
+        content-padding-bottom: Metrics.spacing-md;
+        content-spacing: Metrics.spacing-2xs;
         cancel => { root.cancel(); }
 
         if root.narrow: DragHandle { }
@@ -33,9 +33,9 @@ export component ActionSheet inherits Rectangle {
             padding-bottom: Metrics.spacing-xs;
             Text {
                 text: root.title;
-                font-size: 15px;
+                font-size: Metrics.font-md;
                 font-weight: 600;
-                color: Colors.muted;
+                color: Colors.on(Ground.overlay).text-secondary;
                 overflow: elide;
             }
         }

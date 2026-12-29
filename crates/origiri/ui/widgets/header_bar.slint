@@ -9,20 +9,21 @@ import { Bar } from "bar.slint";
 // `ActionIconButton` of that size) with a little air above and below. The controls
 // fill the row, so they need no centering.
 //
-// `ground` is what it sits on: an in-window layer, with a line under it that
-// ends it, or the window's own ground (a title bar, through which a system
-// backdrop shows; panes that have frames below it). That goes on around it, as
-// around a `StatusBar`, so there is no line.
+// `ground` is what it sits on: the window's own ground (default: transparent,
+// so the root window's `window-background`, system backdrop, or background
+// picture shows through, with no bottom line because panes below draw their
+// own frames), or an in-window layer (`Ground.surface`: `Tokens.layer` with a
+// bottom separator line).
 //
 // A popover that hangs below it (a `MenuBar`'s) needs the bar's `z` above
 // what follows it, and no clipping parent.
 export component HeaderBar inherits Rectangle {
-    in property <Ground> ground: Ground.surface;
+    in property <Ground> ground: Ground.background;
 
     property <length> air: round(Tokens.spacing-small / 2 / 1px) * 1px;
 
     height: Tokens.target-min + root.air * 2;
-    background: root.ground == Ground.background ? Tokens.window-background : Tokens.layer;
+    background: root.ground == Ground.background ? transparent : Tokens.layer;
 
     Bar {
         x: 0px;

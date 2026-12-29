@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import {
     FocusRing,
     PressTarget,
@@ -17,6 +17,7 @@ import {
 // For a handful of options (like any segmented control: it cannot wrap or
 // scroll); use a list for more. Each pill sits in a full touch target.
 export component SegmentedControl inherits HorizontalLayout {
+    in property <Ground> ground: Ground.raised;
     in property <[string]> options;
     in property <int> selected: 0;
     callback changed(int);
@@ -37,14 +38,14 @@ export component SegmentedControl inherits HorizontalLayout {
             height: Metrics.bubble-chip-height;
             y: round((parent.height - self.height) / 2 / 1px) * 1px;
             border-radius: self.height / 2;
-            background: i == root.selected ? Colors.primary : Colors.foreground.with-alpha(0.08);
+            background: i == root.selected ? Colors.primary : Colors.on(root.ground).value;
 
             Text {
                 width: 100%;
                 height: 100%;
                 text: opt;
                 font-size: Metrics.font-sub;
-                color: i == root.selected ? Colors.on-primary : Colors.foreground;
+                color: i == root.selected ? Colors.text-on-accent : Colors.foreground;
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 overflow: elide;

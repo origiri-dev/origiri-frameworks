@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import {
     FocusRing,
     PressTarget,
@@ -7,6 +7,7 @@ import {
 // A tappable text row for an action sheet or menu -- not a list row (no
 // separator, no selection highlight of its own).
 export component ActionRow inherits Rectangle {
+    in property <Ground> ground: Ground.overlay;
     in property <string> text;
     in property <color> tint: Colors.foreground;
     callback clicked();
@@ -16,10 +17,10 @@ export component ActionRow inherits Rectangle {
     accessible-action-default => { root.clicked(); }
 
     height: Metrics.touch;
-    border-radius: Metrics.radius-sm + 2px * Metrics.ui-scale;
-    background: touch.pressed ? Colors.foreground.with-alpha(0.08) : transparent;
+    border-radius: Metrics.radius-sm + Metrics.spacing-2xs;
+    background: touch.pressed ? Colors.on(root.ground).hover : transparent;
     animate background {
-        duration: 150ms;
+        duration: Metrics.anim-normal * 1ms;
         easing: ease-out;
     }
 

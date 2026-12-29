@@ -849,6 +849,15 @@ impl Panes {
         panes
     }
 
+    pub fn with_metrics(mut self, metrics: LayoutMetrics) -> Self {
+        self.metrics = metrics;
+        self
+    }
+
+    pub fn set_metrics(&mut self, metrics: LayoutMetrics) {
+        self.metrics = metrics;
+    }
+
     pub fn registry(&self) -> &ViewRegistry {
         &self.registry
     }

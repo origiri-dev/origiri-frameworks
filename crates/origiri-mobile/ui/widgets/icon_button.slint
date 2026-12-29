@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import { Icon } from "@origiri-icons/icons.slint";
 import {
     FocusRing,
@@ -7,6 +7,7 @@ import {
 
 // Icon-only: callers set `accessible-label` (what the icon means).
 export component IconButton inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
     in property <image> icon;
     in property <bool> enabled: true;
     in property <color> tint: Colors.foreground;
@@ -34,11 +35,11 @@ export component IconButton inherits Rectangle {
         x: round((parent.width - self.width) / 2 / 1px) * 1px;
         y: round((parent.height - self.height) / 2 / 1px) * 1px;
         border-radius: self.width / 2;
-        background: touch.pressed && root.enabled ? Colors.foreground.with-alpha(0.14) : transparent;
+        background: touch.pressed && root.enabled ? Colors.on(root.ground).hover : transparent;
 
         Icon {
             source: root.icon;
-            colorize: root.enabled ? root.tint : Colors.muted.with-alpha(0.35);
+            colorize: root.enabled ? root.tint : Colors.on(root.ground).text-disabled;
             x: round((parent.width - self.width) / 2 / 1px) * 1px;
             y: round((parent.height - self.height) / 2 / 1px) * 1px;
         }

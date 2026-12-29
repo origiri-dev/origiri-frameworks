@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import { Icon } from "@origiri-icons/icons.slint";
 import {
     FocusRing,
@@ -9,6 +9,7 @@ import {
 // Stretches in a row like any layout item; a narrower slot shrinks it and
 // elides the text.
 export component BubbleChip inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
     in property <string> text;
     in property <image> icon;
     in property <bool> enabled: true;
@@ -36,10 +37,10 @@ export component BubbleChip inherits Rectangle {
         y: round((parent.height - self.height) / 2 / 1px) * 1px;
         border-radius: self.height / 2;
         background: touch.pressed && root.enabled
-            ? Colors.foreground.with-alpha(0.16)
-            : Colors.foreground.with-alpha(0.08);
+            ? Colors.on(root.ground).action-hover
+            : Colors.on(root.ground).action;
         animate background {
-            duration: 120ms;
+            duration: Metrics.anim-fast * 1ms;
             easing: ease-out;
         }
 
@@ -55,7 +56,7 @@ export component BubbleChip inherits Rectangle {
 
                 Icon {
                     source: root.icon;
-                    colorize: root.enabled ? root.tint : Colors.muted.with-alpha(0.35);
+                    colorize: root.enabled ? root.tint : Colors.on(root.ground).text-disabled;
                     width: Metrics.icon-sm;
                     height: Metrics.icon-sm;
                     y: round((parent.height - self.height) / 2 / 1px) * 1px;
@@ -66,7 +67,7 @@ export component BubbleChip inherits Rectangle {
                 text: root.text;
                 font-size: Metrics.font-md;
                 font-weight: 600;
-                color: root.enabled ? root.tint : Colors.muted.with-alpha(0.35);
+                color: root.enabled ? root.tint : Colors.on(root.ground).text-disabled;
                 vertical-alignment: center;
                 overflow: elide;
                 min-width: 0px;

@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 
 // Elevated rounded-rect "grouped card" wrapper -- the home/settings shell
 // that most sectioned content (a vault summary, a settings list, a
@@ -12,6 +12,8 @@ export component Card inherits Rectangle {
     in property <length> content-spacing: Metrics.spacing-md;
 
     border-radius: root.radius;
+    border-width: Metrics.border-width;
+    border-color: Colors.on(Ground.raised).border;
     background: Colors.surface-elevated;
 
     VerticalLayout {

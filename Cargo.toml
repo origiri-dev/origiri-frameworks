@@ -5,6 +5,7 @@ members = [
   "crates/origiri",
   "crates/origiri-appearance",
   "crates/origiri-build",
+  "crates/origiri-canvas",
   "crates/origiri-config",
   "crates/origiri-dnd",
   "crates/origiri-handles",
@@ -25,6 +26,7 @@ members = [
   "views/installer-msi",
   "views/keyboard",
   "views/keyframes",
+  "views/node-graph",
   "views/overlay",
   "views/richtext",
   "views/richtext-flow",
@@ -49,6 +51,7 @@ origiri                = { path = "crates/origiri" }
 origiri-appearance     = { path = "crates/origiri-appearance" }
 origiri-build          = { path = "crates/origiri-build" }
 origiri-calendar       = { path = "views/calendar" }
+origiri-canvas         = { path = "crates/origiri-canvas" }
 origiri-config         = { path = "crates/origiri-config" }
 origiri-dnd            = { path = "crates/origiri-dnd" }
 origiri-explorer       = { path = "views/explorer" }
@@ -61,6 +64,7 @@ origiri-installer-msi  = { path = "views/installer-msi" }
 origiri-keyboard       = { path = "views/keyboard" }
 origiri-keyframes      = { path = "views/keyframes" }
 origiri-mobile         = { path = "crates/origiri-mobile" }
+origiri-node-graph     = { path = "views/node-graph" }
 origiri-overlay        = { path = "views/overlay" }
 origiri-panes          = { path = "crates/origiri-panes" }
 origiri-richtext       = { path = "views/richtext" }

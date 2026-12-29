@@ -1,0 +1,66 @@
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
+import { FocusRing, PressTarget } from "@origiri-mobile/impl/press_target.slint";
+
+// Touch-sized themed dialog button, matching origiri's ButtonFace conventions
+// without pulling in `std-widgets.slint`.
+export component ModalButton inherits Rectangle {
+    in property <Ground> ground: Ground.overlay;
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+
+    height: Metrics.touch;
+    min-width: Metrics.touch;
+    preferred-width: max(Metrics.touch, ceil((label.preferred-width + Metrics.spacing-lg * 2) / 1px) * 1px);
+    horizontal-stretch: 0;
+
+    border-radius: Metrics.radius-sm;
+    border-width: Metrics.border-width;
+    border-color: !root.enabled
+        ? Colors.on(root.ground).border
+        : root.primary ? Colors.primary : Colors.on(root.ground).border;
+    background: !root.enabled
+        ? transparent
+        : root.primary
+            ? (touch.pressed ? Colors.accent-pressed : Colors.primary)
+            : (touch.pressed ? Colors.on(root.ground).action-hover : Colors.on(root.ground).action);
+
+    label := Text {
+        x: Metrics.spacing-md;
+        width: parent.width - Metrics.spacing-md * 2;
+        height: 100%;
+        text: root.text;
+        font-size: Metrics.font-md;
+        font-weight: root.primary ? 600 : 400;
+        color: !root.enabled
+            ? Colors.on(root.ground).text-disabled
+            : root.primary ? Colors.text-on-accent : Colors.foreground;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    touch := PressTarget {
+        enabled: root.enabled;
+        activated => {
+            if (root.enabled) {
+                root.clicked();
+            }
+        }
+    }
+
+    FocusRing {
+        focused: touch.has-focus;
+        radius: root.border-radius;
+    }
+}

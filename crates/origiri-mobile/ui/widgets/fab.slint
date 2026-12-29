@@ -25,10 +25,10 @@ export component Fab inherits Rectangle {
     width: Metrics.fab;
     height: Metrics.fab;
     border-radius: self.width / 2;
-    background: Colors.primary;
+    background: touch.pressed && root.enabled ? Colors.accent-pressed : Colors.primary;
     opacity: root.enabled ? 1.0 : 0.5;
-    drop-shadow-blur: 8px;
-    drop-shadow-offset-y: 2px;
+    drop-shadow-blur: Metrics.spacing-sm;
+    drop-shadow-offset-y: Metrics.spacing-2xs;
     drop-shadow-color: #00000055;
 
     Icon {

@@ -1,0 +1,243 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+
+// Virtualized socket label rendered inside visible nodes when zoomed in (Detail LOD).
+export struct GraphSocketLabelView {
+    label: string,
+    type-name: string,
+    output: bool,
+    // Center y relative to node top, in logical pixels.
+    y: length,
+    highlighted: bool,
+    highlight-color: color,
+}
+
+// Virtualized node header + socket labels mounted only for nodes inside the viewport at Detail LOD.
+export struct GraphNodeLabelView {
+    id: int,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+    header-height: length,
+    title: string,
+    executing: bool,
+    sockets: [GraphSocketLabelView],
+}
+
+// General-purpose wgpu + Slint hybrid node graph canvas.
+// Renders the wgpu backdrop (`backdrop`) and mounts only visible Detail-LOD node labels,
+// leaving `@children` for host-specific inline widgets and overlays.
+export component NodeGraphCanvas inherits Rectangle {
+    in property <image> backdrop;
+    in property <[GraphNodeLabelView]> visible-nodes: [];
+    in property <float> zoom: 1.0;
+    // "default" | "resize" | "socket"
+    in property <string> cursor: "default";
+    in property <bool> show-viewport-hud: true;
+
+    out property <length> canvas-width: scope.width;
+    out property <length> canvas-height: scope.height;
+
+    callback viewport-resized(length, length);
+    callback pressed(length, length);
+    callback box-pressed(length, length);
+    callback cut-pressed(length, length);
+    callback dragged(length, length, length, length);
+    callback released(length, length);
+    callback hovered(length, length);
+    callback wheel(float, length, length);
+    callback delete-selected();
+    callback fit-view();
+    callback reset-zoom();
+    callback key-action(KeyEvent) -> EventResult;
+
+    background: Tokens.background;
+    clip: true;
+
+    property <length> last-x: 0px;
+    property <length> last-y: 0px;
+
+    scope := FocusScope {
+        width: 100%;
+        height: 100%;
+
+        changed width => { root.viewport-resized(self.width, self.height); }
+        changed height => { root.viewport-resized(self.width, self.height); }
+        init => { root.viewport-resized(self.width, self.height); }
+
+        key-pressed(event) => {
+            if event.text == Key.Delete || event.text == Key.Backspace {
+                root.delete-selected();
+                return accept;
+            }
+            return root.key-action(event);
+        }
+
+        // 1. wgpu-rendered graph texture (grid, Bezier links, SDF node cards, sockets, selection box, LOD)
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.backdrop;
+            image-fit: fill;
+        }
+
+        // 2. Pointer interaction surface
+        touch := TouchArea {
+            width: parent.width;
+            height: parent.height;
+            mouse-cursor: root.cursor == "resize"
+                ? MouseCursor.ew-resize
+                : (root.cursor == "socket" ? MouseCursor.crosshair : MouseCursor.default);
+
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down {
+                    scope.focus();
+                    root.last-x = self.mouse-x;
+                    root.last-y = self.mouse-y;
+                    if event.button == PointerEventButton.left && event.modifiers.shift {
+                        root.box-pressed(self.mouse-x, self.mouse-y);
+                    } else if event.button == PointerEventButton.left {
+                        root.pressed(self.mouse-x, self.mouse-y);
+                    } else if event.button == PointerEventButton.right && event.modifiers.control {
+                        root.cut-pressed(self.mouse-x, self.mouse-y);
+                    }
+                } else if event.kind == PointerEventKind.move {
+                    if self.pressed {
+                        root.dragged(self.mouse-x - root.last-x, self.mouse-y - root.last-y, self.mouse-x, self.mouse-y);
+                    } else {
+                        root.hovered(self.mouse-x, self.mouse-y);
+                    }
+                    root.last-x = self.mouse-x;
+                    root.last-y = self.mouse-y;
+                } else if event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel {
+                    root.released(self.mouse-x, self.mouse-y);
+                }
+            }
+
+            scroll-event(event) => {
+                root.wheel(event.delta-y / 1px, self.mouse-x, self.mouse-y);
+                return accept;
+            }
+        }
+
+        // 3. Virtualized node headers & socket labels (Detail LOD & inside viewport only)
+        // Lay out each node at its unscaled (1.0x) base size and scale the container once with
+        // `transform-scale`, so inner text and offsets never re-layout while zooming.
+        for node in root.visible-nodes: Rectangle {
+            x: node.x;
+            y: node.y;
+            width: node.width;
+            height: node.height;
+            background: transparent;
+            clip: true;
+            transform-origin: { x: 0px, y: 0px };
+            transform-scale: root.zoom;
+
+            Text {
+                x: 10px;
+                y: 0px;
+                width: parent.width - 20px;
+                height: node.header-height;
+                text: node.executing ? ("▶ " + node.title) : node.title;
+                color: Tokens.text-primary;
+                font-size: 12px;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            for socket in node.sockets: Text {
+                x: socket.output ? 8px : 12px;
+                y: socket.y - 12px;
+                width: parent.width - 20px;
+                height: 24px;
+                text: root.zoom >= 0.85 && socket.type-name != ""
+                    ? (socket.output
+                        ? (socket.type-name + " · " + socket.label)
+                        : (socket.label + " · " + socket.type-name))
+                    : socket.label;
+                color: socket.highlighted ? socket.highlight-color : Tokens.on(Ground.surface).text-secondary;
+                font-size: 10.5px;
+                font-weight: socket.highlighted ? 600 : 400;
+                horizontal-alignment: socket.output ? right : left;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        // 4. Host-provided inline widgets & overlays
+        @children
+
+        // 5. Bottom-left Viewport HUD (zoom readout + fit button)
+        if root.show-viewport-hud: Rectangle {
+            x: 12px;
+            y: parent.height - self.height - 12px;
+            height: 28px;
+            width: hud-row.preferred-width + 12px;
+            background: Tokens.surface-raised;
+            border-radius: Tokens.corner-radius;
+            border-width: 1px;
+            border-color: Tokens.on(Ground.raised).border;
+
+            hud-row := HorizontalLayout {
+                x: 6px;
+                height: parent.height;
+                spacing: 4px;
+                alignment: center;
+
+                Rectangle {
+                    height: 22px;
+                    width: zoom-lbl.preferred-width + 10px;
+                    y: 3px;
+                    border-radius: 3px;
+                    background: zoom-touch.has-hover ? Tokens.on(Ground.raised).hover : transparent;
+
+                    zoom-lbl := Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: Math.round(root.zoom * 100) + "%";
+                        color: Tokens.on(Ground.raised).text-secondary;
+                        font-size: 11px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    zoom-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.reset-zoom(); }
+                    }
+                }
+
+                Rectangle {
+                    width: 1px;
+                    height: 16px;
+                    y: 6px;
+                    background: Tokens.on(Ground.raised).border;
+                }
+
+                Rectangle {
+                    height: 22px;
+                    width: fit-lbl.preferred-width + 10px;
+                    y: 3px;
+                    border-radius: 3px;
+                    background: fit-touch.has-hover ? Tokens.on(Ground.raised).hover : transparent;
+
+                    fit-lbl := Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: "Fit";
+                        color: Tokens.text-primary;
+                        font-size: 11px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    fit-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.fit-view(); }
+                    }
+                }
+            }
+        }
+    }
+}

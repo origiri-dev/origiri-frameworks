@@ -29,6 +29,8 @@ use slint::ComponentHandle;
 
 #[cfg(feature = "system")]
 mod follow;
+#[cfg(feature = "fonts")]
+pub mod fonts;
 #[cfg(feature = "winit")]
 mod material;
 mod named;

@@ -1,5 +1,33 @@
 import { Palette } from "std-widgets.slint";
 
+// The four grounds a widget can sit on, matching `@origiri/tokens.slint`.
+export enum Ground { background, surface, raised, overlay }
+
+// Pre-blended colors drawn on one ground (no `.with-alpha(...)` at call sites).
+export struct GroundColors {
+    border: color,
+    border-hover: color,
+    divider: color,
+    hover: color,
+    selected: color,
+    text-secondary: color,
+    text-disabled: color,
+    accent-soft: color,
+    accent-strong: color,
+    destructive-soft: color,
+    destructive-border: color,
+    success-soft: color,
+    success-border: color,
+    value: color,
+    value-hover: color,
+    value-on: color,
+    value-on-hover: color,
+    value-on-text: color,
+    action: color,
+    action-hover: color,
+    entry: color,
+}
+
 // Touch targets are at least 48px: `px` here is a logical pixel, which the
 // backend scales to the phone's density, so 48px is about 48dp.
 // Scalable design tokens (Kirigami / Tailwind inspired).
@@ -12,6 +40,7 @@ export global Metrics {
     out property <length> unit: 16px * root.ui-scale;
 
     // Spacing scale
+    out property <length> spacing-2xs: 2px * root.ui-scale;
     out property <length> spacing-xs: 4px * root.ui-scale;
     out property <length> spacing-sm: 8px * root.ui-scale;
     out property <length> spacing-md: 12px * root.ui-scale;
@@ -41,9 +70,13 @@ export global Metrics {
     out property <length> gutter: 16px * root.ui-scale;
 
     // Component-specific tokens
+    out property <length> border-width: 1px;
+    out property <length> focus-ring-width: 2px;
     out property <length> bubble-button-size: 40px * root.ui-scale;
     out property <length> bubble-chip-height: 36px * root.ui-scale;
+    out property <length> pill-button-height: 28px * root.ui-scale;
     out property <length> search-bar-height: 46px * root.ui-scale;
+    out property <length> icon-tile-height: 76px * root.ui-scale;
     out property <length> icon-sm: 16px * root.ui-scale;
     out property <length> icon-md: 20px * root.ui-scale;
     out property <length> icon-lg: 24px * root.ui-scale;
@@ -53,6 +86,17 @@ export global Metrics {
     out property <length> radius-lg: 16px * root.ui-scale;
     out property <length> radius-pill: 9999px;
     out property <length> mini-card-height: 56px * root.ui-scale;
+    out property <length> drag-handle-width: 36px * root.ui-scale;
+    out property <length> drag-handle-height: 4px;
+    out property <length> scrollbar-width: 3px;
+    out property <length> scrollbar-thumb-min: 28px * root.ui-scale;
+    out property <length> sheet-max-width: 380px;
+    out property <length> dialog-max-width: 420px;
+    out property <length> input-dialog-max-width: 440px;
+
+    // Animation durations (ms)
+    out property <int> anim-fast: 120;
+    out property <int> anim-normal: 150;
 }
 
 // Whether an app has pushed a custom `origiri-theme` palette (via
@@ -111,6 +155,107 @@ export global ThemeColors {
 
     in-out property <color> outline: #232524;
     in-out property <color> outline-variant: #363837;
+
+    in-out property <color> focus-ring: #f4f5f3;
+    in-out property <color> accent-hover: #d95050;
+    in-out property <color> accent-pressed: #aa2d2d;
+    in-out property <color> destructive-hover: #de5a68;
+    in-out property <color> destructive-pressed: #ae3642;
+    in-out property <color> text-on-accent: #f4f5f3;
+    in-out property <color> text-on-destructive: #f4f5f3;
+
+    in-out property <GroundColors> on-background: {
+        border: #232524,
+        border-hover: #535553,
+        divider: #363837,
+        hover: #26100f,
+        selected: #3a1514,
+        text-secondary: #a1a2a1,
+        text-disabled: #767876,
+        accent-soft: #4f1919,
+        accent-strong: #822525,
+        destructive-soft: #311517,
+        destructive-border: #71272e,
+        success-soft: #092c20,
+        success-border: #0c6145,
+        value: #2d2f2e,
+        value-hover: #3b3d3c,
+        value-on: #7a2323,
+        value-on-hover: #8e4444,
+        value-on-text: #f4f5f3,
+        action: #030403,
+        action-hover: #1b1c1b,
+        entry: #010202,
+    };
+    in-out property <GroundColors> on-surface: {
+        border: #363b38,
+        border-hover: #616662,
+        divider: #474c49,
+        hover: #382522,
+        selected: #4a2825,
+        text-secondary: #a8aba8,
+        text-disabled: #868986,
+        accent-soft: #5c2a27,
+        accent-strong: #8a2f2e,
+        destructive-soft: #422929,
+        destructive-border: #7b3339,
+        success-soft: #1a4032,
+        success-border: #166e50,
+        value: #383d3a,
+        value-hover: #454a47,
+        value-on: #872f2d,
+        value-on-hover: #994e4d,
+        value-on-text: #f4f5f3,
+        action: #0b0e0c,
+        action-hover: #202321,
+        entry: #060706,
+    };
+    in-out property <GroundColors> on-raised: {
+        border: #424944,
+        border-hover: #6b706c,
+        divider: #525954,
+        hover: #44332e,
+        selected: #55342f,
+        text-secondary: #b5b9b5,
+        text-disabled: #959995,
+        accent-soft: #663430,
+        accent-strong: #903633,
+        destructive-soft: #4d3634,
+        destructive-border: #823b40,
+        success-soft: #254d3d,
+        success-border: #1d7657,
+        value: #444b46,
+        value-hover: #505752,
+        value-on: #973634,
+        value-on-hover: #a75452,
+        value-on-text: #f4f5f3,
+        action: #181c19,
+        action-hover: #2a2d2a,
+        entry: #090a09,
+    };
+    in-out property <GroundColors> on-overlay: {
+        border: #424944,
+        border-hover: #6b706c,
+        divider: #525954,
+        hover: #44332e,
+        selected: #55342f,
+        text-secondary: #b5b9b5,
+        text-disabled: #959995,
+        accent-soft: #663430,
+        accent-strong: #903633,
+        destructive-soft: #4d3634,
+        destructive-border: #823b40,
+        success-soft: #254d3d,
+        success-border: #1d7657,
+        value: #444b46,
+        value-hover: #505752,
+        value-on: #973634,
+        value-on-hover: #a75452,
+        value-on-text: #f4f5f3,
+        action: #181c19,
+        action-hover: #2a2d2a,
+        entry: #090a09,
+    };
 }
 
 // Follows the OS light/dark palette reactively -- this crate's original,
@@ -166,6 +311,38 @@ export global SystemColors {
 
     out property <color> outline: root.card-border;
     out property <color> outline-variant: root.separator;
+
+    out property <color> focus-ring: Palette.foreground;
+    out property <color> accent-hover: Palette.accent-background.darker(0.1);
+    out property <color> accent-pressed: Palette.accent-background.darker(0.2);
+    out property <color> destructive-hover: root.danger.darker(0.1);
+    out property <color> destructive-pressed: root.danger.darker(0.2);
+    out property <color> text-on-accent: Palette.accent-foreground;
+    out property <color> text-on-destructive: #ffffff;
+
+    out property <GroundColors> ground-defaults: {
+        border: root.card-border,
+        border-hover: Palette.foreground.with-alpha(0.24),
+        divider: root.separator,
+        hover: Palette.foreground.with-alpha(0.08),
+        selected: root.primary-container,
+        text-secondary: root.muted,
+        text-disabled: Palette.foreground.with-alpha(0.35),
+        accent-soft: root.primary-container,
+        accent-strong: root.primary,
+        destructive-soft: root.error-container,
+        destructive-border: root.danger,
+        success-soft: root.success.with-alpha(0.18),
+        success-border: root.success,
+        value: Palette.foreground.with-alpha(0.08),
+        value-hover: Palette.foreground.with-alpha(0.14),
+        value-on: root.primary,
+        value-on-hover: root.accent-hover,
+        value-on-text: root.on-primary,
+        action: Palette.foreground.with-alpha(0.08),
+        action-hover: Palette.foreground.with-alpha(0.16),
+        entry: root.page-background,
+    };
 }
 
 // Resolves to `SystemColors` or `ThemeColors` depending on
@@ -214,4 +391,30 @@ export global Colors {
 
     out property <color> outline: Theme.use-custom ? ThemeColors.outline : SystemColors.outline;
     out property <color> outline-variant: Theme.use-custom ? ThemeColors.outline-variant : SystemColors.outline-variant;
+
+    out property <color> focus-ring: Theme.use-custom ? ThemeColors.focus-ring : SystemColors.focus-ring;
+    out property <color> accent-hover: Theme.use-custom ? ThemeColors.accent-hover : SystemColors.accent-hover;
+    out property <color> accent-pressed: Theme.use-custom ? ThemeColors.accent-pressed : SystemColors.accent-pressed;
+    out property <color> destructive-hover: Theme.use-custom ? ThemeColors.destructive-hover : SystemColors.destructive-hover;
+    out property <color> destructive-pressed: Theme.use-custom ? ThemeColors.destructive-pressed : SystemColors.destructive-pressed;
+    out property <color> text-on-accent: Theme.use-custom ? ThemeColors.text-on-accent : SystemColors.text-on-accent;
+    out property <color> text-on-destructive: Theme.use-custom ? ThemeColors.text-on-destructive : SystemColors.text-on-destructive;
+
+    out property <GroundColors> on-background: Theme.use-custom ? ThemeColors.on-background : SystemColors.ground-defaults;
+    out property <GroundColors> on-surface: Theme.use-custom ? ThemeColors.on-surface : SystemColors.ground-defaults;
+    out property <GroundColors> on-raised: Theme.use-custom ? ThemeColors.on-raised : SystemColors.ground-defaults;
+    out property <GroundColors> on-overlay: Theme.use-custom ? ThemeColors.on-overlay : SystemColors.ground-defaults;
+
+    public pure function on(ground: Ground) -> GroundColors {
+        if (ground == Ground.raised) {
+            return self.on-raised;
+        }
+        if (ground == Ground.overlay) {
+            return self.on-overlay;
+        }
+        if (ground == Ground.surface) {
+            return self.on-surface;
+        }
+        self.on-background
+    }
 }

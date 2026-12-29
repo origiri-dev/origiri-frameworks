@@ -1,0 +1,13 @@
+[package]
+name                   = "origiri-node-graph"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+# Exposes `ui/` to the consuming app's Slint build as `DEP_ORIGIRI_NODE_GRAPH_UI_DIR`.
+links = "origiri_node_graph"
+build = "build.rs"
+
+[dependencies]
+origiri-canvas   = { workspace = true }
+origiri-viewport = { workspace = true }
+slint            = { workspace = true }

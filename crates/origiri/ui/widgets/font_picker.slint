@@ -1,0 +1,213 @@
+import { ListView } from "std-widgets.slint";
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Wash } from "@origiri/paint/wash.slint";
+import { Popover } from "@origiri/assembly/popover.slint";
+import { PressableFace } from "@origiri/assembly/pressable_face.slint";
+import { SearchField } from "search_field.slint";
+import { ToggleSwitch } from "toggle_switch.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+export struct FontOption {
+    family: string,
+    monospaced: bool,
+}
+
+// Searchable font picker with an optional monospace filter and inline per-font preview.
+export component FontPicker inherits PressableFace {
+    in property <string> current: "";
+    in property <string> default-label: "Default";
+    in property <string> sample-text: "Aa Bb 123";
+    in property <string> search-placeholder: "Search or type font...";
+    in property <string> monospace-label: "Monospace only";
+    in property <[FontOption]> options: [];
+    in-out property <bool> monospace-only: false;
+    property <string> query: "";
+
+    callback filter-changed(string, bool);
+    callback picked(string);
+
+    accessible-role: combobox;
+    accessible-label: root.current == "" ? root.default-label : root.current;
+    accessible-expandable: true;
+    accessible-expanded: popup.is-open;
+    open: popup.is-open;
+    on-press: true;
+    clicked => {
+        root.filter-changed(root.query, root.monospace-only);
+        popup.show();
+    }
+
+    height: Tokens.control-height;
+    width: 240px;
+
+    HorizontalLayout {
+        padding-left: Tokens.spacing-medium;
+        padding-right: Tokens.spacing-medium;
+        spacing: Tokens.spacing-small;
+
+        Text {
+            height: 100%;
+            text: root.current == "" ? root.default-label : root.current;
+            font-family: root.current;
+            color: root.foreground();
+            font-size: Tokens.font-size-normal;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+
+        Rectangle {
+            width: 14px;
+            height: 100%;
+
+            Icon {
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                source: TablerIcons.chevron-down;
+                colorize: Tokens.on(root.ground).text-secondary;
+                width: Tokens.mark-size;
+                height: Tokens.mark-size;
+            }
+        }
+    }
+
+    popup := Popover {
+        x: 0px;
+        y: root.height + 4px;
+        width: 340px;
+
+        VerticalLayout {
+            padding: Tokens.spacing-small;
+            spacing: Tokens.spacing-small;
+
+            SearchField {
+                width: 100%;
+                placeholder-text: root.search-placeholder;
+                text <=> root.query;
+                edited(t) => {
+                    root.filter-changed(t, root.monospace-only);
+                }
+                accepted(t) => {
+                    root.picked(t);
+                    popup.close();
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: Tokens.spacing-small;
+                padding-right: Tokens.spacing-small;
+                spacing: Tokens.spacing-small;
+
+                Text {
+                    text: root.monospace-label;
+                    color: Tokens.on(Ground.overlay).text-secondary;
+                    font-size: Tokens.font-size-small;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+
+                ToggleSwitch {
+                    checked: root.monospace-only;
+                    toggled(c) => {
+                        root.monospace-only = c;
+                        root.filter-changed(root.query, c);
+                    }
+                }
+            }
+
+            Wash {
+                ground: Ground.overlay;
+                highlighted: defaultArea.has-hover;
+                selected: root.current == "";
+                height: 28px;
+
+                Text {
+                    x: Tokens.spacing-medium;
+                    width: parent.width - Tokens.spacing-medium * 2;
+                    height: 100%;
+                    text: root.default-label;
+                    color: Tokens.text-primary;
+                    font-size: Tokens.font-size-normal;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                defaultArea := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.picked("");
+                        popup.close();
+                    }
+                }
+            }
+
+            if root.query != "": Wash {
+                ground: Ground.overlay;
+                highlighted: customArea.has-hover;
+                height: 28px;
+
+                Text {
+                    x: Tokens.spacing-medium;
+                    width: parent.width - Tokens.spacing-medium * 2;
+                    height: 100%;
+                    text: root.query;
+                    color: Tokens.accent;
+                    font-size: Tokens.font-size-small;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                customArea := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.picked(root.query);
+                        popup.close();
+                    }
+                }
+            }
+
+            ListView {
+                width: 100%;
+                height: 240px;
+
+                for opt in root.options: Wash {
+                    ground: Ground.overlay;
+                    highlighted: itemArea.has-hover;
+                    selected: root.current == opt.family;
+                    height: 30px;
+
+                    HorizontalLayout {
+                        padding-left: Tokens.spacing-medium;
+                        padding-right: Tokens.spacing-medium;
+                        spacing: Tokens.spacing-small;
+
+                        Text {
+                            text: opt.family;
+                            font-family: opt.family;
+                            color: Tokens.text-primary;
+                            font-size: Tokens.font-size-normal;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                        }
+
+                        Text {
+                            text: root.sample-text;
+                            font-family: opt.family;
+                            color: Tokens.on(Ground.overlay).text-secondary;
+                            font-size: Tokens.font-size-small;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    itemArea := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.picked(opt.family);
+                            popup.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

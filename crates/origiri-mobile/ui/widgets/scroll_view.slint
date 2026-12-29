@@ -1,8 +1,9 @@
-import { Colors } from "@origiri-mobile/tokens.slint";
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
 
 // Clean mobile scroll view with a modern floating translucent pill scroll indicator,
 // replacing the wireframe outline scrollbar in standard widgets.
 export component ScrollView inherits Rectangle {
+    in property <Ground> ground: Ground.background;
     in property <bool> enabled: true;
     out property <length> visible-width <=> flickable.width;
     out property <length> visible-height <=> flickable.height;
@@ -24,19 +25,19 @@ export component ScrollView inherits Rectangle {
         @children
     }
 
-    // Modern mobile floating pill scrollbar (solid semi-transparent, no wireframe box)
-    property <bool> show-scrollbar: flickable.content-height > flickable.height + 2px;
+    // Modern mobile floating pill scrollbar
+    property <bool> show-scrollbar: flickable.content-height > flickable.height + Metrics.spacing-2xs;
     property <length> track-height: flickable.height;
-    property <length> thumb-height: max(28px, flickable.height * min(1.0, flickable.height / max(1px, flickable.content-height)));
+    property <length> thumb-height: max(Metrics.scrollbar-thumb-min, flickable.height * min(1.0, flickable.height / max(1px, flickable.content-height)));
     property <length> max-scroll: max(1px, flickable.content-height - flickable.height);
     property <length> thumb-y: (-flickable.content-y / root.max-scroll) * (root.track-height - root.thumb-height);
 
     if root.show-scrollbar: Rectangle {
-        x: parent.width - 5px;
-        y: min(max(2px, root.thumb-y), root.track-height - root.thumb-height - 2px);
-        width: 3px;
+        x: parent.width - Metrics.scrollbar-width - Metrics.spacing-2xs;
+        y: min(max(Metrics.spacing-2xs, root.thumb-y), root.track-height - root.thumb-height - Metrics.spacing-2xs);
+        width: Metrics.scrollbar-width;
         height: root.thumb-height;
         border-radius: self.width / 2;
-        background: Colors.foreground.with-alpha(0.28);
+        background: Colors.on(root.ground).text-disabled;
     }
 }

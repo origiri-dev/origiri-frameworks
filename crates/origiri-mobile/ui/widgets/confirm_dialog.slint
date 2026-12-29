@@ -1,5 +1,5 @@
-import { Button } from "std-widgets.slint";
-import { Colors, Metrics } from "@origiri-mobile/tokens.slint";
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
+import { ModalButton } from "@origiri-mobile/impl/modal_button.slint";
 import { ModalShell, DragHandle } from "@origiri-mobile/impl/modal_shell.slint";
 
 // Modern responsive confirmation dialog / bottom sheet.
@@ -20,22 +20,22 @@ export component ConfirmDialog inherits Rectangle {
         open: root.open;
         narrow: root.narrow;
         inset-bottom: root.inset-bottom;
-        card-max-width: 420px;
+        card-max-width: Metrics.dialog-max-width;
         cancel => { root.cancel(); }
 
         if root.narrow: DragHandle { }
 
         Text {
             text: root.title;
-            font-size: 20px;
+            font-size: Metrics.font-subtitle;
             font-weight: 600;
             color: Colors.foreground;
         }
 
         if root.body != "": Text {
             text: root.body;
-            font-size: 14px;
-            color: Colors.muted;
+            font-size: Metrics.font-md;
+            color: Colors.on(Ground.overlay).text-secondary;
             wrap: word-wrap;
         }
 
@@ -46,16 +46,12 @@ export component ConfirmDialog inherits Rectangle {
             // Between actions: 8dp, as Material dialogs.
             spacing: Metrics.spacing-sm;
 
-            Button {
-                // Fills the touch-tall row.
-                vertical-stretch: 1;
+            ModalButton {
                 text: @tr("Cancel");
                 clicked => { root.cancel(); }
             }
 
-            Button {
-                // Fills the touch-tall row.
-                vertical-stretch: 1;
+            ModalButton {
                 text: root.confirm-text;
                 primary: true;
                 clicked => { root.confirm(); }

@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 import {
     FocusRing,
@@ -14,6 +14,7 @@ import {
 // a settings category) the same way `show-dot` marks one that needs
 // attention (a sync conflict).
 export component SelectableRow inherits Rectangle {
+    in property <Ground> ground: Ground.background;
     in property <image> leading-icon;
     in property <string> label-text;
     in property <bool> bold: false;
@@ -38,10 +39,10 @@ export component SelectableRow inherits Rectangle {
         height: parent.height - Metrics.spacing-xs;
         border-radius: Metrics.radius-lg;
         background: root.highlighted
-            ? Colors.primary-container
-            : (touch.pressed ? Colors.foreground.with-alpha(0.08) : transparent);
+            ? Colors.on(root.ground).selected
+            : (touch.pressed ? Colors.on(root.ground).hover : transparent);
         animate background {
-            duration: 150ms;
+            duration: Metrics.anim-normal * 1ms;
             easing: ease-out;
         }
 

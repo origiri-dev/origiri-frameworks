@@ -1,7 +1,9 @@
-import { Colors } from "@origiri-mobile/tokens.slint";
+import { Colors, Ground } from "@origiri-mobile/tokens.slint";
 
 // Thin 1px separator line between rows inside a Card or section.
 export component Divider inherits Rectangle {
+    in property <Ground> ground: Ground.raised;
+
     height: 1px;
-    background: Colors.separator;
+    background: Colors.on(root.ground).divider;
 }

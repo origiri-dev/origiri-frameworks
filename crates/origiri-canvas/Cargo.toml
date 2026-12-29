@@ -1,0 +1,7 @@
+[package]
+name                   = "origiri-canvas"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+
+[dependencies]

@@ -107,6 +107,8 @@ export component PaneHost inherits Rectangle {
     in property <PaneStatus> status: { maximized: -1 };
     // Whether a pane can move to a window of its own.
     in property <bool> has-windows: true;
+    // Placeholder shown inside an empty tab group.
+    in property <string> empty-text: "Nothing is open here";
     // Which layout it draws: `PaneCell.float`. Those that float are a `PaneFloat`'s.
     in property <int> float: 0;
     out property <int> layer: 10;
@@ -204,20 +206,22 @@ export component PaneHost inherits Rectangle {
             easing: ease-out;
         }
 
-        // The divider fills the gap between two sibling panes. At rest it is
-        // three dots (a "you can drag here" hint that does not draw a line
-        // between the frames); hovering or dragging replaces them with a
-        // colored line. One that does not move has neither.
+        // The divider sits on the boundary between two sibling panes. Its pointer
+        // hit area is decoupled from the visual gap (at least 8px across) so
+        // seamless/narrow boundaries remain easy to grab without inflating gaps.
         if cell.kind == "divider": divider := TouchArea {
             property <bool> vertical: cell.width < cell.height;
             property <bool> movable: cell.active && !root.status.size-locked;
             property <bool> active: self.movable && (self.has-hover || self.pressed);
+            property <bool> show-dots: self.vertical ? cell.width >= 4px : cell.height >= 4px;
 
             // The right button has a menu, also where it does not move: the
             // bars that were left out come back there.
             z: 500;
-            width: 100%;
-            height: 100%;
+            width: self.vertical ? max(cell.width, 8px) : cell.width;
+            height: self.vertical ? cell.height : max(cell.height, 8px);
+            x: self.vertical ? (cell.width - self.width) / 2 : 0px;
+            y: self.vertical ? 0px : (cell.height - self.height) / 2;
             mouse-cursor: !self.movable ? MouseCursor.default : self.vertical ? MouseCursor.col-resize : MouseCursor.row-resize;
 
             pointer-event(event) => {
@@ -227,14 +231,14 @@ export component PaneHost inherits Rectangle {
                         kind: PaneEventKind.point-divider,
                         id: cell.id,
                         index: cell.index,
-                        x: cell.x + self.mouse-x,
-                        y: cell.y + self.mouse-y,
+                        x: cell.x + self.x + self.mouse-x,
+                        y: cell.y + self.y + self.mouse-y,
                     });
-                    menu.open({ kind: PaneMenuKind.divider, cell: cell }, cell.x + self.mouse-x, cell.y + self.mouse-y, 0px);
+                    menu.open({ kind: PaneMenuKind.divider, cell: cell }, cell.x + self.x + self.mouse-x, cell.y + self.y + self.mouse-y, 0px);
                 }
                 if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left && self.movable) {
-                    root.divider-press-x = cell.x + self.mouse-x;
-                    root.divider-press-y = cell.y + self.mouse-y;
+                    root.divider-press-x = cell.x + self.x + self.mouse-x;
+                    root.divider-press-y = cell.y + self.y + self.mouse-y;
                     root.event({ kind: PaneEventKind.divider-start, id: cell.id, index: cell.index });
                 }
                 if (event.kind == PointerEventKind.move && self.pressed && self.movable) {
@@ -242,7 +246,7 @@ export component PaneHost inherits Rectangle {
                         kind: PaneEventKind.divider-move,
                         id: cell.id,
                         pair: cell.extra * 1px,
-                        delta: self.vertical ? cell.x + self.mouse-x - root.divider-press-x : cell.y + self.mouse-y - root.divider-press-y,
+                        delta: self.vertical ? cell.x + self.x + self.mouse-x - root.divider-press-x : cell.y + self.y + self.mouse-y - root.divider-press-y,
                     });
                 }
                 if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left && self.movable) {
@@ -250,37 +254,24 @@ export component PaneHost inherits Rectangle {
                 }
             }
 
-            // Hover / drag: the line. Fills the full gap (no margin), so it
-            // reads as one continuous line rather than the resting dots'
-            // inset look -- at `split_gap`'s floor (the default grid unit)
-            // that's exactly 1px/2px/1px.
+            // Hover / drag: the visual accent line, sized to the visual gap
+            // (or a crisp 2px line when the gap is seamless) rather than the
+            // wider pointer hit area.
             Rectangle {
                 visible: parent.active;
-                x: 0px;
-                y: 0px;
-                width: 100%;
-                height: 100%;
+                width: parent.vertical ? max(cell.width, 2px) : parent.width;
+                height: parent.vertical ? parent.height : max(cell.height, 2px);
+                x: parent.vertical ? (parent.width - self.width) / 2 : 0px;
+                y: parent.vertical ? 0px : (parent.height - self.height) / 2;
                 border-radius: 1px;
                 background: Tokens.accent;
             }
 
-            // At rest: three dots along the divider, centered. The dot
-            // stays a fixed, crisp 2px regardless of `split_gap`; when the
-            // gap grows past its 4px floor (a larger grid unit), the extra
-            // room becomes margin on either side rather than a bigger dot.
-            // Along the divider's length, dot and gap are both 2px (so
-            // span = 5 * 2px, step = 2 * 2px); `floor` keeps that cluster's
-            // start pixel-aligned even when the divider's length (the
-            // sibling panes' size) is odd, so the dots don't end up
-            // sitting on a half-pixel and blurring.
-            //
-            // Square, not round: a circle's corner coverage is ~78.5% of
-            // its box no matter the size, so at 2px that softening eats
-            // most of the dot and it reads as half-transparent. A flat
-            // square has no anti-aliased edge to fade, so it stays fully
-            // opaque at this size.
+            // At rest: three dots along the divider when the gap can hold them
+            // (>= 4px). In seamless mode the dots are omitted so they never
+            // overflow the boundary.
             for i in 3: Rectangle {
-                visible: parent.movable && !parent.active;
+                visible: parent.movable && !parent.active && parent.show-dots;
                 width: 2px;
                 height: 2px;
                 background: Tokens.on(Ground.background).text-disabled;
@@ -298,7 +289,7 @@ export component PaneHost inherits Rectangle {
         if cell.kind == "empty": Text {
             width: 100%;
             height: 100%;
-            text: "Nothing is open here";
+            text: root.empty-text;
             color: Tokens.on(Ground.surface).text-secondary;
             font-size: Tokens.font-size-small;
             horizontal-alignment: center;

@@ -396,7 +396,7 @@ export component MenuBar inherits Rectangle {
     in property <string> owner;
     in property <[MenuBarMenu]> menus: [];
     // What it sits on.
-    in property <Ground> ground: Ground.surface;
+    in property <Ground> ground: Ground.background;
     // Absolute x (window coordinates) the popover must not extend past;
     // it is pulled back to the left when it would.
     in property <length> container-right: 100000px;

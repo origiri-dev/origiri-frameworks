@@ -1,4 +1,4 @@
-import { Colors } from "@origiri-mobile/tokens.slint";
+import { Colors, Metrics } from "@origiri-mobile/tokens.slint";
 
 // Where the user's last input came from. Focus rings show only after
 // Tab navigation -- like CSS `:focus-visible`: a tap focuses a widget
@@ -70,15 +70,15 @@ export component FocusRing inherits Rectangle {
     visible: root.focused && InputModality.keyboard;
 
     Rectangle {
-        x: -2px;
-        y: -2px;
-        width: root.width + 4px;
-        height: root.height + 4px;
-        border-top-left-radius: root.left-radius + 2px;
-        border-bottom-left-radius: root.left-radius + 2px;
-        border-top-right-radius: root.right-radius + 2px;
-        border-bottom-right-radius: root.right-radius + 2px;
-        border-width: 2px;
-        border-color: Colors.foreground;
+        x: -Metrics.focus-ring-width;
+        y: -Metrics.focus-ring-width;
+        width: root.width + Metrics.focus-ring-width * 2;
+        height: root.height + Metrics.focus-ring-width * 2;
+        border-top-left-radius: root.left-radius + Metrics.focus-ring-width;
+        border-bottom-left-radius: root.left-radius + Metrics.focus-ring-width;
+        border-top-right-radius: root.right-radius + Metrics.focus-ring-width;
+        border-bottom-right-radius: root.right-radius + Metrics.focus-ring-width;
+        border-width: Metrics.focus-ring-width;
+        border-color: Colors.focus-ring;
     }
 }

@@ -1,4 +1,4 @@
-import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
 import { Icon } from "@origiri-icons/icons.slint";
 import {
     FocusRing,
@@ -9,6 +9,7 @@ import {
 // `accessible-label`. The bubble is `bubble-button-size`; the touch target
 // around it is a full `Metrics.touch`.
 export component BubbleButton inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
     in property <image> icon;
     in property <bool> enabled: true;
     in property <color> tint: Colors.foreground;
@@ -38,23 +39,23 @@ export component BubbleButton inherits Rectangle {
         y: round((parent.height - self.height) / 2 / 1px) * 1px;
         border-radius: self.width / 2;
         background: touch.pressed && root.enabled
-            ? Colors.foreground.with-alpha(0.16)
-            : Colors.foreground.with-alpha(0.08);
+            ? Colors.on(root.ground).action-hover
+            : Colors.on(root.ground).action;
         animate background {
-            duration: 120ms;
+            duration: Metrics.anim-fast * 1ms;
             easing: ease-out;
         }
 
         Icon {
             source: root.icon;
-            colorize: root.enabled ? root.tint : Colors.muted.with-alpha(0.35);
+            colorize: root.enabled ? root.tint : Colors.on(root.ground).text-disabled;
             width: Metrics.icon-md;
             height: Metrics.icon-md;
             x: round((parent.width - self.width) / 2 / 1px) * 1px;
             y: round((parent.height - self.height) / 2 / 1px) * 1px;
             transform-rotation: root.spin-angle;
             animate colorize {
-                duration: 120ms;
+                duration: Metrics.anim-fast * 1ms;
                 easing: ease-out;
             }
         }
