@@ -6,14 +6,14 @@
 // It draws nothing, for only its owner knows what a cell shows, and does not
 // move through them (that is `Navigable`, with `per-row` as its `columns`):
 //
-//   grid := CellGrid {
+//   grid := LayoutGrid {
 //       count: root.items.length;
 //       cell-size: 32px;
 //       for item[i] in root.items: Rectangle {
 //           x: grid.x-of(i); y: grid.y-of(i); width: grid.width-of(i); height: grid.height-of(i);
 //       }
 //   }
-export component CellGrid inherits Rectangle {
+export component LayoutGrid inherits Rectangle {
     in property <int> count;
     // 0: as many as fit, up to `max-columns`.
     in property <int> columns: 0;

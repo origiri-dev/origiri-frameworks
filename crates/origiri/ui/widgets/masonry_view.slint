@@ -1,0 +1,139 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { MasonryPlacement, LayoutMasonry } from "@origiri/assembly/layout_masonry.slint";
+import { Navigable } from "@origiri/behavior/navigable.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { CollectionItem, ItemTile } from "item_tile.slint";
+
+// Window-virtualized masonry view sharing the same opt-in contract as
+// `GridView`, `JustifiedView`, and `TreeView`.
+export component MasonryView inherits Rectangle {
+    in property <Ground> ground: Ground.background;
+    in property <[CollectionItem]> items: [];
+    in property <[MasonryPlacement]> placements: [];
+    in property <length> total-height: 0px;
+    in property <length> item-size: Tokens.media-tile-default;
+    in property <string> selection-mode: "single"; // "single" | "external" | "none"
+    in-out property <int> selected-index: -1;
+    in property <bool> drag-enabled: false;
+    in property <bool> drop-enabled: false;
+    in property <data-transfer> drag-data;
+    in property <bool> show-labels: false;
+    in property <brush> custom-background: Tokens.background;
+
+    out property <length> content-width: layout.content-width;
+    in-out property <length> viewport-y <=> layout.viewport-y;
+
+    callback layout-requested(length, length);
+    callback viewport-changed(length, length);
+    callback item-pressed(int);
+    callback item-clicked(int, KeyboardModifiers);
+    callback item-activated(int);
+    callback item-context-menu-requested(int, length, length);
+    callback background-clicked(KeyboardModifiers);
+    callback item-dropped(int, string);
+
+    background: root.custom-background;
+
+    nav := Navigable {
+        count: root.selection-mode == "single" ? root.items.length : 0;
+        current: root.selected-index;
+        columns: 1;
+        moved(index) => { root.selected-index = index; }
+        key-pressed(event) => {
+            if (event.text == Key.Return && root.selected-index >= 0) {
+                root.item-activated(root.selected-index);
+                return accept;
+            }
+            reject
+        }
+
+        layout := LayoutMasonry {
+            width: parent.width;
+            height: parent.height;
+            ground: root.ground;
+            total-height: root.total-height;
+            item-size: root.item-size;
+            layout-requested(w, s) => { root.layout-requested(w, s); }
+            viewport-changed(top, h) => { root.viewport-changed(top, h); }
+
+            TouchArea {
+                width: parent.width;
+                height: max(parent.height, root.total-height + layout.pad * 2);
+                property <KeyboardModifiers> bg-mods;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        self.bg-mods = event.modifiers;
+                    }
+                }
+                clicked => { root.background-clicked(self.bg-mods); }
+            }
+
+            for p in root.placements: Rectangle {
+                x: layout.pad + p.x;
+                y: layout.pad + p.y;
+                width: p.width;
+                height: p.height;
+
+                if p.index >= 0 && p.index < root.items.length: target := DropArea {
+                    width: parent.width;
+                    height: parent.height;
+                    enabled: root.drop-enabled && root.items[p.index].can-drop;
+                    can-drop(event) => { return event.proposed-action; }
+                    dropped(event) => {
+                        root.item-dropped(p.index, event.proposed-action == DragAction.copy ? "copy" : (event.proposed-action == DragAction.link ? "link" : "move"));
+                        return event.proposed-action;
+                    }
+
+                    DragArea {
+                        enabled: root.drag-enabled;
+                        data: root.drag-data;
+                        allow-copy: true;
+                        allow-move: true;
+                        allow-link: true;
+
+                        ItemTile {
+                            width: parent.width;
+                            height: parent.height;
+                            ground: root.ground;
+                            item: root.items[p.index];
+                            show-label: root.show-labels;
+                            highlighted: (root.selection-mode == "external" && root.items[p.index].selected)
+                                || (root.selection-mode == "single" && p.index == root.selected-index);
+                            drop-hover: target.has-drag;
+
+                            pressed => {
+                                nav.focus-by-pointer();
+                                root.item-pressed(p.index);
+                            }
+                            double-clicked => {
+                                root.item-activated(p.index);
+                            }
+                            clicked(modifiers) => {
+                                root.item-clicked(p.index, modifiers);
+                                if (root.selection-mode == "single") {
+                                    if (root.selected-index == p.index) {
+                                        root.item-activated(p.index);
+                                    } else {
+                                        root.selected-index = p.index;
+                                    }
+                                }
+                            }
+                            context-menu-requested(x, y) => {
+                                root.item-context-menu-requested(
+                                    p.index,
+                                    layout.pad + p.x + x,
+                                    layout.pad + p.y + y + root.viewport-y
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        FocusRing {
+            shown: nav.focus-visible;
+            inset: true;
+        }
+    }
+}

@@ -6,6 +6,8 @@
 //! plain Slint structs and have no Rust-level dependency on
 //! `origiri-panes`.
 
+pub mod layout;
+
 /// Absolute path to this crate's Slint UI library directory (`@origiri`).
 pub const UI_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/ui");
 

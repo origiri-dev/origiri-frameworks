@@ -15,13 +15,13 @@ export component OptionToggleGroup inherits Rectangle {
     in-out property <string> selected-id;
     in property <bool> icon-only: false;
     in property <string> options-label: "Options";
-    in property <length> popover-width: 240px;
+    in property <length> popover-width: Tokens.popover-width;
 
     callback selected(string);
 
     height: Tokens.control-height;
     preferred-width: row.preferred-width;
-    min-width: 0px;
+    min-width: root.icon-only ? self.preferred-width : 0px;
     max-width: self.preferred-width;
     // Under the chevron, which opens something; the choices have their own.
     background: Tokens.on(root.ground).action;

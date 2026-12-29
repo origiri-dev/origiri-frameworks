@@ -1,0 +1,176 @@
+import { ListView } from "std-widgets.slint";
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { RubberBandArea } from "rubber_band_area.slint";
+import { ScrollBar } from "scroll_bar.slint";
+import { Navigable } from "@origiri/behavior/navigable.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+import { CollectionItem, ItemTile } from "item_tile.slint";
+
+// Virtualized responsive grid of `ItemTile`s with opt-in selection, marquee,
+// drag-and-drop, and built-in `visible-range` reporting.
+export component GridView inherits Rectangle {
+    in property <Ground> ground: Ground.background;
+    in property <[CollectionItem]> items: [];
+    in property <length> item-size: Tokens.tile-size-default;
+    in property <string> selection-mode: "single"; // "single" | "external" | "none"
+    in-out property <int> selected-index: -1;
+    in property <bool> marquee: false;
+    in property <bool> drag-enabled: false;
+    in property <bool> drop-enabled: false;
+    in property <data-transfer> drag-data;
+    in property <bool> show-labels: true;
+    in property <brush> custom-background: Tokens.background;
+
+    callback visible-range(int, int);
+    callback item-pressed(int);
+    callback item-clicked(int, KeyboardModifiers);
+    callback item-activated(int);
+    callback item-context-menu-requested(int, length, length);
+    callback background-clicked(KeyboardModifiers);
+    callback marquee-started();
+    callback marquee-changed(length, length, length, length, KeyboardModifiers);
+    callback marquee-finished();
+    callback item-dropped(int, string);
+
+    background: root.custom-background;
+
+    property <length> scroll-bar-room: 4px;
+    out property <int> columns: max(1, floor((self.width - root.scroll-bar-room) / max(32px, root.item-size)));
+    out property <length> cell-w: floor((self.width - root.scroll-bar-room) / root.columns / 1px) * 1px;
+    out property <length> cell-h: round(root.cell-w * (root.show-labels ? 1.15 : 1.0) / 1px) * 1px;
+    property <length> gap: 6px;
+    property <int> row-count: ceil(root.items.length / root.columns);
+
+    in-out property <length> viewport-y <=> list.content-y;
+
+    property <int> first-row: max(0, floor(-root.viewport-y / max(1px, root.cell-h)));
+    property <int> first-visible: root.first-row * root.columns;
+    property <int> last-visible: (root.first-row + ceil(root.height / max(1px, root.cell-h)) + 1) * root.columns - 1;
+
+    changed first-visible => { root.visible-range(root.first-visible, root.last-visible); }
+    changed last-visible => { root.visible-range(root.first-visible, root.last-visible); }
+    init => { root.visible-range(root.first-visible, root.last-visible); }
+
+    nav := Navigable {
+        count: root.selection-mode == "single" ? root.items.length : 0;
+        current: root.selected-index;
+        columns: root.columns;
+        moved(index) => { root.selected-index = index; }
+        key-pressed(event) => {
+            if (event.text == Key.Return && root.selected-index >= 0) {
+                root.item-activated(root.selected-index);
+                return accept;
+            }
+            reject
+        }
+
+        if root.marquee: RubberBandArea {
+            width: parent.width;
+            height: parent.height;
+            require-shift: false;
+            content-y: -root.viewport-y;
+            marquee-started => { root.marquee-started(); }
+            selection-rect-changed(x, y, w, h, m) => { root.marquee-changed(x, y, w, h, m); }
+            selection-finished => { root.marquee-finished(); }
+            click-fallback(x, y, m) => { root.background-clicked(m); }
+        }
+
+        if !root.marquee: TouchArea {
+            width: parent.width;
+            height: parent.height;
+            property <KeyboardModifiers> bg-mods;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    self.bg-mods = event.modifiers;
+                }
+            }
+            clicked => { root.background-clicked(self.bg-mods); }
+        }
+
+        list := ListView {
+            width: parent.width;
+            height: parent.height;
+            vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+
+            for row in root.row-count: Rectangle {
+                height: root.cell-h;
+
+                for col in root.columns: Rectangle {
+                    property <int> index: row * root.columns + col;
+
+                    if self.index < root.items.length: target := DropArea {
+                        x: col * root.cell-w + root.gap;
+                        y: root.gap;
+                        width: root.cell-w - root.gap * 2;
+                        height: root.cell-h - root.gap * 2;
+                        enabled: root.drop-enabled && root.items[row * root.columns + col].can-drop;
+                        can-drop(event) => { return event.proposed-action; }
+                        dropped(event) => {
+                            root.item-dropped(row * root.columns + col, event.proposed-action == DragAction.copy ? "copy" : (event.proposed-action == DragAction.link ? "link" : "move"));
+                            return event.proposed-action;
+                        }
+
+                        DragArea {
+                            enabled: root.drag-enabled;
+                            data: root.drag-data;
+                            allow-copy: true;
+                            allow-move: true;
+                            allow-link: true;
+
+                            ItemTile {
+                                width: parent.width;
+                                height: parent.height;
+                                ground: root.ground;
+                                item: root.items[row * root.columns + col];
+                                show-label: root.show-labels;
+                                highlighted: (root.selection-mode == "external" && root.items[row * root.columns + col].selected)
+                                    || (root.selection-mode == "single" && row * root.columns + col == root.selected-index);
+                                drop-hover: target.has-drag;
+
+                                pressed => {
+                                    nav.focus-by-pointer();
+                                    root.item-pressed(row * root.columns + col);
+                                }
+                                double-clicked => {
+                                    root.item-activated(row * root.columns + col);
+                                }
+                                clicked(modifiers) => {
+                                    root.item-clicked(row * root.columns + col, modifiers);
+                                    if (root.selection-mode == "single") {
+                                        if (root.selected-index == row * root.columns + col) {
+                                            root.item-activated(row * root.columns + col);
+                                        } else {
+                                            root.selected-index = row * root.columns + col;
+                                        }
+                                    }
+                                }
+                                context-menu-requested(x, y) => {
+                                    root.item-context-menu-requested(
+                                        row * root.columns + col,
+                                        col * root.cell-w + root.gap + x,
+                                        row * root.cell-h + root.gap + y + root.viewport-y
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ScrollBar {
+            x: parent.width - self.width;
+            y: 0px;
+            height: parent.height;
+            ground: root.ground;
+            viewport-size: list.visible-height;
+            content-size: root.row-count * root.cell-h;
+            scroll-offset <=> root.viewport-y;
+        }
+
+        FocusRing {
+            shown: nav.focus-visible;
+            inset: true;
+        }
+    }
+}

@@ -1,0 +1,54 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { ScrollBar } from "@origiri/widgets/scroll_bar.slint";
+
+// One pre-packed tile placement in a masonry layout (computed via
+// `origiri::layout::pack_masonry_items`).
+export struct MasonryPlacement {
+    index: int,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+}
+
+// Reusable scrollable masonry host with overlay `ScrollBar` and viewport
+// window notifications. Callers place their own card delegates inside.
+export component LayoutMasonry inherits Rectangle {
+    in property <Ground> ground: Ground.background;
+    in property <length> total-height: 0px;
+    in property <length> item-size: Tokens.media-tile-default;
+    in property <length> pad: 6px;
+
+    out property <length> content-width: max(0px, self.width - root.pad * 2);
+    in-out property <length> viewport-y <=> flick.content-y;
+
+    callback layout-requested(length, length);
+    callback viewport-changed(length, length);
+
+    changed content-width => { root.layout-requested(root.content-width, root.item-size); }
+    changed item-size => { root.layout-requested(root.content-width, root.item-size); }
+    changed viewport-y => { root.viewport-changed(-root.viewport-y, root.height); }
+    changed height => { root.viewport-changed(-root.viewport-y, root.height); }
+    init => {
+        root.layout-requested(root.content-width, root.item-size);
+        root.viewport-changed(-root.viewport-y, root.height);
+    }
+
+    flick := Flickable {
+        width: parent.width;
+        height: parent.height;
+        content-height: root.total-height + root.pad * 2;
+
+        @children
+    }
+
+    ScrollBar {
+        x: parent.width - self.width;
+        y: 0px;
+        height: parent.height;
+        ground: root.ground;
+        viewport-size: flick.height;
+        content-size: flick.content-height;
+        scroll-offset <=> root.viewport-y;
+    }
+}

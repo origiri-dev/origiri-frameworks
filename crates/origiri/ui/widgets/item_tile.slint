@@ -1,0 +1,122 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+// Generic item displayed in `GridView` or `JustifiedView`.
+export struct CollectionItem {
+    id: string,
+    label: string,
+    thumbnail: image,
+    has-thumbnail: bool,
+    icon: image,
+    has-icon: bool,
+    is-container: bool,
+    aspect-ratio: float,
+    selected: bool,
+    dimmed: bool,
+    can-drop: bool,
+    badge: string,
+    badge-color: color,
+}
+
+export component ItemTile inherits Rectangle {
+    in property <CollectionItem> item;
+    in property <Ground> ground: Ground.surface;
+    in property <bool> highlighted: false;
+    in property <bool> drop-hover: false;
+    in property <bool> show-label: true;
+    in property <bool> cover-thumbnail: true;
+
+    callback pressed();
+    callback clicked(KeyboardModifiers);
+    callback double-clicked();
+    callback context-menu-requested(length, length);
+
+    accessible-role: list-item;
+    accessible-label: root.item.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.highlighted;
+    accessible-action-default => { root.double-clicked(); }
+
+    border-radius: Tokens.corner-radius-large;
+    background: root.highlighted ? Tokens.on(root.ground).selected : (area.has-hover ? Tokens.on(root.ground).hover : Tokens.layer);
+    border-width: Tokens.border-width;
+    border-color: (root.highlighted || root.drop-hover) ? Tokens.accent : (area.has-hover ? Tokens.accent : Tokens.on(root.ground).border);
+    opacity: root.item.dimmed ? 0.55 : 1.0;
+    clip: true;
+
+    animate background { duration: 80ms; }
+    animate border-color { duration: 80ms; }
+
+    VerticalLayout {
+        padding: Tokens.spacing-small;
+        spacing: Tokens.spacing-small;
+
+        thumb := Rectangle {
+            border-radius: Tokens.corner-radius;
+            clip: true;
+            background: Tokens.surface-raised;
+
+            if root.item.has-thumbnail: Image {
+                source: root.item.thumbnail;
+                width: parent.width;
+                height: parent.height;
+                image-fit: root.cover-thumbnail ? cover : contain;
+            }
+
+            if !root.item.has-thumbnail: Icon {
+                source: root.item.has-icon ? root.item.icon : (root.item.is-container ? TablerIcons.folder : TablerIcons.file);
+                colorize: root.highlighted ? Tokens.accent : Tokens.on(Ground.raised).text-secondary;
+                width: min(48px, max(24px, parent.width * 0.38));
+                height: min(48px, max(24px, parent.height * 0.38));
+                x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+            }
+
+            if root.item.badge != "": Rectangle {
+                height: 16px;
+                width: max(16px, badge-text.preferred-width + 8px);
+                x: parent.width - self.width - 4px;
+                y: parent.height - self.height - 4px;
+                border-radius: 8px;
+                background: root.item.badge-color;
+
+                badge-text := Text {
+                    text: root.item.badge;
+                    color: Tokens.text-on-accent;
+                    font-size: 9px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        if root.show-label: Text {
+            text: root.item.label;
+            color: Tokens.text-primary;
+            font-size: Tokens.font-size-small;
+            horizontal-alignment: center;
+            overflow: elide;
+            height: 18px;
+        }
+    }
+
+    property <KeyboardModifiers> press-modifiers;
+
+    area := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(root.press-modifiers); }
+        double-clicked => { root.double-clicked(); }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.press-modifiers = event.modifiers;
+                if (event.button == PointerEventButton.left) {
+                    root.pressed();
+                }
+                if (event.button == PointerEventButton.right) {
+                    root.context-menu-requested(self.mouse-x, self.mouse-y);
+                }
+            }
+        }
+    }
+}

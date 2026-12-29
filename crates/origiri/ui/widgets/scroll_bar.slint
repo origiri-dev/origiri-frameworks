@@ -1,0 +1,80 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+
+// Overlay vertical scrollbar that floats over the trailing edge without
+// reserving layout space when idle.
+export component ScrollBar inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
+    in property <length> viewport-size: 0px;
+    in property <length> content-size: 0px;
+    // Scroll offset (<= 0, matching `Flickable.viewport-y` / `ListView.content-y`).
+    in-out property <length> scroll-offset: 0px;
+
+    property <bool> scrollable: root.content-size > root.viewport-size + 1px && root.viewport-size > 0px;
+    property <length> max-scroll: max(1px, root.content-size - root.viewport-size);
+    property <length> track-pad: 4px;
+    property <length> track-h: max(1px, root.height - root.track-pad * 2);
+    property <length> thumb-h: min(root.track-h, max(24px, root.track-h * (root.viewport-size / max(1px, root.content-size))));
+    property <length> travel: max(1px, root.track-h - root.thumb-h);
+    property <float> progress: clamp(-root.scroll-offset / root.max-scroll, 0.0, 1.0);
+    property <length> thumb-y: root.track-pad + root.progress * root.travel;
+
+    property <bool> active: touch.has-hover || touch.pressed;
+    property <length> drag-start-offset: 0px;
+
+    width: 12px;
+    visible: root.scrollable;
+    background: transparent;
+
+    // Subtle track pill only while hovered or dragging (matches `Track`'s divider color).
+    if root.active: Rectangle {
+        x: parent.width - 9px;
+        y: root.track-pad;
+        width: 7px;
+        height: root.track-h;
+        border-radius: 3.5px;
+        background: Tokens.on(root.ground).divider;
+    }
+
+    thumb := Rectangle {
+        property <length> pill-w: root.active ? 7px : 4px;
+        x: parent.width - self.pill-w - 2px;
+        y: root.thumb-y;
+        width: self.pill-w;
+        height: root.thumb-h;
+        border-radius: self.pill-w / 2;
+        background: touch.pressed
+            ? Tokens.accent
+            : (root.active ? Tokens.on(root.ground).border-hover : Tokens.on(root.ground).value);
+
+        animate width { duration: 100ms; easing: ease-out; }
+        animate x { duration: 100ms; easing: ease-out; }
+        animate background { duration: 100ms; }
+    }
+
+    touch := TouchArea {
+        width: parent.width;
+        height: parent.height;
+        mouse-cursor: pointer;
+
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                if (self.mouse-y >= root.thumb-y && self.mouse-y <= root.thumb-y + root.thumb-h) {
+                    root.drag-start-offset = root.scroll-offset;
+                } else {
+                    // Jump so the clicked point becomes the thumb center.
+                    let target-y = clamp(self.mouse-y - root.track-pad - root.thumb-h / 2, 0px, root.travel);
+                    root.scroll-offset = -((target-y / root.travel) * root.max-scroll);
+                    root.drag-start-offset = root.scroll-offset;
+                }
+            }
+        }
+
+        moved => {
+            if (self.pressed) {
+                let dy = self.mouse-y - self.pressed-y;
+                let next = root.drag-start-offset - (dy / root.travel) * root.max-scroll;
+                root.scroll-offset = clamp(next, -root.max-scroll, 0px);
+            }
+        }
+    }
+}

@@ -6,6 +6,7 @@ import { Popover } from "@origiri/assembly/popover.slint";
 import { Pressable } from "@origiri/behavior/pressable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { ToolTip } from "tool_tip.slint";
 
 // Blender-style toggle with attached details popover: clicking the left body
 // toggles `checked` ON/OFF immediately; clicking the trailing chevron opens a
@@ -20,15 +21,19 @@ export component OptionToggleButton inherits Rectangle {
     in property <string> text;
     in property <image> icon;
     in property <bool> has-icon: root.icon.width > 0;
+    in property <bool> icon-only: false;
     in property <length> icon-size: 16px;
     in-out property <bool> checked: false;
     in property <bool> enabled: true;
-    in property <length> popover-width: 240px;
+    in property <length> popover-width: Tokens.popover-width;
 
     callback toggled(bool);
 
     height: Tokens.control-height;
-    preferred-width: max(Tokens.control-height * 2, ceil(row.preferred-width / 1px) * 1px);
+    preferred-width: root.icon-only
+        ? (Tokens.control-height + Tokens.border-width + Tokens.target-min)
+        : max(Tokens.control-height * 2, ceil(row.preferred-width / 1px) * 1px);
+    min-width: root.icon-only ? self.preferred-width : 0px;
     max-width: self.preferred-width;
     horizontal-stretch: 0;
     // Under the chevron, which opens something; the toggle has its own.
@@ -72,10 +77,16 @@ export component OptionToggleButton inherits Rectangle {
                     inset: true;
                     border-radius: 0px;
                 }
+
+                if root.icon-only && root.text != "": Tooltip {
+                    ToolTip {
+                        text: root.text;
+                    }
+                }
             }
 
             toggle-content := HorizontalLayout {
-                padding-left: Tokens.spacing-medium;
+                padding-left: root.icon-only ? Tokens.spacing-small : Tokens.spacing-medium;
                 padding-right: Tokens.spacing-small;
                 spacing: Tokens.spacing-small;
                 alignment: center;
@@ -93,7 +104,7 @@ export component OptionToggleButton inherits Rectangle {
                     }
                 }
 
-                if root.text != "": Text {
+                if !root.icon-only && root.text != "": Text {
                     height: 100%;
                     text: root.text;
                     color: toggle-slot.foreground();

@@ -5,6 +5,8 @@ import { InsertionLine } from "@origiri/paint/insertion_line.slint";
 import { ReorderDrag } from "@origiri/behavior/reorder.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
 import { ReorderHandle } from "@origiri/assembly/reorder.slint";
+import { RubberBandArea } from "rubber_band_area.slint";
+import { ScrollBar } from "scroll_bar.slint";
 import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
 
 // One visible row of a `TreeView`. The rows are a flat list in tree order
@@ -22,6 +24,7 @@ export struct TreeNode {
     selected: bool,
     // Drawn quietly: hidden, disabled.
     dimmed: bool,
+    can-drop: bool,
     badge: string,
     icon: image,
     has-icon: bool,
@@ -60,6 +63,16 @@ export component TreeView inherits Rectangle {
     in property <int> current: -1;
     in property <bool> reorderable: false;
     in property <length> indent-step: Tokens.spacing-large;
+    in property <length> item-size: Tokens.control-height;
+    in property <bool> alternating-rows: false;
+    in property <bool> show-default-icons: false;
+    in property <string> selection-mode: "single"; // "single" | "external" | "none"
+    in property <bool> marquee: false;
+    in property <bool> drag-enabled: false;
+    in property <bool> drop-enabled: false;
+    in property <data-transfer> drag-data;
+    out property <length> row-step: root.item-size + TreeMetrics.row-gap;
+    in-out property <length> viewport-y <=> flick.content-y;
 
     callback node-selected(int, string);
     callback node-toggled(int, string);
@@ -67,6 +80,24 @@ export component TreeView inherits Rectangle {
     callback node-moved(from: int, to: int, place: TreePlace);
     pure callback accepts(from: int, to: int, place: TreePlace) -> bool;
     callback node-stepped(int, TreeStep);
+
+    // Unified collection view callbacks (opt-in / no-op when unconnected).
+    callback visible-range(int, int);
+    callback item-pressed(int);
+    callback item-clicked(int, KeyboardModifiers);
+    callback item-activated(int);
+    callback item-context-menu-requested(int, length, length);
+    callback background-clicked(KeyboardModifiers);
+    callback marquee-started();
+    callback marquee-changed(length, length, length, length, KeyboardModifiers);
+    callback marquee-finished();
+    callback item-dropped(int, string);
+
+    property <int> first-visible: max(0, floor(-root.viewport-y / max(1px, root.row-step)));
+    property <int> last-visible: max(0, ceil((root.height - root.viewport-y) / max(1px, root.row-step)));
+    changed first-visible => { root.visible-range(root.first-visible, root.last-visible); }
+    changed last-visible => { root.visible-range(root.first-visible, root.last-visible); }
+    init => { root.visible-range(root.first-visible, root.last-visible); }
 
     background: transparent;
     clip: true;
@@ -88,8 +119,8 @@ export component TreeView inherits Rectangle {
         if (row < 0) {
             return;
         }
-        let top = row * TreeMetrics.row-step;
-        let bottom = top + Tokens.control-height + Tokens.spacing-small * 2;
+        let top = row * root.row-step;
+        let bottom = top + root.item-size + Tokens.spacing-small * 2;
         if (top < -flick.content-y) {
             flick.content-y = -top;
         } else if (bottom > root.height - flick.content-y) {
@@ -175,6 +206,17 @@ export component TreeView inherits Rectangle {
             interactive: false;
             content-height: rows.preferred-height;
 
+            if root.marquee: RubberBandArea {
+                width: parent.width;
+                height: max(parent.height, rows.preferred-height);
+                require-shift: false;
+                content-y: -flick.content-y;
+                marquee-started => { root.marquee-started(); }
+                selection-rect-changed(x, y, w, h, m) => { root.marquee-changed(x, y, w, h, m); }
+                selection-finished => { root.marquee-finished(); }
+                click-fallback(x, y, m) => { root.background-clicked(m); }
+            }
+
             rows := VerticalLayout {
                 width: parent.width;
                 padding: Tokens.spacing-small;
@@ -182,11 +224,13 @@ export component TreeView inherits Rectangle {
                 alignment: start;
 
                 for node[i] in root.nodes: row := Wash {
+                    property <bool> row-hovered: false;
+                    property <bool> row-drop-hover: false;
                     ground: root.ground;
                     selected: node.selected;
-                    highlighted: touch.has-hover && !root.dragging;
+                    highlighted: (row.row-hovered || row.row-drop-hover) && !root.dragging;
                     opacity: root.dragging && root.drag-from == i ? 0.5 : 1.0;
-                    height: Tokens.control-height;
+                    height: root.item-size;
                     accessible-role: list-item;
                     accessible-label: node.label;
                     accessible-item-index: i;
@@ -250,11 +294,67 @@ export component TreeView inherits Rectangle {
                         }
                     }
 
-                    touch := PressArea {
+                    if root.alternating-rows && mod(i, 2) == 1 && !node.selected && !row.row-hovered && !row.row-drop-hover: Rectangle {
+                        width: 100%;
+                        height: 100%;
+                        border-radius: row.border-radius;
+                        background: Tokens.surface-raised;
+                    }
+
+                    if root.selection-mode == "single": touch := PressArea {
                         mouse-cursor: pointer;
+                        changed has-hover => { row.row-hovered = self.has-hover; }
                         chosen => {
                             frame.focus-by-pointer();
                             root.node-selected(i, node.id);
+                        }
+                    }
+
+                    if root.selection-mode != "single": row-drop := DropArea {
+                        width: 100%;
+                        height: 100%;
+                        enabled: root.drop-enabled && node.can-drop;
+                        changed has-drag => { row.row-drop-hover = self.has-drag; }
+                        can-drop(event) => { return event.proposed-action; }
+                        dropped(event) => {
+                            root.item-dropped(i, event.proposed-action == DragAction.copy ? "copy" : (event.proposed-action == DragAction.link ? "link" : "move"));
+                            return event.proposed-action;
+                        }
+
+                        DragArea {
+                            enabled: root.drag-enabled;
+                            data: root.drag-data;
+                            allow-copy: true;
+                            allow-move: true;
+                            allow-link: true;
+
+                            ext-touch := TouchArea {
+                                property <KeyboardModifiers> press-modifiers;
+                                mouse-cursor: pointer;
+                                changed has-hover => { row.row-hovered = self.has-hover; }
+                                clicked => {
+                                    root.item-clicked(i, self.press-modifiers);
+                                }
+                                double-clicked => {
+                                    root.item-activated(i);
+                                }
+                                pointer-event(event) => {
+                                    if (event.kind == PointerEventKind.down) {
+                                        self.press-modifiers = event.modifiers;
+                                        if (event.button == PointerEventButton.left) {
+                                            frame.focus-by-pointer();
+                                            root.item-pressed(i);
+                                        }
+                                        if (event.button == PointerEventButton.right) {
+                                            root.item-context-menu-requested(
+                                                i,
+                                                self.absolute-position.x - root.absolute-position.x + self.mouse-x,
+                                                self.absolute-position.y - root.absolute-position.y + self.mouse-y
+                                            );
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -299,14 +399,14 @@ export component TreeView inherits Rectangle {
                             }
                         }
 
-                        if node.has-icon: Rectangle {
+                        if node.has-icon || root.show-default-icons: Rectangle {
                             width: 14px;
                             height: 100%;
                             horizontal-stretch: 0;
 
                             Icon {
                                 y: round(((parent.height - self.height) / 2) / 1px) * 1px;
-                                source: node.icon;
+                                source: node.has-icon ? node.icon : (node.is-folder ? TablerIcons.folder : TablerIcons.file);
                                 colorize: node.dimmed ? Tokens.on(root.ground).text-disabled : Tokens.on(root.ground).text-secondary;
                                 width: 14px;
                                 height: 14px;
@@ -358,6 +458,16 @@ export component TreeView inherits Rectangle {
                     }
                 }
             }
+        }
+
+        ScrollBar {
+            x: parent.width - self.width;
+            y: 0px;
+            height: parent.height;
+            ground: root.ground;
+            viewport-size: flick.height;
+            content-size: flick.content-height;
+            scroll-offset <=> root.viewport-y;
         }
     }
 }

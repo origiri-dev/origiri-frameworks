@@ -1,0 +1,141 @@
+import { Tokens, Ground } from "@origiri/tokens.slint";
+import { Icon, TablerIcons, TablerFilledIcons } from "@origiri-icons/icons.slint";
+import { KeyFocusScope } from "@origiri/behavior/key_focus_scope.slint";
+import { FocusRing } from "@origiri/paint/focus_ring.slint";
+
+// Interactive star rating control with continuous hover preview and optional
+// half-star (`0.5`) increments.
+export component StarRating inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
+    in property <int> max-stars: 5;
+    in-out property <float> value: 0;
+    in property <bool> half-steps: false;
+    in property <bool> filled: true;
+    in property <bool> read-only: false;
+    in property <length> star-size: 16px;
+    in property <length> step-width: Tokens.target-min;
+
+    callback rated(float);
+
+    property <float> hover-value: -1;
+    property <float> displayed: root.hover-value >= 0 ? root.hover-value : root.value;
+
+    pure function candidate-at(px: length) -> float {
+        let frac = clamp(px / max(1px, root.step-width), 0.0, root.max-stars);
+        if (root.half-steps) {
+            return min(root.max-stars, max(0.5, ceil(frac * 2.0) / 2.0));
+        }
+        return min(root.max-stars, max(1.0, ceil(frac)));
+    }
+
+    function apply-rating(next: float) {
+        let clamped = clamp(next, 0.0, root.max-stars);
+        root.value = clamped;
+        root.rated(clamped);
+    }
+
+    width: root.max-stars * root.step-width;
+    height: Tokens.target-min;
+    accessible-role: slider;
+    accessible-value: root.value;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: root.max-stars;
+    accessible-value-step: root.half-steps ? 0.5 : 1.0;
+
+    fs := KeyFocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: !root.read-only;
+
+        key-pressed(event) => {
+            if (root.read-only) {
+                return reject;
+            }
+            let step = root.half-steps ? 0.5 : 1.0;
+            if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
+                root.apply-rating(root.value + step);
+                return accept;
+            }
+            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {
+                root.apply-rating(root.value - step);
+                return accept;
+            }
+            if (event.text == Key.Backspace || event.text == Key.Delete) {
+                root.apply-rating(0);
+                return accept;
+            }
+            reject
+        }
+
+        HorizontalLayout {
+            spacing: 0px;
+
+            for i in root.max-stars: star-cell := Rectangle {
+                width: root.step-width;
+                height: parent.height;
+
+                property <bool> is-full: root.displayed >= i + 1;
+                property <bool> is-half: !self.is-full && root.displayed >= i + 0.5;
+                property <brush> active-color: root.hover-value >= 0 ? Tokens.accent-hover : Tokens.accent;
+
+                // Base empty star (also serves as the outline behind a half star).
+                if !star-cell.is-full: Icon {
+                    width: root.star-size;
+                    height: root.star-size;
+                    x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    source: TablerIcons.star;
+                    colorize: Tokens.on(root.ground).text-disabled;
+                }
+
+                if star-cell.is-full || star-cell.is-half: Icon {
+                    width: root.star-size;
+                    height: root.star-size;
+                    x: round(((parent.width - self.width) / 2) / 1px) * 1px;
+                    y: round(((parent.height - self.height) / 2) / 1px) * 1px;
+                    source: root.filled
+                        ? (star-cell.is-full ? TablerFilledIcons.star : TablerFilledIcons.star-half)
+                        : (star-cell.is-full ? TablerIcons.star : TablerIcons.star-half);
+                    colorize: star-cell.active-color;
+                }
+            }
+        }
+
+        if !root.read-only: touch := TouchArea {
+            width: 100%;
+            height: 100%;
+            mouse-cursor: pointer;
+
+            changed has-hover => {
+                if (self.has-hover) {
+                    root.hover-value = root.candidate-at(self.mouse-x);
+                } else {
+                    root.hover-value = -1;
+                }
+            }
+
+            changed mouse-x => {
+                if (self.has-hover) {
+                    root.hover-value = root.candidate-at(self.mouse-x);
+                }
+            }
+
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    fs.focus-by-pointer();
+                }
+            }
+
+            clicked => {
+                let cand = root.candidate-at(self.mouse-x);
+                root.apply-rating(root.value == cand ? 0 : cand);
+            }
+        }
+
+        FocusRing {
+            shown: fs.focus-visible;
+            inset: true;
+            border-radius: Tokens.corner-radius;
+        }
+    }
+}

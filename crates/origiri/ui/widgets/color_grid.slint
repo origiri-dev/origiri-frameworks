@@ -2,7 +2,7 @@ import { PressArea } from "@origiri/behavior/press_area.slint";
 import { Tokens } from "@origiri/tokens.slint";
 import { Navigable } from "@origiri/behavior/navigable.slint";
 import { FocusRing } from "@origiri/paint/focus_ring.slint";
-import { CellGrid } from "@origiri/assembly/cell_grid.slint";
+import { LayoutGrid } from "@origiri/assembly/layout_grid.slint";
 
 // Many colors to pick from, side by side in a grid without gaps, so that
 // neighbours can be compared (a painting palette). A few to choose one from
@@ -62,7 +62,7 @@ export component ColorGrid {
             border-radius: root.flush ? 0px : Tokens.corner-radius;
             clip: true;
 
-            cells := CellGrid {
+            cells := LayoutGrid {
                 x: 0px;
                 y: 0px;
                 width: root.width;

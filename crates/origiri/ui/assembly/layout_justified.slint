@@ -1,0 +1,44 @@
+import { Tokens } from "@origiri/tokens.slint";
+
+// One pre-packed row for a justified layout (computed via `origiri::layout::pack_justified_rows`).
+export struct JustifiedRow {
+    start-index: int,
+    count: int,
+    height: length,
+}
+
+// Pure layout metrics and visible-range calculation for a justified row layout.
+// Callers compute `rows` via `origiri::layout::pack_justified_rows` when
+// `layout-requested` fires and render their own row/card delegates.
+export component LayoutJustified inherits Rectangle {
+    in property <[JustifiedRow]> rows: [];
+    in property <length> item-size: Tokens.media-tile-default;
+    in property <length> viewport-y: 0px;
+    in property <length> gap: 6px;
+    in property <length> scroll-bar-room: 4px;
+
+    out property <length> content-width: max(0px, self.width - root.scroll-bar-room - root.gap);
+
+    property <int> approx-first-row: root.rows.length > 0
+        ? min(root.rows.length - 1, max(0, floor(-root.viewport-y / max(1px, root.item-size + root.gap))))
+        : 0;
+    property <int> approx-last-row: root.rows.length > 0
+        ? min(root.rows.length - 1, root.approx-first-row + ceil(root.height / max(1px, root.item-size + root.gap)) + 1)
+        : 0;
+    out property <int> first-visible: root.rows.length > 0 ? root.rows[root.approx-first-row].start-index : 0;
+    out property <int> last-visible: root.rows.length > 0
+        ? root.rows[root.approx-last-row].start-index + root.rows[root.approx-last-row].count - 1
+        : 0;
+
+    callback layout-requested(length, length);
+    callback visible-range(int, int);
+
+    changed content-width => { root.layout-requested(root.content-width, root.item-size); }
+    changed item-size => { root.layout-requested(root.content-width, root.item-size); }
+    changed first-visible => { root.visible-range(root.first-visible, root.last-visible); }
+    changed last-visible => { root.visible-range(root.first-visible, root.last-visible); }
+    init => {
+        root.layout-requested(root.content-width, root.item-size);
+        root.visible-range(root.first-visible, root.last-visible);
+    }
+}

@@ -1,6 +1,6 @@
 import { Tokens, Ground } from "@origiri/tokens.slint";
 import { NavigableFrame } from "@origiri/assembly/navigable_frame.slint";
-import { CellGrid } from "@origiri/assembly/cell_grid.slint";
+import { LayoutGrid } from "@origiri/assembly/layout_grid.slint";
 import {
     PaneDragArea,
     PaneDragLabel,
@@ -252,7 +252,7 @@ export component LayoutSettings inherits VerticalLayout {
                         overflow: elide;
                     }
 
-                    grid := CellGrid {
+                    grid := LayoutGrid {
                         x: 0px;
                         width: editor.map-width;
                         count: PaneLayout.views.length;

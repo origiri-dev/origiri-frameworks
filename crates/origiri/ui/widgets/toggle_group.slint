@@ -62,7 +62,7 @@ export component ToggleGroup inherits NavigableFrame {
     // of icons is as wide as a row is high.
     preferred-height: self.height;
     preferred-width: root.vertical && root.icon-only ? root.across : segments.preferred-width;
-    min-width: 0px;
+    min-width: root.icon-only ? self.preferred-width : 0px;
     max-width: self.preferred-width;
     background: root.framed ? Tokens.on(root.ground).value : transparent;
     border-radius: Tokens.corner-radius-large;
@@ -108,7 +108,7 @@ export component ToggleGroup inherits NavigableFrame {
             // inside it.
             clip: true;
             horizontal-stretch: 1;
-            min-width: 0px;
+            min-width: root.icon-only ? root.segment : 0px;
             // In a column, as high as a segment of a row.
             height: root.segment;
             accessible-role: radio-button;

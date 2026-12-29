@@ -242,6 +242,16 @@ export global Tokens {
     // The height of a bar of such controls: a small gap above and below them.
     out property <length> bar-height: self.control-height + self.spacing-small * 2;
 
+    // Derived view and container sizes (scaled with `control-height` / `spacing`).
+    out property <length> tile-size-min: self.control-height * 3;
+    out property <length> tile-size-default: self.control-height * 4 + self.spacing-medium;
+    out property <length> media-tile-default: self.target-min * 6 + self.spacing-large;
+    out property <length> tile-size-max: self.control-height * 9;
+    out property <length> tree-row-min: self.target-min;
+    out property <length> tree-row-max: self.control-height + self.spacing-large;
+    out property <length> sidebar-width: self.control-height * 6;
+    out property <length> popover-width: self.control-height * 8 + self.spacing-large;
+
     // A small glyph that marks a direction or a state: a chevron, a sort
     // arrow.
     in-out property <length> mark-size: 12px;
