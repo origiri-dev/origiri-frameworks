@@ -1060,12 +1060,15 @@ impl Panes {
     /// Where the main window shows `view`, in the window's coordinates. Nowhere
     /// while a folded pane's content is over the others: it has the pointer.
     pub fn view_area(&self, view: &str) -> Option<Rect> {
-        if self.windows[0].overlay.is_some() {
-            return None;
-        }
-        let area = self.windows[0].area;
+        self.view_area_in(MAIN, view)
+    }
+
+    /// The same for any window.
+    pub fn view_area_in(&self, window: WindowId, view: &str) -> Option<Rect> {
+        let shown = self.window(window).filter(|w| w.overlay.is_none())?;
+        let area = shown.area;
         let cell = self
-            .cells(MAIN)
+            .cells(window)
             .into_iter()
             .find(|c| c.kind == CellKind::Content && c.view_type == view)?;
         Some(Rect::new(
