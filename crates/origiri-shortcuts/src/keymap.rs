@@ -105,6 +105,24 @@ impl Keymap {
         &self.registry
     }
 
+    /// Replaces the actions, as those an app makes at runtime come and go. The
+    /// bindings of one that is gone wait for it to return.
+    pub fn set_registry(&mut self, registry: ActionRegistry) {
+        self.registry = registry;
+    }
+
+    /// The actions the user bound something to that are not there now.
+    pub fn missing_actions(&self) -> impl Iterator<Item = &str> {
+        let presets = self.custom_presets.iter().flat_map(|p| &p.bindings);
+        let bound = self
+            .overrides
+            .iter()
+            .chain(presets)
+            .filter(|(_, bindings)| !bindings.is_empty());
+        let ids = bound.map(|(id, _)| id.as_str());
+        ids.filter(|id| self.registry.get(id).is_none())
+    }
+
     pub fn presets(&self) -> Vec<&KeymapPreset> {
         self.builtin_presets
             .iter()
@@ -162,7 +180,8 @@ impl Keymap {
             id = format!("{base_id}_{suffix}");
             suffix += 1;
         }
-        let mut bindings = BTreeMap::new();
+        // With those of actions that are not there now.
+        let mut bindings = self.overrides.clone();
         for action in self.registry.actions() {
             bindings.insert(action.id.clone(), self.bindings_for(&action.id).to_vec());
         }
@@ -216,6 +235,8 @@ impl Keymap {
             for (id, bindings) in parsed.overrides {
                 if map.registry.get(&id).is_some() {
                     map.set_bindings(&id, bindings);
+                } else {
+                    map.overrides.insert(id, bindings);
                 }
             }
         }

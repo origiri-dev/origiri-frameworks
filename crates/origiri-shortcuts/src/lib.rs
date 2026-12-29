@@ -5,8 +5,8 @@ pub mod keymap;
 pub mod registry;
 
 pub use key::{
-    InputSource, KeyStroke, Modifiers, MouseButton, PenButton, TriggerMode, WheelDirection,
-    display_key_label, is_modifier_only, normalize_key_name,
+    InputSource, KeyStroke, Modifiers, MouseButton, PadControl, PenButton, TriggerMode,
+    WheelDirection, display_key_label, is_modifier_only, normalize_key_name,
 };
 pub use keymap::{
     ActionEntry, Conflict, Keymap, KeymapPreset, SearchFilter, SearchQuery, ShortcutRow,
@@ -142,6 +142,93 @@ mod tests {
             KeyStroke::wheel(Modifiers::CTRL, WheelDirection::Up).to_tokens(),
             vec!["Ctrl", "Wheel Up"]
         );
+    }
+
+    #[test]
+    fn the_controls_of_a_tablet_are_bound_and_stored() {
+        let controls = [
+            (PadControl::Button(0), "Pad 1"),
+            (
+                PadControl::Ring {
+                    ring: 0,
+                    clockwise: true,
+                },
+                "Ring Right",
+            ),
+            (
+                PadControl::Ring {
+                    ring: 1,
+                    clockwise: false,
+                },
+                "Ring 2 Left",
+            ),
+            (
+                PadControl::Strip {
+                    strip: 0,
+                    forward: false,
+                },
+                "Strip Up",
+            ),
+        ];
+        for (control, label) in controls {
+            let source = InputSource::Pad(control);
+            assert_eq!(source.display_label(), label);
+            assert_eq!(InputSource::from_token_id(&source.id_string()), source);
+
+            let stroke = KeyStroke::with_source(Modifiers::NONE, source, TriggerMode::Press);
+            let mut km = Keymap::new(sample_registry());
+            km.add_binding("tool.brush", stroke.clone());
+            assert_eq!(km.resolve(&stroke, &["canvas"])[0].id, "tool.brush");
+            let json = serde_json::to_string(&stroke).unwrap();
+            assert_eq!(serde_json::from_str::<KeyStroke>(&json).unwrap(), stroke);
+        }
+        let pen = InputSource::Pen(PenButton::Tertiary);
+        assert_eq!(InputSource::from_token_id(&pen.id_string()), pen);
+        // What is no control is a key, as before.
+        assert!(matches!(
+            InputSource::from_token_id("pad:ring:0"),
+            InputSource::Key(_)
+        ));
+    }
+
+    #[test]
+    fn a_binding_can_be_for_one_pen() {
+        let all = KeyStroke::pen(Modifiers::NONE, PenButton::Primary, TriggerMode::Press);
+        let one = all.clone().for_pen(Some("00c0ffee12".into()));
+        assert_eq!(one.to_tokens(), ["Pen EE12", "Pen Btn 1"]);
+        let mut km = Keymap::new(sample_registry());
+        km.add_binding("file.save", all.clone());
+        assert!(km.find_conflicts("edit.redo", &one).is_empty());
+        km.add_binding("edit.redo", one.clone());
+        assert_eq!(km.resolve(&all, &[])[0].id, "file.save");
+        assert_eq!(km.resolve(&one, &[])[0].id, "edit.redo");
+        // Files from before have no pen.
+        let json = serde_json::to_string(&all).unwrap();
+        assert!(!json.contains("pen_id"));
+        assert_eq!(serde_json::from_str::<KeyStroke>(&json).unwrap(), all);
+    }
+
+    #[test]
+    fn bindings_wait_for_an_action_that_is_gone() {
+        let dir = std::env::temp_dir().join(format!("origiri-keymap-{}", std::process::id()));
+        let path = dir.join("keymap.json");
+        let made = |extra: bool| {
+            let mut actions = sample_registry().actions().to_vec();
+            actions.extend(extra.then(|| ActionDef::new("brush:ink", "Ink", "Brushes", vec![])));
+            ActionRegistry::new(actions).unwrap()
+        };
+        let mut km = Keymap::new(made(true));
+        km.add_binding("brush:ink", KeyStroke::plain("1"));
+        km.save_to_file(&path).unwrap();
+
+        let mut km = Keymap::load_from_file(made(false), &path);
+        assert!(km.resolve(&KeyStroke::plain("1"), &[]).is_empty());
+        assert_eq!(km.missing_actions().collect::<Vec<_>>(), ["brush:ink"]);
+        km.save_to_file(&path).unwrap();
+        let mut km = Keymap::load_from_file(made(false), &path);
+        km.set_registry(made(true));
+        assert_eq!(km.resolve(&KeyStroke::plain("1"), &[])[0].id, "brush:ink");
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

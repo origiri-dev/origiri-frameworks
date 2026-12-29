@@ -173,6 +173,7 @@ impl WheelDirection {
 pub enum PenButton {
     Primary,
     Secondary,
+    Tertiary,
     Eraser,
 }
 
@@ -181,6 +182,7 @@ impl PenButton {
         match self {
             Self::Primary => "Pen Btn 1",
             Self::Secondary => "Pen Btn 2",
+            Self::Tertiary => "Pen Btn 3",
             Self::Eraser => "Pen Eraser",
         }
     }
@@ -189,8 +191,82 @@ impl PenButton {
         match self {
             Self::Primary => "pen:primary",
             Self::Secondary => "pen:secondary",
+            Self::Tertiary => "pen:tertiary",
             Self::Eraser => "pen:eraser",
         }
+    }
+}
+
+/// What a graphic tablet has beside its surface. All are counted from 0, and shown from 1.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PadControl {
+    Button(u32),
+    /// A ring, turned a step.
+    Ring {
+        ring: u32,
+        clockwise: bool,
+    },
+    /// A touch strip, moved along a step: down or to the right if `forward`.
+    Strip {
+        strip: u32,
+        forward: bool,
+    },
+}
+
+impl PadControl {
+    pub fn display_label(&self) -> String {
+        // The first ring and strip, mostly the only ones, have no number.
+        let number = |n: u32| {
+            if n == 0 {
+                String::new()
+            } else {
+                format!(" {}", n + 1)
+            }
+        };
+        match *self {
+            Self::Button(button) => format!("Pad {}", button + 1),
+            Self::Ring { ring, clockwise } => {
+                let way = if clockwise { "Right" } else { "Left" };
+                format!("Ring{} {way}", number(ring))
+            }
+            Self::Strip { strip, forward } => {
+                let way = if forward { "Down" } else { "Up" };
+                format!("Strip{} {way}", number(strip))
+            }
+        }
+    }
+
+    pub fn id_string(&self) -> String {
+        match *self {
+            Self::Button(button) => format!("pad:button:{button}"),
+            Self::Ring { ring, clockwise } => {
+                format!("pad:ring:{ring}:{}", if clockwise { "cw" } else { "ccw" })
+            }
+            Self::Strip { strip, forward } => {
+                format!("pad:strip:{strip}:{}", if forward { "down" } else { "up" })
+            }
+        }
+    }
+
+    /// Reads what `id_string` wrote.
+    fn from_id(id: &str) -> Option<Self> {
+        let mut parts = id.strip_prefix("pad:")?.split(':');
+        let kind = parts.next()?;
+        let number = parts.next()?.parse().ok()?;
+        let control = match (kind, parts.next()) {
+            ("button", None) => Self::Button(number),
+            ("ring", Some(way @ ("cw" | "ccw"))) => Self::Ring {
+                ring: number,
+                clockwise: way == "cw",
+            },
+            ("strip", Some(way @ ("down" | "up"))) => Self::Strip {
+                strip: number,
+                forward: way == "down",
+            },
+            _ => return None,
+        };
+        parts.next().is_none().then_some(control)
     }
 }
 
@@ -202,6 +278,7 @@ pub enum InputSource {
     Mouse(MouseButton),
     Wheel(WheelDirection),
     Pen(PenButton),
+    Pad(PadControl),
 }
 
 impl InputSource {
@@ -222,8 +299,9 @@ impl InputSource {
             "wheel:right" => Self::Wheel(WheelDirection::Right),
             "pen:primary" => Self::Pen(PenButton::Primary),
             "pen:secondary" => Self::Pen(PenButton::Secondary),
+            "pen:tertiary" => Self::Pen(PenButton::Tertiary),
             "pen:eraser" => Self::Pen(PenButton::Eraser),
-            other => Self::key(other),
+            other => PadControl::from_id(other).map_or_else(|| Self::key(other), Self::Pad),
         }
     }
 
@@ -244,6 +322,7 @@ impl InputSource {
             Self::Mouse(b) => b.id_str().to_string(),
             Self::Wheel(d) => d.id_str().to_string(),
             Self::Pen(p) => p.id_str().to_string(),
+            Self::Pad(c) => c.id_string(),
         }
     }
 
@@ -253,6 +332,7 @@ impl InputSource {
             Self::Mouse(b) => b.display_label().to_string(),
             Self::Wheel(d) => d.display_label().to_string(),
             Self::Pen(p) => p.display_label().to_string(),
+            Self::Pad(c) => c.display_label(),
         }
     }
 }
@@ -265,6 +345,10 @@ pub struct KeyStroke {
     pub source: InputSource,
     #[serde(default)]
     pub mode: TriggerMode,
+    /// The one pen it is for, by what tells it from other pens; `None` for all.
+    /// It goes before a binding for all pens, so look for it first.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pen_id: Option<String>,
 }
 
 impl KeyStroke {
@@ -273,6 +357,7 @@ impl KeyStroke {
             modifiers,
             source: InputSource::key(key),
             mode: TriggerMode::Press,
+            pen_id: None,
         }
     }
 
@@ -281,7 +366,14 @@ impl KeyStroke {
             modifiers,
             source,
             mode,
+            pen_id: None,
         }
+    }
+
+    /// The same for one pen only, or for all.
+    pub fn for_pen(mut self, pen_id: Option<String>) -> Self {
+        self.pen_id = pen_id;
+        self
     }
 
     pub fn plain(key: impl AsRef<str>) -> Self {
@@ -320,6 +412,12 @@ impl KeyStroke {
     /// (e.g. `["Ctrl", "Shift", "E"]` or `["Hold", "Space"]` or `["Ctrl", "Wheel Up"]`).
     pub fn to_tokens(&self) -> Vec<String> {
         let mut out = Vec::with_capacity(6);
+        if let Some(id) = &self.pen_id {
+            // Its end is what differs between pens of a kind.
+            let skipped = id.chars().count().saturating_sub(4);
+            let end: String = id.chars().skip(skipped).collect();
+            out.push(format!("Pen {}", end.to_uppercase()));
+        }
         if let Some(badge) = self.mode.badge_token() {
             out.push(badge.to_string());
         }
@@ -375,6 +473,7 @@ impl KeyStroke {
             modifiers: mods,
             source,
             mode,
+            pen_id: None,
         })
     }
 }

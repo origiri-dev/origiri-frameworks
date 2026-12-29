@@ -107,6 +107,9 @@ export component ShortcutsView inherits Rectangle {
     in-out property <bool> capture-mod-meta: false;
     in-out property <string> capture-trigger-mode: "press"; // "press" | "release" | "double_click" | "hold"
     property <string> capture-live-hint: "";
+    // Whether the app tells pens apart, so that a binding can be for one of them.
+    in property <bool> tells-pens-apart: false;
+    in-out property <bool> capture-this-pen-only: false;
 
     callback search-text-changed(string);
     callback category-toggled(string);
@@ -158,6 +161,20 @@ export component ShortcutsView inherits Rectangle {
         "Backspace",
         "Escape"
     ];
+
+    // Binds an input that is picked from the list instead of being used.
+    function capture-input(id: string) {
+        root.key-captured(
+            root.capturing-action-id,
+            root.editing-binding-index,
+            id,
+            root.capture-mod-ctrl,
+            root.capture-mod-shift,
+            root.capture-mod-alt,
+            root.capture-mod-meta,
+            root.capture-trigger-mode,
+        );
+    }
 
     background: Tokens.layer;
     clip: true;
@@ -1005,13 +1022,14 @@ export component ShortcutsView inherits Rectangle {
                         spacing: Tokens.spacing-small / 2;
 
                         Text {
-                            text: "Mouse / Pen:";
+                            width: 48px;
+                            text: "Mouse:";
                             color: Tokens.on(Ground.raised).text-secondary;
                             font-size: Tokens.font-size-small;
                             vertical-alignment: center;
                         }
 
-                        for mp in [
+                        for input in [
                             { id: "mouse:left", label: "Left" },
                             { id: "mouse:middle", label: "Middle" },
                             { id: "mouse:right", label: "Right" },
@@ -1019,22 +1037,43 @@ export component ShortcutsView inherits Rectangle {
                             { id: "mouse:forward", label: "Fwd" },
                             { id: "wheel:up", label: "Wheel+" },
                             { id: "wheel:down", label: "Wheel-" },
-                            { id: "pen:primary", label: "Pen 1" },
-                            { id: "pen:secondary", label: "Pen 2" },
                         ]: ActionButton {
-                            text: mp.label;
-                            clicked => {
-                                root.key-captured(
-                                    root.capturing-action-id,
-                                    root.editing-binding-index,
-                                    mp.id,
-                                    root.capture-mod-ctrl,
-                                    root.capture-mod-shift,
-                                    root.capture-mod-alt,
-                                    root.capture-mod-meta,
-                                    root.capture-trigger-mode,
-                                );
-                            }
+                            text: input.label;
+                            clicked => { root.capture-input(input.id); }
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: Tokens.spacing-small / 2;
+
+                        Text {
+                            width: 48px;
+                            text: "Pen:";
+                            color: Tokens.on(Ground.raised).text-secondary;
+                            font-size: Tokens.font-size-small;
+                            vertical-alignment: center;
+                        }
+
+                        for input in [
+                            { id: "pen:primary", label: "Button 1" },
+                            { id: "pen:secondary", label: "Button 2" },
+                            { id: "pen:tertiary", label: "Button 3" },
+                        ]: ActionButton {
+                            text: input.label;
+                            clicked => { root.capture-input(input.id); }
+                        }
+
+                        if root.tells-pens-apart: LabeledCheckBox {
+                            text: "This Pen Only";
+                            checked <=> root.capture-this-pen-only;
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
                         }
                     }
 
