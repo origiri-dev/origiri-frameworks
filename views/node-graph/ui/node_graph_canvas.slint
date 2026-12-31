@@ -33,7 +33,6 @@ export component NodeGraphCanvas inherits Rectangle {
     in property <float> zoom: 1.0;
     // "default" | "resize" | "socket"
     in property <string> cursor: "default";
-    in property <bool> show-viewport-hud: true;
 
     out property <length> canvas-width: scope.width;
     out property <length> canvas-height: scope.height;
@@ -47,8 +46,6 @@ export component NodeGraphCanvas inherits Rectangle {
     callback hovered(length, length);
     callback wheel(float, length, length);
     callback delete-selected();
-    callback fit-view();
-    callback reset-zoom();
     callback key-action(KeyEvent) -> EventResult;
 
     background: Tokens.background;
@@ -167,77 +164,5 @@ export component NodeGraphCanvas inherits Rectangle {
 
         // 4. Host-provided inline widgets & overlays
         @children
-
-        // 5. Bottom-left Viewport HUD (zoom readout + fit button)
-        if root.show-viewport-hud: Rectangle {
-            x: 12px;
-            y: parent.height - self.height - 12px;
-            height: 28px;
-            width: hud-row.preferred-width + 12px;
-            background: Tokens.surface-raised;
-            border-radius: Tokens.corner-radius;
-            border-width: 1px;
-            border-color: Tokens.on(Ground.raised).border;
-
-            hud-row := HorizontalLayout {
-                x: 6px;
-                height: parent.height;
-                spacing: 4px;
-                alignment: center;
-
-                Rectangle {
-                    height: 22px;
-                    width: zoom-lbl.preferred-width + 10px;
-                    y: 3px;
-                    border-radius: 3px;
-                    background: zoom-touch.has-hover ? Tokens.on(Ground.raised).hover : transparent;
-
-                    zoom-lbl := Text {
-                        width: parent.width;
-                        height: parent.height;
-                        text: Math.round(root.zoom * 100) + "%";
-                        color: Tokens.on(Ground.raised).text-secondary;
-                        font-size: 11px;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    zoom-touch := TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => { root.reset-zoom(); }
-                    }
-                }
-
-                Rectangle {
-                    width: 1px;
-                    height: 16px;
-                    y: 6px;
-                    background: Tokens.on(Ground.raised).border;
-                }
-
-                Rectangle {
-                    height: 22px;
-                    width: fit-lbl.preferred-width + 10px;
-                    y: 3px;
-                    border-radius: 3px;
-                    background: fit-touch.has-hover ? Tokens.on(Ground.raised).hover : transparent;
-
-                    fit-lbl := Text {
-                        width: parent.width;
-                        height: parent.height;
-                        text: "Fit";
-                        color: Tokens.text-primary;
-                        font-size: 11px;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    fit-touch := TouchArea {
-                        mouse-cursor: pointer;
-                        clicked => { root.fit-view(); }
-                    }
-                }
-            }
-        }
     }
 }
