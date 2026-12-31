@@ -1,12 +1,26 @@
-// Public widget barrel: every component this library exports for consumers to use,
-// re-exported from its own file under widgets/. Mirrors Slint's own
-// std-widgets.slint pattern -- consumers can import everything from this one
-// path, or import a single component directly from widgets/<name>.slint.
+// Public barrel: every component this library exports for consumers to use,
+// re-exported from its own file. Mirrors `@origiri/widgets.slint`'s 5-layer
+// architecture:
 //
-// Internal cross-file helpers (exported only because Slint requires it to
-// share them across files, not meant to be picked by consumers) live under
-// impl/ and are deliberately NOT re-exported here.
+//   tokens.slint  the design tokens (`Metrics`, `Colors`, `Ground`)
+//   paint/        parts that only draw state (no input)
+//   behavior/     parts that only turn input into state (draw nothing)
+//   assembly/     paint joined with behavior
+//   widgets/      parts with a responsibility, composed from the layers below
+//   templates/    compositions of widgets for mobile app screens
 
+// -- Paint --
+export { DragHandle } from "paint/drag_handle.slint";
+export { FocusRing, InputModality } from "paint/focus_ring.slint";
+
+// -- Behaviors --
+export { PressTarget } from "behavior/press_target.slint";
+
+// -- Assemblies --
+export { ModalButton } from "assembly/modal_button.slint";
+export { ModalShell } from "assembly/modal_shell.slint";
+
+// -- Widgets --
 export { ActionRow } from "widgets/action_row.slint";
 export { ActionSheet } from "widgets/action_sheet.slint";
 export { BubbleButton } from "widgets/bubble_button.slint";
@@ -22,6 +36,13 @@ export { ScrollView } from "widgets/scroll_view.slint";
 export { Section } from "widgets/section.slint";
 export { SegmentedControl } from "widgets/segmented_control.slint";
 export { SelectableRow } from "widgets/selectable_row.slint";
+export { TextField } from "widgets/text_field.slint";
 export { TextInputDialog } from "widgets/text_input_dialog.slint";
 export { TopBar } from "widgets/top_bar.slint";
 export { UndoRedoBubble } from "widgets/undo_redo_bubble.slint";
+
+// -- Templates --
+export { BottomNavBar, NavTabItem } from "templates/bottom_nav_bar.slint";
+export { LabeledField } from "templates/labeled_field.slint";
+export { SettingsPage } from "templates/settings_page.slint";
+export { CategoryRow, SettingHeader, WrappedText } from "templates/settings_widgets.slint";

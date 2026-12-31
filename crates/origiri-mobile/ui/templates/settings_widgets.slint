@@ -1,0 +1,113 @@
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
+import { PressTarget } from "@origiri-mobile/behavior/press_target.slint";
+import { FocusRing } from "@origiri-mobile/paint/focus_ring.slint";
+
+// A paragraph that wraps at its parent's width and reports the exact height needed.
+export component WrappedText inherits Rectangle {
+    in property <Ground> ground: Ground.raised;
+    in property <string> text;
+    in property <length> font-size: Metrics.font-sm;
+    in property <color> text-color: Colors.on(root.ground).text-secondary;
+
+    vertical-stretch: 0;
+    height: label.preferred-height;
+
+    label := Text {
+        width: parent.width;
+        text: root.text;
+        font-size: root.font-size;
+        color: root.text-color;
+        wrap: word-wrap;
+    }
+}
+
+// A unified header for settings items or sections.
+export component SettingHeader inherits VerticalLayout {
+    in property <Ground> ground: Ground.raised;
+    in property <string> title;
+    in property <string> subtitle: "";
+
+    vertical-stretch: 0;
+    spacing: Metrics.spacing-xs;
+
+    Text {
+        text: root.title;
+        font-size: Metrics.font-sub;
+        font-weight: 600;
+        color: Colors.foreground;
+        overflow: elide;
+    }
+
+    if root.subtitle != "": WrappedText {
+        ground: root.ground;
+        text: root.subtitle;
+        font-size: Metrics.font-sm;
+    }
+}
+
+// A tappable row for a Settings category list: icon, label, and trailing chevron.
+export component CategoryRow inherits Rectangle {
+    in property <Ground> ground: Ground.raised;
+    in property <image> icon;
+    in property <string> label-text;
+    callback clicked();
+
+    accessible-role: button;
+    accessible-label: root.label-text;
+    accessible-action-default => { root.clicked(); }
+
+    vertical-stretch: 0;
+    height: Metrics.row-height;
+    border-radius: Metrics.radius-sm + Metrics.spacing-2xs;
+    background: touch.pressed ? Colors.on(root.ground).hover : transparent;
+    animate background {
+        duration: Metrics.anim-normal * 1ms;
+        easing: ease-out;
+    }
+
+    HorizontalLayout {
+        padding-left: Metrics.spacing-md;
+        padding-right: Metrics.spacing-md;
+        spacing: Metrics.spacing-md;
+
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+                width: Metrics.icon-md;
+                height: Metrics.icon-md;
+                colorize: Colors.on(root.ground).text-secondary;
+            }
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.label-text;
+            font-size: Metrics.font-body;
+            color: Colors.foreground;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                source: TablerIcons.chevron-right;
+                width: Metrics.icon-sm;
+                height: Metrics.icon-sm;
+                colorize: Colors.on(root.ground).text-secondary;
+            }
+        }
+    }
+
+    touch := PressTarget {
+        activated => { root.clicked(); }
+    }
+
+    FocusRing {
+        focused: touch.has-focus;
+        radius: root.border-radius;
+    }
+}

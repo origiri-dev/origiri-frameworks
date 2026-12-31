@@ -1,24 +1,9 @@
 import { Palette } from "std-widgets.slint";
 import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
 
-// The narrow-screen "grabber" pill shown at the top of a bottom sheet.
-export component DragHandle inherits Rectangle {
-    height: Metrics.drag-handle-height;
-
-    Rectangle {
-        x: round((parent.width - self.width) / 2 / 1px) * 1px;
-        width: Metrics.drag-handle-width;
-        height: Metrics.drag-handle-height;
-        border-radius: Metrics.drag-handle-height / 2;
-        background: Colors.on(Ground.overlay).divider;
-    }
-}
-
 // The scrim + animated card shared by every bottom-sheet/dialog hybrid --
 // on narrow/mobile screens it slides up from the bottom, on wide/desktop
-// screens it's a centered modal with a backdrop scrim. Content (drag
-// handle, title, body, buttons) is entirely up to the caller via
-// @children -- this only owns the shell and its animation.
+// screens it's a centered modal with a backdrop scrim.
 export component ModalShell inherits Rectangle {
     in property <bool> open: false;
     in property <bool> narrow: true;
@@ -46,8 +31,6 @@ export component ModalShell inherits Rectangle {
         height: 100%;
         background: #000000.with-alpha(0.45);
 
-        // Tap outside to dismiss (the dialog's own Cancel does it from the
-        // keyboard).
         scrim-touch := TouchArea {
             enabled: root.open;
             clicked => { root.cancel(); }
@@ -58,7 +41,6 @@ export component ModalShell inherits Rectangle {
     card := Rectangle {
         width: root.narrow ? (parent.width - Metrics.spacing-2xl) : min(root.card-max-width, parent.width - Metrics.spacing-3xl);
         height: content-layout.preferred-height;
-        // Whole pixels, so the card's edges stay sharp.
         x: round((parent.width - self.width) / 2 / 1px) * 1px;
         y: root.narrow
             ? (root.open ? parent.height - self.height - Metrics.spacing-md - root.inset-bottom : parent.height)

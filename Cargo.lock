@@ -3311,6 +3311,15 @@ name = "origiri"
 version = "0.1.0"
 
 [[package]]
+name = "origiri-android"
+version = "0.1.0"
+dependencies = [
+ "jni",
+ "log",
+ "slint",
+]
+
+[[package]]
 name = "origiri-appearance"
 version = "0.1.0"
 dependencies = [

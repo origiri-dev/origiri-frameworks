@@ -1,0 +1,60 @@
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
+
+// Touch-sized single-line text input field, themed with `Ground` and
+// `Metrics` without pulling in `std-widgets.slint`.
+export component TextField inherits Rectangle {
+    in property <Ground> ground: Ground.surface;
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder-text;
+    in property <bool> enabled: true;
+    in property <InputType> input-type: InputType.text;
+    out property <bool> has-focus: input.has-focus;
+    callback accepted(string);
+    callback edited(string);
+
+    forward-focus: input;
+
+    vertical-stretch: 0;
+    height: Metrics.touch;
+    border-radius: Metrics.radius-sm;
+    border-width: Metrics.border-width;
+    border-color: !root.enabled
+        ? Colors.on(root.ground).border
+        : input.has-focus ? Colors.primary : Colors.on(root.ground).border;
+    background: Colors.on(root.ground).entry;
+    clip: true;
+
+    HorizontalLayout {
+        padding-left: Metrics.spacing-md;
+        padding-right: Metrics.spacing-md;
+
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 0px;
+
+            if root.text == "" && !input.has-focus && root.placeholder-text != "": Text {
+                width: 100%;
+                height: 100%;
+                text: root.placeholder-text;
+                font-size: Metrics.font-body;
+                color: Colors.on(root.ground).text-disabled;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            input := TextInput {
+                width: 100%;
+                height: 100%;
+                accessible-label: root.placeholder-text;
+                enabled: root.enabled;
+                input-type: root.input-type;
+                font-size: Metrics.font-body;
+                color: root.enabled ? Colors.foreground : Colors.on(root.ground).text-disabled;
+                vertical-alignment: center;
+                single-line: true;
+                accepted => { root.accepted(self.text); }
+                edited => { root.edited(self.text); }
+            }
+        }
+    }
+}

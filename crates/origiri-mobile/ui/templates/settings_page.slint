@@ -1,0 +1,20 @@
+import { Metrics } from "@origiri-mobile/tokens.slint";
+import { ScrollView } from "@origiri-mobile/widgets/scroll_view.slint";
+
+// The scrolling, padded column every Settings sub-page is laid out in.
+// Bottom padding keeps the last row clear of the system navigation bar.
+export component SettingsPage inherits ScrollView {
+    in property <length> inset-bottom: 0px;
+    in property <length> content-spacing: Metrics.spacing-lg;
+
+    VerticalLayout {
+        alignment: start;
+        padding-left: Metrics.gutter;
+        padding-right: Metrics.gutter;
+        padding-top: Metrics.spacing-lg;
+        padding-bottom: root.inset-bottom + Metrics.spacing-2xl;
+        spacing: root.content-spacing;
+
+        @children
+    }
+}

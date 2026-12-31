@@ -1,0 +1,31 @@
+import { Colors, Metrics } from "@origiri-mobile/tokens.slint";
+
+// Where the user's last input came from. Focus rings show only after
+// Tab navigation -- like CSS `:focus-visible`.
+export global InputModality {
+    in-out property <bool> keyboard: true;
+}
+
+// The keyboard focus indicator: fills the element it is placed in and
+// draws `Metrics.focus-ring-width` outside it.
+export component FocusRing inherits Rectangle {
+    in property <bool> focused;
+    in property <length> radius;
+    in property <length> left-radius: root.radius;
+    in property <length> right-radius: root.radius;
+
+    visible: root.focused && InputModality.keyboard;
+
+    Rectangle {
+        x: -Metrics.focus-ring-width;
+        y: -Metrics.focus-ring-width;
+        width: root.width + Metrics.focus-ring-width * 2;
+        height: root.height + Metrics.focus-ring-width * 2;
+        border-top-left-radius: root.left-radius + Metrics.focus-ring-width;
+        border-bottom-left-radius: root.left-radius + Metrics.focus-ring-width;
+        border-top-right-radius: root.right-radius + Metrics.focus-ring-width;
+        border-bottom-right-radius: root.right-radius + Metrics.focus-ring-width;
+        border-width: Metrics.focus-ring-width;
+        border-color: Colors.focus-ring;
+    }
+}

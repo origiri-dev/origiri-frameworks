@@ -5,6 +5,7 @@ import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
 export component TopBar inherits Rectangle {
     in property <length> inset-top: 0px;
     in property <brush> bar-background: Colors.surface;
+    vertical-stretch: 0;
     height: root.inset-top + Metrics.bar-height;
     background: root.bar-background;
 

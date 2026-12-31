@@ -1,0 +1,14 @@
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
+
+// The narrow-screen "grabber" pill shown at the top of a bottom sheet.
+export component DragHandle inherits Rectangle {
+    height: Metrics.drag-handle-height;
+
+    Rectangle {
+        x: round((parent.width - self.width) / 2 / 1px) * 1px;
+        width: Metrics.drag-handle-width;
+        height: Metrics.drag-handle-height;
+        border-radius: Metrics.drag-handle-height / 2;
+        background: Colors.on(Ground.overlay).divider;
+    }
+}

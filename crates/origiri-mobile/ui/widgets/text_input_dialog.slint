@@ -1,6 +1,8 @@
 import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
-import { ModalButton } from "@origiri-mobile/impl/modal_button.slint";
-import { ModalShell, DragHandle } from "@origiri-mobile/impl/modal_shell.slint";
+import { ModalButton } from "@origiri-mobile/assembly/modal_button.slint";
+import { ModalShell } from "@origiri-mobile/assembly/modal_shell.slint";
+import { DragHandle } from "@origiri-mobile/paint/drag_handle.slint";
+import { TextField } from "@origiri-mobile/widgets/text_field.slint";
 
 // Modern responsive text input dialog / bottom sheet.
 export component TextInputDialog inherits Rectangle {
@@ -31,32 +33,13 @@ export component TextInputDialog inherits Rectangle {
             color: Colors.foreground;
         }
 
-        Rectangle {
-            height: Metrics.touch;
-            border-radius: Metrics.radius-sm;
-            border-width: Metrics.border-width;
-            border-color: text-field.has-focus ? Colors.primary : Colors.on(Ground.overlay).border;
-            background: Colors.on(Ground.overlay).entry;
-            clip: true;
-
-            HorizontalLayout {
-                padding-left: Metrics.spacing-md;
-                padding-right: Metrics.spacing-md;
-
-                text-field := TextInput {
-                    width: 100%;
-                    height: 100%;
-                    accessible-label: root.title;
-                    text <=> root.text-draft;
-                    font-size: Metrics.font-body;
-                    color: Colors.foreground;
-                    vertical-alignment: center;
-                    single-line: true;
-                    accepted => {
-                        if (root.text-draft != "") {
-                            root.save(root.text-draft);
-                        }
-                    }
+        text-field := TextField {
+            ground: Ground.overlay;
+            placeholder-text: root.title;
+            text <=> root.text-draft;
+            accepted(value) => {
+                if (value != "") {
+                    root.save(value);
                 }
             }
         }

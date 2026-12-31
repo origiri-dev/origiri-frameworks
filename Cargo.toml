@@ -3,6 +3,7 @@ resolver = "3"
 
 members = [
   "crates/origiri",
+  "crates/origiri-android",
   "crates/origiri-appearance",
   "crates/origiri-build",
   "crates/origiri-canvas",
@@ -76,6 +77,7 @@ origiri-shortcuts-view = { path = "views/shortcuts" }
 origiri-theme          = { path = "crates/origiri-theme" }
 origiri-timeline       = { path = "views/timeline" }
 origiri-viewport       = { path = "crates/origiri-viewport" }
+origiri-android        = { path = "crates/origiri-android" }
 origiri-windows        = { path = "crates/origiri-windows" }
 origiri-workspace      = { path = "crates/origiri-workspace" }
 

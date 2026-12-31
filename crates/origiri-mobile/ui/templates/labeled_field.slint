@@ -1,0 +1,37 @@
+import { Colors, Ground, Metrics } from "@origiri-mobile/tokens.slint";
+import { TextField } from "@origiri-mobile/widgets/text_field.slint";
+
+// A labeled form field combining a caption label with a touch-sized `TextField`.
+export component LabeledField inherits Rectangle {
+    in property <Ground> ground: Ground.raised;
+    in property <string> label;
+    in-out property <string> text;
+    in property <string> placeholder-text;
+    in property <InputType> input-type: InputType.text;
+    callback accepted(string);
+    callback edited(string);
+
+    vertical-stretch: 0;
+    height: Metrics.touch + Metrics.spacing-xl;
+
+    VerticalLayout {
+        spacing: Metrics.spacing-xs;
+
+        Text {
+            text: root.label;
+            font-size: Metrics.font-caption;
+            font-weight: 600;
+            color: Colors.on(root.ground).text-secondary;
+            overflow: elide;
+        }
+
+        TextField {
+            ground: root.ground;
+            text <=> root.text;
+            placeholder-text: root.placeholder-text;
+            input-type: root.input-type;
+            accepted(v) => { root.accepted(v); }
+            edited(v) => { root.edited(v); }
+        }
+    }
+}

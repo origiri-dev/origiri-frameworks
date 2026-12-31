@@ -1,0 +1,43 @@
+import { InputModality } from "@origiri-mobile/paint/focus_ring.slint";
+
+// Pure input behavior for tappable mobile controls: a pointer target and a
+// keyboard focus stop (Space / Enter activate). Draws nothing of its own.
+export component PressTarget {
+    in property <bool> enabled: true;
+    out property <bool> pressed: touch.pressed;
+    out property <bool> has-focus: fs.has-focus;
+    callback activated();
+
+    width: 100%;
+    height: 100%;
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && root.enabled) {
+                InputModality.keyboard = false;
+                fs.focus();
+            }
+        }
+        clicked => { root.activated(); }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) {
+                InputModality.keyboard = true;
+            }
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.activated();
+                return accept;
+            }
+            reject
+        }
+    }
+}

@@ -1,0 +1,23 @@
+[package]
+name = "origiri-android"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Shared Android platform utilities for Origiri applications"
+
+[features]
+default = []
+fonts = ["dep:slint"]
+haptic = []
+insets = []
+system-ui = []
+splash = ["dep:slint"]
+storage-access = []
+full = ["fonts", "haptic", "insets", "system-ui", "splash", "storage-access"]
+
+[dependencies]
+slint = { version = "1.19", optional = true, default-features = false, features = ["compat-1-2", "std", "unstable-fontique-012"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.22"
+log = "0.4"

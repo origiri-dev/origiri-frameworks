@@ -1,9 +1,7 @@
 import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
 import { Icon } from "@origiri-icons/icons.slint";
-import {
-    FocusRing,
-    PressTarget,
-} from "@origiri-mobile/impl/press_target.slint";
+import { PressTarget } from "@origiri-mobile/behavior/press_target.slint";
+import { FocusRing } from "@origiri-mobile/paint/focus_ring.slint";
 
 // A titled group: a small muted caption header (optionally with one
 // trailing icon action, e.g. Home's "Sync Status" -> history button)
@@ -20,10 +18,12 @@ export component Section inherits VerticalLayout {
     in property <color> title-color: Colors.muted;
     callback action();
 
+    vertical-stretch: 0;
     spacing: Metrics.spacing-sm;
 
     if root.title != "": HorizontalLayout {
-        spacing: Metrics.spacing-sm;
+        vertical-stretch: 0;
+    spacing: Metrics.spacing-sm;
 
         Text {
             horizontal-stretch: 1;

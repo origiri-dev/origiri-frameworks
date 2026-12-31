@@ -4,6 +4,7 @@ import { Colors, Ground } from "@origiri-mobile/tokens.slint";
 export component Divider inherits Rectangle {
     in property <Ground> ground: Ground.raised;
 
+    vertical-stretch: 0;
     height: 1px;
     background: Colors.on(root.ground).divider;
 }
