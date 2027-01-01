@@ -59,6 +59,30 @@ pub fn set_system_bar_theme(theme: SystemBarTheme) {
     let _ = theme;
 }
 
+/// Shows or hides the Android status bar by invoking `setStatusBarVisible(boolean)`
+/// on the host Activity.
+///
+/// On non-Android targets this is a no-op.
+pub fn set_status_bar_visible(visible: bool) {
+    #[cfg(target_os = "android")]
+    {
+        use jni::objects::JValue;
+        use jni::{jni_sig, jni_str};
+
+        super::activity::call_logged("set status bar visibility", |env, activity| {
+            env.call_method(
+                activity,
+                jni_str!("setStatusBarVisible"),
+                jni_sig!("(Z)V"),
+                &[JValue::Bool(visible)],
+            )?;
+            Ok(())
+        });
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = visible;
+}
+
 /// Returns `true` when Android's system night mode is active.
 ///
 /// On non-Android targets this always returns `false`.
