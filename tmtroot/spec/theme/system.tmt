@@ -35,8 +35,8 @@ Both types are plain data with no I/O, so they exist in every build, with or wit
 `SystemAppearance` holds readings, never choices. A value appears in it only when the OS actually reported it:
 
 @table[[ Platform ][ `color_scheme` ][ `accent` ][ `desktop_palette` ]
-[ Linux   ][ desktop portal (`org.freedesktop.appearance`) ][ desktop portal    ][ `~/.config/kdeglobals`, when present and parseable ]
-[ Windows ][ system light/dark setting                     ][ DWM `AccentColor` ][ none                                               ]
+[ Linux   ][ desktop portal (`org.freedesktop.appearance`) ][ desktop portal ][ `~/.config/kdeglobals`, when present and parseable ]
+[ Windows ][ system light/dark setting ][ DWM `AccentColor` ][ none ]
 [ macOS ][ system appearance ][ system accent (none for "Multicolor") ][ none ]]
 
 Windows publishes no palette of its own, so `desktop_palette` is `None` there. Looking like Windows is a look (`Look::System` on `Platform::Windows`), not a reading, and lives in the look catalogue. Keeping the two apart is what lets a look be resolved, tested and previewed on any host.

@@ -95,9 +95,9 @@ The palette is generated from the `MaterialLook` (`seed`, `color_scheme`, `varia
 `Look::System` stands for one look per `Environment::platform`, light or dark as the system is:
 
 @table[[ Platform ][ Palette ][ Shape ][ Preferred material ]
-[ Windows ][ the Fluent scheme                            ][ Fluent's    ][ Mica                      ]
-[ macOS   ][ the Cupertino scheme                         ][ Cupertino's ][ the macOS window material ]
-[ Linux   ][ the desktop palette, else the Origiri scheme ][ Origiri's   ][ none                      ]
+[ Windows ][ the Fluent scheme ][ Fluent's ][ Mica ]
+[ macOS   ][ the Cupertino scheme ][ Cupertino's ][ the macOS window material ]
+[ Linux   ][ the desktop palette, else the Origiri scheme ][ Origiri's ][ none ]
 [ Other ][ the Origiri scheme ][ Origiri's ][ none ]]
 
 On Linux the desktop palette is shown as it is, light or dark as it was written (`DesktopPalette::color_scheme`), whatever the portal's light/dark preference says: the palette is what the desktop looks like, and the two are set by different programs and can disagree. Its own accent is the desktop's selection color (`DesktopPalette::accent`), else Origiri's.

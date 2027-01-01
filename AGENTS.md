@@ -42,6 +42,13 @@ Read the root `README.md` first (what the project is, directory layout, build/ru
 
 Read `CONTRIBUTING.md` for the contribution workflow, commit conventions, and verification steps.
 
+## Mobile UI (`origiri-mobile`) Design Rules
+
+`origiri-mobile` shares the 5-layer architecture (`tokens`, `paint`, `behavior`, `assembly`, `widgets`, `templates`) and `Ground` state model with desktop `origiri`, **not** desktop's 1px-bordered chrome.
+
+- Mobile components separate surfaces using tonal contrast (`page-background` vs `surface-elevated`), corner radii, and elevation/shadows — **never** default `1px` borders on cards, sheets, dialogs, filled/tonal buttons, or list/grid cells.
+- `border-width` in `origiri-mobile` is permitted **only** for: text input fields (`TextField`), keyboard-only `FocusRing`, explicit outlined controls, and active selection/swatch rings (`selected`).
+
 ## Language
 
 Write all comments and documentation in English. Do not use Japanese in the codebase.
