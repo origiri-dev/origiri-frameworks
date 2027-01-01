@@ -1,0 +1,52 @@
+// Copyright © 2026 Origiri contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+import { Palette } from "std-widgets.slint";
+import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+
+/// Floating toast/snackbar pill that displays transient status messages
+/// and can be dismissed by tapping.
+export component Snackbar inherits Rectangle {
+    in property <string> message: "";
+    callback dismissed();
+
+    visible: root.message != "";
+    height: content.preferred-height;
+    border-radius: Metrics.radius-pill;
+    background: Colors.surface-elevated;
+    drop-shadow-blur: 12px * Metrics.ui-scale;
+    drop-shadow-offset-y: 2px * Metrics.ui-scale;
+    drop-shadow-color: Palette.color-scheme == ColorScheme.dark ? #000000a0 : #00000028;
+
+    content := HorizontalLayout {
+        padding-left: Metrics.spacing-lg;
+        padding-right: Metrics.spacing-md;
+        padding-top: Metrics.spacing-sm;
+        padding-bottom: Metrics.spacing-sm;
+        spacing: Metrics.spacing-sm;
+        alignment: center;
+
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.message;
+            font-size: Metrics.font-sm;
+            font-weight: 500;
+            color: Colors.foreground;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        Icon {
+            width: Metrics.icon-sm;
+            height: Metrics.icon-sm;
+            source: TablerIcons.x;
+            colorize: Colors.muted;
+        }
+    }
+
+    TouchArea {
+        clicked => { root.dismissed(); }
+    }
+}

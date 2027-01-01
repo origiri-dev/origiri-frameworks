@@ -11,7 +11,8 @@ export component BubbleChip inherits Rectangle {
     in property <string> text;
     in property <image> icon;
     in property <bool> enabled: true;
-    in property <color> tint: Colors.foreground;
+    in property <bool> selected: false;
+    in property <color> tint: root.selected ? Colors.primary : Colors.foreground;
     callback clicked();
 
     accessible-role: button;
@@ -36,7 +37,7 @@ export component BubbleChip inherits Rectangle {
         border-radius: self.height / 2;
         background: touch.pressed && root.enabled
             ? Colors.on(root.ground).action-hover
-            : Colors.on(root.ground).action;
+            : (root.selected ? Colors.on(root.ground).accent-soft : Colors.on(root.ground).action);
         animate background {
             duration: Metrics.anim-fast * 1ms;
             easing: ease-out;

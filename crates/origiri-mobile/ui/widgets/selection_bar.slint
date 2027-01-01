@@ -1,0 +1,118 @@
+// Copyright © 2026 Origiri contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+import { Palette } from "std-widgets.slint";
+import { Metrics, Colors } from "@origiri-mobile/tokens.slint";
+import { Icon, TablerIcons } from "@origiri-icons/icons.slint";
+import { IconButton } from "icon_button.slint";
+
+/// Floating pill bar shown during multi-selection mode, displaying the
+/// selected count and bulk action buttons.
+export component SelectionBar inherits Rectangle {
+    in property <int> count: 0;
+    in property <string> label-text: @tr("{} selected", root.count);
+    in property <bool> show-select-all: true;
+    in property <bool> show-action: true;
+    in property <image> action-icon: TablerIcons.trash;
+    in property <string> action-label: @tr("Delete");
+    in property <bool> show-secondary-action: false;
+    in property <image> secondary-action-icon: TablerIcons.folder-plus;
+    in property <string> secondary-action-label: @tr("Add");
+
+    callback select-all();
+    callback action-triggered();
+    callback secondary-action-triggered();
+    callback clear();
+
+    width: content-layout.preferred-width;
+    height: 48px * Metrics.ui-scale;
+    border-radius: 24px * Metrics.ui-scale;
+    background: Colors.primary;
+    drop-shadow-blur: 10px * Metrics.ui-scale;
+    drop-shadow-offset-y: 2px * Metrics.ui-scale;
+    drop-shadow-color: Palette.color-scheme == ColorScheme.dark ? #000000a0 : #00000024;
+
+    content-layout := HorizontalLayout {
+        padding-left: Metrics.spacing-md;
+        padding-right: Metrics.spacing-xs;
+        spacing: Metrics.spacing-xs;
+
+        // Selection count badge and text
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 6px * Metrics.ui-scale;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 20px * Metrics.ui-scale;
+                        height: 20px * Metrics.ui-scale;
+                        border-radius: 10px * Metrics.ui-scale;
+                        background: Colors.on-primary.with-alpha(0.22);
+                        Icon {
+                            source: TablerIcons.check;
+                            width: 13px * Metrics.ui-scale;
+                            height: 13px * Metrics.ui-scale;
+                            colorize: Colors.on-primary;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                        }
+                    }
+                }
+
+                Text {
+                    text: root.label-text;
+                    font-size: Metrics.font-sm + 1px;
+                    font-weight: 600;
+                    color: Colors.on-primary;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Small spacer
+        Rectangle {
+            width: 4px * Metrics.ui-scale;
+        }
+
+        if root.show-select-all: VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: TablerIcons.checkbox;
+                tint: Colors.on-primary;
+                accessible-label: @tr("Select all");
+                clicked => { root.select-all(); }
+            }
+        }
+
+        if root.show-secondary-action: VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: root.secondary-action-icon;
+                tint: Colors.on-primary;
+                accessible-label: root.secondary-action-label;
+                clicked => { root.secondary-action-triggered(); }
+            }
+        }
+
+        if root.show-action: VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: root.action-icon;
+                tint: Colors.on-primary;
+                accessible-label: root.action-label;
+                clicked => { root.action-triggered(); }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: TablerIcons.x;
+                tint: Colors.on-primary;
+                accessible-label: @tr("Clear selection");
+                clicked => { root.clear(); }
+            }
+        }
+    }
+}

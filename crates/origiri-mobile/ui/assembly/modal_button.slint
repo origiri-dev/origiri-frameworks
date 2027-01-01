@@ -27,10 +27,6 @@ export component ModalButton inherits Rectangle {
     horizontal-stretch: 0;
 
     border-radius: Metrics.radius-sm;
-    border-width: Metrics.border-width;
-    border-color: !root.enabled
-        ? Colors.on(root.ground).border
-        : root.primary ? Colors.primary : Colors.on(root.ground).border;
     background: !root.enabled
         ? transparent
         : root.primary

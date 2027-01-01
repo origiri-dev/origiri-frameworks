@@ -70,6 +70,8 @@ export global Metrics {
     out property <length> gutter: 16px * root.ui-scale;
 
     // Component-specific tokens
+    // Mobile UI uses surface contrast, radius, and shadow instead of 1px
+    // borders; `border-width` is only for inputs, FocusRing, and active selection.
     out property <length> border-width: 1px;
     out property <length> focus-ring-width: 2px;
     out property <length> bubble-button-size: 40px * root.ui-scale;

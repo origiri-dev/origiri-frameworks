@@ -1,0 +1,44 @@
+// Copyright © 2026 Origiri contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+/// A `SwipeGestureHandler` that recognizes a downward drag and emits normalized
+/// `drag-moved(dy)`, `drag-swiped(dy, velocity_px_per_ms)`, and `drag-cancelled()`
+/// callbacks for pull-down-to-dismiss sheets and full-screen previews.
+export component SheetDragArea inherits SwipeGestureHandler {
+    in property <length> inset-top: 0px;
+    handle-swipe-down: true;
+    property <duration> drag-start-time: 0ms;
+    callback drag-moved(length);
+    callback drag-swiped(length, float);
+    callback drag-cancelled();
+
+    changed pressed-position => {
+        root.drag-start-time = animation-tick();
+    }
+
+    moved => {
+        if (self.swiping && self.pressed-position.y >= root.inset-top) {
+            if (root.drag-start-time == 0ms) {
+                root.drag-start-time = animation-tick();
+            }
+            root.drag-moved(max(0px, self.current-position.y - self.pressed-position.y));
+        }
+    }
+
+    swiped => {
+        if (self.pressed-position.y >= root.inset-top) {
+            let dy = max(0px, self.current-position.y - self.pressed-position.y);
+            let elapsed_ms = max(1.0, (animation-tick() - root.drag-start-time) / 1ms);
+            root.drag-start-time = 0ms;
+            root.drag-swiped(dy, (dy / 1px) / elapsed_ms);
+        } else {
+            root.drag-start-time = 0ms;
+            root.drag-cancelled();
+        }
+    }
+
+    cancelled => {
+        root.drag-start-time = 0ms;
+        root.drag-cancelled();
+    }
+}

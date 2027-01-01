@@ -1,0 +1,72 @@
+// Copyright © 2026 Origiri contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+import { Metrics, Colors, Ground } from "@origiri-mobile/tokens.slint";
+import { Icon } from "@origiri-icons/icons.slint";
+import { PillButton } from "pill_button.slint";
+
+/// Centered empty-state placeholder with an icon, title, optional description,
+/// and optional action button.
+export component EmptyState inherits Rectangle {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> description: "";
+    in property <string> action-text: "";
+    in property <Ground> ground: Ground.background;
+    callback action-clicked();
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        alignment: center;
+        padding: Metrics.spacing-2xl;
+        spacing: Metrics.spacing-md;
+
+        HorizontalLayout {
+            alignment: center;
+
+            Rectangle {
+                width: 64px * Metrics.ui-scale;
+                height: 64px * Metrics.ui-scale;
+                border-radius: 32px * Metrics.ui-scale;
+                background: Colors.surface-elevated;
+
+                Icon {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: Metrics.icon-xl * 0.75;
+                    height: Metrics.icon-xl * 0.75;
+                    source: root.icon;
+                    colorize: Colors.on(root.ground).text-secondary;
+                }
+            }
+        }
+
+        Text {
+            text: root.title;
+            font-size: Metrics.font-subtitle;
+            font-weight: 600;
+            color: Colors.foreground;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        if root.description != "": Text {
+            text: root.description;
+            font-size: Metrics.font-md;
+            color: Colors.on(root.ground).text-secondary;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        if root.action-text != "": HorizontalLayout {
+            alignment: center;
+
+            PillButton {
+                ground: root.ground;
+                text: root.action-text;
+                clicked => { root.action-clicked(); }
+            }
+        }
+    }
+}

@@ -18,6 +18,9 @@ import { FocusRing } from "@origiri-mobile/paint/focus_ring.slint";
 export component IconTile inherits Rectangle {
     in property <Ground> ground: Ground.background;
     in property <image> icon;
+    in property <bool> colorize-icon: true;
+    in property <length> icon-size: Metrics.icon-lg;
+    in property <length> icon-radius: 0px;
     in property <string> label-text;
     in property <color> tint: Colors.foreground;
     in property <bool> enabled: true;
@@ -64,14 +67,29 @@ export component IconTile inherits Rectangle {
         spacing: Metrics.spacing-xs;
 
         Rectangle {
-            height: Metrics.icon-lg;
+            height: root.icon-size;
 
-            Icon {
+            if root.colorize-icon: Icon {
                 x: round((parent.width - self.width) / 2 / 1px) * 1px;
                 source: root.icon;
-                width: Metrics.icon-lg;
-                height: Metrics.icon-lg;
+                width: root.icon-size;
+                height: root.icon-size;
                 colorize: root.effective-tint;
+            }
+
+            if !root.colorize-icon: Rectangle {
+                x: round((parent.width - self.width) / 2 / 1px) * 1px;
+                width: root.icon-size;
+                height: root.icon-size;
+                border-radius: root.icon-radius;
+                clip: root.icon-radius > 0px;
+
+                Image {
+                    width: 100%;
+                    height: 100%;
+                    source: root.icon;
+                    image-fit: root.icon-radius > 0px ? cover : contain;
+                }
             }
         }
 

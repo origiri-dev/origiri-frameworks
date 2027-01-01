@@ -1,0 +1,60 @@
+// Copyright © 2026 Origiri contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+import { Metrics } from "@origiri-mobile/tokens.slint";
+
+/// One pre-packed tile placement in a masonry layout (computed via
+/// `origiri::layout::pack_masonry_items`).
+export struct MasonryPlacement {
+    index: int,
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+}
+
+/// Touch-scrollable mobile host for window-virtualized masonry layouts.
+/// Emits `layout-requested(available_width, col_width)` and `viewport-changed(top, height)`
+/// so consumers can compute placements with `origiri::layout::pack_masonry_items`
+/// and slice visible windows with `MasonryLayout::visible_window`.
+export component LayoutMasonry inherits Rectangle {
+    in property <length> total-height: 0px;
+    in property <length> target-col-width: 168px * Metrics.ui-scale;
+    in property <length> pad: Metrics.spacing-md;
+    in-out property <length> content-y <=> flick.content-y;
+    out property <length> available-width: max(1px, flick.width - root.pad * 2);
+
+    callback layout-requested(length, length);
+    callback viewport-changed(length, length);
+
+    function notify-layout() {
+        root.layout-requested(root.available-width, root.target-col-width);
+        root.viewport-changed(max(0px, -flick.content-y), flick.height);
+    }
+
+    changed width => { root.notify-layout(); }
+    changed height => { root.notify-layout(); }
+    changed target-col-width => { root.notify-layout(); }
+    init => { root.notify-layout(); }
+
+    flick := Flickable {
+        width: 100%;
+        height: 100%;
+        interactive: true;
+        content-width: flick.width;
+        content-height: max(flick.height, root.total-height + root.pad * 2);
+
+        changed content-y => {
+            root.viewport-changed(max(0px, -self.content-y), self.height);
+        }
+
+        Rectangle {
+            x: root.pad;
+            y: root.pad;
+            width: root.available-width;
+            height: max(flick.height - root.pad * 2, root.total-height);
+
+            @children
+        }
+    }
+}
