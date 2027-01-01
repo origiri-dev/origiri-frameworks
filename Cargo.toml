@@ -8,6 +8,7 @@ members = [
   "crates/origiri-build",
   "crates/origiri-canvas",
   "crates/origiri-config",
+  "crates/origiri-diag",
   "crates/origiri-dnd",
   "crates/origiri-handles",
   "crates/origiri-hyohon",
@@ -54,6 +55,7 @@ origiri-build          = { path = "crates/origiri-build" }
 origiri-calendar       = { path = "views/calendar" }
 origiri-canvas         = { path = "crates/origiri-canvas" }
 origiri-config         = { path = "crates/origiri-config" }
+origiri-diag           = { path = "crates/origiri-diag" }
 origiri-dnd            = { path = "crates/origiri-dnd" }
 origiri-explorer       = { path = "views/explorer" }
 origiri-handles        = { path = "crates/origiri-handles" }

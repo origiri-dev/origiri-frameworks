@@ -12,8 +12,9 @@ haptic = []
 insets = []
 system-ui = []
 splash = ["dep:slint"]
+share = []
 storage-access = []
-full = ["fonts", "haptic", "insets", "system-ui", "splash", "storage-access"]
+full = ["fonts", "haptic", "insets", "share", "system-ui", "splash", "storage-access"]
 
 [dependencies]
 slint = { version = "1.19", optional = true, default-features = false, features = ["compat-1-2", "std", "unstable-fontique-012"] }

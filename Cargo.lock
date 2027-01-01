@@ -3362,6 +3362,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "origiri-diag"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "slint",
+]
+
+[[package]]
 name = "origiri-dnd"
 version = "0.1.0"
 dependencies = [

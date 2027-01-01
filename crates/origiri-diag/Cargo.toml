@@ -1,0 +1,14 @@
+[package]
+name = "origiri-diag"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Lightweight diagnostics recorder (timings, frame-gap monitor, and bounded event log) for Origiri apps."
+
+[features]
+default = []
+slint = ["dep:slint"]
+
+[dependencies]
+serde_json = { workspace = true }
+slint = { version = "1.19", optional = true, default-features = false, features = ["compat-1-2", "std"] }

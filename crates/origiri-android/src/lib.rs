@@ -12,6 +12,8 @@ pub mod fonts;
 pub mod haptic;
 #[cfg(feature = "insets")]
 pub mod insets;
+#[cfg(feature = "share")]
+pub mod share;
 #[cfg(feature = "splash")]
 pub mod splash;
 #[cfg(feature = "storage-access")]
