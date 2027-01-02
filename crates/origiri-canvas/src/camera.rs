@@ -37,9 +37,9 @@ impl Default for Camera {
 
 impl Camera {
     pub fn lod_level(&self) -> LodLevel {
-        if self.zoom >= 0.65 {
+        if self.zoom >= 0.40 {
             LodLevel::Detail
-        } else if self.zoom >= 0.25 {
+        } else if self.zoom >= 0.20 {
             LodLevel::Compact
         } else {
             LodLevel::Overview

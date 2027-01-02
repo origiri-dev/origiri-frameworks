@@ -79,9 +79,9 @@ impl GraphViewportRenderer {
 }
 
 /// Returns the `NodeId`s that should be mounted as Slint virtualized overlays for the current
-/// viewport and LOD level (empty when zoomed out below `LodLevel::Detail`).
+/// viewport and LOD level (empty only when zoomed out to `LodLevel::Overview`).
 pub fn virtualized_node_ids(engine: &mut NodeGraphEngine, view_size: [f32; 2]) -> Vec<NodeId> {
-    if engine.camera.lod_level() != LodLevel::Detail {
+    if engine.camera.lod_level() == LodLevel::Overview {
         return Vec::new();
     }
     let indices = engine.visible_node_indices(view_size);

@@ -45,6 +45,7 @@ export component NodeGraphCanvas inherits Rectangle {
     callback released(length, length);
     callback hovered(length, length);
     callback wheel(float, length, length);
+    callback context-requested(length, length);
     callback delete-selected();
     callback key-action(KeyEvent) -> EventResult;
 
@@ -84,7 +85,9 @@ export component NodeGraphCanvas inherits Rectangle {
             height: parent.height;
             mouse-cursor: root.cursor == "resize"
                 ? MouseCursor.ew-resize
-                : (root.cursor == "socket" ? MouseCursor.crosshair : MouseCursor.default);
+                : (root.cursor == "resize-v"
+                    ? MouseCursor.ns-resize
+                    : (root.cursor == "socket" ? MouseCursor.crosshair : MouseCursor.default));
 
             pointer-event(event) => {
                 if event.kind == PointerEventKind.down {
@@ -97,6 +100,8 @@ export component NodeGraphCanvas inherits Rectangle {
                         root.pressed(self.mouse-x, self.mouse-y);
                     } else if event.button == PointerEventButton.right && event.modifiers.control {
                         root.cut-pressed(self.mouse-x, self.mouse-y);
+                    } else if event.button == PointerEventButton.right {
+                        root.context-requested(self.mouse-x, self.mouse-y);
                     }
                 } else if event.kind == PointerEventKind.move {
                     if self.pressed {
@@ -144,6 +149,7 @@ export component NodeGraphCanvas inherits Rectangle {
             }
 
             for socket in node.sockets: Text {
+                visible: root.zoom >= 0.40;
                 x: socket.output ? 8px : 12px;
                 y: socket.y - 12px;
                 width: parent.width - 20px;
